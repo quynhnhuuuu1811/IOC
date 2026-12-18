@@ -1,0 +1,1 @@
+import{b as e}from"./index-8A9HWKVX-20261218094528.js";function n(){return e.get("/performance/snapshot",{skipCache:!0})}function o(){return e.get("/performance/collect-status",{skipCache:!0})}function a(t){return e.post("/performance/client-report",t,{keepCache:!0})}export{n as a,o as f,a as p};

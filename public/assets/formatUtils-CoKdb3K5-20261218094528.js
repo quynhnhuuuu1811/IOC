@@ -1,0 +1,1 @@
+const i=t=>{if(!t)return"-";const e=new Date(t);return`${e.getDate()}/${e.getMonth()+1}/${e.getFullYear()}`},n=t=>{if(!t)return"-";const e=new Date(t);return Number.isNaN(e.getTime())?"-":e.toLocaleTimeString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:!1})};export{n as a,i as f};

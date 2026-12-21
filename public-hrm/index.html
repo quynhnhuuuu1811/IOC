@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi-VN" data-chatbot-disabled="true">
+
+<head>
+  <!-- Intercept and suppress third-party browser extension connection noise (e.g. runtime.lastError / Receiving end does not exist) -->
+  <script>
+    (function () {
+      function isExtensionNoise(msg) {
+        if (!msg) return false;
+        var s = typeof msg === 'string' ? msg : (msg.message || String(msg));
+        return (
+          s.indexOf('Could not establish connection. Receiving end does not exist') !== -1 ||
+          s.indexOf('The message port closed before a response was received') !== -1 ||
+          s.indexOf('runtime.lastError') !== -1 ||
+          s.indexOf('Extension context invalidated') !== -1 ||
+          s.indexOf('ResizeObserver loop completed with undelivered notifications') !== -1
+        );
+      }
+
+      window.addEventListener('error', function (e) {
+        if (isExtensionNoise(e.message) || isExtensionNoise(e.error)) {
+          if (e.preventDefault) e.preventDefault();
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        }
+      }, true);
+
+      window.addEventListener('unhandledrejection', function (e) {
+        if (isExtensionNoise(e.reason)) {
+          if (e.preventDefault) e.preventDefault();
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        }
+      }, true);
+
+      var _error = console.error;
+      console.error = function () {
+        for (var i = 0; i < arguments.length; i++) {
+          if (isExtensionNoise(arguments[i])) return;
+        }
+        _error.apply(console, arguments);
+      };
+
+      var _warn = console.warn;
+      console.warn = function () {
+        for (var i = 0; i < arguments.length; i++) {
+          if (isExtensionNoise(arguments[i])) return;
+        }
+        _warn.apply(console, arguments);
+      };
+
+      var _info = console.info;
+      console.info = function () {
+        if (typeof arguments[0] === 'string' && arguments[0].indexOf('locize.com') !== -1) return;
+        _info.apply(console, arguments);
+      };
+    })();
+  </script>
+  <script>
+    // Pre-apply theme, enterprise theme, brand primary color and font scale before React mounts to eliminate F5 default flash
+    (function () {
+      try {
+        var root = document.documentElement;
+        var savedTheme = localStorage.getItem('theme');
+        var rawProfile = localStorage.getItem('vms_user_profile_v1');
+        var profile = rawProfile ? JSON.parse(rawProfile) : null;
+        var rawBiz = localStorage.getItem('company_business_v7');
+        var biz = rawBiz ? JSON.parse(rawBiz) : null;
+        var rawBranding = localStorage.getItem('company_branding');
+        var branding = rawBranding ? JSON.parse(rawBranding) : null;
+
+        // smart_face product build: luôn tone sáng (tránh cache profile dark)
+        var forceLight = true;
+        if (!savedTheme) {
+          if (profile && (profile.effective_theme === 'dark' || profile.effective_theme === 'light')) {
+            savedTheme = profile.effective_theme;
+          } else {
+            var bt = String((biz && biz.business_type) || '').toLowerCase();
+            savedTheme = (bt === 'kcn' || bt === 'kcn_hungphu' || bt === 'kcnhungphu') ? 'dark' : 'light';
+          }
+        }
+        if (forceLight) savedTheme = 'light';
+        if (savedTheme === 'dark') {
+          root.classList.add('dark');
+          root.setAttribute('data-theme', 'dark');
+        } else {
+          root.classList.remove('dark');
+          root.setAttribute('data-theme', 'light');
+        }
+        try { localStorage.setItem('theme', savedTheme); } catch (e) { /* noop */ }
+        root.style.backgroundColor = savedTheme === 'dark' ? '#070b14' : '#f8fafc';
+
+        // Pre-apply enterprise theme (theme_retail vs theme_kcn)
+        // smart_face: luôn theme_retail (tone sáng)
+        if (forceLight) {
+          root.setAttribute('data-enterprise-theme', 'theme_retail');
+        } else if (biz) {
+          var bizType = String(biz.business_type || '').toLowerCase();
+          var enterpriseTheme = (biz.layout_config && biz.layout_config.theme_key)
+            || ((bizType === 'retail' || bizType === 'hyundai' || bizType === 'marou') ? 'theme_retail' : 'theme_kcn');
+          root.setAttribute('data-enterprise-theme', enterpriseTheme);
+        }
+
+        // Pre-apply font scale tier
+        var validScales = { xs: 1, sm: 1, base: 1, lg: 1, xl: 1, '2xl': 1, '3xl': 1 };
+        var fontScale = localStorage.getItem('vms_display_font_scale')
+          || (profile && (profile.user_font_scale || profile.effective_font_scale || profile.organization_default_font_scale))
+          || (branding && branding.font_scale)
+          || 'base';
+        fontScale = String(fontScale || 'base').trim().toLowerCase();
+        root.setAttribute('data-font-scale', validScales[fontScale] ? fontScale : 'base');
+
+        // Pre-apply primary brand color CSS variables
+        var primaryHex = branding && typeof branding.primary_color === 'string' ? branding.primary_color.trim() : '';
+        if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(primaryHex)) {
+          root.style.setProperty('--brand-primary', primaryHex);
+          root.style.setProperty('--color-primary', primaryHex);
+          root.style.setProperty('--btn-brand-primary', primaryHex);
+          root.style.setProperty('--ioc-brand-1', primaryHex);
+        }
+
+        // Pre-apply menu layout mode dataset
+        var savedMenuMode = localStorage.getItem('vms_menu_layout_mode');
+        var orgMenuMode = biz && biz.layout_config && biz.layout_config.menu_layout_mode;
+        var menuMode = (orgMenuMode === 'left_drawer' || orgMenuMode === 'left_docked')
+          ? orgMenuMode
+          : ((savedMenuMode === 'left_drawer' || savedMenuMode === 'left_docked') ? savedMenuMode : null);
+        if (menuMode) {
+          root.dataset.menuLayoutMode = menuMode;
+          root.dataset.sidebarCollapsed = String(menuMode === 'left_docked' && localStorage.getItem('vms_left_sidebar_collapsed') === 'true');
+        }
+      } catch (e) { }
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <meta name="description" content="Hệ thống giám sát camera" />
+  <meta name="keywords" content="Hệ thống giám sát camera" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Hệ thống giám sát camera" />
+  <meta property="og:title" content="Hệ thống giám sát camera" />
+  <meta property="og:description" content="Hệ thống giám sát camera" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Hệ thống giám sát camera" />
+  <meta name="twitter:description" content="Hệ thống giám sát camera" />
+  <title>Hệ thống giám sát camera</title>
+  <link rel="icon" href="data:," />
+  <link rel="shortcut icon" href="data:," />
+  <link rel="apple-touch-icon" href="data:," />
+  <link href="/vendor/fonts/inter.css" rel="stylesheet" />
+  <script>
+    // Preload & apply custom platform title, HTML metadata, favicon, and cached branding images configured by SuperAdmin
+    (function () {
+      try {
+        var DEFAULT_META = 'Smart Face — Chấm công khuôn mặt';
+        var setMeta = function (attr, key, val) {
+          if (!val) return;
+          var el = document.querySelector('meta[' + attr + '="' + key + '"]');
+          if (!el) {
+            el = document.createElement('meta');
+            el.setAttribute(attr, key);
+            document.head.appendChild(el);
+          }
+          el.setAttribute('content', val);
+        };
+
+        var cachedTitle = (localStorage.getItem('platform_title') || '').trim();
+        if (cachedTitle && (!document.title || document.title === DEFAULT_META)) {
+          document.title = cachedTitle;
+          setMeta('property', 'og:site_name', cachedTitle);
+        }
+
+        var cachedOgTitle = (localStorage.getItem('platform_og_title') || '').trim() || cachedTitle;
+        var ogTitleEl = document.querySelector('meta[property="og:title"]');
+        if (cachedOgTitle && (!ogTitleEl || ogTitleEl.getAttribute('content') === DEFAULT_META)) {
+          setMeta('property', 'og:title', cachedOgTitle);
+          setMeta('name', 'twitter:title', cachedOgTitle);
+        }
+
+        var cachedDesc = (localStorage.getItem('platform_meta_description') || '').trim();
+        var descEl = document.querySelector('meta[name="description"]');
+        if (cachedDesc && (!descEl || descEl.getAttribute('content') === DEFAULT_META)) {
+          setMeta('name', 'description', cachedDesc);
+          setMeta('property', 'og:description', cachedDesc);
+          setMeta('name', 'twitter:description', cachedDesc);
+        }
+
+        var cachedKeywords = (localStorage.getItem('platform_meta_keywords') || '').trim();
+        var kwEl = document.querySelector('meta[name="keywords"]');
+        if (cachedKeywords && (!kwEl || kwEl.getAttribute('content') === DEFAULT_META)) {
+          setMeta('name', 'keywords', cachedKeywords);
+        }
+
+        var cachedOgImage = (localStorage.getItem('platform_og_image') || '').trim();
+        var ogImgEl = document.querySelector('meta[property="og:image"]');
+        if (cachedOgImage && !ogImgEl && cachedOgImage.indexOf('Cloud Storage Logo') === -1) {
+          var absOgImg = cachedOgImage.indexOf('/') === 0 ? (window.location.origin + cachedOgImage) : cachedOgImage;
+          setMeta('property', 'og:image', absOgImg);
+          setMeta('name', 'twitter:card', 'summary_large_image');
+          setMeta('name', 'twitter:image', absOgImg);
+        }
+
+        var cachedFavicon = localStorage.getItem('platform_favicon');
+        var resolvedFavicon = (cachedFavicon && cachedFavicon.trim()) ? cachedFavicon.trim() : '';
+        var currentIconEl = document.querySelector('link[rel="icon"]');
+        var currentIconHref = currentIconEl ? (currentIconEl.getAttribute('href') || '') : '';
+        if (resolvedFavicon && resolvedFavicon.indexOf('Cloud Storage Logo') === -1 && (!currentIconHref || currentIconHref === 'data:,')) {
+          var iconLinks = document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]');
+          for (var i = 0; i < iconLinks.length; i++) {
+            iconLinks[i].setAttribute('href', resolvedFavicon);
+          }
+        }
+
+        var preloadUrls = [];
+        if (localStorage.getItem('auth_session') === '1') {
+          var rawCompanyBranding = localStorage.getItem('company_branding');
+          var companyBranding = rawCompanyBranding ? JSON.parse(rawCompanyBranding) : null;
+          var orgSplash = companyBranding && (companyBranding.splash_logo_url || companyBranding.logo_url);
+          if (orgSplash && typeof orgSplash === 'string') {
+            preloadUrls.push(orgSplash);
+          }
+        }
+        var preloadKeys = ['platform_loading_image', 'platform_splash_logo', 'platform_login_bg'];
+        for (var k = 0; k < preloadKeys.length; k++) {
+          var imgUrl = localStorage.getItem(preloadKeys[k]);
+          if (imgUrl) preloadUrls.push(imgUrl);
+        }
+        var seenUrls = {};
+        for (var u = 0; u < preloadUrls.length; u++) {
+          var cleanUrl = String(preloadUrls[u] || '').trim();
+          if (cleanUrl && cleanUrl.indexOf('data:') !== 0 && !seenUrls[cleanUrl]) {
+            seenUrls[cleanUrl] = true;
+            var link = document.createElement('link');
+            link.rel = 'preload';
+            link.as = 'image';
+            link.href = cleanUrl;
+            link.fetchPriority = 'high';
+            document.head.appendChild(link);
+          }
+        }
+      } catch (e) { }
+    })();
+  </script>
+  <style>
+    html, body, #root {
+      margin: 0;
+      background-color: #070b14;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    html[data-theme="light"],
+    html[data-theme="light"] body,
+    html[data-theme="light"] #root { background-color: #f8fafc; }
+    [data-chatbot-disabled="true"] #kcn-chat-embed,
+    body[data-chatbot-disabled="true"] #kcn-chat-embed,
+    body:has([data-portal="admin"]) #kcn-chat-embed,
+    body:has([data-page="admin"]) #kcn-chat-embed { display: none !important; }
+  </style>
+  <!-- Chatbot embed.js is injected on demand by ChatbotFeatureGuard only when enabled -->
+  <script type="module" crossorigin src="/assets/index-Cb-sVZRw-20261218093407.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/vendor-core-CvbjRWbv-20261218093407.js">
+  <link rel="modulepreload" crossorigin href="/assets/vendor-tanstack-Cg1cUT1y-20261218093407.js">
+  <link rel="modulepreload" crossorigin href="/assets/vendor-icons-ClbzlvB9-20261218093407.js">
+  <link rel="stylesheet" crossorigin href="/assets/index-CUu-Ndrx-20261218093407.css">
+  <meta name="app-build-time" content="2026-12-18T09:34:07Z" />
+</head>
+
+<body>
+  <div id="root"></div>
+</body>
+
+</html>

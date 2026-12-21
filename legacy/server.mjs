@@ -8,8 +8,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUB = path.join(ROOT, 'public');
 const PORT = Number(process.env.PORT || 5173);
-const cap = JSON.parse(fs.readFileSync(path.join(ROOT, 'capture/api.json'), 'utf8'));
-const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'capture/meta.json'), 'utf8'));
+const DATA = path.join(ROOT, '..'); // capture/ nằm ở thư mục gốc repo
+const cap = JSON.parse(fs.readFileSync(path.join(DATA, 'capture/api.json'), 'utf8'));
+const meta = JSON.parse(fs.readFileSync(path.join(DATA, 'capture/meta.json'), 'utf8'));
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.pbf': 'application/x-protobuf', '.wasm': 'application/wasm' };
 
@@ -144,7 +145,7 @@ async function api(req, res, url) {
   const p = url.pathname; const m = req.method;
   const role = selectedRole(req);
   if (p === '/api/v1/organization-branding/platform/logo') {
-    return send(res, 200, fs.readFileSync(path.join(ROOT, 'capture/bin/platform_logo')), 'image/png');
+    return send(res, 200, fs.readFileSync(path.join(DATA, 'capture/bin/platform_logo')), 'image/png');
   }
   if (p.endsWith('/auth/logout') && m === 'POST') {
     setRole(res, null);
@@ -157,7 +158,7 @@ async function api(req, res, url) {
   if (p.endsWith('/auth/refresh') && m === 'POST') return send(res, 200, tokenResponse(role));
   if (p.endsWith('/auth/me') && m === 'GET') return send(res, 200, meUser(role));
   const bin = meta.bin?.[p];
-  if (bin) return send(res, 200, fs.readFileSync(path.join(ROOT, bin.file)), bin.ct || 'image/png');
+  if (bin) return send(res, 200, fs.readFileSync(path.join(DATA, bin.file)), bin.ct || 'image/png');
   if (/\/(snapshot|image|thumbnail|avatar|face-image|photo)/.test(p) && m === 'GET') return send(res, 200, PLACEHOLDER, 'image/svg+xml');
   if (/\/stream-proxy\//.test(p)) return send(res, 404, { success: false, message: 'Bản mirror không có luồng video thật' });
   if (m === 'GET') {

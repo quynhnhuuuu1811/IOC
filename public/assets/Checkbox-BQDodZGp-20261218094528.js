@@ -1,0 +1,1 @@
+import{j as a}from"./vendor-core-BsbNBl6D-20261218094528.js";function i({checked:e=!1,onChange:o,disabled:s=!1,className:r="",...t}){return a.jsx("input",{type:"checkbox",checked:e,onChange:o,disabled:s,className:`h-4 w-4 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${r}`,...t})}export{i as C};

@@ -1,0 +1,1 @@
+import{d as s,e as n,f as r,V as t}from"./createVmsMap-D95UhXzb-20261218094528.js";function o(a={}){return n("standard",a)}function d(a={}){return s(a)}t.paracel.bounds,t.spratly.bounds;function p(a,e={}){r(a,e)}export{p as a,o as b,d as g};

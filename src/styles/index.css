@@ -1,0 +1,294 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Bảng màu lấy từ biến --color-* của bản gốc (giá trị RGB để Tailwind dùng được độ trong suốt) */
+:root {
+  --brand: 2 132 199;        /* #0284c7 */
+  --brand-hover: 2 116 179;  /* #0274b3 */
+  --bg: 241 245 249;         /* #f1f5f9 */
+  --card: 255 255 255;
+  --card-muted: 248 250 252; /* #f8fafc */
+  --line: 226 232 240;       /* #e2e8f0 */
+  --line-strong: 203 213 225;
+  --ink: 15 23 42;           /* #0f172a */
+  --ink-soft: 71 85 105;     /* #475569 */
+  --ink-mute: 100 116 139;   /* #64748b */
+  color-scheme: light;
+}
+.dark {
+  --brand: 56 189 248;       /* #38bdf8 */
+  --brand-hover: 14 165 233;
+  --bg: 10 15 29;            /* #0a0f1d */
+  --card: 15 23 42;
+  --card-muted: 30 41 59;
+  --line: 30 41 59;
+  --line-strong: 51 65 85;
+  --ink: 248 250 252;
+  --ink-soft: 148 163 184;
+  --ink-mute: 100 116 139;
+  color-scheme: dark;
+}
+
+@layer base {
+  /* bản gốc: html[data-font-scale=sm] → 14px (effective_font_scale của tài khoản Demo) */
+  html { font-size: 14px; }
+  html, body, #root { height: 100%; }
+  body { @apply bg-bg text-ink font-sans text-sm antialiased; }
+}
+
+@layer components {
+  .card { @apply bg-bg-card border border-line rounded-xl shadow-card; }
+  .input { @apply h-9 w-full rounded-lg border border-line bg-bg-card px-3 text-sm text-ink placeholder:text-ink-mute focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand; }
+  .label { @apply mb-1 block text-xs font-medium text-ink-soft; }
+}
+
+/* Token --ioc-* sao nguyên từ bản gốc (legacy/public/assets/index-*.css) để class Tailwind kiểu bg-ioc-panel khớp 1:1 */
+:root {
+  --ioc-font-family: var(--font-family, "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  --ioc-r0: 3px;
+  --ioc-r1: 6px;
+  --ioc-r2: 8px;
+  --ioc-r3: 10px;
+  --ioc-r4: 14px;
+  --ioc-bg: #eef2f8;
+  --ioc-panel: #ffffff;
+  --ioc-panel2: #f4f7fc;
+  --ioc-border: #dde5f1;
+  --ioc-border2: #b7c6de;
+  --ioc-text: #17233c;
+  --ioc-muted: #4a5d80;
+  --ioc-dim: #5b6d90;
+  --ioc-accent: #0270ad;
+  --ioc-danger: #c81e1e;
+  --ioc-warn: #b45309;
+  --ioc-ok: #0f8540;
+  --ioc-off: #64748b;
+  --ioc-danger-bg: rgba(220, 38, 38, .09);
+  --ioc-warn-bg: rgba(217, 119, 6, .1);
+  --ioc-accent-bg: rgba(2, 112, 173, .1);
+  --ioc-ok-bg: rgba(15, 133, 64, .16);
+  --ioc-znorm: #e4ecf8;
+  --ioc-znorm-b: #9fb5d6;
+  --ioc-grid: #d8e2f1;
+  --ioc-okdev: #8ea3c8;
+  --ioc-map-neutral: #64748c;
+  --ioc-map-water: #0e9fd8;
+  --ioc-map-road: #9fb5d6;
+  --ioc-map-lane: #b45309;
+  --ioc-badge-crit: #b91c1c;
+  --ioc-badge-warn: #f5a524;
+  --ioc-badge-warn-ink: #3a2a05;
+  --ioc-on-solid: #ffffff;
+  --ioc-accent-ink: #ffffff;
+  --ioc-alarm-bg: #c81e1e;
+  --ioc-media-live: #8fe9b5;
+  --ioc-media-ink: #dbe6f7;
+  --ioc-media-ink2: #cbd5e1;
+  --ioc-media-scrim: rgba(10, 16, 28, .75);
+  --ioc-media-line: rgba(255, 255, 255, .3);
+  --ioc-media-shadow: #000000;
+  --ioc-media-bg: #0a101c;
+  --ioc-osm-bg: rgba(10, 15, 26, .82);
+  --ioc-osm-ink: #e8eefb;
+  --ioc-osm-ink2: #aebbd6;
+  --ioc-osm-line: rgba(255, 255, 255, .2);
+  --ioc-osm-crit-line: #ff6b6d;
+  --ioc-osm-crit-bg: rgba(64, 10, 12, .88);
+  --ioc-osm-crit-ink: #f3c1c2;
+  --ioc-osm-warn-line: #f5a524;
+  --ioc-osm-warn-bg: rgba(58, 42, 5, .88);
+  --ioc-osm-warn-ink: #f0d9a8;
+  --ioc-stale: #7c2d12;
+  --ioc-brand-1: #0369a1;
+  --ioc-brand-hover: #0274b3;
+  --ioc-brand-2: #1d4ed8;
+  --ioc-risk-crit: #e61919;
+  --ioc-risk-crit-ink: #ffffff;
+  --ioc-risk-high: #c5500d;
+  --ioc-risk-high-ink: #ffffff;
+  --ioc-risk-med: #f5a524;
+  --ioc-risk-med-ink: #2f2104;
+  --ioc-risk-low: #0f8540;
+  --ioc-risk-low-ink: #ffffff;
+  --ioc-heat-t1: #f2d3d8;
+  --ioc-heat-t1-ink: var(--ioc-text);
+  --ioc-heat-t2: #efacaf;
+  --ioc-heat-t2-ink: var(--ioc-text);
+  --ioc-heat-t3: #ec7d7f;
+  --ioc-heat-t3-ink: var(--ioc-text);
+  --ioc-heat-t4: #eb6466;
+  --ioc-heat-t4-ink: var(--ioc-text);
+  --ioc-heat-t5: #e61919;
+  --ioc-heat-t5-ink: #ffffff;
+  --ioc-heat-s1: #e1d9fa;
+  --ioc-heat-s1-ink: var(--ioc-text);
+  --ioc-heat-s2: #cbb7f7;
+  --ioc-heat-s2-ink: var(--ioc-text);
+  --ioc-heat-s3: #b28ff4;
+  --ioc-heat-s3-ink: var(--ioc-text);
+  --ioc-heat-s4: #884dee;
+  --ioc-heat-s4-ink: #ffffff;
+  --ioc-heat-s5: #7c3aed;
+  --ioc-heat-s5-ink: #ffffff;
+  --ioc-heat-g1: #cee3f2;
+  --ioc-heat-g1-ink: var(--ioc-text);
+  --ioc-heat-g2: #a4cce7;
+  --ioc-heat-g2-ink: var(--ioc-text);
+  --ioc-heat-g3: #72b2da;
+  --ioc-heat-g3-ink: var(--ioc-text);
+  --ioc-heat-g4: #3c95cc;
+  --ioc-heat-g4-ink: var(--ioc-text);
+  --ioc-heat-g5: #0879bf;
+  --ioc-heat-g5-ink: #ffffff;
+  --ioc-heat-zero: var(--ioc-border);
+  --ioc-ai: #7d5f0f;
+  --ioc-ai-bg: rgba(125, 95, 15, .07);
+  --ioc-ai-line: rgba(125, 95, 15, .38);
+  --ioc-cat-traffic: #0d94d3;
+  --ioc-cat-environment: #1a9e8c;
+  --ioc-cat-security: #9977e9;
+  --ioc-cat-fire: #df6b0c;
+  --ioc-flow-in: #0d94d3;
+  --ioc-flow-out: #7e8ea9;
+  --ioc-sev-hi1: #c97373;
+  --ioc-sev-hi2: #d85555;
+  --ioc-sev-hi3: #d31717;
+  --ioc-sev-md1: #9882c9;
+  --ioc-sev-md2: #8b6cd6;
+  --ioc-sev-md3: #784be2;
+  --ioc-chart-hair: var(--ioc-panel2);
+  --ioc-chart-tick: #5b6d90;
+  --ioc-chart-grid: #e3eaf5;
+  --ioc-chart-avg: #7c8aa5;
+  --ioc-zone-crit: #c81e1e;
+  --ioc-zone-crit-ink: #ffffff;
+  --ioc-zone-warn: #b45309;
+  --ioc-zone-warn-ink: #ffffff;
+}
+.dark {
+  --ioc-font-family: var(--font-family, "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  --ioc-r0: 3px;
+  --ioc-r1: 6px;
+  --ioc-r2: 8px;
+  --ioc-r3: 10px;
+  --ioc-r4: 14px;
+  --ioc-bg: #0a0f1a;
+  --ioc-panel: #0f1626;
+  --ioc-panel2: #0c1220;
+  --ioc-border: #1b2740;
+  --ioc-border2: #2b3c63;
+  --ioc-text: #e8eefb;
+  --ioc-muted: #93a7cc;
+  --ioc-dim: #7e90b4;
+  --ioc-accent: #38bdf8;
+  --ioc-danger: #ff4d4f;
+  --ioc-warn: #f5a524;
+  --ioc-ok: #0f8540;
+  --ioc-off: #8d9cbd;
+  --ioc-danger-bg: rgba(255, 77, 79, .12);
+  --ioc-warn-bg: rgba(245, 165, 36, .12);
+  --ioc-accent-bg: rgba(56, 189, 248, .12);
+  --ioc-ok-bg: rgba(15, 133, 64, .16);
+  --ioc-znorm: #152242;
+  --ioc-znorm-b: #33486f;
+  --ioc-grid: #1a2946;
+  --ioc-okdev: #42557f;
+  --ioc-map-neutral: #5b6d90;
+  --ioc-map-water: #38bdf8;
+  --ioc-map-road: #334155;
+  --ioc-map-lane: #f5a524;
+  --ioc-badge-crit: #b91c1c;
+  --ioc-badge-warn: #f5a524;
+  --ioc-badge-warn-ink: #3a2a05;
+  --ioc-on-solid: #ffffff;
+  --ioc-accent-ink: #04202f;
+  --ioc-alarm-bg: #b91c1c;
+  --ioc-media-live: #8fe9b5;
+  --ioc-media-ink: #dbe6f7;
+  --ioc-media-ink2: #cbd5e1;
+  --ioc-media-scrim: rgba(10, 16, 28, .75);
+  --ioc-media-line: rgba(255, 255, 255, .3);
+  --ioc-media-shadow: #000000;
+  --ioc-media-bg: #0a101c;
+  --ioc-osm-bg: rgba(10, 15, 26, .82);
+  --ioc-osm-ink: #e8eefb;
+  --ioc-osm-ink2: #aebbd6;
+  --ioc-osm-line: rgba(255, 255, 255, .2);
+  --ioc-osm-crit-line: #ff6b6d;
+  --ioc-osm-crit-bg: rgba(64, 10, 12, .88);
+  --ioc-osm-crit-ink: #f3c1c2;
+  --ioc-osm-warn-line: #f5a524;
+  --ioc-osm-warn-bg: rgba(58, 42, 5, .88);
+  --ioc-osm-warn-ink: #f0d9a8;
+  --ioc-stale: #7c2d12;
+  --ioc-brand-1: #0369a1;
+  --ioc-brand-hover: #0274b3;
+  --ioc-brand-2: #1d4ed8;
+  --ioc-risk-crit: #e61919;
+  --ioc-risk-crit-ink: #ffffff;
+  --ioc-risk-high: #c5500d;
+  --ioc-risk-high-ink: #ffffff;
+  --ioc-risk-med: #f5a524;
+  --ioc-risk-med-ink: #2f2104;
+  --ioc-risk-low: #0f8540;
+  --ioc-risk-low-ink: #ffffff;
+  --ioc-heat-t1: #2f131f;
+  --ioc-heat-t1-ink: #ffffff;
+  --ioc-heat-t2: #56141e;
+  --ioc-heat-t2-ink: #ffffff;
+  --ioc-heat-t3: #84161c;
+  --ioc-heat-t3-ink: #ffffff;
+  --ioc-heat-t4: #b6171b;
+  --ioc-heat-t4-ink: #ffffff;
+  --ioc-heat-t5: #e61919;
+  --ioc-heat-t5-ink: #ffffff;
+  --ioc-heat-s1: #1e1841;
+  --ioc-heat-s1-ink: #ffffff;
+  --ioc-heat-s2: #322066;
+  --ioc-heat-s2-ink: #ffffff;
+  --ioc-heat-s3: #4a2891;
+  --ioc-heat-s3-ink: #ffffff;
+  --ioc-heat-s4: #6331c0;
+  --ioc-heat-s4-ink: #ffffff;
+  --ioc-heat-s5: #7c3aed;
+  --ioc-heat-s5-ink: #ffffff;
+  --ioc-heat-g1: #0b2239;
+  --ioc-heat-g1-ink: #ffffff;
+  --ioc-heat-g2: #0b3556;
+  --ioc-heat-g2-ink: #ffffff;
+  --ioc-heat-g3: #0a4b77;
+  --ioc-heat-g3-ink: #ffffff;
+  --ioc-heat-g4: #09629c;
+  --ioc-heat-g4-ink: #ffffff;
+  --ioc-heat-g5: #0879bf;
+  --ioc-heat-g5-ink: #ffffff;
+  --ioc-heat-zero: var(--ioc-border);
+  --ioc-ai: #dfb63c;
+  --ioc-ai-bg: rgba(223, 182, 60, .08);
+  --ioc-ai-line: rgba(223, 182, 60, .42);
+  --ioc-cat-traffic: #38bdf8;
+  --ioc-cat-environment: #2dd4bf;
+  --ioc-cat-security: #a78bfa;
+  --ioc-cat-fire: #fb923c;
+  --ioc-flow-in: #38bdf8;
+  --ioc-flow-out: #93a7c6;
+  --ioc-sev-hi1: #fca5a5;
+  --ioc-sev-hi2: #f87171;
+  --ioc-sev-hi3: #ef4444;
+  --ioc-sev-md1: #c4b5fd;
+  --ioc-sev-md2: #a78bfa;
+  --ioc-sev-md3: #8b5cf6;
+  --ioc-chart-hair: var(--ioc-panel2);
+  --ioc-chart-tick: #7e90b4;
+  --ioc-chart-grid: #16223c;
+  --ioc-chart-avg: #8494b8;
+  --ioc-zone-crit: #e64547;
+  --ioc-zone-crit-ink: #5c0d0e;
+  --ioc-zone-warn: #f0a41f;
+  --ioc-zone-warn-ink: #4a3403;
+}
+
+@layer components {
+  .ioc-hbtn { @apply inline-flex items-center gap-1.5 px-[0.8rem] py-[0.45rem] rounded-lg text-sm font-semibold leading-tight border border-ioc-border2 bg-ioc-panel2 text-ioc-muted transition-all duration-150 ease-out cursor-pointer whitespace-nowrap select-none hover:text-ioc-accent hover:border-ioc-accent active:scale-[.98]; }
+}

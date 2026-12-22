@@ -434,12 +434,15 @@ const otRequests = [];
     }
     flush();
   }
-  // Đơn cũ của Nguyễn Ngọc Linh (vai trò CBNV trong demo): đã duyệt / từ chối, không làm đổi số đơn chờ duyệt.
+  // Đơn cũ của Nguyễn Ngọc Linh (CBNV) & Ngô Mỹ Trang (HR): đã duyệt / từ chối, không làm đổi số đơn chờ duyệt.
   const linh = byName('Nguyễn Ngọc Linh');
   add(linh, 'business_trip', '2026-10-20', '2026-10-21', 'Hỗ trợ tuyển dụng tại Bình Dương', 'approved', '2026-10-16T02:00:00Z');
   add(linh, 'leave', '2026-11-13', '2026-11-14', 'Nghỉ phép năm · Việc gia đình', 'approved', '2026-11-10T02:30:00Z');
   add(linh, 'business_trip', '2026-11-24', '2026-11-25', 'Phỏng vấn ứng viên tại Đồng Nai', 'approved', '2026-11-20T03:00:00Z');
   add(linh, 'leave', '2026-12-05', '2026-12-05', 'Việc riêng · Đi làm giấy tờ', 'rejected', '2026-12-03T04:00:00Z', { note: 'Trùng lịch phỏng vấn đã chốt, đề nghị đổi sang ngày khác' });
+  const trang = byName('Ngô Mỹ Trang');
+  add(trang, 'business_trip', '2026-11-18', '2026-11-19', 'Làm việc với đối tác đào tạo nhân sự tại Đồng Nai', 'approved', '2026-11-14T02:00:00Z');
+  add(trang, 'business_trip', '2026-12-10', '2026-12-11', 'Hội thảo chính sách lao động & C&B tại Hà Nội', 'approved', '2026-12-07T02:30:00Z');
   // Chuỗi người duyệt của từng đơn: duyệt lần lượt theo thứ tự, mọi người đều duyệt thì đơn mới được duyệt; một người từ chối thì đơn bị từ chối.
   for (const l of leaveRequests) {
     const me = hrmEmployee(l.user_code); const ids = me ? ownChain(me) : defaultChain(depCodeOf(l));
@@ -527,6 +530,11 @@ const otRequests = [];
   ot(khanh, dec('04'), '17:30', '20:00', 2.5, 'Kiểm kê quỹ', 'approved', '2026-12-04T03:00:00Z');
   ot(byName('Trịnh Minh Châu'), dec('15'), '17:30', '21:00', 3.5, 'Xử lý sự cố hệ thống', 'approved', '2026-12-15T03:00:00Z');
   ot(byName('Hồ Thanh Long'), dec('12'), '17:30', '19:30', 2, 'Kiểm kê kho', 'approved', '2026-12-12T03:00:00Z');
+  ot(byName('Huỳnh Gia Huy'), dec('19'), '17:30', '19:30', 2, 'Hoàn thiện báo giá dự án AI Camera Bình Dương', 'pending', '2026-12-19T05:10:00Z');
+  ot(byName('Lý Thu Ngân'), dec('17'), '17:30', '19:30', 2, 'Chuẩn bị tài liệu hội thảo khách hàng tháng 01', 'approved', '2026-12-17T04:00:00Z');
+  ot(byName('Trần Thu Hà'), dec('18'), '17:30', '20:00', 2.5, 'Hoàn thiện hồ sơ thầu gói Smart Face HCM', 'approved', '2026-12-18T03:30:00Z');
+  ot(byName('Nguyễn Ngọc Linh'), dec('18'), '17:30', '19:30', 2, 'Đối soát chấm công & hồ sơ phép cuối năm', 'approved', '2026-12-18T04:20:00Z');
+  ot(byName('Phạm Thanh Yến'), dec('19'), '17:30', '19:00', 1.5, 'Hoàn tất thủ tục tiếp nhận nhân sự mới', 'pending', '2026-12-19T06:00:00Z');
 }
 function workdaysBetween(a, b) { let n = 0; for (let d = a; d <= b; d = addDays(d, 1)) if (!isSunday(d) && !isHoliday(d)) n++; return n; }
 const approvedCover = (code, day) => leaveRequests.find((l) => l.user_code === code && l.status === 'approved' && l.start_date <= day && day <= l.end_date && (l.request_type === 'leave' || l.request_type === 'business_trip'));
@@ -1003,6 +1011,62 @@ function closeTimesheet(body = {}) {
       created_at: '2026-10-23T10:15:00+07:00',
     });
   }
+  const linhEmp = byName('Nguyễn Ngọc Linh');
+  if (linhEmp) {
+    attendanceAdjustments.push({
+      id: 'ADJ-202610-002',
+      request_id: null,
+      request_type: 'leave',
+      user_code: linhEmp.code,
+      employee_name: linhEmp.full_name,
+      department_id: linhEmp.department_id,
+      department_name: linhEmp.department_name,
+      dep_code: linhEmp.dep_code,
+      source_period: '2026-10',
+      apply_to_period: '2026-11',
+      target_dates: '2026-10-15',
+      days_count: 1,
+      delta_work_days: 1,
+      adjustment_type: 'credit_workday',
+      resolution: 'approved',
+      previous_status: 'suspended_pending',
+      new_status: 'leave',
+      summary: 'Duyệt đơn nghỉ phép sau khi chốt công kỳ 2026-10 — bù +1 công sang kỳ 2026-11 (không ghi đè bảng công đã chốt)',
+      actor_id: 'hr',
+      actor_name: 'Ngô Mỹ Trang',
+      actor_role: 'HR',
+      note: 'Xác nhận nghỉ phép năm hợp lệ',
+      created_at: '2026-10-24T09:10:00+07:00',
+    });
+  }
+  const chauEmp = byName('Trịnh Minh Châu');
+  if (chauEmp) {
+    attendanceAdjustments.push({
+      id: 'ADJ-202610-003',
+      request_id: null,
+      request_type: 'late',
+      user_code: chauEmp.code,
+      employee_name: chauEmp.full_name,
+      department_id: chauEmp.department_id,
+      department_name: chauEmp.department_name,
+      dep_code: chauEmp.dep_code,
+      source_period: '2026-10',
+      apply_to_period: '2026-11',
+      target_dates: '2026-10-18',
+      days_count: 0.5,
+      delta_work_days: 0,
+      adjustment_type: 'waive_violation',
+      resolution: 'approved',
+      previous_status: 'pending_exception',
+      new_status: 'ontime',
+      summary: 'Duyệt đơn đi muộn sau khi chốt công kỳ 2026-10 — gỡ ghi nhận đi muộn ở kỳ 2026-11',
+      actor_id: 'hr',
+      actor_name: 'Ngô Mỹ Trang',
+      actor_role: 'HR',
+      note: 'Hỗ trợ triển khai hệ thống ban đêm',
+      created_at: '2026-10-24T11:20:00+07:00',
+    });
+  }
   syncAllRequestSla();
   SCOPE = prevScope;
 }
@@ -1062,6 +1126,32 @@ function buildNotifications() {
         link: '/cham-cong?tab=timesheet',
       });
     }
+  }
+  // 2b. Thông báo cá nhân cho CBNV (đơn của mình đang chờ duyệt / báo cáo tuần)
+  if (role === 'staff' && SCOPE?.me) {
+    const myPending = leaveRequests.filter((l) => !l.is_delete && l.user_code === SCOPE.me && l.status === 'pending');
+    for (const r of myPending) {
+      items.push({
+        id: `notif-staff-req-${r.id}`,
+        level: r.sla_status === 'overdue' ? 'danger' : 'warning',
+        type: 'my_request_status',
+        title: `Đơn ${r.request_type === 'business_trip' ? 'công tác' : 'nghỉ phép'} (${r.start_date}) đang chờ duyệt`,
+        message: r.sla_status === 'overdue'
+          ? 'Đơn đã quá hạn duyệt trước kỳ chốt công — hệ thống đã nhắc Người duyệt & HR; ngày này không tính nghỉ không phép.'
+          : `Đang chờ người duyệt xác nhận trước ${r.approval_deadline_at.slice(0, 16).replace('T', ' ')}.`,
+        at: r.last_reminded_at || r.created_at,
+        link: r.request_type === 'business_trip' ? '/don-cong-tac' : '/don-nghi-phep',
+      });
+    }
+    items.push({
+      id: 'notif-staff-weekly',
+      level: 'warning',
+      type: 'weekly_report',
+      title: 'Báo cáo tuần 2026-W52 đã gửi tới Trưởng phòng',
+      message: 'Bạn có thể xem lại hoặc cập nhật nội dung báo cáo tuần tại mục Báo cáo tuần.',
+      at: '2026-12-18T16:20:00+07:00',
+      link: '/bao-cao-tuan',
+    });
   }
   // 3. Thông báo phát sinh trong phiên (nhắc duyệt thủ công, chốt công...)
   for (const n of customNotifications) {
@@ -1723,7 +1813,23 @@ export function hrmMock(method, p, params, body = {}, scope = null) {
     }
     if (sub === 'statistics') return statistics(params);
     if (sub === 'devices') return { data: [...cameras, ...faceDevices], cameras, faceid_devices: faceDevices, counts: { cameras: cameras.length, faceid_devices: faceDevices.length } };
-    if (sub === 'visitors') return { items: [], total: 0, limit: 20, offset: 0, server_time: new Date().toISOString(), summary: { total_today: 0, in_building: 0, checked_out_today: 0 } };
+    if (sub === 'visitors') {
+      const vis = [
+        ['VIS-001', 'Nguyễn Minh Tuấn', 'Công ty TNHH Tân Phát', 'Họp triển khai AI Camera', 'Phan Hữu Tài', 'Kinh doanh', '2026-12-19T08:30:00+07:00', '2026-12-19T10:15:00+07:00', 'CHECKED_OUT'],
+        ['VIS-002', 'Lê Thị Hồng Nhung', 'Đối tác Phần mềm Sao Việt', 'Nghiệm thu tích hợp HRM', 'Đỗ Bảo Anh', 'Công nghệ thông tin', '2026-12-19T09:10:00+07:00', '2026-12-19T11:40:00+07:00', 'CHECKED_OUT'],
+        ['VIS-003', 'Trần Quang Huy', 'Ứng viên Kỹ sư AI', 'Phỏng vấn chuyên môn vòng 2', 'Ngô Mỹ Trang', 'Hành chính - Nhân sự', '2026-12-19T09:45:00+07:00', '2026-12-19T11:05:00+07:00', 'CHECKED_OUT'],
+        ['VIS-004', 'Phạm Đức Mạnh', 'KCN VSIP Bình Dương', 'Demo hệ thống FaceID', 'Huỳnh Gia Huy', 'Kinh doanh', '2026-12-19T13:30:00+07:00', '2026-12-19T15:10:00+07:00', 'CHECKED_OUT'],
+        ['VIS-005', 'Võ Thị Kim Liên', 'Ngân hàng TMCP Á Châu', 'Đối chiếu hồ sơ thanh toán', 'Dương Khánh Vy', 'Kế toán', '2026-12-19T14:00:00+07:00', '2026-12-19T15:25:00+07:00', 'CHECKED_OUT'],
+        ['VIS-006', 'Hoàng Anh Đức', 'Nhà cung cấp Thiết bị Hikvision', 'Bàn giao lô camera AI', 'Bùi Văn Sơn', 'Kỹ thuật', '2026-12-19T14:40:00+07:00', null, 'IN_BUILDING'],
+        ['VIS-007', 'Đặng Thị Mai Anh', 'Ứng viên Chuyên viên C&B', 'Phỏng vấn nhân sự', 'Nguyễn Ngọc Linh', 'Hành chính - Nhân sự', '2026-12-19T15:15:00+07:00', null, 'IN_BUILDING'],
+        ['VIS-008', 'Bùi Tiến Dũng', 'Đối tác Logistics Miền Nam', 'Khảo sát gói chấm công', 'Nguyễn Đức Phúc', 'Kinh doanh', '2026-12-19T15:35:00+07:00', null, 'IN_BUILDING'],
+      ].map(([code, full_name, company, purpose, host_name, department_name, check_in, check_out, status], idx) => ({
+        id: idx + 1, code, full_name, name: full_name, company, purpose, host_name, department_name,
+        check_in, check_out, status, camera_name: cameras[0].name,
+        snapshot_url: apiPath(`/api/v1/snapshot/image?object_key=mock%2Favatar%2F${code}`),
+      }));
+      return { items: vis, data: vis, total: vis.length, limit: 20, offset: 0, server_time: toVnIso(DEMO_NOW), summary: { total_today: vis.length, in_building: 3, checked_out_today: 5 } };
+    }
     if (sub === 'departments' || sub === 'work-shifts') return listResponse(collections[sub], new URLSearchParams()).data;
     if (sub === 'holidays') { const y = params.get('year'); return { data: holidays.filter((h) => !h.is_delete && (!y || h.holiday_date.startsWith(y))) }; }
     if (sub === 'approvers') { const me = SCOPE?.self && hrmEmployee(SCOPE.self); const data = approverCandidates(me || null); return { data, leaders: APPROVERS.map((a) => a.id).filter((id) => data.some((x) => x.id === id)), default: me ? ownChain(me) : [], levels: LEVEL_NAME, my_level: me ? levelOf(me) : null }; }

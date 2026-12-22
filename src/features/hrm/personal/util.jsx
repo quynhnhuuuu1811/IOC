@@ -1,6 +1,6 @@
 // Tiện ích dùng chung cho trang cá nhân CBNV (chuyển từ ca-nhan.html).
-import { useCallback, useRef, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { useSnackbar } from '@/components/ui/Snackbar';
 
 export const TODAY = '2026-12-19'; // giờ demo cố định: Thứ Bảy 19/12/2026
 export const pad = (n) => String(n).padStart(2, '0');
@@ -61,17 +61,8 @@ export function Pager({ total, page, per, shown, onPage }) {
   );
 }
 
-/** Thông báo nhỏ ở cuối màn hình (#toast trong bản thiết kế). */
+/** Thông báo snackbar góc trên phải, trượt từ phải vào, đếm ngược 3s. */
 export function useToast() {
-  const [msg, setMsg] = useState('');
-  const [on, setOn] = useState(false);
-  const t = useRef();
-  const show = useCallback((m) => {
-    setMsg(m); setOn(true); clearTimeout(t.current);
-    t.current = setTimeout(() => setOn(false), 2400);
-  }, []);
-  const node = (
-    <div className={`toast ${on ? 'on' : ''}`} role="status" aria-live="polite"><Check className="i" /><span>{msg}</span></div>
-  );
+  const [show, node] = useSnackbar(3000);
   return [show, node];
 }

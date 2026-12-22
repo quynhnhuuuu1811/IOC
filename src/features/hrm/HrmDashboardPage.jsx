@@ -12,6 +12,7 @@ import { HRM_NAV_ITEMS } from '@/lib/hrmRoles';
 import { DEPTS, PERIOD, PERIOD_TITLE, CAMS, FACEID, periodTotals, pct, fmt, deptName, deptIdByName } from './dashboard/data';
 import { Ring } from './dashboard/Ring';
 import { HeroArt, IconGradients } from './dashboard/HeroArt';
+import { useSnackbar } from '@/components/ui/Snackbar';
 import './dashboard/dashboard.css';
 
 const PERIODS = [['day', 'Hôm nay'], ['week', 'Tuần này'], ['month', 'Tháng này']];
@@ -47,10 +48,8 @@ export default function HrmDashboardPage() {
   const [period, setPeriod] = useState('day');
   const [dept, setDept] = useState('all');
   const [hoverG, setHoverG] = useState(null);
-  const [toast, setToast] = useState({ on: false, msg: '' });
+  const [showToast, toastNode] = useSnackbar(3000);
   const tipRef = useRef(null);
-  const toastT = useRef(0);
-  useEffect(() => () => clearTimeout(toastT.current), []);
 
   const keep = useCallback((id) => (dept === 'all' ? inScope(id) : id === dept), [dept, inScope]);
   const scopeName = dept === 'all' ? (R?.scopeName && SCOPE ? R.scopeName : 'Toàn công ty') : deptName(dept);
@@ -137,9 +136,7 @@ export default function HrmDashboardPage() {
     if (g !== hoverG) setHoverG(g);
   };
   const onExport = () => {
-    setToast({ on: true, msg: 'Đang xuất báo cáo chấm công (Excel)…' });
-    clearTimeout(toastT.current);
-    toastT.current = setTimeout(() => setToast((t) => ({ ...t, on: false })), 2400);
+    showToast('Đang xuất báo cáo chấm công (Excel)…', 'success');
   };
 
   const deptOptions = DEPTS.filter((d) => inScope(d.id) && SCOPE?.length !== 1);
@@ -257,7 +254,7 @@ export default function HrmDashboardPage() {
         </div>
 
         <div className="hd-tip" role="tooltip" ref={tipRef} />
-        <div className={`hd-toast${toast.on ? ' on' : ''}`} role="status" aria-live="polite"><Check className="i" aria-hidden="true" /><span>{toast.msg}</span></div>
+        {toastNode}
       </div>
     </div>
   );

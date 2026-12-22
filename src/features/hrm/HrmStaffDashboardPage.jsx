@@ -15,6 +15,7 @@ import { HeroArt, IconGradients } from './dashboard/HeroArt';
 import { TODAY, dmy, wd, hm, ST } from './personal/util';
 import { DayModal, RequestModal, splitReason } from './personal/Dialogs';
 import { CreateRequestDialog } from './personal/CreateRequestDialog';
+import { useSnackbar } from '@/components/ui/Snackbar';
 import './dashboard/dashboard.css';
 import './dashboard/staffDashboard.css';
 import './personal/personal.css';
@@ -32,6 +33,8 @@ const ST_COLOR = {
   early: 'var(--cat-early)',
   business_trip: 'var(--cat-trip)',
   leave: 'var(--cat-leave)',
+  pending_request: '#6366f1',
+  suspended_pending: '#6366f1',
   absent: 'var(--cat-absent)',
   holiday: '#6366f1',
   weekoff: '#94a3b8',
@@ -62,17 +65,9 @@ export default function HrmStaffDashboardPage() {
   const [dayModal, setDayModal] = useState(null);
   const [reqModal, setReqModal] = useState(null);
   const [createType, setCreateType] = useState(null);
-  const [toast, setToast] = useState({ on: false, msg: '' });
+  const [showToast, toastNode] = useSnackbar(3000);
 
   const tipRef = useRef(null);
-  const toastT = useRef(0);
-  useEffect(() => () => clearTimeout(toastT.current), []);
-
-  const showToast = (msg) => {
-    setToast({ on: true, msg });
-    clearTimeout(toastT.current);
-    toastT.current = setTimeout(() => setToast((t) => ({ ...t, on: false })), 2600);
-  };
 
   const isPersonalAccount = !!hrmProfile?.me;
   const attQ = useApi('/smart-face/attendance', {
@@ -607,7 +602,7 @@ export default function HrmStaffDashboardPage() {
         </div>
 
         <div className="hd-tip" role="tooltip" ref={tipRef} />
-        <div className={`hd-toast${toast.on ? ' on' : ''}`} role="status" aria-live="polite"><Check className="i" aria-hidden="true" /><span>{toast.msg}</span></div>
+        {toastNode}
       </div>
 
       {/* Host .hp riêng để DayModal / RequestModal / CreateRequestDialog ăn đầy đủ CSS của personal.css */}

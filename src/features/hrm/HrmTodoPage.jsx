@@ -13,6 +13,7 @@ import { useAuth } from '@/lib/auth';
 import RequestModal from './shared/RequestModal';
 import ApproverConfigModal from './todo/ApproverConfigModal';
 import { DEPTS, TODAY, TYPE_OPTS, deptName, fromDM, norm, overlaps, rangeLabel, rangeOf, toRow } from './todo/todoData';
+import { useSnackbar } from '@/components/ui/Snackbar';
 
 const RNG = [['day', 'Ngày'], ['week', 'Tuần'], ['month', 'Tháng'], ['custom', 'Khoảng thời gian']];
 const PER = 10;
@@ -170,17 +171,13 @@ export default function HrmTodoPage() {
   const [hidden, setHidden] = useState(() => new Set()); // đơn đã xử lý trong phiên
   const [detail, setDetail] = useState(null);
   const [apvOpen, setApvOpen] = useState(false);
-  const [toast, setToast] = useState({ on: false, text: '' });
-  const toastT = useRef();
+  const [say, toastNode] = useSnackbar(3000);
 
   const reqQ = useApi('/smart-face/leave-requests', { awaiting: 'me', limit: 500 });
   const cfgQ = useApi('/smart-face/attendance/config', {}, { staleTime: 30_000 });
   const cfg = cfgQ.data?.settings || {};
   const canRemind = !!hrmProfile?.can?.remind;
   const all = useMemo(() => listOf(reqQ.data).map(toRow), [reqQ.data]);
-
-  const say = (text) => { setToast({ on: true, text }); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToast((t) => ({ ...t, on: false })), 2800); };
-  useEffect(() => () => clearTimeout(toastT.current), []);
 
   // debounce ô tìm kiếm
   useEffect(() => { const t = setTimeout(() => setQ(qIn.trim()), 150); return () => clearTimeout(t); }, [qIn]);
@@ -544,11 +541,7 @@ export default function HrmTodoPage() {
         ] : []} />
       {hrmRole === 'admin' && <ApproverConfigModal open={apvOpen} onClose={() => setApvOpen(false)} />}
 
-      <div role="status" aria-live="polite"
-        className={clsx('pointer-events-none fixed bottom-[24px] left-1/2 z-[300001] flex -translate-x-1/2 items-center gap-[8px] rounded-full bg-[#0f172a] px-[16px] py-[10px] text-[length:13px] font-semibold text-white shadow-[0_10px_15px_-3px_rgba(0,0,0,.1),0_4px_6px_-4px_rgba(0,0,0,.1)] transition-all duration-200',
-          toast.on ? 'translate-y-[0px] opacity-100' : 'translate-y-[20px] opacity-0')}>
-        <Check size={16} className="text-[#4ade80]" /><span>{toast.text}</span>
-      </div>
+      {toastNode}
     </div>
   );
 }

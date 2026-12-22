@@ -2,6 +2,7 @@
 // dùng chung cho các tab FACE và PLATE. Class Tailwind lấy từ các chunk gốc (Table/Button/Input/DateRangeSelector/TablePagination).
 import { useState } from 'react';
 import clsx from 'clsx';
+import { useSnackbar } from '@/components/ui/Snackbar';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search, X, ImageOff, Loader2 } from 'lucide-react';
 import { useTab } from '@/components/ui/Tabs';
 import { vnDay, vnDayRange, fmtNumber } from '@/lib/format';
@@ -306,11 +307,7 @@ export const FormField = ({ label, required, children, className, hint }) => (
 );
 
 export function useNotice() {
-  const [notice, setNotice] = useState(null);
-  const show = (text, tone = 'success') => { setNotice({ text, tone }); setTimeout(() => setNotice(null), 3500); };
-  const node = notice && (
-    <div role="status" className={clsx('fixed bottom-5 right-5 z-50 rounded-lg px-4 py-2.5 text-sm font-medium text-white shadow-lg', notice.tone === 'error' ? 'bg-red-600' : 'bg-emerald-600')}>{notice.text}</div>
-  );
+  const [show, node] = useSnackbar(3000);
   return [node, show];
 }
 

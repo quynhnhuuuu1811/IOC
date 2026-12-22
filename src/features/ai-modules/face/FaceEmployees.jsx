@@ -85,17 +85,17 @@ export default function FaceEmployees() {
 
   return (
     <Panel>
-      <div className="flex flex-col gap-4 border-b border-line pb-3">
-        <PanelTitle icon={Users} title="Danh Sách Nhân Viên" />
-        <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <FilterField icon={Search} label="Tìm kiếm"><KInput value={q} onChange={first(setQ)} placeholder="Tìm theo tên, mã nhân viên, SĐT..." /></FilterField>
-          <FilterField icon={Building2} label="Phòng ban">
+      <div className="flex flex-col gap-4 border-b border-line pb-4">
+        <PanelTitle icon={Users} title="Danh Sách Nhân Viên" iconClass="text-[#0284c7] dark:text-sky-400" />
+        <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-3">
+          <FilterField icon={Search} label="Tìm kiếm" iconClass="text-[#0284c7]"><KInput value={q} onChange={first(setQ)} placeholder="Tìm theo tên, mã nhân viên, SĐT..." /></FilterField>
+          <FilterField icon={Building2} label="Phòng ban" iconClass="text-[#0284c7]">
             <KSelect value={dept} onChange={first(setDept)} options={[{ value: 'all', label: 'Tất cả phòng ban' }, ...depts.map((d) => ({ value: String(d.id), label: d.name }))]} />
           </FilterField>
-          <FilterField icon={ScanFace} label="Trạng thái khuôn mặt"><KSelect value={face} onChange={first(setFace)} options={FACE_STATUS} /></FilterField>
+          <FilterField icon={ScanFace} label="Trạng thái khuôn mặt" iconClass="text-[#0284c7]"><KSelect value={face} onChange={first(setFace)} options={FACE_STATUS} /></FilterField>
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Btn icon={Download} onClick={() => downloadCsv('mau-nhap-nhan-vien.csv', TEMPLATE, [['NV001', 'Nguyễn Văn A', depts[0]?.name ?? 'Hành chính', 'Nhân viên', '0901234567', 'a@company.com']])} title="Tải file mẫu nhập nhân viên">Tải mẫu</Btn>
           <Btn icon={Upload} onClick={() => fileRef.current?.click()} title="Nhập nhân viên hàng loạt từ file CSV (Excel)">Nhập Excel/CSV</Btn>

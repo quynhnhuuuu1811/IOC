@@ -132,3 +132,58 @@ export function thresholdText(min, max, unit = '') {
   if (has(min)) return `≤ ${min} ${unit}`.trim();
   return '—';
 }
+
+/** Tách CSV (hỗ trợ ngoặc kép, dấu phẩy hoặc chấm phẩy). */
+function splitCsv(text) {
+  const src = text.replace(/^\uFEFF/, '');
+  const sep = (src.split('\n')[0].match(/;/g) || []).length > (src.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+  const rows = []; let row = []; let cell = ''; let quoted = false;
+  for (let i = 0; i < src.length; i += 1) {
+    const ch = src[i];
+    if (quoted) {
+      if (ch === '"' && src[i + 1] === '"') { cell += '"'; i += 1; } else if (ch === '"') quoted = false; else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === sep) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && src[i + 1] === '\n') i += 1;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((c) => c.trim()));
+}
+
+const IMPORT_COLUMNS = {
+  device_code: ['mã thiết bị', 'device_code', 'code'],
+  device_name: ['tên thiết bị', 'device_name', 'name'],
+  device_type: ['loại thiết bị', 'device_type', 'type'],
+  ip_address: ['địa chỉ ip', 'ip_address', 'ip'],
+  mac_address: ['địa chỉ mac', 'mac_address', 'mac'],
+  location: ['vị trí lắp đặt', 'location'],
+};
+
+/**
+ * Đọc file CSV thiết bị IoT (cùng cột với file "Xuất Excel").
+ * Trả về { items: [{ line, form }], errors: [string] }.
+ */
+export function parseDeviceCsv(text) {
+  const rows = splitCsv(text);
+  if (rows.length < 2) return { items: [], errors: ['File không có dòng dữ liệu nào.'] };
+  const head = rows[0].map((h) => h.trim().toLowerCase());
+  const idx = Object.fromEntries(Object.entries(IMPORT_COLUMNS).map(([k, names]) => [k, head.findIndex((h) => names.includes(h))]));
+  if (idx.device_name < 0 || idx.device_code < 0) return { items: [], errors: ['Thiếu cột bắt buộc "Mã thiết bị" hoặc "Tên thiết bị".'] };
+  const items = []; const errors = [];
+  rows.slice(1).forEach((r, i) => {
+    const line = i + 2;
+    const get = (k) => (idx[k] >= 0 ? String(r[idx[k]] ?? '').trim() : '');
+    const form = Object.fromEntries(Object.keys(IMPORT_COLUMNS).map((k) => [k, get(k)]));
+    if (!form.device_code || !form.device_name) { errors.push(`Dòng ${line}: thiếu mã hoặc tên thiết bị.`); return; }
+    const t = form.device_type.toLowerCase();
+    const type = DEVICE_TYPES.find((x) => x.value.toLowerCase() === t || x.label.toLowerCase() === t || x.short?.toLowerCase() === t);
+    if (form.device_type && !type) { errors.push(`Dòng ${line}: không nhận ra loại thiết bị "${form.device_type}".`); return; }
+    form.device_type = type?.value || 'IOT_SENSOR';
+    form.status = 'OFFLINE';
+    items.push({ line, form });
+  });
+  return { items, errors };
+}

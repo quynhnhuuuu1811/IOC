@@ -1,17 +1,18 @@
 import { Navigate } from 'react-router-dom';
-import { ShieldCheck, LayoutGrid, ArrowRight } from 'lucide-react';
+import { ShieldCheck, LayoutGrid, Users, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { ROLES } from '@/lib/session';
 
 const OPTIONS = [
   { role: 'superadmin', icon: ShieldCheck, tone: 'bg-[#0749a2] text-white' },
   { role: 'demo', icon: LayoutGrid, tone: 'bg-[#fff0da] text-[#b85300]' },
+  { role: 'hrm', icon: Users, tone: 'bg-[#dcf5e8] text-[#0b7a4b]' },
 ];
 const FEATURES = ['Dashboard IOC', 'Camera AI', 'IoT môi trường', 'Quy trình xử lý (SOP)'];
 
 export default function LoginPage() {
-  const { role, login } = useAuth();
-  if (role) return <Navigate to={ROLES[role].home} replace />;
+  const { role, home, login } = useAuth();
+  if (role && role !== 'hrm') return <Navigate to={home} replace />;
   return (
     <main className="grid min-h-screen bg-[#f2f6fc] text-[#132441] lg:grid-cols-[53.5%_1fr]">
       <header className="relative hidden content-center bg-cover px-[5vw] py-[6vw] lg:grid"

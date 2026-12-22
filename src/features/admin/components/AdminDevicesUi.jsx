@@ -97,7 +97,7 @@ export function Pager({ page, pageSize, total, onPage, onPageSize, sizes = [10, 
         <button type="button" aria-label="Trang trước" className={pagerBtn} disabled={page <= 1} onClick={() => onPage(page - 1)}><ChevronLeft className="h-4 w-4" /></button>
         {nums.map((n) => (
           <button key={n} type="button" onClick={() => onPage(n)}
-            className={clsx(pagerBtn, 'text-xs font-semibold', n === page && 'border-brand bg-brand text-white hover:bg-brand dark:bg-brand')}>{n}</button>
+            className={clsx(pagerBtn, 'text-xs font-semibold', n === page && '!border-blue-600 !bg-blue-600 !text-white hover:!bg-blue-600')}>{n}</button>
         ))}
         {nums[nums.length - 1] < pages && <><span className="px-1 text-slate-400">…</span><button type="button" className={clsx(pagerBtn, 'text-xs font-semibold')} onClick={() => onPage(pages)}>{pages}</button></>}
         <button type="button" aria-label="Trang sau" className={pagerBtn} disabled={page >= pages} onClick={() => onPage(page + 1)}><ChevronRight className="h-4 w-4" /></button>

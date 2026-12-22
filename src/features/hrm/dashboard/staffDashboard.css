@@ -1,0 +1,249 @@
+/* Giao diện Tổng quan cá nhân (.hd.hd-staff) — kế thừa layout .hd của dashboard quản trị, tinh chỉnh font gọn & semi-bold */
+
+/* ---------- Tinh chỉnh khối trên cùng (Hero + 4 KPI): chữ nhỏ hơn, weight semi-bold (600) ---------- */
+.hd.hd-staff .hero { padding: 18px 22px 20px; }
+.hd.hd-staff .hero .ph-eye { font-size: 12px; font-weight: 500; margin-bottom: 4px; gap: 8px; }
+.hd.hd-staff .hello { font-size: 13px; font-weight: 600; margin: 0 0 2px; color: var(--ink-2); }
+.hd.hd-staff .hero h1 { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.02em; }
+.hd.hd-staff .hero h1 span { font-size: 18px; font-weight: 500; }
+.hd.hd-staff .hero .ph-r { margin-top: 12px; gap: 8px; }
+.hd.hd-staff .hero-art { width: 204px; height: 120px; margin: -4px -2px -6px 0; }
+
+.hd.hd-staff .seg { padding: 3px; border-radius: 10px; }
+.hd.hd-staff .seg button { height: 30px; padding: 0 12px; font-size: 12.5px; font-weight: 600; border-radius: 8px; }
+
+.hd.hd-staff .hd-date {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--card-line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink-th);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.hd.hd-staff .hd-date:hover { background: var(--soft); border-color: var(--border-strong); }
+
+.hd.hd-staff .btn,
+html.dark .hd.hd-staff .btn {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  gap: 6px;
+}
+
+.hd.hd-staff .btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--card-line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink-th);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s, border-color .15s;
+}
+.hd.hd-staff .btn-ghost:hover { background: var(--soft); border-color: var(--border-strong); }
+.hd.hd-staff .btn-ghost.icon-only { width: 36px; padding: 0; justify-content: center; }
+
+/* 4 KPI cards trong Hero: gọn, không đè icon, semi-bold */
+.hd.hd-staff .hero .kpis { margin-top: 14px; gap: 12px; }
+.hd.hd-staff .kpi { padding: 12px 14px 11px; border-radius: 14px; }
+.hd.hd-staff .kpi-h { padding-right: 48px; min-height: 18px; }
+.hd.hd-staff .kpi-l { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.hd.hd-staff .kpi-ic { top: 8px; right: 10px; width: 42px; height: 42px; }
+.hd.hd-staff .kpi-ic svg.i { width: 38px; height: 38px; stroke-width: 1.5; }
+.hd.hd-staff .kpi-v { margin-top: 4px; gap: 4px; align-items: baseline; flex-wrap: nowrap; min-width: 0; }
+.hd.hd-staff .kpi-v b { font-size: 21px; line-height: 26px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
+.hd.hd-staff .kpi-v small { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hd.hd-staff .kpi-s { font-size: 12px; line-height: 16px; font-weight: 500; margin: 3px 0 9px; color: var(--ink-muted); }
+.hd.hd-staff .kpi-s b { font-weight: 600; color: var(--ink-th); }
+
+/* ---------- Tinh chỉnh tiêu đề card, Ring & Todo cho hài hòa ---------- */
+.hd.hd-staff .ch { align-items: center; margin-bottom: 14px; }
+.hd.hd-staff .ch h3 { font-size: 15px; line-height: 20px; font-weight: 600; }
+.hd.hd-staff .ch p { font-size: 12px; line-height: 16px; font-weight: 500; }
+.hd.hd-staff .h-ic { width: 34px; height: 34px; border-radius: 10px; }
+.hd.hd-staff .lnk { font-size: 12.5px; font-weight: 600; }
+.hd.hd-staff .ring-c b { font-size: 22px; line-height: 26px; font-weight: 600; }
+.hd.hd-staff .ring-c span,
+.hd.hd-staff .ring-c small { font-size: 11.5px; font-weight: 500; }
+.hd.hd-staff .lv-h { font-size: 11px; font-weight: 600; }
+.hd.hd-staff .lv-h b { font-size: 12px; font-weight: 600; }
+.hd.hd-staff .lv-list .nm { font-size: 13px; font-weight: 500; }
+.hd.hd-staff .lv-list b { font-size: 13.5px; font-weight: 600; }
+.hd.hd-staff .lv-list b em { font-size: 11.5px; font-weight: 500; }
+.hd.hd-staff .lv-list .pc { font-size: 12px; font-weight: 600; }
+.hd.hd-staff .todo-l { font-size: 13px; font-weight: 600; }
+.hd.hd-staff .todo-s { font-size: 12px; font-weight: 500; }
+.hd.hd-staff .todo-n { font-size: 13px; font-weight: 600; }
+
+/* Card phải: căn đều phần trống và dải trạng thái cá nhân ở đáy */
+.hd.hd-staff .staff-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 12px;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+}
+.hd.hd-staff .staff-empty > svg.i {
+  width: 20px;
+  height: 20px;
+  color: var(--on-green);
+  margin: 0 auto 8px;
+  padding: 8px;
+  box-sizing: content-box;
+  background: var(--tint-green);
+  border-radius: 50%;
+}
+
+.hd.hd-staff .quick-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.hd.hd-staff .quick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--card-line);
+  background: var(--card);
+  color: var(--ink-th);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.hd.hd-staff .quick-btn svg.i {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  color: currentColor;
+}
+.hd.hd-staff .quick-btn:hover { background: var(--soft); border-color: var(--border-strong); color: var(--brand-ink); }
+.hd.hd-staff .quick-btn.primary {
+  background: var(--brand-soft);
+  border-color: color-mix(in srgb, var(--brand) 38%, transparent);
+  color: var(--brand-ink);
+}
+.hd.hd-staff .quick-btn.primary:hover {
+  background: var(--brand-btn);
+  border-color: var(--brand-btn);
+  color: #fff;
+}
+
+.hd.hd-staff .ready-list {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--hair);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 540px) { .hd.hd-staff .ready-list { grid-template-columns: 1fr; } }
+.hd.hd-staff .ready-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--card-line);
+  background: var(--soft);
+  text-decoration: none;
+  min-width: 0;
+  transition: border-color .15s, background .15s;
+}
+.hd.hd-staff a.ready-item:hover { border-color: var(--border-strong); background: var(--card); }
+.hd.hd-staff .ready-item b { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hd.hd-staff .ready-item small { display: block; font-size: 11.5px; font-weight: 500; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Bảng 14 ngày gần nhất + Timeline giờ làm ---------- */
+.hd.hd-staff .p-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.hd.hd-staff .p-pill {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--card-line);
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+.hd.hd-staff .p-pill:hover { background: var(--soft); color: var(--ink-strong); }
+.hd.hd-staff .p-pill[aria-pressed="true"] {
+  background: var(--brand-soft);
+  border-color: color-mix(in srgb, var(--brand) 45%, transparent);
+  color: var(--brand-ink);
+}
+
+.hd.hd-staff .p-tbl-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--card-line); border-radius: 12px; }
+.hd.hd-staff .p-tbl { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+.hd.hd-staff .p-tbl th {
+  padding: 10px 14px;
+  background: var(--thead);
+  border-bottom: 1px solid var(--card-line);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.hd.hd-staff .p-tbl td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--hair);
+  color: var(--ink);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.hd.hd-staff .p-tbl tbody tr:last-child td { border-bottom: 0; }
+.hd.hd-staff .p-tbl tbody tr { cursor: pointer; transition: background .12s; }
+.hd.hd-staff .p-tbl tbody tr:hover { background: var(--soft); }
+
+.hd.hd-staff .st-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--sc) 11%, var(--card));
+  color: var(--sc);
+  border: 1px solid color-mix(in srgb, var(--sc) 26%, transparent);
+}
+.hd.hd-staff .st-badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--sc); }
+
+/* Wrapper ẩn cho các modal dùng lại từ personal.css để ăn đúng CSS .hp dialog */
+.hp-modal-host {
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: none !important;
+}

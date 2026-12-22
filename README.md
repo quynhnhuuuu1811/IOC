@@ -14,6 +14,7 @@ Yêu cầu Node.js 22.12 trở lên.
 Mở `/login` rồi chọn vai trò:
 - **Superadmin**: trang quản trị nền tảng (`/admin/overview`)
 - **Demo**: bảng điều hành ATIN HCM (`/dashboard`)
+- **Quản lý nhân sự (HRM)**: chọn 1 trong 5 vai trò RBAC (`/chon-vai-tro` — Quản trị hệ thống, Giám đốc, Trưởng phòng, HR, CBNV) với dữ liệu chấm công & duyệt đơn giả lập trong `src/mocks/hrmMock.js`.
 
 ## Docker
 
@@ -43,7 +44,14 @@ Logic nằm ở `src/mocks/` (chuyển từ `legacy/server.mjs`).
 
 ## Tiến độ chuyển đổi
 
-Đã chuyển đổi hoàn tất toàn bộ 33 màn hình (18 màn hình Tổ chức & Dịch vụ AI + 15 màn hình Quản trị nền tảng Superadmin) sang React + Tailwind CSS. Danh sách tuyến nằm trong `src/app/routes.jsx`.
+Đã chuyển sang React + Tailwind CSS toàn bộ 37 tuyến của bản mirror (danh sách trong `src/app/routes.jsx`):
+- 22 tuyến Tổ chức: dashboard, giám sát, phát lại, sự kiện, báo cáo, thiết bị, IoT, SOP, hệ thống… và 4 tuyến HRM
+- 18 dịch vụ AI qua `/ai-modules/:code` (FACE, PLATE, ZONE, FIRE, PPE, FOOTFALL, SPEECH_TO_TEXT và 11 module phát hiện hành vi)
+- 15 tuyến Quản trị nền tảng (Superadmin)
+
+Không chuyển: các màn của bản gốc mà tổ chức demo không dùng (dashboard ngành Retail/Bank/Mobifone/Traffic…, DevPortal, ThermalApp, nhóm Retail/Staff/Customer).
+
+Nhập thiết bị IoT nhận file `.csv` cùng cột với file "Xuất Excel" (bản gốc nhận `.xlsx`).
 
 ## Giới hạn
 - Không có video trực tiếp hay phát lại thật, cũng không có WebSocket realtime.

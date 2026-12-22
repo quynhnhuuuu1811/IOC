@@ -1,14 +1,25 @@
 /** Màu lấy từ biến CSS của bản gốc (xem src/styles/index.css), hỗ trợ sáng/tối qua class `dark`. */
 const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
+import colors from 'tailwindcss/colors';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
-      fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'] },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        // Bản gốc ép font-mono/code về Inter (số dùng tabular-nums), không dùng font đơn cách.
+        mono: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+      },
       colors: {
+        // Bản gốc đổi bảng màu: blue → sky (blue-600 = --color-primary #0284c7),
+        // emerald 50–400 → green, emerald-600 / green-500 → --brand-green #0f8540.
+        blue: colors.sky,
+        emerald: { ...colors.emerald, 50: colors.green[50], 100: colors.green[100], 300: colors.green[300], 400: colors.green[400], 600: '#0f8540' },
+        green: { ...colors.green, 500: '#0f8540' },
         brand: { DEFAULT: v('brand'), hover: v('brand-hover'), ink: '#0044a4', amber: '#f6931d' },
         bg: { DEFAULT: v('bg'), card: v('card'), muted: v('card-muted') },
         line: { DEFAULT: v('line'), strong: v('line-strong') },

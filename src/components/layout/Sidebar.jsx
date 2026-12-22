@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import clsx from 'clsx';
 import { X, GitBranch } from 'lucide-react';
-import { useApi, listOf } from '@/lib/api';
+import { useApi, listOf, assetUrl } from '@/lib/api';
 import { AI_MENU } from '@/app/navigation';
 
 /** Mục "Dịch Vụ": thứ tự + nhãn như bản gốc (bản gốc dùng nhãn i18n, không dùng tên API), chỉ hiện module tổ chức đang bật */
@@ -55,7 +55,7 @@ export function Sidebar({ nav, open, onClose }) {
       <div className="flex items-center justify-between px-4 h-14 sm:h-16 border-b border-slate-100 dark:border-ioc-border relative shrink-0">
         <div className="flex items-center gap-2 h-full min-w-0">
           <div className="flex items-center justify-start flex-shrink-0 overflow-hidden h-11 w-auto max-w-[172px]">
-            <img src="/branding/logo.png" alt="" className="h-full w-auto object-contain" />
+            <img src={assetUrl('/branding/logo.png')} alt="" className="h-full w-auto object-contain" />
           </div>
         </div>
         <button type="button" onClick={onClose} title="Đóng menu"

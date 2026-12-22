@@ -6,8 +6,18 @@ import { ComingSoon } from '@/components/layout/ComingSoon';
  * - load: import() của trang đã viết lại (lazy, tách chunk)
  * - chưa có load → hiện ComingSoon với tên chunk bản gốc để đối chiếu
  */
+const ExamPage = lazy(() => import('@/features/exam/ExamPage'));
+
 const ORG = [
   { path: 'dashboard', title: 'Dashboard', legacy: 'Dashboard', load: () => import('@/features/dashboard/DashboardPage') },
+  { path: 'sat-hach', title: 'Quản lý sát hạch', legacy: 'Exam', Component: ExamPage },
+  { path: 'sat-hach/theo-doi', title: 'Theo dõi nhận diện', legacy: 'Exam', Component: ExamPage },
+  { path: 'sat-hach/thi-sinh', title: 'Quản lý thí sinh', legacy: 'Exam', Component: ExamPage },
+  { path: 'sat-hach/hau-kiem', title: 'Hậu kiểm', legacy: 'Exam', Component: ExamPage },
+  { path: 'sat-hach/hau-kiem/:id', title: 'Chi tiết hậu kiểm', legacy: 'Exam', Component: ExamPage },
+  { path: 'sat-hach/khu-vuc', title: 'Khu vực sát hạch', legacy: 'Exam', Component: ExamPage },
+  { path: 'sat-hach/bao-cao', title: 'Báo cáo nhận diện', legacy: 'Exam', Component: ExamPage },
+  { path: 'sat-hach/*', title: 'Quản lý sát hạch', legacy: 'Exam', Component: ExamPage },
   { path: 'monitoring', title: 'Giám Sát Trực Tiếp', legacy: 'LiveMonitoring', load: () => import('@/features/monitoring/LiveMonitoringPage') },
   { path: 'playback', title: 'Phát lại', legacy: 'Playback', load: () => import('@/features/playback/PlaybackPage') },
   { path: 'org/hierarchy', title: 'Cây tổ chức', legacy: 'HierarchyPage', load: () => import('@/features/org/HierarchyPage') },
@@ -46,6 +56,7 @@ const ADMIN = [
 ];
 
 const toRoute = (r) => {
+  if (r.Component) { const Page = r.Component; return { path: r.path, element: <Page /> }; }
   if (!r.load) return { path: r.path, element: <ComingSoon title={r.title} legacy={r.legacy} /> };
   const Page = lazy(r.load);
   return { path: r.path, element: <Page /> };

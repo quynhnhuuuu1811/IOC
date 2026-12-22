@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - fix/ui-original-design
+      - hrms/v1.0.0
       - feat/react-vite
   workflow_dispatch:
 

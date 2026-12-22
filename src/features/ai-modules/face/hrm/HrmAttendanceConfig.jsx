@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { Clock, Plus, Pencil, Trash2, Bell, Play, Save, Star } from 'lucide-react';
-import { useApi, useApiMutation, listOf } from '@/lib/api';
+import { useEffect, useState } from 'react';
+import { Clock, Plus, Pencil, Trash2, Bell, Play, Save, Star, CalendarClock, History } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { api, useApi, useApiMutation, listOf } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Modal } from '@/components/ui/Modal';
 import {
@@ -14,10 +15,12 @@ const toHms = (t) => (t && t.length === 5 ? `${t}:00` : t);
 
 export default function HrmAttendanceConfig() {
   const { hrmProfile } = useAuth();
+  const qc = useQueryClient();
   const [notice, notify] = useNotice();
   const canConfig = !hrmProfile || !!hrmProfile.can?.config;
 
   const shiftQ = useApi('/smart-face/work-shifts');
+  const cfgQ = useApi('/smart-face/attendance/config');
   const createShift = useApiMutation('POST', '/smart-face/work-shifts', { invalidate: ['/smart-face/work-shifts'] });
   const updateShift = useApiMutation('PUT', (s) => `/smart-face/work-shifts/${s.id}`, { invalidate: ['/smart-face/work-shifts'] });
   const deleteShift = useApiMutation('DELETE', (s) => `/smart-face/work-shifts/${s.id}`, { invalidate: ['/smart-face/work-shifts'] });
@@ -25,8 +28,60 @@ export default function HrmAttendanceConfig() {
   const [shiftForm, setShiftForm] = useState(null);
   const [delShift, setDelShift] = useState(null);
   const [alerts, setAlerts] = useState({ lateEnabled: false, lateMinutes: 15, absentEnabled: false, absentMinutes: 60 });
+  const [slaCfg, setSlaCfg] = useState({
+    timesheet_close_day: 21,
+    timesheet_close_time: '17:00',
+    approval_deadline_days_before_close: 1,
+    approval_reminder_hours_before: 48,
+    auto_remind_approver_and_hr: true,
+    notify_hr_and_director_on_close_overdue: true,
+  });
+  const [savingSla, setSavingSla] = useState(false);
+
+  useEffect(() => {
+    const s = cfgQ.data?.settings;
+    if (!s) return;
+    setSlaCfg({
+      timesheet_close_day: s.timesheet_close_day ?? 21,
+      timesheet_close_time: s.timesheet_close_time ?? '17:00',
+      approval_deadline_days_before_close: s.approval_deadline_days_before_close ?? 1,
+      approval_reminder_hours_before: s.approval_reminder_hours_before ?? 48,
+      auto_remind_approver_and_hr: s.auto_remind_approver_and_hr ?? true,
+      notify_hr_and_director_on_close_overdue: s.notify_hr_and_director_on_close_overdue ?? true,
+    });
+  }, [cfgQ.data]);
 
   const shifts = listOf(shiftQ.data);
+  const cfgLogs = cfgQ.data?.audit_logs || [];
+
+  const handleSaveSla = async (e) => {
+    e.preventDefault();
+    setSavingSla(true);
+    try {
+      const payload = {
+        timesheet_close_day: Math.min(31, Math.max(1, Number(slaCfg.timesheet_close_day) || 21)),
+        timesheet_close_time: slaCfg.timesheet_close_time || '17:00',
+        approval_deadline_days_before_close: Math.min(15, Math.max(0, Number(slaCfg.approval_deadline_days_before_close) || 0)),
+        approval_reminder_hours_before: Math.min(240, Math.max(1, Number(slaCfg.approval_reminder_hours_before) || 24)),
+        auto_remind_approver_and_hr: !!slaCfg.auto_remind_approver_and_hr,
+        notify_hr_and_director_on_close_overdue: !!slaCfg.notify_hr_and_director_on_close_overdue,
+      };
+      const res = await api.put('/smart-face/attendance/config', { settings: payload });
+      if (res?.success === false) { notify(res.message || 'Không lưu được cấu hình.', 'error'); return; }
+      qc.invalidateQueries({ predicate: (qr) => /attendance|leave-requests|notifications/.test(String(qr.queryKey[0])) });
+      notify('Đã lưu cấu hình thời hạn duyệt đơn, nhắc nhở & chốt công. Toàn bộ trạng thái thời hạn đã được tính lại.');
+    } catch (err) {
+      notify(errMsg(err), 'error');
+    } finally {
+      setSavingSla(false);
+    }
+  };
+
+  // Tính nhanh ví dụ minh họa cho kỳ tháng 12/2026 theo giá trị đang nhập
+  const previewCloseDay = Math.min(31, Math.max(1, Number(slaCfg.timesheet_close_day) || 21));
+  const previewLeadDays = Math.max(0, Number(slaCfg.approval_deadline_days_before_close) || 0);
+  const previewApvDay = Math.max(1, previewCloseDay - previewLeadDays);
+  const previewCloseTime = slaCfg.timesheet_close_time || '17:00';
 
   const handleSaveShift = async (e) => {
     e.preventDefault();
@@ -114,6 +169,91 @@ export default function HrmAttendanceConfig() {
           ))}
         </tbody>
       </TableWrap>
+
+      {/* Khối Cấu hình độc lập Thời hạn duyệt đơn, Nhắc nhở & Chốt công */}
+      <form onSubmit={handleSaveSla} className="mt-1 flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-line dark:bg-bg-card">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#0284c7] dark:bg-sky-500/15 dark:text-sky-400">
+              <CalendarClock size={18} />
+            </div>
+            <div>
+              <h3 className="m-0 text-sm font-bold text-slate-800 dark:text-slate-100">Thời hạn duyệt đơn, nhắc nhở &amp; chốt công</h3>
+              <p className="m-0 mt-0.5 text-xs text-slate-500 dark:text-ink-soft">
+                3 mốc thời gian được cấu hình độc lập. Hạn duyệt đơn gắn trước ngày chốt công của kỳ công tương ứng; đơn quá hạn vẫn giữ trạng thái Chờ duyệt và không tự động hủy/từ chối.
+              </p>
+            </div>
+          </div>
+          {canConfig && (
+            <Btn type="submit" variant="primary" icon={Save} loading={savingSla}>Lưu cấu hình hạn</Btn>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 dark:border-line dark:bg-bg-muted/30">
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-100">1. Thời hạn chốt công hằng tháng</span>
+            <div className="grid grid-cols-2 gap-2">
+              <FormField label="Ngày chốt (1–31)">
+                <input type="number" min={1} max={31} disabled={!canConfig} value={slaCfg.timesheet_close_day}
+                  onChange={(e) => setSlaCfg({ ...slaCfg, timesheet_close_day: Number(e.target.value) })} className={inputCls} />
+              </FormField>
+              <FormField label="Giờ chốt">
+                <input type="time" disabled={!canConfig} value={slaCfg.timesheet_close_time}
+                  onChange={(e) => setSlaCfg({ ...slaCfg, timesheet_close_time: e.target.value })} className={inputCls} />
+              </FormField>
+            </div>
+            <span className="text-[11px] text-slate-500">Kỳ 12/2026: chốt công lúc <b>{previewCloseTime} ngày {String(previewCloseDay).padStart(2, '0')}/12/2026</b></span>
+          </div>
+
+          <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 dark:border-line dark:bg-bg-muted/30">
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-100">2. Hạn duyệt đơn (trước chốt công)</span>
+            <FormField label="Trước ngày chốt công (ngày)">
+              <input type="number" min={0} max={15} disabled={!canConfig} value={slaCfg.approval_deadline_days_before_close}
+                onChange={(e) => setSlaCfg({ ...slaCfg, approval_deadline_days_before_close: Number(e.target.value) })} className={inputCls} />
+            </FormField>
+            <span className="text-[11px] text-slate-500">Kỳ 12/2026: hạn duyệt lúc <b>{previewCloseTime} ngày {String(previewApvDay).padStart(2, '0')}/12/2026</b></span>
+          </div>
+
+          <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 dark:border-line dark:bg-bg-muted/30">
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-100">3. Thời gian nhắc nhở (Sắp quá hạn)</span>
+            <FormField label="Nhắc trước hạn duyệt (giờ)">
+              <input type="number" min={1} max={240} disabled={!canConfig} value={slaCfg.approval_reminder_hours_before}
+                onChange={(e) => setSlaCfg({ ...slaCfg, approval_reminder_hours_before: Number(e.target.value) })} className={inputCls} />
+            </FormField>
+            <span className="text-[11px] text-slate-500">Trong vòng <b>{slaCfg.approval_reminder_hours_before} giờ</b> trước hạn duyệt → nhãn <b>Sắp quá hạn</b></span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2 text-xs font-medium text-slate-700 dark:border-line dark:bg-bg-muted/20 dark:text-slate-200">
+            <input type="checkbox" disabled={!canConfig} checked={!!slaCfg.auto_remind_approver_and_hr}
+              onChange={(e) => setSlaCfg({ ...slaCfg, auto_remind_approver_and_hr: e.target.checked })}
+              className="h-4 w-4 accent-[#0284c7]" />
+            <span>Tự động nhắc <b>Người duyệt và HR</b> khi đơn sắp quá hạn hoặc quá hạn</span>
+          </label>
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2 text-xs font-medium text-slate-700 dark:border-line dark:bg-bg-muted/20 dark:text-slate-200">
+            <input type="checkbox" disabled={!canConfig} checked={!!slaCfg.notify_hr_and_director_on_close_overdue}
+              onChange={(e) => setSlaCfg({ ...slaCfg, notify_hr_and_director_on_close_overdue: e.target.checked })}
+              className="h-4 w-4 accent-[#0284c7]" />
+            <span>Tự động thông báo <b>HR và Ban Giám đốc</b> khi quá hạn chốt công</span>
+          </label>
+        </div>
+
+        {cfgLogs.length > 0 && (
+          <div className="flex flex-col gap-1.5 border-t border-slate-200 pt-3 dark:border-line">
+            <div className="flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-wide text-slate-500">
+              <History size={13} /> Lịch sử thay đổi cấu hình gần đây
+            </div>
+            <div className="flex flex-col gap-1">
+              {cfgLogs.slice(0, 3).map((l) => (
+                <div key={l.id} className="text-xs text-slate-600 dark:text-ink-soft">
+                  <b className="text-slate-800 dark:text-slate-200">{l.actor_name} ({l.actor_role})</b> · {String(l.at || '').slice(0, 16).replace('T', ' ')} — {l.detail}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </form>
 
       {/* Khối Cảnh báo đi muộn & vắng mặt tự động (khớp hrm.atin.vn) */}
       <div className="mt-1 flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-line dark:bg-bg-card">

@@ -148,6 +148,54 @@ function parseWeather(raw) {
   return { ...w, temp, loc };
 }
 
+function HrmNotificationMenu() {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useClickOutside(ref, () => setOpen(false));
+  const notifQ = useApi('/notifications', {}, { staleTime: 15_000 });
+  const items = notifQ.data?.items || notifQ.data?.data || [];
+  const count = items.length;
+  return (
+    <div className="relative" ref={ref}>
+      <button type="button" data-testid="header-notifications-btn" className={clsx(HB, 'relative w-[36px] justify-center')}
+        title="Thông báo nhắc duyệt & chốt công" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <Bell size={18} aria-hidden />
+        {count > 0 && (
+          <span className="absolute -right-[4px] -top-[4px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#e11d48] px-[4px] text-[10px] font-bold leading-none text-white">
+            {count > 9 ? '9+' : count}
+          </span>
+        )}
+      </button>
+      {open && (
+        <div role="dialog" aria-label="Thông báo"
+          className="absolute right-0 top-[44px] z-[160] w-[340px] max-w-[calc(100vw-24px)] rounded-[14px] border border-[#dde5f1] bg-white p-[10px] shadow-[0_18px_38px_-14px_rgba(15,23,42,.28)] dark:border-[#1b2740] dark:bg-[#0f1626]">
+          <div className="mb-[8px] flex items-center justify-between border-b border-[#eef2f8] px-[4px] pb-[8px] dark:border-[#162138]">
+            <b className="text-[13px] text-[#0f172a] dark:text-[#f8fafc]">Thông báo nghiệp vụ ({count})</b>
+            <span className="text-[11px] font-medium text-[#64748b]">Nhắc duyệt &amp; Chốt công</span>
+          </div>
+          <div className="flex max-h-[300px] flex-col gap-[6px] overflow-y-auto">
+            {items.length ? items.map((n) => (
+              <button key={n.id} type="button" onClick={() => { setOpen(false); if (n.link) navigate(n.link); }}
+                className={clsx(
+                  'w-full cursor-pointer rounded-[10px] border p-[9px] text-left transition-colors',
+                  n.level === 'danger'
+                    ? 'border-[#fecdd3] bg-[#fff1f2]/80 hover:bg-[#ffe4e6]/70 dark:border-rose-500/30 dark:bg-rose-500/10'
+                    : 'border-[#fde68a] bg-[#fffbeb]/80 hover:bg-[#fef3c7]/70 dark:border-amber-500/30 dark:bg-amber-500/10',
+                )}>
+                <div className="text-[12.5px] font-bold text-[#0f172a] dark:text-[#f8fafc]">{n.title}</div>
+                <div className="mt-[2px] text-[11.5px] leading-[1.45] text-[#475569] dark:text-[#cbd5e1]">{n.message}</div>
+              </button>
+            )) : (
+              <div className="py-[18px] text-center text-[12px] text-[#64748b]">Không có thông báo mới</div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function HrmSoftTopbar({ onMenu }) {
   const { user, organizationId } = useAuth();
   const org = user?.organizations?.find((o) => o.id === organizationId);
@@ -179,9 +227,7 @@ function HrmSoftTopbar({ onMenu }) {
             <span className="tabular-nums">{weather ? `${weather.temp}°C · ${weather.loc}` : '30.5°C · TP. HCM'}</span>
           </button>
         </div>
-        <button type="button" data-testid="header-notifications-btn" className={clsx(HB, 'w-[36px] justify-center')} title="Thông báo">
-          <Bell size={18} aria-hidden />
-        </button>
+        <HrmNotificationMenu />
         <HrmUserMenu />
       </div>
     </header>
@@ -246,7 +292,7 @@ function OrgTopbar({ onMenu, admin }) {
             </button>
           </div>
         )}
-        {!admin && (
+        {!admin && (isHrm ? <HrmNotificationMenu /> : (
           <div className="relative">
             <button type="button" className="ioc-hbtn h-9 w-9 p-0 justify-center relative" data-testid="header-notifications-btn" title={`Thông báo (${unread > 99 ? '99+' : unread})`}>
               <Bell size={20} className="shrink-0" aria-hidden />
@@ -257,7 +303,7 @@ function OrgTopbar({ onMenu, admin }) {
               )}
             </button>
           </div>
-        )}
+        ))}
         <UserMenu />
       </div>
     </header>

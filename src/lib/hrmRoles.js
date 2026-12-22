@@ -47,7 +47,7 @@ export const HRM_ROLES = {
     home: '/dashboard',
     menu: [...MANAGER_MENU, ['Giám sát', ['mon', 'play']]],
     foot: 'sys',
-    can: { approve: true, edit: true, devices: true, config: true, sys: true },
+    can: { approve: true, edit: true, devices: true, config: true, sys: true, closeTimesheet: true, remind: true },
     desc: 'Toàn quyền, dữ liệu toàn hệ thống',
   },
   leader: {
@@ -61,7 +61,7 @@ export const HRM_ROLES = {
     me: 'NV01168',
     home: '/dashboard',
     menu: [...MANAGER_MENU, SELF_MENU],
-    can: { approve: true, edit: false, devices: false, config: false, sys: false },
+    can: { approve: true, edit: false, devices: false, config: false, sys: false, closeTimesheet: false, remind: true },
     desc: 'Xem số liệu, duyệt đơn của toàn đơn vị phụ trách',
   },
   head: {
@@ -75,7 +75,7 @@ export const HRM_ROLES = {
     me: 'NV01126',
     home: '/dashboard',
     menu: [...MANAGER_MENU, SELF_MENU],
-    can: { approve: true, edit: false, devices: false, config: false, sys: false },
+    can: { approve: true, edit: false, devices: false, config: false, sys: false, closeTimesheet: false, remind: true },
     desc: 'Xem số liệu, duyệt đơn của phòng mình',
   },
   hr: {
@@ -88,7 +88,7 @@ export const HRM_ROLES = {
     me: 'NV01007',
     home: '/dashboard',
     menu: [...MANAGER_MENU, SELF_MENU],
-    can: { approve: true, edit: true, devices: false, config: true, sys: false },
+    can: { approve: true, edit: true, devices: false, config: true, sys: false, closeTimesheet: true, remind: true },
     desc: 'Quản lý nhân sự, chấm công, duyệt đơn theo phạm vi được cấp',
   },
   staff: {
@@ -100,7 +100,7 @@ export const HRM_ROLES = {
     me: 'NV01014',
     home: '/tong-quan-ca-nhan',
     menu: [STAFF_MENU],
-    can: { approve: false, edit: false, devices: false, config: false, sys: false },
+    can: { approve: false, edit: false, devices: false, config: false, sys: false, closeTimesheet: false, remind: false },
     desc: 'Xem tổng quan cá nhân, công, báo cáo tuần, tạo và theo dõi đơn của mình',
   },
 };
@@ -151,14 +151,18 @@ export function hrmApiAllowed(hr, method, pathname, mine = false) {
   }
   if (hr === 'staff' || mine) {
     if (method === 'GET' && /^\/api\/v1\/ai-services\/(SMART_FACE|FACE)\/history$/i.test(pathname)) return true;
-    if (method === 'GET') return /^(attendance(\/summary|\/timesheet)?|leave-requests(\/\d+)?|approvers|holidays|work-shifts|departments)$/.test(sf);
+    if (method === 'GET') return /^(attendance(\/summary|\/timesheet|\/adjustments|\/config)?|statistics|leave-requests(\/\d+)?|approvers|holidays|work-shifts|departments)$/.test(sf);
     return /^leave-requests(\/\d+\/cancel)?$/.test(sf) && method === 'POST';
   }
   if (method === 'GET') return true;
   if (/^leave-requests\/\d+\/(approve|reject)$/.test(sf)) return R.can.approve;
-  if (/^(leave-requests|ot-requests)(\/|$)/.test(sf)) return hr === 'admin';
+  if (/^leave-requests\/\d+\/remind$/.test(sf)) return !!R.can.remind;
+  if (/^leave-requests\/\d+\/cancel$/.test(sf)) return hr === 'admin' || !!R.me;
+  if (sf === 'attendance/timesheet/close') return !!R.can.closeTimesheet;
+  if (/^(leave-requests|ot-requests)(\/|$)/.test(sf)) return hr === 'admin' || hr === 'hr';
   if (/^(devices|cameras)|\/cameras/.test(sf) || /^\/api\/v1\/(cameras|devices)/.test(pathname)) return R.can.devices;
   if (/^approval-defaults/.test(sf)) return hr === 'admin';
-  if (/^(attendance\/config|holidays|work-shifts)/.test(sf)) return R.can.config;
+  if (/^holidays(\/|$)/.test(sf)) return hr === 'admin';
+  if (/^(attendance\/config|work-shifts)/.test(sf)) return R.can.config;
   return R.can.edit;
 }

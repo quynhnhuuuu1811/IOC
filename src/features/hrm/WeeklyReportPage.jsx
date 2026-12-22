@@ -8,6 +8,8 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { api, useApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { hrmScopeFor } from '@/lib/hrmRoles';
+import { hrmMock } from '@/mocks/hrmMock';
 import { Modal } from '@/components/ui/Modal';
 import { Btn, FormField, inputCls, useNotice, downloadCsv, errMsg } from '@/features/ai-modules/face/ui';
 
@@ -52,8 +54,13 @@ export default function WeeklyReportPage() {
   const [deptDraft, setDeptDraft] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  const q = useApi('/smart-face/weekly-reports', { week });
-  const data = q.data;
+  const roleKey = hrmRole || 'admin';
+  const q = useApi('/smart-face/weekly-reports', { week, role: roleKey });
+  const fallbackData = useMemo(
+    () => hrmMock('GET', '/api/v1/smart-face/weekly-reports', new URLSearchParams({ week }), {}, hrmScopeFor(roleKey)),
+    [week, roleKey],
+  );
+  const data = q.data?.role_mode ? q.data : fallbackData;
   const roleMode = data?.role_mode; // 'admin' | 'member' | 'lead' | 'boss'
 
   // Đồng bộ tab mặc định hợp lệ khi đổi vai trò

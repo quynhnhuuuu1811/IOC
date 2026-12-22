@@ -11,9 +11,10 @@ export const wd = (s) => WD[dow(s)];
 export const hm = (s) => (!s || s === '-' ? '--:--' : s.slice(11, 16)); // chưa có giờ → --:--
 export const fold = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 
-export const ST = { ontime: 'Đúng giờ', late: 'Đi muộn', early: 'Về sớm', off_hours: 'Ngoài giờ', absent: 'Vắng mặt', leave: 'Nghỉ phép', business_trip: 'Công tác', weekoff: 'Nghỉ tuần', holiday: 'Ngày lễ' };
+export const ST = { ontime: 'Đúng giờ', late: 'Đi muộn', early: 'Về sớm', off_hours: 'Ngoài giờ', absent: 'Vắng mặt', leave: 'Nghỉ phép', business_trip: 'Công tác', pending_request: 'Chờ duyệt đơn', suspended_pending: 'Treo công', weekoff: 'Nghỉ tuần', holiday: 'Ngày lễ' };
 export const RS = { pending: 'Chờ duyệt', approved: 'Đã duyệt', rejected: 'Từ chối', cancelled: 'Đã hủy' };
-export const TONE = { all: 't-blue', ontime: 't-green', late: 't-amber', early: 't-rose', absent: 't-rose', leave: 't-purple', business_trip: 't-blue', pending: 't-amber', approved: 't-green', rejected: 't-rose', cancelled: 't-slate' };
+export const SLA = { on_time: 'Trong hạn', due_soon: 'Sắp quá hạn', overdue: 'Quá hạn' };
+export const TONE = { all: 't-blue', ontime: 't-green', late: 't-amber', early: 't-rose', absent: 't-rose', leave: 't-purple', business_trip: 't-blue', pending_request: 't-indigo', suspended_pending: 't-indigo', pending: 't-amber', approved: 't-green', rejected: 't-rose', cancelled: 't-slate' };
 
 export function Tag({ k, children }) {
   return <span className={`st s-${k}`}><i />{children}</span>;

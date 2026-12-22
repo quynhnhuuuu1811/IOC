@@ -10,6 +10,7 @@ const dmy = (s) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : 
 const when = (iso) => (iso ? `${iso.slice(11, 16)} · ${dmy(iso.slice(0, 10))}` : '');
 const TYPE = { leave: ['Đơn nghỉ phép', '#8b5cf6'], business_trip: ['Đơn công tác', '#0284c7'], late: ['Đơn đi muộn', '#d97706'], early: ['Đơn về sớm', '#0d9488'] };
 const ST = { pending: ['Chờ duyệt', '#d97706'], approved: ['Đã duyệt', '#16a34a'], rejected: ['Từ chối', '#e11d48'], cancelled: ['Đã hủy', '#64748b'] };
+const SLA = { on_time: ['Trong hạn', '#16a34a'], due_soon: ['Sắp quá hạn', '#d97706'], overdue: ['Quá hạn', '#e11d48'] };
 
 function Tag({ label, color }) {
   return (
@@ -51,6 +52,7 @@ export default function RequestModal({ open, req, onClose, hint = '', actions = 
   const needNote = actions.some((a) => a.note);
   const [tl, tc] = TYPE[r.request_type] || ['Đơn', '#64748b'];
   const [sl, sc] = ST[r.status] || [r.status, '#64748b'];
+  const [dl, dc] = SLA[r.sla_status] || SLA.on_time;
 
   const run = async (a) => {
     const n = note.trim();
@@ -74,7 +76,19 @@ export default function RequestModal({ open, req, onClose, hint = '', actions = 
         <div className="flex max-h-[calc(100vh-48px)] flex-col">
           <div className="flex items-start gap-[12px] border-b border-[#eef2f8] px-[22px] pb-[14px] pt-[20px] dark:border-[#162138]">
             <div>
-              <Tag label={tl} color={tc} />
+              <div className="flex flex-wrap items-center gap-[6px]">
+                <Tag label={tl} color={tc} />
+                {r.is_late_submission && (
+                  <span className="inline-flex h-[24px] items-center rounded-full border border-[#fed7aa] bg-[#fff7ed] px-[9px] text-[11.5px] font-bold text-[#c2410c] dark:border-orange-500/35 dark:bg-orange-500/15 dark:text-orange-300">
+                    Gửi muộn
+                  </span>
+                )}
+                {r.adjustment_id && (
+                  <span className="inline-flex h-[24px] items-center rounded-full border border-[#bae6fd] bg-[#f0f9ff] px-[9px] text-[11.5px] font-bold text-[#0369a1] dark:border-sky-500/35 dark:bg-sky-500/15 dark:text-sky-300">
+                    Điều chỉnh {r.adjustment_id}
+                  </span>
+                )}
+              </div>
               <h3 id="rqT" className="m-[0px] mt-[4px] text-[19px] font-extrabold leading-[26px] tracking-[-.02em] text-[#0f172a] dark:text-[#f8fafc]">{kind}</h3>
             </div>
             <button type="button" aria-label="Đóng" onClick={onClose}
@@ -92,15 +106,45 @@ export default function RequestModal({ open, req, onClose, hint = '', actions = 
                 <span className="text-[12.5px] text-[#64748b]">{when(r.created_at) || '—'}</span>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-[#eef2f8] bg-[#eef2f8] sm:grid-cols-4 dark:border-[#162138] dark:bg-[#162138]">
-              {[['Từ ngày', dmy(r.start_date)], ['Đến ngày', dmy(r.end_date)], ['Số ngày', r.days_count ?? '—']].map(([l, v]) => (
-                <div key={l} className="bg-white px-[12px] py-[10px] dark:bg-[#0f1626]"><span className={lbl}>{l}</span><b className="text-[length:14px] tabular-nums text-[#0f172a] dark:text-[#f8fafc]">{v}</b></div>
-              ))}
-              <div className="bg-white px-[12px] py-[10px] dark:bg-[#0f1626]"><span className={lbl}>Trạng thái</span><Tag label={sl} color={sc} /></div>
+            <div className="grid grid-cols-1 gap-px overflow-hidden rounded-[12px] border border-[#eef2f8] bg-[#eef2f8] sm:grid-cols-3 dark:border-[#162138] dark:bg-[#162138]">
+              <div className="bg-white px-[12px] py-[10px] dark:bg-[#0f1626]">
+                <span className={lbl}>Thời gian</span>
+                <b className="block text-[length:14px] tabular-nums text-[#0f172a] dark:text-[#f8fafc]">
+                  {dmy(r.start_date)}{r.end_date && r.end_date !== r.start_date ? ` – ${dmy(r.end_date)}` : ''}
+                </b>
+                <small className="text-[11.5px] text-[#64748b]">{r.days_count ?? '—'} ngày · Kỳ {r.timesheet_period || '—'}</small>
+              </div>
+              <div className="bg-white px-[12px] py-[10px] dark:bg-[#0f1626]">
+                <span className={lbl}>Trạng thái phê duyệt</span>
+                <Tag label={sl} color={sc} />
+              </div>
+              <div className="bg-white px-[12px] py-[10px] dark:bg-[#0f1626]">
+                <span className={lbl}>Trạng thái thời hạn</span>
+                <Tag label={dl} color={dc} />
+                {r.approval_deadline_at && <small className="mt-[3px] block text-[11px] text-[#64748b]">Hạn duyệt: {when(r.approval_deadline_at)}</small>}
+              </div>
             </div>
-            {r.overdue && (
-              <div className="rounded-[10px] border border-[#fecdd3] bg-[#fff1f2] px-[12px] py-[10px] text-[length:13px] leading-normal text-[#9f1239]">
-                Quá hạn: đã qua ngày xin ({dmy(r.start_date)}) mà đơn chưa được duyệt xong. Ngày này đang tính là vắng mặt cho tới khi đơn được duyệt.
+            {r.status === 'pending' && r.sla_status === 'overdue' && (
+              <div className="rounded-[10px] border border-[#fecdd3] bg-[#fff1f2] px-[12px] py-[10px] text-[length:13px] leading-normal text-[#9f1239] dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
+                <b>Đơn quá hạn duyệt trước kỳ chốt công</b> (hạn duyệt {when(r.approval_deadline_at)}). Đơn vẫn giữ trạng thái <b>Chờ duyệt</b> — không tự động duyệt, từ chối hoặc hủy; đã gửi nhắc tới Người duyệt và HR. Ngày nghỉ/công tác chưa duyệt <b>không mặc định tính là nghỉ không phép</b>.
+              </div>
+            )}
+            {r.status === 'pending' && r.sla_status === 'due_soon' && (
+              <div className="rounded-[10px] border border-[#fde68a] bg-[#fffbeb] px-[12px] py-[10px] text-[length:13px] leading-normal text-[#92400e] dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                <b>Sắp quá hạn duyệt:</b> Hạn duyệt trước chốt công là <b>{when(r.approval_deadline_at)}</b>. Vui lòng xem xét duyệt sớm để tránh phát sinh ngoại lệ khi chốt công.
+              </div>
+            )}
+            {r.period_locked && r.status === 'pending' && (
+              <div className="rounded-[10px] border border-[#bae6fd] bg-[#f0f9ff] px-[12px] py-[10px] text-[length:13px] leading-normal text-[#075985] dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-200">
+                Kỳ công <b>{r.timesheet_period}</b> đã chốt và khóa dữ liệu. Khi phê duyệt hoặc từ chối đơn này, hệ thống sẽ tự động tạo <b>Bản ghi điều chỉnh công</b> sang kỳ kế tiếp và không ghi đè dữ liệu đã chốt.
+              </div>
+            )}
+            {r.is_late_submission && (
+              <div>
+                <span className={lbl}>Lý do gửi muộn</span>
+                <div className="whitespace-pre-wrap rounded-[12px] border border-[#fed7aa] bg-[#fff7ed] px-[14px] py-[10px] text-[13.5px] leading-[1.5] text-[#9a3412] dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-200">
+                  {r.late_reason || 'Đơn được nộp bổ sung sau ngày nghỉ/công tác'}
+                </div>
               </div>
             )}
             <div>
@@ -125,6 +169,20 @@ export default function RequestModal({ open, req, onClose, hint = '', actions = 
                 )) : <li className="grid grid-cols-[28px_1fr] gap-[10px]"><span /><small className="text-[12.5px] text-[#64748b]">Không có thông tin người duyệt</small></li>}
               </ol>
             </div>
+            {r.audit_logs?.length > 0 && (
+              <div>
+                <span className={lbl}>Lịch sử xử lý ({r.audit_logs.length})</span>
+                <ol className="m-[0px] grid list-none gap-[8px] p-[0px]">
+                  {r.audit_logs.map((a, idx) => (
+                    <li key={a.id || idx} className="rounded-[10px] border border-[#eef2f8] bg-[#f8fafc] px-[12px] py-[9px] text-[12.5px] dark:border-[#1b2740] dark:bg-[#131d33]">
+                      <div className="font-semibold text-[#0f172a] dark:text-[#f8fafc]">{a.detail}</div>
+                      <div className="mt-[2px] text-[11.5px] text-[#64748b] dark:text-[#7e90b4]">{a.actor_name} ({a.actor_role}) · {when(a.at)}</div>
+                      {a.note && <div className="mt-[3px] text-[12px] text-[#475569] dark:text-[#cbd5e1]">Ghi chú: {a.note}</div>}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
             {r.status === 'cancelled' && <div className="rounded-[12px] bg-[#f4f7fc] px-[14px] py-[12px] text-[length:14px] dark:bg-[#131d33]">Người gửi đã hủy đơn.</div>}
             {needNote && (
               <label className="grid gap-[6px] text-[length:13px] font-semibold text-[#4a5d80] dark:text-[#93a7cc]">

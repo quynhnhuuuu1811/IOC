@@ -1,0 +1,161 @@
+/* Kiểu bổ trợ cho HrmStatistics — kế thừa .hd từ dashboard.css để đồng nhất 100% với Dashboard */
+.hd.hd-stats {
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+}
+.hd.hd-stats .wrap { max-width: none; gap: 18px; }
+.hd.hd-stats .bento { gap: 18px; }
+.hd.hd-stats .hero { padding: 18px 22px 20px; }
+.hd.hd-stats .hero-top { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px; min-height: 0; }
+.hd.hd-stats .hero h1 { font-size: 22px; line-height: 28px; font-weight: 700; }
+.hd.hd-stats .hero .ph-r { margin-top: 0; gap: 8px; }
+.hd.hd-stats .hero .kpis { margin-top: 16px; }
+.hd.hd-stats .kpi-v b { font-size: 26px; line-height: 32px; }
+.hd.hd-stats .btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 38px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--card-line); background: var(--card); color: var(--ink-th);
+  font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s;
+}
+.hd.hd-stats .btn-ghost:hover { background: var(--soft); border-color: var(--border-strong); }
+
+/* ---------- Biểu đồ cột gradient tối giản có trục Y bên trái ---------- */
+.hd.hd-stats .gchart {
+  display: flex;
+  flex-direction: column;
+  padding-top: 8px;
+  user-select: none;
+}
+.hd.hd-stats .gchart-body {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+  height: 230px;
+}
+.hd.hd-stats .gchart-y {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-right: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  line-height: 1;
+}
+.hd.hd-stats .gchart-plot {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+  padding: 0 6px;
+}
+.hd.hd-stats .gchart-grid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.hd.hd-stats .gchart-grid i {
+  display: block;
+  width: 100%;
+  border-top: 1px solid color-mix(in srgb, var(--hair) 80%, transparent);
+}
+.hd.hd-stats .gchart-col {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  outline: none;
+}
+.hd.hd-stats .gchart-bar {
+  width: 100%;
+  max-width: 28px;
+  min-height: 6px;
+  border-radius: 7px 7px 3px 3px;
+  background: var(--bar-grad, linear-gradient(180deg, #0284c7 0%, #38bdf8 58%, #bae6fd 100%));
+  transition: height .35s cubic-bezier(.2,.8,.2,1), transform .18s ease, opacity .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+.hd.hd-stats .gchart.hovering .gchart-col:not(.on) .gchart-bar {
+  opacity: .52;
+}
+.hd.hd-stats .gchart-col.on .gchart-bar,
+.hd.hd-stats .gchart-col:hover .gchart-bar {
+  opacity: 1;
+  background: var(--bar-grad-on, var(--bar-grad));
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -10px var(--bar-shadow, rgba(2,132,199,.45));
+}
+.hd.hd-stats .gchart-x-wrap {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.hd.hd-stats .gchart-x {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 6px;
+}
+.hd.hd-stats .gchart-lbl {
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition: color .15s;
+}
+.hd.hd-stats .gchart-lbl.on {
+  color: var(--ink-strong);
+  font-weight: 700;
+}
+
+/* ---------- Bảng phân bổ theo phòng ban ---------- */
+.hd.hd-stats .dept-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+}
+@media (max-width: 820px) {
+  .hd.hd-stats .dept-grid { grid-template-columns: 1fr; }
+  .hd.hd-stats .gchart-plot,
+  .hd.hd-stats .gchart-x { gap: 6px; padding: 0 2px; }
+  .hd.hd-stats .gchart-bar { max-width: 20px; }
+  .hd.hd-stats .gchart-lbl { font-size: 10.5px; }
+}
+.hd.hd-stats .dept-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--hair);
+  background: color-mix(in srgb, var(--soft) 55%, var(--card));
+}
+.hd.hd-stats .dept-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hd.hd-stats .dept-top b { font-size: 13px; font-weight: 600; color: var(--ink-strong); }
+.hd.hd-stats .dept-top span { font-size: 12px; color: var(--ink-muted); }
+.hd.hd-stats .dept-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+.hd.hd-stats .dept-meta b { color: var(--ink-th); font-weight: 600; }

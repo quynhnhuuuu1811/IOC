@@ -1,6 +1,6 @@
 // Modal chi tiết đơn (don-modal.js) và chi tiết một ngày công (openDay trong ca-nhan.html).
 import { useEffect, useRef, useState } from 'react';
-import { Tag, ST, RS, dmy, hm, dow } from './util';
+import { Tag, ST, RS, SLA, dmy, hm, dow } from './util';
 
 /** <dialog> mở bằng showModal khi open = true; bấm nền hoặc Esc để đóng. */
 export function NativeDialog({ open, onClose, className, children, labelledBy }) {
@@ -21,6 +21,7 @@ export function NativeDialog({ open, onClose, className, children, labelledBy })
 const when = (iso) => (iso ? `${iso.slice(11, 16)} · ${dmy(iso.slice(0, 10))}` : '');
 const TYPE = { leave: ['Đơn nghỉ phép', '#8b5cf6'], business_trip: ['Đơn công tác', '#0284c7'], late: ['Đơn đi muộn', '#d97706'], early: ['Đơn về sớm', '#0d9488'] };
 const RST = { pending: ['Chờ duyệt', '#d97706'], approved: ['Đã duyệt', '#16a34a'], rejected: ['Từ chối', '#e11d48'], cancelled: ['Đã hủy', '#64748b'] };
+const SLA_TAG = { on_time: ['Trong hạn', '#16a34a'], due_soon: ['Sắp quá hạn', '#d97706'], overdue: ['Quá hạn', '#e11d48'] };
 const RqTag = ([l, c]) => <span className="rq-tag" style={{ '--sc': c }}><i />{l}</span>;
 const CK = <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>;
 const XX = <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>;
@@ -59,7 +60,14 @@ export function RequestModal({ req: r, onClose, hint = '', actions = [] }) {
     <NativeDialog open onClose={onClose} className="rq" labelledBy="rqT">
       <div className="rq-in">
         <div className="rq-h">
-          <div>{RqTag(TYPE[r.request_type] || ['Đơn', '#64748b'])}<h3 id="rqT">{kind}</h3></div>
+          <div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+              {RqTag(TYPE[r.request_type] || ['Đơn', '#64748b'])}
+              {r.is_late_submission && <span className="late-tag">Gửi muộn</span>}
+              {r.adjustment_id && <span className="rq-tag" style={{ '--sc': '#0284c7' }}><i />Điều chỉnh {r.adjustment_id}</span>}
+            </div>
+            <h3 id="rqT">{kind}</h3>
+          </div>
           <button className="rq-x" type="button" aria-label="Đóng" onClick={onClose}>×</button>
         </div>
         <div className="rq-b">
@@ -68,13 +76,36 @@ export function RequestModal({ req: r, onClose, hint = '', actions = [] }) {
             <div><b>{r.employee_name}</b><span>{r.employee_code || r.user_code || ''}{r.department_name ? ` · ${r.department_name}` : ''}</span></div>
             <div className="rq-sent"><span className="rq-l">Ngày gửi</span><span>{when(r.created_at) || '—'}</span></div>
           </div>
-          <div className="rq-g">
-            <div><span className="rq-l">Từ ngày</span><b>{dmy(r.start_date)}</b></div>
-            <div><span className="rq-l">Đến ngày</span><b>{dmy(r.end_date)}</b></div>
-            <div><span className="rq-l">Số ngày</span><b>{r.days_count ?? '—'}</b></div>
-            <div><span className="rq-l">Trạng thái</span>{RqTag(RST[r.status] || [r.status, '#64748b'])}</div>
+          <div className="rq-g" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+            <div><span className="rq-l">Thời gian</span><b>{dmy(r.start_date)}{r.end_date && r.end_date !== r.start_date ? ` – ${dmy(r.end_date)}` : ''}</b><small style={{ display: 'block', color: 'var(--ink-muted)', fontSize: 11.5 }}>{r.days_count ?? '—'} ngày</small></div>
+            <div><span className="rq-l">Trạng thái duyệt</span>{RqTag(RST[r.status] || [r.status, '#64748b'])}</div>
+            <div>
+              <span className="rq-l">Trạng thái thời hạn</span>
+              {RqTag(SLA_TAG[r.sla_status] || [SLA[r.sla_status] || 'Trong hạn', '#16a34a'])}
+              {r.approval_deadline_at && <small style={{ display: 'block', color: 'var(--ink-muted)', fontSize: 11, marginTop: 3 }}>Hạn: {when(r.approval_deadline_at)}</small>}
+            </div>
           </div>
-          {r.overdue && <div className="rq-over">Quá hạn: đã qua ngày xin ({dmy(r.start_date)}) mà đơn chưa được duyệt xong. Ngày này đang tính là vắng mặt cho tới khi đơn được duyệt.</div>}
+          {r.status === 'pending' && r.sla_status === 'overdue' && (
+            <div className="rq-over">
+              <b>Đơn quá hạn duyệt trước chốt công</b> (hạn duyệt {when(r.approval_deadline_at)}). Đơn vẫn giữ trạng thái <b>Chờ duyệt</b> — không tự động duyệt, từ chối hay hủy; hệ thống đã nhắc Người duyệt &amp; HR. Ngày chưa duyệt <b>không mặc định tính là nghỉ không phép</b>.
+            </div>
+          )}
+          {r.status === 'pending' && r.sla_status === 'due_soon' && (
+            <div className="rq-warn">
+              <b>Sắp quá hạn duyệt:</b> cần xử lý trước {when(r.approval_deadline_at)} (trước ngày chốt công kỳ {r.timesheet_period}).
+            </div>
+          )}
+          {r.period_locked && r.status === 'pending' && (
+            <div className="rq-info">
+              Kỳ công <b>{r.timesheet_period}</b> đã chốt. Khi đơn này được duyệt/từ chối/hủy, hệ thống sẽ tự động tạo <b>Bản ghi điều chỉnh công</b> sang kỳ sau và không ghi đè dữ liệu đã chốt.
+            </div>
+          )}
+          {r.is_late_submission && (
+            <div>
+              <span className="rq-l">Lý do gửi muộn</span>
+              <div className="rq-warn">{r.late_reason || 'Đơn được nộp bổ sung sau ngày phát sinh'}</div>
+            </div>
+          )}
           <div><span className="rq-l">{trip ? 'Mục đích / địa điểm' : 'Lý do'}</span><div className="rq-why">{why || '—'}</div></div>
           <div>
             <span className="rq-l">Người duyệt · {steps.filter((s) => s.status === 'approved').length}/{steps.length} đã duyệt · cần tất cả đồng ý, ai duyệt trước cũng được</span>
@@ -87,6 +118,20 @@ export function RequestModal({ req: r, onClose, hint = '', actions = [] }) {
               )) : <li><span /><small>Không có thông tin người duyệt</small></li>}
             </ol>
           </div>
+          {r.audit_logs?.length > 0 && (
+            <div>
+              <span className="rq-l">Lịch sử xử lý ({r.audit_logs.length})</span>
+              <ul className="rq-aud">
+                {r.audit_logs.map((a, idx) => (
+                  <li key={a.id || idx}>
+                    <b>{a.detail}</b>
+                    <small>{a.actor_name} ({a.actor_role}) · {when(a.at)}</small>
+                    {a.note && <small style={{ color: 'var(--ink-th)' }}>Ghi chú: {a.note}</small>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {r.status === 'cancelled' && <div className="rq-why">Người gửi đã hủy đơn.</div>}
         </div>
         <div className="rq-f">
@@ -152,6 +197,13 @@ export function DayModal({ rec: r, reqs = [], onClose, onOpenReq }) {
               <div className="rq-why">{cams || 'Không có lượt chấm công'}</div>
             )}
           </div>
+          {(st === 'pending_request' || st === 'suspended_pending') && (
+            <div className="rq-info">
+              {st === 'suspended_pending'
+                ? 'Ngày công đang ở trạng thái Treo công (tạm tính 0 công kỳ đã chốt, không tính nghỉ không phép và chưa trừ phép năm). Khi đơn được duyệt, hệ thống sẽ tạo Bản ghi điều chỉnh bù công sang kỳ sau.'
+                : 'Ngày này đang có đơn chờ phê duyệt — không mặc định tính là nghỉ không phép.'}
+            </div>
+          )}
           <div>
             <span className="rq-l">Đơn liên quan</span>
             {reqs.length ? reqs.map((q) => (

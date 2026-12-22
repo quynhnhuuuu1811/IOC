@@ -174,7 +174,65 @@ const attendanceSettings = {
   organization_id: ORG, use_camera_filter: false, include_webhook_events: true, checkout_mode: 'DIRECTION_FIRST',
   min_checkout_gap_minutes: 30, min_score_match: 60, dedup_window_seconds: 60, checkin_grace_before_minutes: 60,
   overnight_checkout_grace_minutes: 240, updated_by: 'hrm',
+  // Cấu hình độc lập hạn chốt công, hạn duyệt đơn trước ngày chốt công và thời gian nhắc nhở
+  timesheet_close_day: 21,
+  timesheet_close_time: '17:00',
+  approval_deadline_days_before_close: 1,
+  approval_reminder_hours_before: 48,
+  auto_remind_approver_and_hr: true,
+  notify_hr_and_director_on_close_overdue: true,
 };
+const configAuditLogs = [
+  {
+    id: 'CFG-1',
+    at: '2026-12-01T08:30:00+07:00',
+    actor_id: 'hr',
+    actor_name: 'Ngô Mỹ Trang',
+    actor_role: 'HR',
+    action: 'config_update',
+    detail: 'Khởi tạo cấu hình hạn chốt công ngày 21 (17:00), hạn duyệt trước 1 ngày, nhắc trước 48 giờ',
+    note: null,
+  },
+];
+
+const toVnIso = (ms) => {
+  const d = new Date(ms + 7 * 3600e3);
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}${TZ}`;
+};
+const nowDemoMs = () => DEMO_NOW + (Date.now() - BOOT);
+const periodKey = (y, m) => `${y}-${pad(m)}`;
+const nextPeriodKey = (p) => {
+  const [y, m] = p.split('-').map(Number);
+  return m === 12 ? `${y + 1}-01` : `${y}-${pad(m + 1)}`;
+};
+function periodDeadlines(period) {
+  const [y, m] = period.split('-').map(Number);
+  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const closeDay = Math.min(Math.max(1, Number(attendanceSettings.timesheet_close_day) || 25), lastDay);
+  const [ch, cm] = String(attendanceSettings.timesheet_close_time || '17:00').split(':').map((x) => Number(x) || 0);
+  const closeMs = Date.UTC(y, m - 1, closeDay, ch - 7, cm, 0);
+  const leadDays = Math.max(0, Number(attendanceSettings.approval_deadline_days_before_close) || 0);
+  const remindHours = Math.max(1, Number(attendanceSettings.approval_reminder_hours_before) || 24);
+  const approvalDeadlineMs = closeMs - leadDays * 864e5;
+  const remindMs = approvalDeadlineMs - remindHours * 3600e3;
+  return {
+    period, year: y, month: m,
+    closeMs, closeIso: toVnIso(closeMs),
+    approvalDeadlineMs, approvalDeadlineIso: toVnIso(approvalDeadlineMs),
+    remindMs, remindIso: toVnIso(remindMs),
+  };
+}
+const ROLE_LABELS = { admin: 'Quản trị hệ thống', leader: 'Giám đốc', head: 'Trưởng phòng', hr: 'HR', staff: 'CBNV' };
+function actorInfo(sc = SCOPE) {
+  const role = sc?.role || (sc?.admin ? 'admin' : 'staff');
+  const me = sc?.me ? hrmEmployee(sc.me) : null;
+  return {
+    actor_id: sc?.actor || sc?.me || role,
+    name: me?.full_name || (role === 'admin' ? 'Quản trị viên' : 'Hệ thống'),
+    role,
+    role_label: ROLE_LABELS[role] || role,
+  };
+}
 
 const year = Number(todayStr().slice(0, 4));
 const holidays = [
@@ -321,10 +379,35 @@ const otRequests = [];
   add(byName('Phạm Thị Oanh'), 'leave', dec('19'), dec('19'), 'Nghỉ ốm · Sốt, có giấy khám bệnh', 'pending', '2026-12-19T02:12:00Z');
   add(byName('Nguyễn Đức Phúc'), 'business_trip', dec('22'), dec('23'), 'Gặp khách hàng tại Hà Nội', 'pending', '2026-12-18T08:30:00Z');
   add(byName('Võ Minh Khoa'), 'late', dec('21'), dec('21'), 'Xin đi muộn đến 09:30 · Đưa con đi khám bệnh', 'pending', '2026-12-18T09:10:00Z');
-  // quá hạn: đã qua ngày xin mà chưa ai duyệt xong (ngày đó chấm công đang là vắng mặt)
-  add(byName('Lê Ngọc Quyên'), 'leave', dec('16'), dec('16'), 'Nghỉ ốm · Sốt cao, đã đi khám', 'pending', '2026-12-16T00:40:00Z');
-  add(byName('Đỗ Gia Bình'), 'business_trip', dec('17'), dec('17'), 'Phỏng vấn ứng viên tại Đồng Nai', 'pending', '2026-12-15T09:20:00Z');
+  // đơn gửi muộn trong tháng 12 (đã qua ngày nghỉ/công tác mới gửi đơn, bắt buộc có lý do gửi muộn)
+  add(byName('Lê Ngọc Quyên'), 'leave', dec('16'), dec('16'), 'Nghỉ ốm · Sốt cao, đã đi khám', 'pending', '2026-12-17T02:40:00Z', {
+    is_late_submission: true,
+    late_reason: 'Nhập viện đột xuất trong ngày 16/12, bổ sung đơn ngay sau khi có giấy khám bệnh',
+  });
+  add(byName('Đỗ Gia Bình'), 'business_trip', dec('17'), dec('17'), 'Phỏng vấn ứng viên tại Đồng Nai', 'pending', '2026-12-18T02:20:00Z', {
+    is_late_submission: true,
+    late_reason: 'Phát sinh lịch phỏng vấn gấp từ đối tác cuối buổi sáng, lập đơn bổ sung sau khi về văn phòng',
+  });
   add(byName('Đặng Thị Khánh'), 'early', dec('19'), dec('19'), 'Xin về sớm lúc 15:30 · Đi làm thủ tục ngân hàng', 'pending', '2026-12-19T03:40:00Z');
+  // đơn quá hạn duyệt (thuộc kỳ công tháng 11/2026, đã vượt hạn duyệt 20/11 nhưng vẫn giữ trạng thái Chờ duyệt, không tự hủy/từ chối)
+  add(byName('Trần Văn Dũng'), 'leave', '2026-11-24', '2026-11-24', 'Nghỉ ốm · Khám ngoại trú theo lịch hẹn bác sĩ', 'pending', '2026-11-25T02:15:00Z', {
+    is_late_submission: true,
+    late_reason: 'Chờ lấy giấy xác nhận khám bệnh của bệnh viện để đính kèm theo đơn',
+  });
+  add(byName('Nguyễn Ngọc Linh'), 'business_trip', '2026-11-26', '2026-11-26', 'Hỗ trợ ngày hội tuyển dụng tại Thủ Đức', 'pending', '2026-11-27T01:45:00Z', {
+    is_late_submission: true,
+    late_reason: 'Phát sinh lịch hỗ trợ đột xuất, hoàn tất đơn ngay sau khi kết thúc sự kiện',
+  });
+  // đơn thuộc kỳ công tháng 01/2027 (trạng thái thời hạn: Trong hạn)
+  add(byName('Lý Thu Ngân'), 'leave', '2027-01-04', '2027-01-05', 'Nghỉ phép năm · Về quê có việc gia đình đầu năm', 'pending', '2026-12-19T06:40:00Z');
+  add(byName('Đỗ Bảo Anh'), 'business_trip', '2027-01-06', '2027-01-08', 'Triển khai hệ thống Smart Face tại chi nhánh Hà Nội', 'pending', '2026-12-19T05:20:00Z');
+  // bổ sung đơn chờ duyệt đa phòng ban để bảng Cần xử lý trực quan hơn
+  add(byName('Phạm Thanh Yến'), 'leave', dec('22'), dec('23'), 'Nghỉ phép năm · Đưa gia đình đi khám tổng quát', 'pending', '2026-12-19T06:25:00Z');
+  add(byName('Mai Anh Tuấn'), 'business_trip', dec('19'), dec('20'), 'Bảo trì hệ thống camera AI tại Bình Dương', 'pending', '2026-12-19T01:15:00Z');
+  add(byName('Trịnh Minh Châu'), 'late', dec('19'), dec('19'), 'Xin đi muộn đến 09:00 · Hỗ trợ nâng cấp server đêm qua', 'pending', '2026-12-19T00:50:00Z');
+  add(byName('Lâm Ngọc Hân'), 'leave', dec('21'), dec('21'), 'Việc riêng · Làm thủ tục hành chính', 'pending', '2026-12-18T10:15:00Z');
+  add(byName('Huỳnh Gia Huy'), 'business_trip', dec('23'), dec('24'), 'Trình bày giải pháp Smart Face tại Cần Thơ', 'pending', '2026-12-18T07:45:00Z');
+  add(byName('Hoàng Thu Yến'), 'early', dec('22'), dec('22'), 'Xin về sớm lúc 15:30 · Khám định kỳ nha khoa', 'pending', '2026-12-18T06:30:00Z');
   // đã duyệt, được nhắc trên dashboard
   const named = [
     ['Ngô Mỹ Trang', 'leave', '19', '19', 'Nghỉ phép năm'], ['Dương Khánh Vy', 'leave', '18', '19', 'Nghỉ ốm'],
@@ -365,6 +448,70 @@ const otRequests = [];
     const done = l.status === 'approved' ? ids.length : l.employee_name === 'Nguyễn Đức Phúc' && l.status === 'pending' ? 1 : 0; // Phúc: trưởng phòng đã duyệt, chờ giám đốc
     l.approvals = mkChain(ids, done, l.created_at);
     if (l.status === 'rejected') Object.assign(l.approvals[0], { status: 'rejected', acted_at: l.updated_at, note: l.note });
+    const createdDay = String(l.created_at || '').slice(0, 10);
+    if (l.is_late_submission == null) l.is_late_submission = !!(createdDay && l.start_date && createdDay > l.start_date);
+    if (l.late_reason === undefined) l.late_reason = l.is_late_submission ? 'Bổ sung đơn sau ngày phát sinh' : null;
+    l.reminder_count = 0;
+    l.last_reminded_at = null;
+    l.adjustment_id = null;
+    l.audit_logs = [
+      {
+        id: `AUD-INIT-${l.user_code}-${l.start_date}`,
+        at: l.created_at,
+        actor_id: l.user_code,
+        actor_name: l.employee_name,
+        actor_role: 'CBNV',
+        action: l.is_late_submission ? 'create_late' : 'create',
+        from_status: null,
+        to_status: 'pending',
+        detail: l.is_late_submission ? 'Tạo đơn bổ sung (Gửi muộn)' : 'Tạo đơn mới',
+        note: l.late_reason || null,
+      },
+    ];
+    if (l.status === 'approved') {
+      l.resolved_sla_status = 'on_time';
+      l.audit_logs.push({
+        id: `AUD-APV-${l.user_code}-${l.start_date}`,
+        at: l.updated_at,
+        actor_id: l.approvals[l.approvals.length - 1]?.approver_id || 'hr',
+        actor_name: l.approvals[l.approvals.length - 1]?.approver_name || 'Người duyệt',
+        actor_role: 'Người duyệt',
+        action: 'approve',
+        from_status: 'pending',
+        to_status: 'approved',
+        detail: 'Đã phê duyệt đơn',
+        note: null,
+      });
+    } else if (l.status === 'rejected') {
+      l.resolved_sla_status = 'on_time';
+      l.audit_logs.push({
+        id: `AUD-REJ-${l.user_code}-${l.start_date}`,
+        at: l.updated_at,
+        actor_id: l.approvals[0]?.approver_id || 'hr',
+        actor_name: l.approvals[0]?.approver_name || 'Người duyệt',
+        actor_role: 'Người duyệt',
+        action: 'reject',
+        from_status: 'pending',
+        to_status: 'rejected',
+        detail: 'Từ chối phê duyệt đơn',
+        note: l.note || null,
+      });
+    } else if (l.start_date < '2026-12-01') {
+      l.reminder_count = 1;
+      l.last_reminded_at = '2026-11-28T09:00:00+07:00';
+      l.audit_logs.push({
+        id: `AUD-REM-${l.user_code}-${l.start_date}`,
+        at: '2026-11-28T09:00:00+07:00',
+        actor_id: 'system',
+        actor_name: 'Hệ thống HRM',
+        actor_role: 'Hệ thống',
+        action: 'remind_overdue',
+        from_status: 'pending',
+        to_status: 'pending',
+        detail: 'Tự động nhắc Người duyệt và HR do đơn đã quá hạn duyệt trước kỳ chốt công',
+        note: 'Đơn vẫn giữ trạng thái Chờ duyệt (không tự động hủy hoặc từ chối)',
+      });
+    }
   }
   leaveRequests.sort((a, b) => (b.status === 'pending') - (a.status === 'pending') || b.start_date.localeCompare(a.start_date));
   leaveRequests.forEach((l, i) => (l.id = i + 1));
@@ -383,6 +530,61 @@ const otRequests = [];
 }
 function workdaysBetween(a, b) { let n = 0; for (let d = a; d <= b; d = addDays(d, 1)) if (!isSunday(d) && !isHoliday(d)) n++; return n; }
 const approvedCover = (code, day) => leaveRequests.find((l) => l.user_code === code && l.status === 'approved' && l.start_date <= day && day <= l.end_date && (l.request_type === 'leave' || l.request_type === 'business_trip'));
+const pendingCover = (code, day) => leaveRequests.find((l) => l.user_code === code && l.status === 'pending' && l.start_date <= day && day <= l.end_date && (l.request_type === 'leave' || l.request_type === 'business_trip'));
+const pendingTimeException = (code, day) => leaveRequests.find((l) => l.user_code === code && l.status === 'pending' && l.start_date <= day && day <= l.end_date && (l.request_type === 'late' || l.request_type === 'early'));
+
+// ---------------- chốt công, ngoại lệ & bản ghi điều chỉnh công ----------------
+const timesheetClosures = new Map(); // 'YYYY-MM' -> closure record (snapshot bất biến sau khi chốt)
+const attendanceAdjustments = [];    // bản ghi điều chỉnh công phát sinh khi đơn được xử lý sau chốt công
+const customNotifications = [];      // thông báo nhắc duyệt / quá hạn chốt phát sinh trong phiên
+
+function computeSlaFields(req, refMs = DEMO_NOW) {
+  const period = String(req.start_date || todayStr()).slice(0, 7);
+  const d = periodDeadlines(period);
+  let sla_status = 'on_time';
+  if (req.status === 'pending') {
+    if (refMs > d.approvalDeadlineMs) sla_status = 'overdue';
+    else if (refMs >= d.remindMs) sla_status = 'due_soon';
+  } else if (req.resolved_sla_status) {
+    sla_status = req.resolved_sla_status;
+  } else {
+    const tMs = Date.parse(req.updated_at || req.created_at) || refMs;
+    sla_status = tMs > d.approvalDeadlineMs ? 'overdue' : tMs >= d.remindMs ? 'due_soon' : 'on_time';
+  }
+  const closure = timesheetClosures.get(period);
+  const periodLocked = closure && (closure.status === 'closed' || closure.status === 'closed_with_exceptions');
+  return {
+    approval_status: req.status,
+    sla_status,
+    overdue: req.status === 'pending' && sla_status === 'overdue',
+    due_soon: req.status === 'pending' && sla_status === 'due_soon',
+    approval_deadline_at: d.approvalDeadlineIso,
+    timesheet_period: period,
+    timesheet_close_at: d.closeIso,
+    period_locked: !!periodLocked,
+  };
+}
+function syncRequestSla(req) {
+  Object.assign(req, computeSlaFields(req, DEMO_NOW));
+  return req;
+}
+function syncAllRequestSla() {
+  for (const l of leaveRequests) syncRequestSla(l);
+}
+function pendingRequestsForPeriod(period) {
+  const [y, m] = period.split('-').map(Number);
+  const first = `${period}-01`;
+  const last = `${period}-${pad(new Date(Date.UTC(y, m, 0)).getUTCDate())}`;
+  return leaveRequests.filter((l) => !l.is_delete && l.status === 'pending' && l.start_date <= last && (l.end_date || l.start_date) >= first);
+}
+function periodListOfRequest(req) {
+  const out = new Set();
+  const s = req.start_date;
+  const e = req.end_date || s;
+  if (!s) return [];
+  for (let d = s; d <= e && out.size < 4; d = addDays(d, 1)) out.add(d.slice(0, 7));
+  return [...out];
+}
 
 // ---------------- chấm công theo ngày ----------------
 const SHIFT_IN = T('08:00'), SHIFT_OUT = T('17:00');
@@ -431,7 +633,7 @@ function buildPunches(e, day, g) {
   list.sort((a, b) => a.sec - b.sec);
   return list.map(({ sec, ...p }) => p);
 }
-function dayRecord(e, day) {
+function dayRecordLive(e, day, { forClosure = false } = {}) {
   const base = { user_code: e.code, user_name: e.full_name, dep_name: e.department_name, rec_date: day, shift_name: 'Hành chính', shift_start: '08:00', shift_end: '17:00',
     schedule_source: 'default_shift', is_overnight: false, check_in_camera_id: '', check_out_camera_id: '' };
   const empty = { ...base, check_in: '-', check_out: '-', check_in_camera: '', check_out_camera: '', check_in_source: '', check_out_source: '', hours: '-', event_count: 0, punches: [] };
@@ -440,13 +642,34 @@ function dayRecord(e, day) {
   if (isSunday(day)) return { ...empty, status: 'weekoff' };
   let g = grid.get(`${e.code}|${day}`) || (day < dec('01') ? genericDay(e, day) : null);
   if (!g) return null;
-  if (g.st === 'absent' && approvedCover(e.code, day)) g = { st: approvedCover(e.code, day).request_type }; // duyệt đơn → không còn tính vắng mặt
-  if (g.inS == null) return { ...empty, status: g.st };
+  const apvReq = approvedCover(e.code, day);
+  const pendReq = pendingCover(e.code, day);
+  const pendTime = pendingTimeException(e.code, day);
+  if (g.st === 'absent' && apvReq) g = { st: apvReq.request_type };
+  else if (g.st === 'absent' && pendReq) {
+    // Đơn chưa duyệt không mặc định tính là nghỉ không phép; khi chốt công có ngoại lệ sẽ chuyển thành Treo công (0 công kỳ này).
+    g = { st: forClosure ? 'suspended_pending' : 'pending_request', pendingReq: pendReq };
+  }
+  const pendingMeta = pendReq
+    ? { pending_request_id: pendReq.id, pending_request_type: pendReq.request_type, has_pending_exception: true }
+    : pendTime
+      ? { pending_request_id: pendTime.id, pending_request_type: pendTime.request_type, has_pending_exception: true }
+      : { pending_request_id: null, pending_request_type: null, has_pending_exception: false };
+  if (g.inS == null) return { ...empty, ...pendingMeta, status: g.st };
   const src = (c) => (c.startsWith('FACEID') ? 'faceid' : 'camera');
   const punches = buildPunches(e, day, g);
-  return { ...base, status: g.st, check_in: isoS(day, g.inS), check_in_camera: g.inCam, check_in_source: src(g.inCam),
+  return { ...base, ...pendingMeta, status: g.st, check_in: isoS(day, g.inS), check_in_camera: g.inCam, check_in_source: src(g.inCam),
     check_out: g.outS ? isoS(day, g.outS) : '-', check_out_camera: g.outS ? g.outCam : '', check_out_source: g.outS ? src(g.outCam) : '',
     hours: g.outS ? hms(g.outS - g.inS) : '-', event_count: punches.length, punches, _in: g.inS, _out: g.outS || null };
+}
+function dayRecord(e, day) {
+  const period = String(day || '').slice(0, 7);
+  const closure = timesheetClosures.get(period);
+  if (closure && (closure.status === 'closed' || closure.status === 'closed_with_exceptions')) {
+    const snap = closure.daySnapshots?.get(`${e.code}|${day}`);
+    if (snap) return { ...snap };
+  }
+  return dayRecordLive(e, day);
 }
 const strip = ({ _in, _out, ...x }) => x;
 // Phạm vi dữ liệu theo vai trò, server đặt trước mỗi lời gọi API (kiểm tra quyền ở backend, không chỉ ẩn menu).
@@ -473,35 +696,378 @@ function attendance(params) {
   rows.sort((a, b) => b.rec_date.localeCompare(a.rec_date) || a.user_code.localeCompare(b.user_code));
   return { data: rows, total: rows.length, from: `${days[0]}T00:00:00`, to: `${addDays(days[days.length - 1], 1)}T00:00:00`, view_mode: params.get('view_mode') || params.get('view') || 'day' };
 }
-// Như API thật: absent = số lượt không có mặt (gồm cả nghỉ phép, công tác); thêm leave / business_trip để tách khi cần.
+// Như API thật: absent = số lượt vắng mặt không có đơn; đơn chưa duyệt nằm riêng ở pending_hold (không tính nghỉ không phép).
 function summary(params) {
-  const s = { total_employees: activeEmployees().length, present: 0, ontime: 0, late: 0, early: 0, late_and_early: 0, off_hours: 0, absent: 0, leave: 0, business_trip: 0 };
+  const s = { total_employees: activeEmployees().length, present: 0, ontime: 0, late: 0, early: 0, late_and_early: 0, off_hours: 0, absent: 0, leave: 0, business_trip: 0, pending_hold: 0 };
   for (const r of attendance(params).data) {
     if (r.status === 'weekoff' || r.status === 'holiday') { s[r.status] = (s[r.status] || 0) + 1; continue; }
     if (r.check_in !== '-') { s.present++; if (r.status in s) s[r.status]++; }
-    // Vắng mặt chỉ tính trạng thái 'absent' (khớp với lọc Vắng mặt ở Bảng công và trang Tổng quan); nghỉ phép / công tác tính riêng.
-    else if (r.status === 'absent') s.absent++; else if (r.status === 'leave' || r.status === 'business_trip') s[r.status]++;
+    else if (r.status === 'absent') s.absent++;
+    else if (r.status === 'leave' || r.status === 'business_trip') s[r.status]++;
+    else if (r.status === 'pending_request' || r.status === 'suspended_pending') s.pending_hold++;
   }
   return s;
 }
-function timesheet(params) {
-  const now = vnNow(); const y = Number(params.get('year')) || now.getUTCFullYear(); const m = Number(params.get('month')) || now.getUTCMonth() + 1;
+function computeTimesheetRows(y, m, emps, { forClosure = false, daySnapshots = null } = {}) {
   const n = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const data = activeEmployees().map((e) => {
-    const row = { user_code: e.code, user_name: e.full_name, dep_name: e.department_name, department_id: e.department_id, position: e.position, snapshot_url: e.snapshot_url,
-      ontime: 0, late: 0, early: 0, absent: 0, leave: 0, business_trip: 0, holiday: 0, work_days: 0, total_work_hours: 0, ot_hours: 0, days: {} };
+  return emps.map((e) => {
+    const row = { user_code: e.code, user_name: e.full_name, dep_name: e.department_name, department_id: e.department_id, dep_code: e.dep_code, position: e.position, snapshot_url: e.snapshot_url,
+      ontime: 0, late: 0, early: 0, absent: 0, leave: 0, business_trip: 0, holiday: 0, pending_hold: 0, pending_exceptions: 0, work_days: 0, total_work_hours: 0, ot_hours: 0, days: {} };
     let sec = 0;
     for (let i = 1; i <= n; i++) {
       const day = `${y}-${pad(m)}-${pad(i)}`;
-      const rec = dayRecord(e, day); if (!rec) continue; row.days[day] = rec.status;
+      const rec = forClosure ? dayRecordLive(e, day, { forClosure: true }) : dayRecord(e, day);
+      if (!rec) continue;
+      if (daySnapshots) daySnapshots.set(`${e.code}|${day}`, { ...rec });
+      row.days[day] = rec.status;
       if (rec.status === 'weekoff') continue;
+      if (rec.status === 'pending_request' || rec.status === 'suspended_pending') {
+        row.pending_hold++;
+        continue; // Treo công tạm tính 0 công kỳ này, không gộp vào absent
+      }
+      if (rec.has_pending_exception && rec._in != null) row.pending_exceptions++;
       if (rec.status in row) row[rec.status]++;
       if (rec._in != null) { row.work_days++; if (rec._out) { sec += Math.min(rec._out, SHIFT_OUT) - Math.max(rec._in, SHIFT_IN) - 3600; row.ot_hours += Math.max(0, rec._out - SHIFT_OUT - 1800) / 3600; } }
     }
     row.total_work_hours = Math.round(sec / 360) / 10; row.ot_hours = Math.round(row.ot_hours * 10) / 10;
     return row;
   });
-  return { data, year: y, month: m, total: data.length };
+}
+function getClosureState(y, m) {
+  const period = periodKey(y, m);
+  const d = periodDeadlines(period);
+  const saved = timesheetClosures.get(period);
+  const pendingReqs = pendingRequestsForPeriod(period).map((r) => {
+    syncRequestSla(r);
+    return {
+      id: r.id, user_code: r.user_code, employee_name: r.employee_name, department_name: r.department_name, dep_code: depCodeOf(r),
+      request_type: r.request_type, start_date: r.start_date, end_date: r.end_date, days_count: r.days_count,
+      status: r.status, sla_status: r.sla_status, is_late_submission: !!r.is_late_submission,
+    };
+  });
+  const locked = saved && (saved.status === 'closed' || saved.status === 'closed_with_exceptions');
+  const isOverdue = !locked && DEMO_NOW > d.closeMs;
+  const status = locked ? saved.status : isOverdue ? 'overdue' : 'open';
+  const periodAdjs = attendanceAdjustments.filter((a) => a.source_period === period && inScope(a));
+  return {
+    period, year: y, month: m,
+    status,
+    locked: !!locked,
+    is_overdue: isOverdue,
+    close_deadline_at: d.closeIso,
+    approval_deadline_at: d.approvalDeadlineIso,
+    remind_at: d.remindIso,
+    closed_at: saved?.closed_at || null,
+    closed_by: saved?.closed_by || null,
+    is_late_close: !!saved?.is_late_close,
+    late_close_reason: saved?.late_close_reason || null,
+    note: saved?.note || null,
+    pending_count: pendingReqs.filter((r) => inScope(r)).length,
+    total_pending_count: pendingReqs.length,
+    pending_requests: pendingReqs.filter((r) => inScope(r)),
+    exception_count: saved?.exception_count || 0,
+    exception_request_ids: saved?.exception_request_ids || [],
+    notified_overdue_to: isOverdue ? ['HR', 'Ban Giám đốc'] : (saved?.notified_overdue_to || []),
+    adjustments_count: periodAdjs.length,
+    audit_logs: saved?.audit_logs || (isOverdue ? [{
+      id: `CLS-OVD-${period}`,
+      at: d.closeIso,
+      actor_id: 'system',
+      actor_name: 'Hệ thống HRM',
+      actor_role: 'Hệ thống',
+      action: 'close_overdue_alert',
+      from_status: 'open',
+      to_status: 'overdue',
+      detail: `Quá hạn chốt công kỳ ${pad(m)}/${y} — đã gửi cảnh báo tới HR và Ban Giám đốc`,
+      note: 'Khi chốt muộn bắt buộc nhập lý do chốt muộn',
+    }] : []),
+  };
+}
+function recordPostCloseAdjustment(req, resolution, actor, note = null) {
+  const periods = periodListOfRequest(req);
+  const created = [];
+  const nowIso = toVnIso(nowDemoMs());
+  for (const period of periods) {
+    const closure = timesheetClosures.get(period);
+    if (!closure || (closure.status !== 'closed' && closure.status !== 'closed_with_exceptions')) continue;
+    const isLeaveOrTrip = req.request_type === 'leave' || req.request_type === 'business_trip';
+    let adjustment_type = 'credit_workday';
+    let delta_work_days = 0;
+    let new_status = req.request_type;
+    let summaryText = '';
+    if (resolution === 'approved') {
+      if (isLeaveOrTrip) {
+        adjustment_type = 'credit_workday';
+        delta_work_days = Number(req.days_count) || 1;
+        new_status = req.request_type;
+        summaryText = `Duyệt đơn ${req.request_type === 'leave' ? 'nghỉ phép' : 'công tác'} sau khi chốt công kỳ ${period} — bù +${delta_work_days} công sang kỳ ${nextPeriodKey(period)} (không ghi đè bảng công đã chốt)`;
+      } else {
+        adjustment_type = 'waive_violation';
+        delta_work_days = 0;
+        new_status = 'ontime';
+        summaryText = `Duyệt đơn ${req.request_type === 'late' ? 'đi muộn' : 'về sớm'} sau khi chốt công kỳ ${period} — gỡ ghi nhận vi phạm ở kỳ ${nextPeriodKey(period)}`;
+      }
+    } else {
+      adjustment_type = 'finalize_unexcused';
+      delta_work_days = 0;
+      new_status = isLeaveOrTrip ? 'absent' : req.request_type;
+      summaryText = `Đơn bị ${resolution === 'rejected' ? 'từ chối' : 'hủy'} sau khi chốt công kỳ ${period} — chốt ngoại lệ thành ${isLeaveOrTrip ? 'nghỉ không phép' : 'giữ nguyên chấm công thực tế'}`;
+    }
+    const adj = {
+      id: `ADJ-${period.replace('-', '')}-${String(attendanceAdjustments.length + 1).padStart(3, '0')}`,
+      request_id: req.id,
+      request_type: req.request_type,
+      user_code: req.user_code,
+      employee_name: req.employee_name,
+      department_id: req.department_id,
+      department_name: req.department_name,
+      dep_code: depCodeOf(req),
+      source_period: period,
+      apply_to_period: nextPeriodKey(period),
+      target_dates: req.start_date === req.end_date ? req.start_date : `${req.start_date} → ${req.end_date}`,
+      days_count: Number(req.days_count) || 1,
+      delta_work_days,
+      adjustment_type,
+      resolution,
+      previous_status: isLeaveOrTrip ? 'suspended_pending' : 'pending_exception',
+      new_status,
+      summary: summaryText,
+      actor_id: actor.actor_id,
+      actor_name: actor.name,
+      actor_role: actor.role_label,
+      note: note || null,
+      created_at: nowIso,
+    };
+    attendanceAdjustments.unshift(adj);
+    req.adjustment_id = adj.id;
+    closure.audit_logs.unshift({
+      id: `AUD-${adj.id}`,
+      at: nowIso,
+      actor_id: actor.actor_id,
+      actor_name: actor.name,
+      actor_role: actor.role_label,
+      action: 'post_close_adjustment',
+      from_status: closure.status,
+      to_status: closure.status,
+      detail: `Tạo bản ghi điều chỉnh ${adj.id} cho ${req.employee_name} (${adj.target_dates}) — giữ nguyên bảng công đã chốt`,
+      note: summaryText,
+    });
+    created.push(adj);
+  }
+  return created;
+}
+function closeTimesheet(body = {}) {
+  const actor = actorInfo(SCOPE);
+  if (!SCOPE?.admin && SCOPE?.role !== 'hr') {
+    return { success: false, message: 'Bạn không có quyền chốt công. Chỉ HR hoặc Quản trị hệ thống được thực hiện.' };
+  }
+  const y = Number(body.year) || vnNow().getUTCFullYear();
+  const m = Number(body.month) || vnNow().getUTCMonth() + 1;
+  const period = periodKey(y, m);
+  const existing = timesheetClosures.get(period);
+  if (existing && (existing.status === 'closed' || existing.status === 'closed_with_exceptions')) {
+    return { success: false, message: `Bảng công tháng ${pad(m)}/${y} đã được chốt và khóa dữ liệu.` };
+  }
+  const d = periodDeadlines(period);
+  const isOverdue = DEMO_NOW > d.closeMs;
+  const pendingReqs = pendingRequestsForPeriod(period);
+  const mode = body.mode || 'normal';
+  if (pendingReqs.length > 0 && mode !== 'with_exceptions') {
+    return {
+      success: false,
+      code: 'PENDING_REQUESTS_EXIST',
+      pending_count: pendingReqs.length,
+      message: `Còn ${pendingReqs.length} đơn chưa duyệt trong tháng ${pad(m)}/${y}. Vui lòng xử lý trước hoặc chọn chốt công có ngoại lệ.`,
+    };
+  }
+  if (isOverdue && !String(body.late_reason || '').trim()) {
+    return {
+      success: false,
+      code: 'LATE_REASON_REQUIRED',
+      message: `Kỳ công tháng ${pad(m)}/${y} đã quá hạn chốt (${d.closeIso.slice(0, 16).replace('T', ' ')}). Bắt buộc nhập lý do chốt muộn.`,
+    };
+  }
+  // Đóng băng snapshot bất biến toàn công ty tại thời điểm chốt (ngày có đơn chờ duyệt chuyển thành Treo công, 0 công kỳ này, không phải nghỉ không phép)
+  const allEmps = employees.filter((e) => !e.is_delete);
+  const daySnapshots = new Map();
+  const rows = computeTimesheetRows(y, m, allEmps, { forClosure: true, daySnapshots });
+  const nowIso = toVnIso(nowDemoMs());
+  const nextStatus = pendingReqs.length > 0 ? 'closed_with_exceptions' : 'closed';
+  const prevLogs = existing?.audit_logs || [];
+  const closure = {
+    period, year: y, month: m,
+    status: nextStatus,
+    closed_at: nowIso,
+    closed_by: actor,
+    is_late_close: isOverdue,
+    late_close_reason: isOverdue ? String(body.late_reason).trim() : null,
+    note: body.note ? String(body.note).trim() : null,
+    exception_count: pendingReqs.length,
+    exception_request_ids: pendingReqs.map((r) => r.id),
+    notified_overdue_to: isOverdue ? ['HR', 'Ban Giám đốc'] : [],
+    snapshot: rows,
+    daySnapshots,
+    audit_logs: [
+      {
+        id: `CLS-${period}-${Date.now()}`,
+        at: nowIso,
+        actor_id: actor.actor_id,
+        actor_name: actor.name,
+        actor_role: actor.role_label,
+        action: nextStatus === 'closed_with_exceptions' ? 'close_with_exceptions' : 'close_normal',
+        from_status: isOverdue ? 'overdue' : 'open',
+        to_status: nextStatus,
+        detail: `${nextStatus === 'closed_with_exceptions' ? `Chốt công có ngoại lệ (${pendingReqs.length} đơn đang chờ duyệt → Treo công)` : 'Chốt công đúng quy trình'}${isOverdue ? ' · Chốt muộn' : ''}`,
+        note: [isOverdue ? `Lý do chốt muộn: ${String(body.late_reason).trim()}` : null, body.note ? String(body.note).trim() : null].filter(Boolean).join(' | ') || null,
+      },
+      ...prevLogs,
+    ],
+  };
+  timesheetClosures.set(period, closure);
+  return { success: true, closure: getClosureState(y, m) };
+}
+// Khởi tạo sẵn 2 kỳ mẫu để minh họa đầy đủ:
+// - Tháng 10/2026: Đã chốt đúng hạn (snapshot bất biến) + 1 bản ghi điều chỉnh công sau khi chốt
+// - Tháng 11/2026: Quá hạn chốt (chưa chốt, còn 2 đơn quá hạn đang chờ duyệt, đã thông báo HR & Ban Giám đốc)
+{
+  const prevScope = SCOPE;
+  SCOPE = null;
+  const allEmps = employees.filter((e) => !e.is_delete);
+  const octSnaps = new Map();
+  const octRows = computeTimesheetRows(2026, 10, allEmps, { forClosure: true, daySnapshots: octSnaps });
+  const phuc = byName('Nguyễn Đức Phúc');
+  timesheetClosures.set('2026-10', {
+    period: '2026-10', year: 2026, month: 10,
+    status: 'closed',
+    closed_at: '2026-10-21T16:35:00+07:00',
+    closed_by: { actor_id: 'hr', name: 'Ngô Mỹ Trang', role: 'hr', role_label: 'HR' },
+    is_late_close: false,
+    late_close_reason: null,
+    note: 'Đã đối soát đủ công tháng 10/2026',
+    exception_count: 0,
+    exception_request_ids: [],
+    notified_overdue_to: [],
+    snapshot: octRows,
+    daySnapshots: octSnaps,
+    audit_logs: [
+      {
+        id: 'CLS-2026-10-ADJ1',
+        at: '2026-10-23T10:15:00+07:00',
+        actor_id: 'tp-kd',
+        actor_name: 'Phan Hữu Tài',
+        actor_role: 'Trưởng phòng',
+        action: 'post_close_adjustment',
+        from_status: 'closed',
+        to_status: 'closed',
+        detail: 'Tạo bản ghi điều chỉnh ADJ-202610-001 cho Nguyễn Đức Phúc (2026-10-19) — giữ nguyên bảng công đã chốt',
+        note: 'Duyệt đơn nghỉ ốm sau khi chốt công kỳ 2026-10 — bù +1 công sang kỳ 2026-11',
+      },
+      {
+        id: 'CLS-2026-10-INIT',
+        at: '2026-10-21T16:35:00+07:00',
+        actor_id: 'hr',
+        actor_name: 'Ngô Mỹ Trang',
+        actor_role: 'HR',
+        action: 'close_normal',
+        from_status: 'open',
+        to_status: 'closed',
+        detail: 'Chốt công đúng hạn kỳ 10/2026 và khóa dữ liệu bảng công',
+        note: 'Đã đối soát đủ công tháng 10/2026',
+      },
+    ],
+  });
+  if (phuc) {
+    attendanceAdjustments.push({
+      id: 'ADJ-202610-001',
+      request_id: null,
+      request_type: 'leave',
+      user_code: phuc.code,
+      employee_name: phuc.full_name,
+      department_id: phuc.department_id,
+      department_name: phuc.department_name,
+      dep_code: phuc.dep_code,
+      source_period: '2026-10',
+      apply_to_period: '2026-11',
+      target_dates: '2026-10-19',
+      days_count: 1,
+      delta_work_days: 1,
+      adjustment_type: 'credit_workday',
+      resolution: 'approved',
+      previous_status: 'suspended_pending',
+      new_status: 'leave',
+      summary: 'Duyệt đơn nghỉ ốm sau khi chốt công kỳ 2026-10 — bù +1 công sang kỳ 2026-11 (không ghi đè bảng công đã chốt)',
+      actor_id: 'tp-kd',
+      actor_name: 'Phan Hữu Tài',
+      actor_role: 'Trưởng phòng',
+      note: 'Đã bổ sung giấy ra viện hợp lệ',
+      created_at: '2026-10-23T10:15:00+07:00',
+    });
+  }
+  syncAllRequestSla();
+  SCOPE = prevScope;
+}
+function timesheet(params) {
+  const now = vnNow(); const y = Number(params.get('year')) || now.getUTCFullYear(); const m = Number(params.get('month')) || now.getUTCMonth() + 1;
+  const period = periodKey(y, m);
+  const closure = getClosureState(y, m);
+  const saved = timesheetClosures.get(period);
+  const data = closure.locked && saved?.snapshot
+    ? saved.snapshot.filter((r) => inScope(r))
+    : computeTimesheetRows(y, m, activeEmployees());
+  const adjustments = attendanceAdjustments.filter((a) => (a.source_period === period || a.apply_to_period === period) && inScope(a));
+  return { data, year: y, month: m, total: data.length, closure, adjustments, settings: attendanceSettings };
+}
+function buildNotifications() {
+  syncAllRequestSla();
+  const role = SCOPE?.role || 'admin';
+  const items = [];
+  // 1. Nhắc đơn quá hạn / sắp quá hạn cho Người duyệt & HR
+  if (role !== 'staff') {
+    const overdueReqs = leaveRequests.filter((l) => !l.is_delete && l.status === 'pending' && l.sla_status === 'overdue' && inScope(l));
+    for (const r of overdueReqs) {
+      items.push({
+        id: `notif-ovd-req-${r.id}`,
+        level: 'danger',
+        type: 'request_overdue',
+        title: `Đơn quá hạn duyệt · ${r.employee_name}`,
+        message: `Đơn ${r.request_type === 'business_trip' ? 'công tác' : r.request_type === 'leave' ? 'nghỉ phép' : 'đi muộn/về sớm'} (${r.start_date}) đã quá hạn duyệt trước chốt công. Đơn vẫn giữ trạng thái Chờ duyệt.`,
+        at: r.last_reminded_at || r.approval_deadline_at,
+        link: '/can-xu-ly',
+      });
+    }
+    const dueSoonCount = leaveRequests.filter((l) => !l.is_delete && l.status === 'pending' && l.sla_status === 'due_soon' && inScope(l)).length;
+    if (dueSoonCount > 0) {
+      items.push({
+        id: 'notif-duesoon-dec',
+        level: 'warning',
+        type: 'request_due_soon',
+        title: `${dueSoonCount} đơn sắp quá hạn duyệt tháng 12`,
+        message: `Hạn duyệt trước chốt công: ${periodDeadlines('2026-12').approvalDeadlineIso.slice(0, 16).replace('T', ' ')}.`,
+        at: toVnIso(DEMO_NOW),
+        link: '/can-xu-ly',
+      });
+    }
+  }
+  // 2. Cảnh báo quá hạn chốt công cho HR & Giám đốc (và Quản trị hệ thống)
+  if (role === 'hr' || role === 'leader' || role === 'admin') {
+    const nov = getClosureState(2026, 11);
+    if (nov.status === 'overdue') {
+      items.push({
+        id: 'notif-close-ovd-2026-11',
+        level: 'danger',
+        type: 'timesheet_close_overdue',
+        title: 'Quá hạn chốt công tháng 11/2026',
+        message: `Kỳ công tháng 11/2026 đã quá hạn chốt (${nov.close_deadline_at.slice(0, 16).replace('T', ' ')}). Thông báo tới HR và Ban Giám đốc.`,
+        at: nov.close_deadline_at,
+        link: '/cham-cong?tab=timesheet',
+      });
+    }
+  }
+  // 3. Thông báo phát sinh trong phiên (nhắc duyệt thủ công, chốt công...)
+  for (const n of customNotifications) {
+    if (!n.roles || n.roles.includes(role)) items.unshift(n);
+  }
+  return items;
 }
 function history(params, moduleCode) {
   const limit = Number(params.get('limit')) || 20, offset = Number(params.get('offset')) || 0;
@@ -527,13 +1093,142 @@ function history(params, moduleCode) {
   ev.sort((a, b) => b.access_time.localeCompare(a.access_time));
   return { data: ev.slice(offset, offset + limit), total: ev.length, module_code: moduleCode, source: 'smart_face' };
 }
-function statistics() {
-  const t = summary(new URLSearchParams());
-  const m = summary(new URLSearchParams({ view: 'month', date_str: todayStr() }));
-  return { total_employees: t.total_employees, face_registered: activeEmployees().filter((e) => e.face_registered).length,
-    attendance_count_this_month: m.present, late_percent: m.present ? Math.round((m.late / m.present) * 1000) / 10 : 0, ontime_percent: m.present ? Math.round((m.ontime / m.present) * 1000) / 10 : 0,
-    today: { present_total: t.present, ontime: t.ontime, late: t.late + t.late_and_early, early: t.early, off_hours: t.off_hours, absent: t.absent },
-    total_visitors: 0, visitors_today: 0, visitors_in_building: 0, visitors_checked_out_today: 0 };
+function statistics(params = new URLSearchParams()) {
+  const depFilter = params.get('dep_code') || '';
+  const userFilter = params.get('user_code') || '';
+  const allScopedEmps = activeEmployees();
+  const emps = allScopedEmps.filter((e) => (!depFilter || e.dep_code === depFilter) && (!userFilter || e.code === userFilter));
+  const summarizeFor = (days) => {
+    const s = { total_employees: emps.length, present: 0, ontime: 0, late: 0, early: 0, late_and_early: 0, off_hours: 0, absent: 0, leave: 0, business_trip: 0, pending_hold: 0, total_hours: 0 };
+    for (const d of days) {
+      for (const e of emps) {
+        const r = dayRecord(e, d);
+        if (!r || r.status === 'weekoff' || r.status === 'holiday') continue;
+        if (r.check_in !== '-') {
+          s.present++;
+          if (r.status in s) s[r.status]++;
+          if (r._in != null && r._out != null) s.total_hours += Math.max(0, (r._out - r._in - 3600) / 3600);
+        } else if (r.status === 'absent') s.absent++;
+        else if (r.status === 'leave' || r.status === 'business_trip') s[r.status]++;
+        else if (r.status === 'pending_request' || r.status === 'suspended_pending') s.pending_hold++;
+      }
+    }
+    s.total_hours = Math.round(s.total_hours * 10) / 10;
+    return s;
+  };
+  const workDaysAll = Object.keys(DAILY).sort((a, b) => Number(a) - Number(b));
+  const t = summarizeFor([todayStr()]);
+  const m = summarizeFor(workDaysAll.map((dd) => dec(dd)));
+  const workDays = workDaysAll.slice(-12); // 12 ngày làm việc gần nhất theo thứ tự thời gian
+  const daily_series = workDays.map((dd) => {
+    const day = dec(dd);
+    const s = summarizeFor([day]);
+    return {
+      key: day,
+      label: `${dd}/12`,
+      present: s.present,
+      ontime: s.ontime,
+      late: s.late + s.late_and_early,
+      early: s.early,
+      leave: s.leave,
+      business_trip: s.business_trip,
+      pending_hold: s.pending_hold || 0,
+      absent: s.absent,
+      hours: s.total_hours,
+      total: s.total_employees,
+      rate: s.total_employees ? Math.round((s.present / s.total_employees) * 1000) / 10 : 0,
+    };
+  });
+  // Tổng hợp theo phòng ban trong phạm vi được cấp
+  const deptMap = new Map();
+  for (const e of emps) {
+    if (!deptMap.has(e.dep_code)) {
+      deptMap.set(e.dep_code, { code: e.dep_code, name: e.department_name, total: 0, present: 0, ontime: 0, late: 0, early: 0, leave: 0, business_trip: 0, pending_hold: 0, absent: 0 });
+    }
+    const row = deptMap.get(e.dep_code);
+    row.total++;
+    const rec = dayRecord(e, todayStr());
+    if (!rec) continue;
+    if (rec.check_in !== '-') {
+      row.present++;
+      if (rec.status === 'ontime') row.ontime++;
+      else if (rec.status === 'late' || rec.status === 'late_and_early') row.late++;
+      else if (rec.status === 'early') row.early++;
+    } else if (rec.status === 'leave') row.leave++;
+    else if (rec.status === 'business_trip') row.business_trip++;
+    else if (rec.status === 'pending_request' || rec.status === 'suspended_pending') row.pending_hold++;
+    else if (rec.status === 'absent') row.absent++;
+  }
+  const by_department = [...deptMap.values()]
+    .map((d) => ({ ...d, away: d.leave + d.business_trip + d.pending_hold + d.absent, rate: d.total ? Math.round((d.present / d.total) * 1000) / 10 : 0 }))
+    .sort((a, b) => b.total - a.total);
+  const selectedEmp = userFilter ? emps[0] || null : null;
+  return {
+    total_employees: t.total_employees,
+    face_registered: emps.filter((e) => e.face_registered).length,
+    attendance_count_this_month: m.present,
+    late_percent: m.present ? Math.round(((m.late + m.late_and_early) / m.present) * 1000) / 10 : 0,
+    ontime_percent: m.present ? Math.round((m.ontime / m.present) * 1000) / 10 : 0,
+    selected_employee: selectedEmp ? { code: selectedEmp.code, full_name: selectedEmp.full_name, dep_code: selectedEmp.dep_code, department_name: selectedEmp.department_name, position: selectedEmp.position } : null,
+    scoped_departments: [...new Map(allScopedEmps.map((e) => [e.dep_code, { code: e.dep_code, name: e.department_name }])).values()],
+    scoped_employees: allScopedEmps
+      .filter((e) => !depFilter || e.dep_code === depFilter)
+      .map((e) => ({ code: e.code, full_name: e.full_name, dep_code: e.dep_code, department_name: e.department_name, position: e.position })),
+    today: {
+      present_total: t.present, ontime: t.ontime, late: t.late + t.late_and_early, early: t.early,
+      off_hours: t.off_hours, leave: t.leave, business_trip: t.business_trip, pending_hold: t.pending_hold || 0, absent: t.absent,
+      total: t.total_employees,
+    },
+    month: {
+      present_total: m.present, ontime: m.ontime, late: m.late + m.late_and_early, early: m.early,
+      off_hours: m.off_hours, leave: m.leave, business_trip: m.business_trip, pending_hold: m.pending_hold || 0, absent: m.absent,
+      total: m.present + m.leave + m.business_trip + (m.pending_hold || 0) + m.absent,
+      work_days: workDaysAll.length,
+    },
+    daily_series,
+    by_department,
+    total_visitors: 0, visitors_today: 0, visitors_in_building: 0, visitors_checked_out_today: 0,
+  };
+}
+function employeeMonthlyStats(params) {
+  const code = params.get('user_code') || params.get('employee_code') || '';
+  const emp = employees.find((e) => !e.is_delete && e.code === code);
+  if (!emp || !inScope(emp)) return { success: false, message: 'Không tìm thấy nhân viên hoặc ngoài phạm vi phòng ban được cấp' };
+  const now = vnNow();
+  const y = Number(params.get('year')) || now.getUTCFullYear();
+  const m = Number(params.get('month')) || now.getUTCMonth() + 1;
+  const period = periodKey(y, m);
+  const n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const first = `${period}-01`;
+  const last = `${period}-${pad(n)}`;
+  const closure = getClosureState(y, m);
+  const saved = timesheetClosures.get(period);
+  const daily_records = [];
+  for (let i = 1; i <= n; i++) {
+    const day = `${period}-${pad(i)}`;
+    const rec = dayRecord(emp, day);
+    if (rec) daily_records.push(strip(rec));
+  }
+  const snapRow = closure.locked && saved?.snapshot ? saved.snapshot.find((r) => r.user_code === emp.code) : null;
+  const summaryRow = snapRow || computeTimesheetRows(y, m, [emp])[0];
+  syncAllRequestSla();
+  const requests = leaveRequests
+    .filter((l) => !l.is_delete && l.user_code === emp.code && l.start_date <= last && (l.end_date || l.start_date) >= first)
+    .sort((a, b) => (b.start_date || '').localeCompare(a.start_date || ''));
+  const adjustments = attendanceAdjustments.filter((a) => a.user_code === emp.code && (a.source_period === period || a.apply_to_period === period));
+  return {
+    success: true,
+    employee: {
+      code: emp.code, full_name: emp.full_name, dep_code: emp.dep_code,
+      department_name: emp.department_name, position: emp.position, email: emp.email, phone_number: emp.phone_number,
+    },
+    year: y, month: m, period,
+    closure,
+    summary: summaryRow,
+    daily_records,
+    requests,
+    adjustments,
+  };
 }
 
 
@@ -602,55 +1297,184 @@ const memberWeeklyReports = new Map(); // `${week}|${user_code}` → report
 const deptWeeklyReports = new Map();   // `${week}|${dep_code}` → report
 
 {
-  const W = '2026-W52';
-  const seedMember = (name, tasks, issues = [], nextPlans = [], proposals = '', evaluation = '') => {
+  const seedMember = (week, name, tasks, issues = [], nextPlans = [], proposals = '', evaluation = '', submittedAt = '2026-12-18T16:20:00+07:00', timeLabel = '16:20 18/12') => {
     const e = byName(name); if (!e) return;
-    memberWeeklyReports.set(`${W}|${e.code}`, {
-      week: W, user_code: e.code, full_name: e.full_name, dep_code: e.dep_code, department_name: e.department_name,
-      status: 'submitted', submitted_at: '2026-12-18T16:20:00+07:00',
+    memberWeeklyReports.set(`${week}|${e.code}`, {
+      week, user_code: e.code, full_name: e.full_name, dep_code: e.dep_code, department_name: e.department_name,
+      status: 'submitted', submitted_at: submittedAt,
       tasks: tasks.map((t, i) => ({ id: i + 1, title: t[0], done: t[1] })),
       issues: issues.map((text, i) => ({ id: i + 1, text })),
       nextPlans: nextPlans.map((text, i) => ({ id: i + 1, text })),
       proposals, evaluation,
-      history: [{ at: '16:20 18/12', action: 'Đã gửi báo cáo tới Trưởng phòng' }],
+      history: [
+        { at: timeLabel, action: 'Đã gửi báo cáo tới Trưởng phòng' },
+        { at: timeLabel.replace(/^\d{2}:\d{2}/, '14:10'), action: 'Lưu nháp báo cáo tuần' },
+      ],
     });
   };
-  // Phòng Kinh doanh (KD) — thành viên đã nộp lên Trưởng phòng Phan Hữu Tài
-  seedMember('Huỳnh Gia Huy', [['Chăm sóc 12 khách hàng doanh nghiệp tại Bình Dương', true], ['Gửi báo giá gói AI Camera cho 3 nhà máy mới', true], ['Chốt hợp đồng bảo trì quý 1/2027', false]], ['Khách hàng cần thêm bản demo tốc độ nhận diện ban đêm'], ['Ký biên bản nghiệm thu 2 dự án Bình Dương']);
-  seedMember('Lý Thu Ngân', [['Cập nhật CRM 45 đầu mối khách hàng tháng 12', true], ['Hỗ trợ đối soát công nợ khách hàng khu vực Nam', true]], [], ['Chuẩn bị kịch bản hội thảo sản phẩm tháng 01']);
-  seedMember('Trần Thu Hà', [['Hoàn thiện hồ sơ thầu gói Smart Face HCM', true], ['Bàn giao tài liệu giới thiệu ATIN Time v2', true]], [], ['Theo dõi kết quả mở thầu tuần sau']);
-  // Phòng Hành chính - Nhân sự (HCNS) — thành viên nộp lên Trưởng phòng Ngô Mỹ Trang
-  seedMember('Nguyễn Ngọc Linh', [['Hoàn tất đối soát chấm công tuần 51 toàn khối văn phòng', true], ['Phỏng vấn 4 ứng viên Kỹ sư AI', true], ['Cập nhật hồ sơ phép năm 2026', false]], ['Một số nhân sự mới chưa hoàn thiện ảnh đăng ký FaceID'], ['Tổng hợp bảng công tháng 12 chốt trước 25/12']);
-  // Phòng Kỹ thuật (KTH) & CNTT & Kế toán (KT) — đã được Lead tổng hợp và push lên Sếp
-  const seedDept = (code, leadName, submittedCount, summary, issues, nextPlans, proposals, evaluation) => {
+  const seedDept = (week, code, leadName, submittedCount, summary, issues, nextPlans, proposals, evaluation, pushedAt = '2026-12-19T14:30:00+07:00') => {
     const dep = depOf(code); if (!dep) return;
-    deptWeeklyReports.set(`${W}|${code}`, {
-      week: W, dep_code: code, dep_name: dep.name, lead_name: leadName,
-      status: 'submitted', pushed_at: '2026-12-19T14:30:00+07:00', submitted_members_seed: submittedCount,
+    deptWeeklyReports.set(`${week}|${code}`, {
+      week, dep_code: code, dep_name: dep.name, lead_name: leadName,
+      status: 'submitted', pushed_at: pushedAt, submitted_members_seed: submittedCount,
       summary,
       issues: issues.map((text, i) => ({ id: i + 1, text })),
       nextPlans: nextPlans.map((text, i) => ({ id: i + 1, text })),
       proposals, evaluation,
     });
   };
-  seedDept('CNTT', 'Đỗ Bảo Anh', 11,
+
+  // ==================== TUẦN 2026-W52 (Tuần hiện tại) ====================
+  const W = '2026-W52';
+  // Phòng Kinh doanh (KD) — 7 thành viên đã nộp lên Trưởng phòng Phan Hữu Tài
+  seedMember(W, 'Huỳnh Gia Huy',
+    [['Chăm sóc 12 khách hàng doanh nghiệp tại Bình Dương', true], ['Gửi báo giá gói AI Camera cho 3 nhà máy mới', true], ['Chốt hợp đồng bảo trì quý 1/2027', false]],
+    ['Khách hàng cần thêm bản demo tốc độ nhận diện ban đêm tại khu vực thiếu sáng'],
+    ['Ký biên bản nghiệm thu 2 dự án Bình Dương', 'Gặp khách hàng khu công nghiệp VSIP II'],
+    'Đề xuất bộ phận Kỹ thuật hỗ trợ 1 bộ demo lưu động cho lịch gặp khách hàng tuần tới.',
+    'Hoàn thành 90% mục tiêu tuần, tiến độ chốt hợp đồng tích cực.', '2026-12-18T15:45:00+07:00', '15:45 18/12');
+  seedMember(W, 'Lý Thu Ngân',
+    [['Cập nhật CRM 45 đầu mối khách hàng tháng 12', true], ['Hỗ trợ đối soát công nợ khách hàng khu vực phía Nam', true], ['Gửi thư mời hội thảo sản phẩm tháng 01/2027', true]],
+    ['Một số đầu mối doanh nghiệp chưa phản hồi lịch hẹn do giai đoạn chốt năm'],
+    ['Chuẩn bị kịch bản hội thảo sản phẩm tháng 01', 'Theo dõi phản hồi báo giá nhóm khách hàng khu công nghiệp'],
+    'Bổ sung thêm brochure bản in cho gói giải pháp Smart Face & Chấm công.',
+    'Hoàn thành 100% đầu việc được giao đúng hạn.', '2026-12-18T16:05:00+07:00', '16:05 18/12');
+  seedMember(W, 'Trần Thu Hà',
+    [['Hoàn thiện hồ sơ thầu gói Smart Face HCM', true], ['Bàn giao tài liệu giới thiệu ATIN Time v2 cho đối tác', true], ['Phối hợp kiểm tra điều khoản bảo hành với phòng Kế toán', true]],
+    ['Cần bổ sung chứng nhận năng lực thiết bị trước ngày nộp thầu 24/12'],
+    ['Theo dõi kết quả mở thầu tuần sau', 'Hoàn thiện phụ lục hợp đồng khách hàng Cần Thơ'],
+    'Đề nghị phòng Kỹ thuật gửi sớm bản thông số kỹ thuật chuẩn hóa của máy FaceID.',
+    'Đạt 100% kế hoạch tuần, hồ sơ thầu đã sẵn sàng nộp.', '2026-12-18T16:15:00+07:00', '16:15 18/12');
+  seedMember(W, 'Nguyễn Đức Phúc',
+    [['Khảo sát nhu cầu triển khai chấm công khuôn mặt tại 2 doanh nghiệp Hà Nội', true], ['Lập phương án giá gói 500 nhân sự cho khách hàng khối logistics', true], ['Báo cáo tiến độ doanh số quý IV/2026', false]],
+    ['Lịch bay công tác dày nên cần thêm thời gian đối chiếu chi phí triển khai ngoại tỉnh'],
+    ['Chốt hợp đồng với khách hàng Hà Nội', 'Tổng hợp doanh số tháng 12'],
+    'Kiến nghị áp dụng chính sách chiết khấu bảo trì năm đầu cho hợp đồng trên 5 thiết bị.',
+    'Đạt 85% kế hoạch, dự kiến hoàn tất hợp đồng lớn trong tuần sau.', '2026-12-18T16:30:00+07:00', '16:30 18/12');
+  seedMember(W, 'Trần Văn Dũng',
+    [['Liên hệ chăm sóc 20 khách hàng cũ gia hạn gói bảo trì năm 2027', true], ['Hỗ trợ demo trực tuyến hệ thống HRM cho 2 đối tác mới', true]],
+    ['3 khách hàng đang chờ phê duyệt ngân sách đầu năm mới ký gia hạn'],
+    ['Theo sát 5 hợp đồng gia hạn bảo trì cuối năm', 'Cập nhật danh sách khách hàng tiềm năng quý I/2027'],
+    'Cần tài liệu so sánh tính năng gói mới để gửi nhóm khách hàng nâng cấp.',
+    'Đạt 90% mục tiêu chăm sóc khách hàng.', '2026-12-18T16:40:00+07:00', '16:40 18/12');
+  seedMember(W, 'Đặng Đức Phúc',
+    [['Theo dõi tiến độ giao hàng thiết bị cho dự án Đồng Nai', true], ['Phối hợp hỗ trợ khách hàng nghiệm thu hệ thống cổng vào', true]],
+    [],
+    ['Hoàn tất biên bản bàn giao dự án Đồng Nai', 'Lập kế hoạch kinh doanh tháng 01/2027'],
+    'Không có đề xuất phát sinh.',
+    'Hoàn thành đúng tiến độ cam kết với khách hàng.', '2026-12-18T16:50:00+07:00', '16:50 18/12');
+  seedMember(W, 'Phan Hữu Tài',
+    [['Điều phối 4 dự án trọng điểm tại Hà Nội, Bình Dương, Đà Nẵng', true], ['Rà soát chỉ tiêu doanh số quý IV toàn phòng Kinh doanh', true], ['Họp nghiệm thu tiến độ với đối tác chiến lược', true]],
+    ['Một số hồ sơ thầu cần phối hợp chặt với Kỹ thuật & Kế toán trong tuần chốt năm'],
+    ['Tổng hợp báo cáo kết quả kinh doanh năm 2026', 'Trình kế hoạch chỉ tiêu quý I/2027 lên Ban Giám đốc'],
+    'Đề xuất phê duyệt sớm chính sách thưởng doanh số quý IV.',
+    'Toàn phòng bám sát mục tiêu doanh số quý IV (đạt 94%).', '2026-12-18T17:00:00+07:00', '17:00 18/12');
+
+  // Phòng Hành chính - Nhân sự (HCNS) — 6 thành viên đã nộp lên Trưởng phòng Ngô Mỹ Trang
+  seedMember(W, 'Nguyễn Ngọc Linh',
+    [['Hoàn tất đối soát chấm công tuần 51 toàn khối văn phòng', true], ['Phỏng vấn 4 ứng viên Kỹ sư AI và tổng hợp đánh giá', true], ['Cập nhật hồ sơ phép năm 2026 cho 68 nhân sự', false]],
+    ['Một số nhân sự mới chưa hoàn thiện ảnh đăng ký FaceID nên cần đối chiếu thủ công'],
+    ['Tổng hợp bảng công tháng 12 trước kỳ chốt công', 'Gửi thông báo nhắc duyệt đơn tồn đọng tới các Trưởng phòng'],
+    'Đề xuất thiết lập nhắc nhở tự động cho người duyệt trước hạn chốt công 48 giờ.',
+    'Hoàn thành 90% kế hoạch tuần, đảm bảo dữ liệu chấm công chính xác.', '2026-12-18T16:20:00+07:00', '16:20 18/12');
+  seedMember(W, 'Phạm Thanh Yến',
+    [['Hoàn thiện thủ tục tiếp nhận 2 nhân sự mới phòng CNTT', true], ['Rà soát hợp đồng thử việc hết hạn trong tháng 12', true], ['Cập nhật danh sách bảo hiểm xã hội tháng 12', true]],
+    ['1 ứng viên cần gia hạn thời gian bổ sung hồ sơ gốc đến đầu tuần sau'],
+    ['Tổ chức buổi định hướng hội nhập cho nhân sự mới', 'Chuẩn bị hồ sơ gia hạn hợp đồng lao động tháng 01/2027'],
+    'Bổ sung checklist bàn giao thiết bị chuẩn hóa giữa HCNS và CNTT.',
+    'Hoàn thành 100% đầu việc nhân sự trong tuần.', '2026-12-18T15:50:00+07:00', '15:50 18/12');
+  seedMember(W, 'Đỗ Thu Nhung',
+    [['Kiểm tra văn phòng phẩm, trang thiết bị phòng họp tầng 2', true], ['Điều phối đặt vé công tác & lưu trú cho 4 chuyến công tác tuần này', true], ['Tổng hợp chi phí vận hành văn phòng tháng 12', true]],
+    ['Lịch công tác đột xuất cuối tuần làm chi phí vé máy bay tăng cao'],
+    ['Chốt danh sách đặt lịch phòng họp tổng kết cuối năm', 'Thanh toán chứng từ hành chính tháng 12 với phòng Kế toán'],
+    'Khuyến nghị các bộ phận gửi đơn công tác trước tối thiểu 2 ngày làm việc.',
+    'Đảm bảo công tác hậu cần thông suốt 100%.', '2026-12-18T16:10:00+07:00', '16:10 18/12');
+  seedMember(W, 'Võ Mỹ Giang',
+    [['Đối soát dữ liệu nghỉ phép, công tác và đơn đi muộn/về sớm tuần 51', true], ['Hỗ trợ giải đáp chính sách phép năm cho CBNV các phòng', true]],
+    ['Còn 2 đơn bổ sung từ kỳ trước đang chờ quản lý bộ phận phê duyệt'],
+    ['Phối hợp Kế toán chuẩn bị dữ liệu tính lương tháng 12', 'Lưu trữ hồ sơ điều chỉnh công sau chốt'],
+    'Đề xuất bổ sung quy trình bản ghi điều chỉnh công cho đơn duyệt sau chốt công.',
+    'Hoàn thành 95% kế hoạch C&B tuần.', '2026-12-18T16:25:00+07:00', '16:25 18/12');
+  seedMember(W, 'Đỗ Gia Bình',
+    [['Tham gia ngày hội tuyển dụng kỹ thuật tại Đồng Nai', true], ['Sàng lọc 35 hồ sơ ứng viên vị trí Kỹ sư triển khai & CSKH', true]],
+    ['Nguồn ứng viên kỹ sư có kinh nghiệm AI Camera tại khu vực tỉnh còn khan hiếm'],
+    ['Sắp xếp lịch phỏng vấn vòng 2 cho 6 ứng viên đạt yêu cầu', 'Tổng hợp báo cáo tuyển dụng quý IV'],
+    'Đề xuất mở rộng kênh tuyển dụng liên kết các trường cao đẳng/đại học kỹ thuật.',
+    'Đạt 100% chỉ tiêu hồ sơ sàng lọc tuần.', '2026-12-18T16:35:00+07:00', '16:35 18/12');
+  seedMember(W, 'Ngô Mỹ Trang',
+    [['Rà soát quy trình phê duyệt đơn từ & chốt công chuẩn hóa toàn công ty', true], ['Phê duyệt kế hoạch tuyển dụng quý I/2027 các khối', true], ['Họp đánh giá nhân sự định kỳ cuối năm', true]],
+    ['Cần đồng bộ quy định xử lý đơn quá hạn và chốt công có ngoại lệ trước kỳ lương tháng 12'],
+    ['Thực hiện chốt công tháng 12 và xử lý các ngoại lệ còn tồn', 'Trình Ban Giám đốc báo cáo tổng kết nhân sự năm 2026'],
+    'Đề nghị Ban Giám đốc phê duyệt áp dụng quy trình hạn duyệt trước ngày chốt công từ tháng 12.',
+    'Toàn phòng HCNS hoàn thành tốt tiến độ tuần 52.', '2026-12-18T16:55:00+07:00', '16:55 18/12');
+
+  // Ban Giám đốc — báo cáo cá nhân của Giám đốc Nguyễn Văn Hùng
+  seedMember(W, 'Nguyễn Văn Hùng',
+    [['Rà soát báo cáo tiến độ các phòng ban tuần 52', true], ['Phê duyệt quy trình quản lý đơn từ, hạn duyệt & chốt công HRM', true], ['Làm việc với đối tác chiến lược về kế hoạch triển khai năm 2027', true]],
+    ['Cần đẩy nhanh tiến độ xử lý các đơn tồn đọng trước kỳ chốt công cuối năm'],
+    ['Chủ trì cuộc họp tổng kết năm 2026 toàn công ty', 'Phê duyệt ngân sách & kế hoạch nhân sự quý I/2027'],
+    'Các Trưởng phòng đảm bảo nộp báo cáo phòng ban đúng hạn trước 17:00 Thứ 6 hằng tuần.',
+    'Tiến độ vận hành chung toàn công ty ổn định, đạt 95% kế hoạch.', '2026-12-19T10:30:00+07:00', '10:30 19/12');
+
+  // Phòng ban đã tổng hợp & gửi Giám đốc tuần 2026-W52
+  seedDept(W, 'CNTT', 'Đỗ Bảo Anh', 11,
     '• Hoàn tất nâng cấp mô-đun chấm công FaceID & tối ưu độ trễ nhận diện dưới 300ms.\n• Triển khai bản cập nhật hệ thống HRM v2.0.6 lên môi trường sản xuất.\n• Xử lý xong 100% ticket lỗi ưu tiên cao từ khối Vận hành.',
     ['Tải GPU giờ cao điểm 08:00–08:30 tăng 25% khi đồng bộ thêm 2 máy FaceID mới'],
     ['Tối ưu batch inference cho cụm camera cổng chính', 'Hoàn thiện báo cáo tổng kết kỹ thuật năm 2026'],
     'Đề xuất bổ sung thêm 1 node dự phòng cho cụm nhận diện khuôn mặt.',
     'Tiến độ toàn phòng đạt 95% kế hoạch tuần.');
-  seedDept('KTH', 'Bùi Văn Sơn', 9,
+  seedDept(W, 'KTH', 'Bùi Văn Sơn', 9,
     '• Lắp đặt & cấu hình hoàn thiện 4 camera AI tại chi nhánh Đà Nẵng.\n• Bảo trì định kỳ toàn bộ thiết bị cổng chính và kiểm tra tín hiệu Hầm xe B1.',
     ['Camera Hầm xe B1 suy hao nguồn PoE cần thay switch trong đầu tuần tới'],
     ['Thay switch PoE khu vực Hầm xe B1', 'Nghiệm thu hạ tầng chi nhánh Đà Nẵng'],
     'Phê duyệt dự trù vật tư switch PoE dự phòng.',
     'Đảm bảo SLA vận hành thiết bị đạt 98%.');
-  seedDept('KT', 'Dương Khánh Vy', 7,
+  seedDept(W, 'KT', 'Dương Khánh Vy', 7,
     '• Hoàn tất đối chiếu công nợ phải thu quý IV đạt 88%.\n• Lập dự thảo quyết toán thuế năm 2026 và chốt sổ tạm ứng tháng 12.',
     ['Một số hóa đơn công tác tháng 12 chưa nộp chứng từ gốc'],
     ['Hoàn tất bảng lương & thưởng tháng 12', 'Khóa sổ kế toán năm tài chính 2026'],
     'Nhắc các bộ phận hoàn thiện chứng từ thanh toán trước ngày 24/12.',
     'Đúng tiến độ quyết toán cuối năm.');
+  seedDept(W, 'VH', 'Hồ Thanh Long', 7,
+    '• Đảm bảo vận hành ổn định 100% ca trực kiểm soát ra vào cổng chính và kho Long An.\n• Hoàn tất kiểm kê định kỳ thiết bị tuần 52 và lập nhật ký sự cố nguồn Hầm xe B1.',
+    ['Một số ca trực sáng đầu tuần có lượt xe ra vào tăng cao giờ 07:45–08:15'],
+    ['Phối hợp phòng Kỹ thuật thay thế switch PoE Hầm xe B1', 'Hoàn thiện lịch trực lễ Tết Dương lịch 2027'],
+    'Đề xuất bổ sung 1 biển hướng dẫn làn chấm công FaceID tại sảnh tầng 1.',
+    'Đảm bảo an toàn vận hành 100%, không xảy ra sự cố gián đoạn.');
+
+  // ==================== TUẦN 2026-W51 (Tuần trước — đầy đủ để kiểm tra chuyển tuần) ====================
+  const W51 = '2026-W51';
+  seedMember(W51, 'Nguyễn Ngọc Linh',
+    [['Tổng hợp chấm công tuần 50 và gửi nhắc bổ sung đơn nghỉ phép', true], ['Đăng tuyển 3 vị trí Kỹ sư AI & Triển khai trên 4 kênh tuyển dụng', true]],
+    [], ['Đối soát chấm công tuần 51', 'Phỏng vấn vòng 1 nhóm ứng viên Kỹ sư AI'],
+    'Không có đề xuất.', 'Hoàn thành 100% kế hoạch tuần 51.', '2026-12-11T16:15:00+07:00', '16:15 11/12');
+  seedMember(W51, 'Huỳnh Gia Huy',
+    [['Khảo sát 4 nhà máy tại Bình Dương và lập dự toán sơ bộ', true], ['Bàn giao hợp đồng bảo trì khu công nghiệp Sóng Thần', true]],
+    [], ['Gửi báo giá chi tiết cho 3 nhà máy mới'], '', 'Hoàn thành đúng tiến độ.', '2026-12-11T16:00:00+07:00', '16:00 11/12');
+  seedMember(W51, 'Phan Hữu Tài',
+    [['Chốt chỉ tiêu doanh số tháng 12 cho toàn phòng Kinh doanh', true], ['Gặp gỡ 3 khách hàng doanh nghiệp trọng điểm', true]],
+    [], ['Điều phối 4 dự án trọng điểm tuần 52'], '', 'Đạt 96% kế hoạch tuần 51.', '2026-12-11T16:45:00+07:00', '16:45 11/12');
+  seedMember(W51, 'Ngô Mỹ Trang',
+    [['Hoàn tất rà soát quỹ phép năm 2026 toàn công ty', true], ['Phối hợp Kế toán đối soát bảng lương tháng 11', true]],
+    [], ['Hoàn thiện quy trình chốt công & ngoại lệ tháng 12'], '', 'Đạt 100% kế hoạch tuần 51.', '2026-12-11T16:50:00+07:00', '16:50 11/12');
+  seedDept(W51, 'HCNS', 'Ngô Mỹ Trang', 7,
+    '• Hoàn tất đối soát chấm công tuần 50 và cập nhật quỹ phép năm cho 68 nhân sự.\n• Tiếp nhận 2 nhân sự mới khối kỹ thuật và triển khai tuyển dụng quý I/2027.',
+    [], ['Chuẩn hóa quy trình chốt công & bản ghi điều chỉnh công'], '', 'Hoàn thành 100% kế hoạch tuần 51.', '2026-12-12T15:00:00+07:00');
+  seedDept(W51, 'KD', 'Phan Hữu Tài', 13,
+    '• Ký mới 2 hợp đồng triển khai camera AI và hoàn tất khảo sát 4 nhà máy Bình Dương.\n• Doanh số lũy kế đạt 88% kế hoạch quý IV.',
+    ['Cần đẩy nhanh tiến độ hồ sơ thầu dự án HCM'], ['Hoàn thiện hồ sơ thầu gói Smart Face HCM'], '', 'Tiến độ doanh số tốt.', '2026-12-12T15:20:00+07:00');
+  seedDept(W51, 'CNTT', 'Đỗ Bảo Anh', 12,
+    '• Hoàn tất kiểm thử phiên bản HRM v2.0.6 trên staging và tối ưu truy vấn lịch sử nhận diện.',
+    [], ['Triển khai bản cập nhật HRM v2.0.6 lên production'], '', 'Đạt 100% kế hoạch sprint.', '2026-12-12T14:40:00+07:00');
+  seedDept(W51, 'KTH', 'Bùi Văn Sơn', 10,
+    '• Hoàn thiện lắp đặt 2 máy FaceID mới tại sảnh tầng 1 và kiểm tra đồng bộ dữ liệu.',
+    [], ['Triển khai 4 camera AI tại chi nhánh Đà Nẵng'], '', 'Hoàn thành đúng lịch hẹn.', '2026-12-12T14:50:00+07:00');
+  seedDept(W51, 'KT', 'Dương Khánh Vy', 8,
+    '• Chi trả lương tháng 11 đúng hạn và tổng hợp công nợ đầu tháng 12.',
+    [], ['Đối chiếu công nợ quý IV và dự thảo quyết toán thuế'], '', 'Đúng tiến độ kế toán.', '2026-12-12T15:10:00+07:00');
+  seedDept(W51, 'VH', 'Hồ Thanh Long', 8,
+    '• Vận hành ổn định 100% ca trực, hoàn tất kiểm kê kho thiết bị tuần 51.',
+    [], ['Rà soát thiết bị khu vực Hầm xe B1'], '', 'Ổn định, an toàn.', '2026-12-12T15:05:00+07:00');
 }
 
 const emptyMemberReport = (week, emp) => ({
@@ -877,6 +1701,8 @@ export function hrmMock(method, p, params, body = {}, scope = null) {
     }
   }
   if (method === 'GET' && /^\/api\/v1\/weather\/current\/?$/.test(p)) return weather();
+  if (method === 'GET' && /^\/api\/v1\/notifications\/count\/?$/.test(p)) { const items = buildNotifications(); return { count: items.length, unread: items.length }; }
+  if (method === 'GET' && /^\/api\/v1\/notifications\/?$/.test(p)) { const items = buildNotifications(); return { data: items, items, total: items.length, unread: items.length }; }
   if (method === 'GET' && p === '/api/v1/user-management/organizations') return { items: [organization], total: 1, page: 1, page_size: 100 };
   if (method === 'GET' && (p === `/api/v1/user-management/organizations/${ORG}` || p === `/api/v1/organizations/${ORG}`)) return { data: organization, ...organization };
   if (!sub) return undefined;
@@ -884,9 +1710,18 @@ export function hrmMock(method, p, params, body = {}, scope = null) {
     if (sub === 'attendance') return attendance(params);
     if (sub === 'attendance/summary') return summary(params);
     if (sub === 'attendance/timesheet') return timesheet(params);
-    if (sub === 'attendance/config') return { cameras: cameras.map((c) => ({ camera_id: c.id, camera_code: c.code, camera_name: c.name, status: c.status, face_module_enabled: c.face_module_enabled, role: 'BOTH', enabled: c.face_module_enabled })), enabled_camera_count: 3, settings: attendanceSettings };
-    if (sub === 'attendance/adjustments') return { data: [], total: 0 };
-    if (sub === 'statistics') return statistics();
+    if (sub === 'attendance/employee-monthly') return employeeMonthlyStats(params);
+    if (sub === 'attendance/timesheet/closures') {
+      const list = [getClosureState(2026, 12), getClosureState(2026, 11), getClosureState(2026, 10)];
+      return { data: list, total: list.length };
+    }
+    if (sub === 'attendance/config') return { cameras: cameras.map((c) => ({ camera_id: c.id, camera_code: c.code, camera_name: c.name, status: c.status, face_module_enabled: c.face_module_enabled, role: 'BOTH', enabled: c.face_module_enabled })), enabled_camera_count: 3, settings: attendanceSettings, audit_logs: configAuditLogs };
+    if (sub === 'attendance/adjustments') {
+      const period = params.get('period');
+      const rows = attendanceAdjustments.filter((a) => inScope(a) && (!period || a.source_period === period || a.apply_to_period === period));
+      return { data: rows, total: rows.length };
+    }
+    if (sub === 'statistics') return statistics(params);
     if (sub === 'devices') return { data: [...cameras, ...faceDevices], cameras, faceid_devices: faceDevices, counts: { cameras: cameras.length, faceid_devices: faceDevices.length } };
     if (sub === 'visitors') return { items: [], total: 0, limit: 20, offset: 0, server_time: new Date().toISOString(), summary: { total_today: 0, in_building: 0, checked_out_today: 0 } };
     if (sub === 'departments' || sub === 'work-shifts') return listResponse(collections[sub], new URLSearchParams()).data;
@@ -895,8 +1730,8 @@ export function hrmMock(method, p, params, body = {}, scope = null) {
     if (sub === 'approval-defaults') return { data: departments.filter((d) => !d.is_delete && d.code !== 'BGD').map((d) => ({ dep_code: d.code, dep_name: d.name, approvers: defaultChain(d.code).map(apv).filter(Boolean) })) };
     if (sub === 'weekly-reports') return weeklyReportsGet(params);
     // awaiting=me: đơn đang đến lượt người duyệt của vai trò (quản trị: mọi đơn đang chờ).
-    // Quá hạn: đơn còn chờ duyệt mà ngày xin đã qua (tính theo giờ demo).
-    if (sub === 'leave-requests' || sub.startsWith('leave-requests/')) { const t = todayStr(); for (const l of leaveRequests) l.overdue = l.status === 'pending' && l.start_date < t; }
+    // Cập nhật độc lập trạng thái thời hạn (on_time / due_soon / overdue) theo hạn duyệt trước ngày chốt công.
+    if (sub === 'leave-requests' || sub.startsWith('leave-requests/')) syncAllRequestSla();
     if (sub === 'leave-requests' && params.get('awaiting') === 'me') return listResponse(leaveRequests.filter((l) => l.status === 'pending' && (SCOPE?.admin || !!myStep(l, SCOPE?.actor))), params);
     if (collections[sub]) return listResponse(collections[sub], params);
     const [col, id] = [sub.slice(0, sub.lastIndexOf('/')), sub.slice(sub.lastIndexOf('/') + 1)];
@@ -905,43 +1740,175 @@ export function hrmMock(method, p, params, body = {}, scope = null) {
   }
   // thêm / sửa / xóa trong bộ nhớ
   if (sub.startsWith('weekly-reports')) return weeklyReportsWrite(method, sub, body);
-  if (sub === 'attendance/config') { Object.assign(attendanceSettings, body?.settings ?? body); return { success: true, settings: attendanceSettings }; }
+  if (sub === 'attendance/timesheet/close' && method === 'POST') return closeTimesheet(body);
+  if (sub === 'attendance/config') {
+    const patch = body?.settings ?? body;
+    Object.assign(attendanceSettings, patch);
+    syncAllRequestSla();
+    const actor = actorInfo(SCOPE);
+    configAuditLogs.unshift({
+      id: `CFG-${Date.now()}`,
+      at: toVnIso(nowDemoMs()),
+      actor_id: actor.actor_id,
+      actor_name: actor.name,
+      actor_role: actor.role_label,
+      action: 'config_update',
+      detail: `Cập nhật cấu hình: chốt công ngày ${attendanceSettings.timesheet_close_day} (${attendanceSettings.timesheet_close_time}), hạn duyệt trước ${attendanceSettings.approval_deadline_days_before_close} ngày, nhắc trước ${attendanceSettings.approval_reminder_hours_before} giờ`,
+      note: null,
+    });
+    return { success: true, settings: attendanceSettings, audit_logs: configAuditLogs };
+  }
   if (sub === 'approval-defaults') {
     const ids = [...new Set((body?.approver_ids || []).filter((id) => id !== 'admin' && apv(id) && (id === 'gd' || apv(id).dep_code === body?.dep_code)))];
     if (!depOf(body?.dep_code)) return { success: false, message: 'Không tìm thấy phòng ban' };
     if (!ids.length) return { success: false, message: 'Chọn ít nhất một người duyệt' };
     APPROVAL_DEFAULTS[body.dep_code] = ids; return { success: true, dep_code: body.dep_code, approvers: ids.map(apv) };
   }
-  const action = sub.match(/^(.+?)\/(\d+)(?:\/(approve|reject|cancel))?$/);
+  const action = sub.match(/^(.+?)\/(\d+)(?:\/(approve|reject|cancel|remind))?$/);
   const col = action ? action[1] : sub; const list = collections[col];
+  if (col === 'holidays' && !SCOPE?.admin) return { success: false, message: 'Chỉ Quản trị hệ thống mới có quyền thêm, sửa hoặc xóa ngày nghỉ lễ.' };
   if (!list) return { success: true, ...(body && typeof body === 'object' ? body : {}) };
   if (method === 'POST' && !action) {
     if (SCOPE?.self) { const me = hrmEmployee(SCOPE.self); Object.assign(body, { user_code: me.code, employee_code: me.code, employee_name: me.full_name, name: me.full_name, department_id: me.department_id, department_name: me.department_name, status: 'pending' }); }
-    const nowIso = new Date(DEMO_NOW + (Date.now() - BOOT)).toISOString(); // giờ demo, chạy tiếp từ lúc khởi động
-    const item = { id: ++nextId, ...body, organization_id: ORG, is_delete: false, creation_time: nowIso, created_at: nowIso };
+    const nowIso = toVnIso(nowDemoMs());
+    const actor = actorInfo(SCOPE);
+    const item = { id: ++nextId, ...body, organization_id: ORG, is_delete: false, creation_time: nowIso, created_at: nowIso, updated_at: nowIso };
     if (col === 'employees') { const dep = departments.find((d) => d.id === Number(item.department_id)); Object.assign(item, { code: item.code || item.user_code, user_code: item.user_code || item.code, name: item.full_name ?? item.name, department_name: dep?.name ?? null, snapshot_url: apiPath(`/api/v1/snapshot/image?object_key=mock%2Favatar%2F${item.code || item.user_code}`), status: 1, person_type: 1 }); }
     if (col === 'leave-requests' || col === 'ot-requests') item.status ??= 'pending';
     if (col === 'leave-requests') {
+      const isLateSub = Boolean(item.start_date && item.start_date < todayStr());
+      const lateReason = String(body.late_reason || '').trim();
+      if (isLateSub && !lateReason) {
+        return { success: false, message: 'Đơn gửi muộn sau ngày nghỉ/công tác bắt buộc nhập lý do gửi muộn.' };
+      }
       const me = hrmEmployee(item.user_code || item.employee_code);
-      const ids = [...new Set((Array.isArray(body.approver_ids) ? body.approver_ids : []).filter((id) => canAssign(me, id)))]; // cùng phòng, cấp ≥ mình, hoặc Giám đốc
+      const ids = [...new Set((Array.isArray(body.approver_ids) ? body.approver_ids : []).filter((id) => canAssign(me, id)))];
       item.approvals = mkChain(ids.length ? ids : me ? ownChain(me) : ['gd']); delete item.approver_ids;
+      item.is_late_submission = isLateSub;
+      item.late_reason = isLateSub ? lateReason : null;
+      item.reminder_count = 0;
+      item.last_reminded_at = null;
+      item.adjustment_id = null;
+      item.audit_logs = [{
+        id: `AUD-NEW-${item.id}`,
+        at: nowIso,
+        actor_id: actor.actor_id,
+        actor_name: actor.name,
+        actor_role: actor.role_label,
+        action: isLateSub ? 'create_late' : 'create',
+        from_status: null,
+        to_status: 'pending',
+        detail: isLateSub ? 'Tạo đơn bổ sung (Gửi muộn)' : 'Tạo đơn mới',
+        note: isLateSub ? `Lý do gửi muộn: ${lateReason}` : null,
+      }];
+      syncRequestSla(item);
     }
     list.unshift(item); recount(); return { success: true, data: item, ...item };
   }
   const item = list.find((x) => String(x.id) === action?.[2] && (col === 'holidays' || col === 'work-shifts' || col === 'departments' || inScope(x)));
   if (!item) return { success: false, message: 'Không tìm thấy hoặc ngoài phạm vi được cấp' };
   if (method === 'DELETE') { item.is_delete = true; recount(); return { success: true }; }
+  if (col === 'leave-requests' && action[3] === 'remind') {
+    if (item.status !== 'pending') return { success: false, message: 'Chỉ nhắc nhở được với đơn đang chờ duyệt' };
+    const actor = actorInfo(SCOPE);
+    const nowIso = toVnIso(nowDemoMs());
+    const pendingNames = (item.approvals || []).filter((s) => s.status === 'pending').map((s) => s.approver_name);
+    item.reminder_count = (item.reminder_count || 0) + 1;
+    item.last_reminded_at = nowIso;
+    item.audit_logs = [
+      ...(item.audit_logs || []),
+      {
+        id: `AUD-REM-${item.id}-${Date.now()}`,
+        at: nowIso,
+        actor_id: actor.actor_id,
+        actor_name: actor.name,
+        actor_role: actor.role_label,
+        action: 'remind_manual',
+        from_status: 'pending',
+        to_status: 'pending',
+        detail: `Gửi nhắc duyệt tới ${pendingNames.join(', ') || 'Người duyệt'} và HR`,
+        note: body?.note || null,
+      },
+    ];
+    customNotifications.unshift({
+      id: `notif-rem-${item.id}-${Date.now()}`,
+      level: 'warning',
+      type: 'request_reminder',
+      title: `Nhắc duyệt đơn · ${item.employee_name}`,
+      message: `${actor.name} đã gửi nhắc duyệt tới ${pendingNames.join(', ') || 'Người duyệt'} và HR cho đơn ngày ${item.start_date}.`,
+      at: nowIso,
+      roles: ['admin', 'hr', 'leader', 'head'],
+      link: '/can-xu-ly',
+    });
+    syncRequestSla(item);
+    return { success: true, data: item, ...item, reminded_to: [...pendingNames, 'HR'] };
+  }
   if (col === 'leave-requests' && item.approvals && (action[3] === 'approve' || action[3] === 'reject')) {
     // Người được giao duyệt phần của mình, ai trước cũng được (quản trị hệ thống xử lý thay một người còn chờ).
+    // Cho phép duyệt đơn sau ngày nghỉ phép / công tác theo đúng RBAC.
     if (item.status !== 'pending' || !curStep(item)) return { success: false, message: 'Đơn đã được xử lý xong' };
     const step = myStep(item, SCOPE?.actor) || (SCOPE?.admin ? curStep(item) : null);
     if (!step) return { success: false, message: item.approvals.some((s) => s.approver_id === SCOPE?.actor) ? 'Bạn đã duyệt đơn này rồi' : 'Bạn không được giao duyệt đơn này' };
-    const now = new Date(DEMO_NOW + (Date.now() - BOOT)).toISOString();
-    Object.assign(step, { status: action[3] === 'approve' ? 'approved' : 'rejected', acted_at: now, note: body?.note || null, ...(step.approver_id !== SCOPE?.actor ? { by_admin: true } : {}) });
+    const prevStatus = item.status;
+    const prevSla = computeSlaFields(item, DEMO_NOW).sla_status;
+    const nowIso = toVnIso(nowDemoMs());
+    const actor = actorInfo(SCOPE);
+    Object.assign(step, { status: action[3] === 'approve' ? 'approved' : 'rejected', acted_at: nowIso, note: body?.note || null, ...(step.approver_id !== SCOPE?.actor ? { by_admin: true } : {}) });
     item.status = action[3] === 'reject' ? 'rejected' : item.approvals.every((s) => s.status === 'approved') ? 'approved' : 'pending';
     if (action[3] === 'reject') item.note = body?.note || null;
-    item.updated_at = now; const rest = item.status === 'pending' ? item.approvals.filter((s) => s.status === 'pending').map((s) => s.approver_name) : [];
-    return { success: true, data: item, ...item, next_approver: rest.length ? rest.join(', ') : null };
+    item.updated_at = nowIso;
+    if (item.status !== 'pending') item.resolved_sla_status = prevSla;
+    const rest = item.status === 'pending' ? item.approvals.filter((s) => s.status === 'pending').map((s) => s.approver_name) : [];
+    const adjustments = item.status !== 'pending' ? recordPostCloseAdjustment(item, item.status, actor, body?.note || null) : [];
+    item.audit_logs = [
+      ...(item.audit_logs || []),
+      {
+        id: `AUD-${action[3].toUpperCase()}-${item.id}-${Date.now()}`,
+        at: nowIso,
+        actor_id: actor.actor_id,
+        actor_name: actor.name,
+        actor_role: actor.role_label,
+        action: action[3],
+        from_status: prevStatus,
+        to_status: item.status,
+        detail: action[3] === 'approve'
+          ? (item.status === 'approved'
+            ? (adjustments.length ? `Phê duyệt hoàn tất sau chốt công · tạo điều chỉnh ${adjustments.map((a) => a.id).join(', ')}` : 'Phê duyệt đơn hoàn tất')
+            : `Phê duyệt bước ${step.step} · còn chờ ${rest.join(', ')}`)
+          : (adjustments.length ? `Từ chối đơn sau chốt công · tạo điều chỉnh ${adjustments.map((a) => a.id).join(', ')}` : 'Từ chối phê duyệt đơn'),
+        note: body?.note || null,
+      },
+    ];
+    syncRequestSla(item);
+    return { success: true, data: item, ...item, next_approver: rest.length ? rest.join(', ') : null, adjustments };
+  }
+  if (col === 'leave-requests' && action[3] === 'cancel') {
+    if (item.status !== 'pending') return { success: false, message: 'Chỉ hủy được đơn đang chờ duyệt' };
+    const actor = actorInfo(SCOPE);
+    if (!SCOPE?.admin && SCOPE?.me !== item.user_code) return { success: false, message: 'Chỉ người tạo đơn hoặc Quản trị hệ thống mới có quyền hủy đơn' };
+    const prevSla = computeSlaFields(item, DEMO_NOW).sla_status;
+    const nowIso = toVnIso(nowDemoMs());
+    item.status = 'cancelled';
+    item.resolved_sla_status = prevSla;
+    item.updated_at = nowIso;
+    const adjustments = recordPostCloseAdjustment(item, 'cancelled', actor, body?.note || null);
+    item.audit_logs = [
+      ...(item.audit_logs || []),
+      {
+        id: `AUD-CANCEL-${item.id}-${Date.now()}`,
+        at: nowIso,
+        actor_id: actor.actor_id,
+        actor_name: actor.name,
+        actor_role: actor.role_label,
+        action: 'cancel',
+        from_status: 'pending',
+        to_status: 'cancelled',
+        detail: adjustments.length ? `Hủy đơn sau chốt công · tạo điều chỉnh ${adjustments.map((a) => a.id).join(', ')}` : 'Người gửi đã hủy đơn',
+        note: body?.note || null,
+      },
+    ];
+    syncRequestSla(item);
+    return { success: true, data: item, ...item, adjustments };
   }
   if (action[3]) item.status = { approve: 'approved', reject: 'rejected', cancel: 'cancelled' }[action[3]];
   else Object.assign(item, body, { updation_time: new Date().toISOString() });

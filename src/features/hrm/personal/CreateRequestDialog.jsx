@@ -25,6 +25,7 @@ export function CreateRequestDialog({ open, type, onClose, onSent }) {
   const [from, setFrom] = useState(NEXT);
   const [to, setTo] = useState(NEXT);
   const [why, setWhy] = useState('');
+  const [lateReason, setLateReason] = useState('');
   const [chain, setChain] = useState([]);
   const [q, setQ] = useState('');
   const [act, setAct] = useState(0);
@@ -35,7 +36,7 @@ export function CreateRequestDialog({ open, type, onClose, onSent }) {
 
   useEffect(() => {
     if (!open) return;
-    setKind(trip ? '' : LEAVE_KINDS[0]); setFrom(NEXT); setTo(NEXT); setWhy(''); setErr(''); setQ(''); setChain([...DEF]);
+    setKind(trip ? '' : LEAVE_KINDS[0]); setFrom(NEXT); setTo(NEXT); setWhy(''); setLateReason(''); setErr(''); setQ(''); setChain([...DEF]);
     const t = setTimeout(() => kindRef.current?.focus(), 30);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -48,6 +49,7 @@ export function CreateRequestDialog({ open, type, onClose, onSent }) {
   const hits = fq ? APV.filter((a) => !chain.includes(a.id) && (fold(a.name).includes(fq) || fold(a.id).includes(fq) || fold(a.title).includes(fq))).slice(0, 8) : [];
   const add = (id) => { if (id && !chain.includes(id)) setChain((c) => [...c, id]); setQ(''); setAct(0); qRef.current?.focus(); };
   const days = from && to && to >= from ? `${workdays(from, to)} ngày làm việc` : '';
+  const isLateSub = Boolean(from && from < TODAY);
 
   const onKey = (e) => {
     if (!fq) return;
@@ -58,35 +60,56 @@ export function CreateRequestDialog({ open, type, onClose, onSent }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    const k = kind.trim(); const w = why.trim();
+    const k = kind.trim(); const w = why.trim(); const lr = lateReason.trim();
     const msg = !k ? (trip ? 'Nhập mục đích công tác' : 'Chọn loại nghỉ') : !from || !to ? 'Chọn ngày bắt đầu và kết thúc'
-      : to < from ? 'Ngày kết thúc phải sau hoặc bằng ngày bắt đầu' : from < TODAY ? 'Không tạo đơn cho ngày đã qua'
-        : !trip && !w ? 'Nhập lý do nghỉ' : !chain.length && APV.length ? 'Chọn ít nhất một người duyệt' : '';
+      : to < from ? 'Ngày kết thúc phải sau hoặc bằng ngày bắt đầu'
+        : isLateSub && !lr ? 'Đơn gửi muộn bắt buộc nhập lý do gửi muộn'
+          : !trip && !w ? 'Nhập lý do nghỉ' : !chain.length && APV.length ? 'Chọn ít nhất một người duyệt' : '';
     if (msg) { setErr(msg); return; }
     setSending(true);
     try {
-      await api.post('/smart-face/leave-requests?mine=1', { request_type: type, start_date: from, end_date: to, days_count: workdays(from, to), reason: w ? `${k} · ${w}` : k, approver_ids: chain });
-      onSent();
+      const res = await api.post('/smart-face/leave-requests?mine=1', {
+        request_type: type, start_date: from, end_date: to, days_count: workdays(from, to),
+        reason: w ? `${k} · ${w}` : k, approver_ids: chain,
+        ...(isLateSub ? { is_late_submission: true, late_reason: lr } : {}),
+      });
+      if (res?.success === false) { setErr(res.message || 'Không gửi được đơn'); setSending(false); return; }
+      onSent(isLateSub);
     } catch (x) { setErr(x.message); } finally { setSending(false); }
   };
 
   return (
     <NativeDialog open={open} onClose={onClose} className="dlg" labelledBy="dlgT">
       <form noValidate onSubmit={submit}>
-        <h3 id="dlgT">{trip ? 'Tạo đơn công tác' : 'Tạo đơn nghỉ phép'}</h3>
-        <p className="sub2">Đơn được gửi tới người duyệt theo quy trình của công ty.</p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <h3 id="dlgT">{trip ? 'Tạo đơn công tác' : 'Tạo đơn nghỉ phép'}</h3>
+          {isLateSub && <span className="late-tag">Gửi muộn</span>}
+        </div>
+        <p className="sub2">Đơn được gửi tới người duyệt theo quy trình. Hạn duyệt tính trước ngày chốt công của kỳ công tương ứng.</p>
         {trip ? (
           <label>Mục đích công tác<input ref={kindRef} maxLength={120} placeholder="Ví dụ: Gặp khách hàng tại Hà Nội" value={kind} onChange={(e) => setKind(e.target.value)} required /></label>
         ) : (
           <label>Loại nghỉ<select ref={kindRef} value={kind} onChange={(e) => setKind(e.target.value)}>{LEAVE_KINDS.map((k) => <option key={k}>{k}</option>)}</select></label>
         )}
         <div className="row2">
-          <label>Từ ngày<input type="date" min={TODAY} value={from} required onChange={(e) => { const v = e.target.value; setFrom(v); if (to < v) setTo(v); }} /></label>
-          <label>Đến ngày<input type="date" min={TODAY} value={to} required onChange={(e) => setTo(e.target.value)} /></label>
+          <label>Từ ngày<input type="date" value={from} required onChange={(e) => { const v = e.target.value; setFrom(v); if (to < v) setTo(v); }} /></label>
+          <label>Đến ngày<input type="date" min={from || undefined} value={to} required onChange={(e) => setTo(e.target.value)} /></label>
         </div>
+        {isLateSub && (
+          <div className="rq-warn" role="note">
+            <b>Đơn gửi muộn:</b> Ngày bắt đầu đã qua ({from}). Đơn vẫn được tiếp nhận và gắn nhãn <b>Gửi muộn</b> — vui lòng bổ sung lý do gửi muộn bên dưới để Người duyệt và HR đối chiếu.
+          </div>
+        )}
         <label><span>{trip ? 'Địa điểm / ghi chú' : 'Lý do'}</span>
           <textarea maxLength={300} required value={why} onChange={(e) => setWhy(e.target.value)} placeholder={trip ? 'Ví dụ: Văn phòng đối tác, quận 1' : 'Ví dụ: Về quê có việc gia đình'} />
         </label>
+        {isLateSub && (
+          <label>
+            <span>Lý do gửi muộn <b style={{ color: '#be123c' }}>*</b></span>
+            <textarea maxLength={250} required value={lateReason} onChange={(e) => setLateReason(e.target.value)}
+              placeholder="Ví dụ: Đi công tác đột xuất / nhập viện gấp nên bổ sung đơn sau" />
+          </label>
+        )}
         <div className="apv-l" role="group" aria-labelledby="apvT">
           <span id="apvT" className="apv-t">Người duyệt <span>· mặc định Trưởng phòng; có thể thêm người cùng phòng cấp bằng hoặc cao hơn, hoặc Giám đốc · cần tất cả đồng ý</span></span>
           {none ? (

@@ -7,7 +7,7 @@ import { Calendar, List, ScanFace, ChevronLeft, ChevronRight, Plus, X } from 'lu
 import { useQueryClient } from '@tanstack/react-query';
 import { api, useApi, listOf } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { TODAY, pad, dmy, wd, hm, ST, RS, Tag, Pills, Pager, Empty, useToast } from './personal/util';
+import { TODAY, pad, dmy, wd, hm, ST, RS, SLA, Tag, Pills, Pager, Empty, useToast } from './personal/util';
 import { RequestModal, DayModal, splitReason } from './personal/Dialogs';
 import { CreateRequestDialog } from './personal/CreateRequestDialog';
 import './personal/personal.css';
@@ -16,9 +16,9 @@ const PER = 15;
 const VIEWS = { '/cong-cua-toi': 'mine', '/don-cong-tac': 'business_trip', '/don-nghi-phep': 'leave' };
 // 12 tháng gần nhất tính từ tháng demo
 const MONTHS = Array.from({ length: 12 }, (_, i) => { const d = new Date(Date.UTC(2026, 11 - i, 1)); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`; });
-const SC = { ontime: '#16a34a', late: '#d97706', late_and_early: '#d97706', early: '#0d9488', absent: '#e11d48', leave: '#8b5cf6', business_trip: '#0284c7', weekoff: '#94a3b8', holiday: '#64748b', off_hours: '#64748b' };
+const SC = { ontime: '#16a34a', late: '#d97706', late_and_early: '#d97706', early: '#0d9488', absent: '#e11d48', leave: '#8b5cf6', business_trip: '#0284c7', pending_request: '#6366f1', suspended_pending: '#6366f1', weekoff: '#94a3b8', holiday: '#64748b', off_hours: '#64748b' };
 const isLate = (r) => r.status === 'late' || r.status === 'late_and_early';
-const invalidateReqs = (qc) => qc.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).includes('leave-requests') });
+const invalidateReqs = (qc) => qc.invalidateQueries({ predicate: (q) => /leave-requests|attendance|notifications/.test(String(q.queryKey[0])) });
 
 // Cột "Người duyệt": chỉ trạng thái hiện tại + số người đã duyệt; tên người duyệt xem trong modal chi tiết.
 function Chain({ r }) {
@@ -60,7 +60,7 @@ function MyAttendance({ month, view, onOpenDay }) {
   const pick = (k) => { setF(k); setPage(1); };
 
   const pills = (
-    <Pills keys={['all', 'ontime', 'late', 'early', 'leave', 'business_trip', 'absent']} count={count}
+    <Pills keys={['all', 'ontime', 'late', 'early', 'leave', 'business_trip', 'pending_request', 'absent']} count={count}
       label={(k) => (k === 'all' ? 'Ngày làm việc' : ST[k])} value={f} onChange={pick} />
   );
   const open = (d) => { const r = rows.find((x) => x.rec_date === d); if (r) onOpenDay(r, reqsOn(d)); };
@@ -81,7 +81,7 @@ function MyAttendance({ month, view, onOpenDay }) {
       const st = r.status === 'late_and_early' ? 'late' : r.status;
       const cin = /\d/.test(hm(r.check_in)) ? hm(r.check_in) : '';
       const cout = /\d/.test(hm(r.check_out)) ? hm(r.check_out) : '';
-      const io = cin ? `${cin} – ${cout || '--:--'}` : r.status === 'leave' || r.status === 'business_trip' ? 'Có đơn đã duyệt' : r.status === 'absent' ? 'Không chấm công' : '';
+      const io = cin ? `${cin} – ${cout || '--:--'}` : r.status === 'leave' || r.status === 'business_trip' ? 'Có đơn đã duyệt' : r.status === 'pending_request' ? 'Đơn chờ duyệt' : r.status === 'suspended_pending' ? 'Treo công · 0 công' : r.status === 'absent' ? 'Không chấm công' : '';
       cells.push(
         <button key={d} type="button" className={`cd ${d === TODAY ? 'today' : ''} ${f !== 'all' && !hit(r) ? 'dim' : ''}`} style={{ '--sc': SC[r.status] || '#94a3b8' }}
           data-day={d} aria-label={`${dmy(d)}: ${ST[r.status] || r.status}`} onClick={() => open(d)}>
@@ -186,7 +186,7 @@ function MyRequests({ type, onOpenReq, onCancel }) {
   const list = f === 'all' ? rows : rows.filter((r) => r.status === f);
   const pages = Math.max(1, Math.ceil(list.length / PER)); const pg = Math.min(page, pages);
   const s0 = (pg - 1) * PER; const shown = list.slice(s0, s0 + PER);
-  const cols = ['STT', trip ? 'Mục đích' : 'Loại nghỉ', 'Từ ngày', 'Đến ngày', 'Số ngày', trip ? 'Địa điểm / ghi chú' : 'Lý do', 'Ngày gửi', 'Người duyệt', 'Trạng thái', 'Thao tác'];
+  const cols = ['STT', trip ? 'Mục đích' : 'Loại nghỉ', 'Từ ngày', 'Đến ngày', 'Số ngày', trip ? 'Địa điểm / ghi chú' : 'Lý do', 'Ngày gửi', 'Người duyệt', 'Phê duyệt', 'Thời hạn', 'Thao tác'];
   return (
     <>
       <Pills keys={['all', 'pending', 'approved', 'rejected', 'cancelled']} count={count} label={(k) => (k === 'all' ? 'Tất cả đơn' : RS[k])}
@@ -200,17 +200,28 @@ function MyRequests({ type, onOpenReq, onCancel }) {
               return (
                 <tr key={r.id} data-req={r.id} title="Bấm để xem chi tiết đơn" onClick={(e) => { if (!e.target.closest('button,a')) onOpenReq(r); }}>
                   <td className="mut">{s0 + i + 1}</td>
-                  <td><b>{kind}</b></td>
+                  <td>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <b>{kind}</b>
+                      {r.is_late_submission && <span className="late-tag" title={r.late_reason || 'Đơn gửi sau ngày phát sinh'}>Gửi muộn</span>}
+                    </div>
+                  </td>
                   <td className="tnum">{dmy(r.start_date)}</td>
                   <td className="tnum">{dmy(r.end_date)}</td>
                   <td className="tnum">{r.days_count ?? '—'}</td>
                   <td>
                     <div className="why2" title={why}>{why || <span className="mut">—</span>}</div>
+                    {r.is_late_submission && r.late_reason && <span className="note" style={{ color: '#c2410c' }}>Lý do gửi muộn: {r.late_reason}</span>}
                     {r.status === 'rejected' && r.note && <span className="note">Lý do từ chối: {r.note}</span>}
                   </td>
                   <td className="mut tnum">{r.created_at ? dmy(r.created_at.slice(0, 10)) : '—'}</td>
                   <td><Chain r={r} /></td>
-                  <td><Tag k={r.status}>{RS[r.status] || r.status}</Tag>{r.overdue && <span className="over" title="Đã qua ngày xin mà chưa được duyệt xong">Quá hạn</span>}</td>
+                  <td><Tag k={r.status}>{RS[r.status] || r.status}</Tag></td>
+                  <td>
+                    <span className={`sla sla-${r.sla_status || 'on_time'}`} title={r.approval_deadline_at ? `Hạn duyệt: ${r.approval_deadline_at.slice(0, 16).replace('T', ' ')}` : ''}>
+                      {SLA[r.sla_status] || 'Trong hạn'}
+                    </span>
+                  </td>
                   <td>{r.status === 'pending'
                     ? <div className="row-act"><button type="button" className="b-no" onClick={() => onCancel(r)}><X className="i" />Hủy đơn</button></div>
                     : <span className="mut">—</span>}</td>
@@ -297,7 +308,7 @@ export default function HrmPersonalPage() {
         actions={VIEW !== 'mine' && req?.status === 'pending' ? [{ label: 'Hủy đơn', kind: 'no', icon: <X size={16} />, run: () => cancel(req) }] : []} />
       {VIEW !== 'mine' && (
         <CreateRequestDialog open={creating} type={VIEW} onClose={() => setCreating(false)}
-          onSent={async () => { setCreating(false); await invalidateReqs(qc); toast('Đã gửi đơn · đang chờ duyệt'); }} />
+          onSent={async (isLate) => { setCreating(false); await invalidateReqs(qc); toast(isLate ? 'Đã gửi đơn (Gửi muộn) · đang chờ duyệt' : 'Đã gửi đơn · đang chờ duyệt'); }} />
       )}
       {toastNode}
     </div>

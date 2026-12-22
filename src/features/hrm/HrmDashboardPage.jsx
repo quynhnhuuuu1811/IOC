@@ -195,7 +195,7 @@ export default function HrmDashboardPage() {
                   <span className="h-ic"><ChartPie className="i" aria-hidden="true" /></span>
                   <div><h3>Cơ cấu ngày công · {PERIOD_TITLE[period]}</h3><p>{scopeName} · {PERIOD[period].range} · {fmt(tot)} {unit}</p></div>
                 </div>
-                <A to="/ai-modules/face?tab=stats" allowed={allowed} className="lnk">Chi tiết<ChevronRight className="i" aria-hidden="true" /></A>
+                <A to="/cham-cong?tab=statistics" allowed={allowed} className="lnk">Chi tiết<ChevronRight className="i" aria-hidden="true" /></A>
               </div>
               <div className="lv">
                 <Ring groups={groups} tot={tot} hover={hoverG} center={center}

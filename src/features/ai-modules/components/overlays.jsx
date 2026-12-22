@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import { X, ImageOff, Camera, Video } from 'lucide-react';
 import { Btn } from './kit';
+import { assetUrl } from '@/lib/api';
 
 function useEsc(open, onClose) {
   useEffect(() => {
@@ -53,8 +54,10 @@ export function snapshotOf(e) {
   if (!e) return null;
   if (e.snapshot_base64) return String(e.snapshot_base64).startsWith('data:') ? e.snapshot_base64 : `data:image/jpeg;base64,${e.snapshot_base64}`;
   const u = e.snapshot_url || e.image_url || e.image;
-  if (u && /^(\/api\/|https?:|data:)/.test(u)) return u;
-  if (u) return `/api/v1/snapshot/image?object_key=${encodeURIComponent(u)}`;
+  if (u && /^(https?:|data:)/.test(u)) return u;
+  if (u && u.startsWith('/api/')) return assetUrl(u);
+  if (u && u.includes('/api/v1/')) return u;
+  if (u) return assetUrl(`/api/v1/snapshot/image?object_key=${encodeURIComponent(u)}`);
   return null;
 }
 

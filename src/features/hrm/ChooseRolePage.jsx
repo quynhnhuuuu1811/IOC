@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ShieldCheck, Building2, Users, User, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { HRM_ROLES } from '@/lib/hrmRoles';
+import { assetUrl } from '@/lib/api';
 
 const FEATURES = ['Dashboard', 'Quản lý nhân sự', 'Chấm công', 'Duyệt đơn', 'Thiết bị điểm danh'];
 const STYLE = {
@@ -37,8 +38,8 @@ export default function ChooseRolePage() {
   return (
     <main className="grid min-h-screen bg-[#f2f6fc] text-[#132441] lg:grid-cols-[53.5%_1fr]">
       <header className="relative hidden content-center bg-cover px-[5vw] py-[6vw] lg:grid"
-        style={{ backgroundImage: "linear-gradient(90deg,#eff5fdf7,#eff5fdce 60%,#eff5fd75),url('/images/login-bg.jpg')", backgroundPosition: '62% center' }}>
-        <img src="/branding/logo.png" alt="ATIN" width="1188" height="465" className="h-auto w-[min(66%,320px)]" />
+        style={{ backgroundImage: `linear-gradient(90deg,#eff5fdf7,#eff5fdce 60%,#eff5fd75),url('${assetUrl('/images/login-bg.jpg')}')`, backgroundPosition: '62% center' }}>
+        <img src={assetUrl('/branding/logo.png')} alt="ATIN" width="1188" height="465" className="h-auto w-[min(66%,320px)]" />
         <h1 className="mb-4 mt-10 text-[clamp(32px,3.25vw,52px)] font-bold leading-[1.16] tracking-[-0.035em]">Quản lý<br />nhân sự</h1>
         <p className="max-w-[500px] leading-relaxed text-[#4b607e]">Mỗi vai trò chỉ thấy menu, chức năng và dữ liệu trong phạm vi được cấp.</p>
         <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-3 border-t border-[#17335b30] pt-5 text-sm font-medium">
@@ -48,7 +49,7 @@ export default function ChooseRolePage() {
 
       <section className="grid place-items-center px-5 py-10 lg:px-[7%]">
         <div className="w-full max-w-[440px]">
-          <img src="/branding/logo.png" alt="ATIN" className="mb-8 w-[170px] lg:hidden" />
+          <img src={assetUrl('/branding/logo.png')} alt="ATIN" className="mb-8 w-[170px] lg:hidden" />
           <Link to="/login" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0649a1] hover:underline">
             <ArrowLeft size={15} />Quay lại trang đầu
           </Link>

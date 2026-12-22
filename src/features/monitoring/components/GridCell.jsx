@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { Plus, X, WifiOff } from 'lucide-react';
 import { cellSpan, isOnline } from '../utils';
+import { assetUrl } from '@/lib/api';
 
 /** Một ô trong lưới giám sát: ô trống "Chọn Camera" hoặc ảnh minh họa + tên + trạng thái. */
 export function GridCell({ camera, index = -1, gridSize, fit, nonce, active, onPick, onOpen, onRemove, onDropCamera }) {
@@ -21,7 +22,7 @@ export function GridCell({ camera, index = -1, gridSize, fit, nonce, active, onP
       {camera ? (
         <>
           {isOnline(camera) ? (
-            <img src={`/api/v1/cameras/${camera.id}/snapshot?t=${nonce}`} alt={camera.name || camera.code} draggable={false}
+            <img src={assetUrl(`/api/v1/cameras/${camera.id}/snapshot?t=${nonce}`)} alt={camera.name || camera.code} draggable={false}
               className={clsx('absolute inset-0 h-full w-full', fit === 'fill' ? 'object-fill' : 'object-contain')} />
           ) : (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center text-white/60">

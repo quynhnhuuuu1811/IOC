@@ -6,6 +6,8 @@
 
 const ORG = 1;
 const ORG_NAME = 'Công ty Demo';
+const BASE_URL = import.meta.env?.BASE_URL || '/';
+const apiPath = (p) => `${BASE_URL}${p.replace(/^\/+/, '')}`;
 const TZ = '+07:00';
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -137,7 +139,7 @@ for (const [code, , size] of DEPT_DEF) {
       email: `nv${String(i).padStart(3, '0')}@example.test`, phone_number: `09${String(10000000 + Math.floor(R() * 89999999)).slice(0, 8)}`,
       birthday: `${1980 + Math.floor(R() * 22)}-${pad(1 + Math.floor(R() * 12))}-${pad(1 + Math.floor(R() * 28))}`,
       address: null, citizen_id: null, card_id: null, card_front: null, card_back: null, avatar_path: null,
-      snapshot_url: `/api/v1/snapshot/image?object_key=mock%2Favatar%2F${ecode}`,
+      snapshot_url: apiPath(`/api/v1/snapshot/image?object_key=mock%2Favatar%2F${ecode}`),
       face_registered: true, has_face: true, face_match: null, person_type: 1, status: 1, is_delete: false,
       organization_id: ORG, group_id: null, customer_group_id: null, time_recorder_id: null, similar_person_id: null,
       start_time: `2025-${pad(1 + Math.floor(R() * 12))}-01`, end_time: null, notes: null, job_duties: null,
@@ -512,7 +514,7 @@ function history(params, moduleCode) {
     const id = hash(e.code + d + dir + sec);
     ev.push({ id, access_time: isoS(d, sec), direction: dir, user_code: e.code, user_name: e.full_name, department_id: e.department_id, department_name: e.department_name,
       person_type: 1, person_type_name: 'EMPLOYEE', score_match: 70 + (id % 28), camera_name: cam, device_name: cam, camera_code: cam, camera_id: cam,
-      image: `/api/v1/snapshot/image?object_key=mock%2Fface%2F${e.code}`, registered_image: e.snapshot_url, module_code: moduleCode, source: cam.startsWith('FACEID') ? 'faceid' : 'camera',
+      image: apiPath(`/api/v1/snapshot/image?object_key=mock%2Fface%2F${e.code}`), registered_image: e.snapshot_url, module_code: moduleCode, source: cam.startsWith('FACEID') ? 'faceid' : 'camera',
       processing_status: 'NEW', status: 1, organization_id: ORG, age: null, gender: null, area_id: null, area_name: null, device_id: null, event_id: null, event_type_id: null, person_id: e.id, server_url: null });
   };
   for (let d = to; d >= from && ev.length < 3000; d = addDays(d, -1)) {
@@ -917,7 +919,7 @@ export function hrmMock(method, p, params, body = {}, scope = null) {
     if (SCOPE?.self) { const me = hrmEmployee(SCOPE.self); Object.assign(body, { user_code: me.code, employee_code: me.code, employee_name: me.full_name, name: me.full_name, department_id: me.department_id, department_name: me.department_name, status: 'pending' }); }
     const nowIso = new Date(DEMO_NOW + (Date.now() - BOOT)).toISOString(); // giờ demo, chạy tiếp từ lúc khởi động
     const item = { id: ++nextId, ...body, organization_id: ORG, is_delete: false, creation_time: nowIso, created_at: nowIso };
-    if (col === 'employees') { const dep = departments.find((d) => d.id === Number(item.department_id)); Object.assign(item, { code: item.code || item.user_code, user_code: item.user_code || item.code, name: item.full_name ?? item.name, department_name: dep?.name ?? null, snapshot_url: `/api/v1/snapshot/image?object_key=mock%2Favatar%2F${item.code || item.user_code}`, status: 1, person_type: 1 }); }
+    if (col === 'employees') { const dep = departments.find((d) => d.id === Number(item.department_id)); Object.assign(item, { code: item.code || item.user_code, user_code: item.user_code || item.code, name: item.full_name ?? item.name, department_name: dep?.name ?? null, snapshot_url: apiPath(`/api/v1/snapshot/image?object_key=mock%2Favatar%2F${item.code || item.user_code}`), status: 1, person_type: 1 }); }
     if (col === 'leave-requests' || col === 'ot-requests') item.status ??= 'pending';
     if (col === 'leave-requests') {
       const me = hrmEmployee(item.user_code || item.employee_code);

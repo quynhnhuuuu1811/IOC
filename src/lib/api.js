@@ -12,8 +12,11 @@ const qs = (params) => {
   return s ? `?${s}` : '';
 };
 
+export const BASE = import.meta.env?.BASE_URL || '/';
+export const assetUrl = (p) => `${BASE}${String(p || '').replace(/^\/+/, '')}`;
+
 export async function request(method, path, { params, body } = {}) {
-  const res = await fetch(`/api/v1${path}${qs(params)}`, {
+  const res = await fetch(`${BASE}api/v1${path}${qs(params)}`, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,

@@ -1,7 +1,7 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
 import { X, GitBranch } from 'lucide-react';
-import { useApi, listOf } from '@/lib/api';
+import { useApi, listOf, assetUrl } from '@/lib/api';
 import { AI_MENU } from '@/app/navigation';
 
 /** Mục "Dịch Vụ": thứ tự + nhãn như bản gốc (bản gốc dùng nhãn i18n, không dùng tên API), chỉ hiện module tổ chức đang bật */
@@ -85,7 +85,7 @@ function SoftSidebar({ nav, open, onClose }) {
       className={clsx('fixed left-0 top-0 bottom-0 w-[320px] max-w-[85vw] flex flex-col bg-white dark:bg-[#0f1626] border-r border-[#e2e8f0] dark:border-[#1b2740] text-[14px] leading-[20px] transition-transform duration-200 ease-out z-[200000]',
         open ? 'translate-x-0 shadow-[6px_0_30px_rgba(0,0,0,.35)]' : '-translate-x-full invisible')}>
       <div className="h-[64px] flex items-center justify-between px-[16px] border-b border-[#e2e8f0] dark:border-[#1b2740] shrink-0">
-        <img src="/images/atin-time-logo.png" alt="ATIN Time" className="h-[44px] w-auto max-w-[172px] object-contain dark:bg-white dark:rounded-[8px] dark:px-[6px] dark:py-[2px]" />
+        <img src={assetUrl('/images/atin-time-logo.png')} alt="ATIN Time" className="h-[44px] w-auto max-w-[172px] object-contain dark:bg-white dark:rounded-[8px] dark:px-[6px] dark:py-[2px]" />
         <button type="button" onClick={onClose} title="Đóng menu"
           className="w-[32px] h-[32px] rounded-[8px] border border-[#e2e8f0] dark:border-[#1b2740] bg-[#f8fafc] dark:bg-[#0c1220] text-[#64748b] dark:text-[#7e90b4] flex items-center justify-center cursor-pointer hover:bg-[#fff1f2] hover:text-[#e11d48] hover:border-[#fecdd3]">
           <X size={16} aria-hidden />
@@ -138,7 +138,7 @@ function OrgSidebar({ nav, open, onClose, hrm }) {
       <div className="flex items-center justify-between px-4 h-14 sm:h-16 border-b border-slate-100 dark:border-ioc-border relative shrink-0">
         <div className="flex items-center gap-2 h-full min-w-0">
           <div className="flex items-center justify-start flex-shrink-0 overflow-hidden h-11 w-auto max-w-[172px]">
-            <img src={hrm ? '/images/atin-time-logo.png' : '/branding/logo.png'} alt="" className="h-full w-auto object-contain" />
+            <img src={assetUrl(hrm ? '/images/atin-time-logo.png' : '/branding/logo.png')} alt="" className="h-full w-auto object-contain" />
           </div>
         </div>
         <button type="button" onClick={onClose} title="Đóng menu"

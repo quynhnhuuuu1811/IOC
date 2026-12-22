@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import {
   Image as ImageIcon, Video, X, Camera, Clock, MapPin, Eye, Workflow, User, Hash, Briefcase, Activity, Shield, AlertTriangle,
 } from 'lucide-react';
-import { useApi, unwrap } from '@/lib/api';
+import { assetUrl, useApi, unwrap } from '@/lib/api';
 import { fmtDate, fmtTime } from '@/lib/format';
 import { SopIncidentPanel } from './SopIncidentPanel';
 import { procStatus, sevOf } from './eventMeta';
@@ -62,7 +62,7 @@ export function EventDetailModal({ event: row, initialTab = 'detail', onClose })
   const sev = sevOf(ev);
   const status = procStatus(ev);
   const [stLabel, stCls] = ST[status] ?? ST.NEW;
-  const snap = ev.snapshot_url ? `/api/v1/snapshot/image?object_key=${encodeURIComponent(ev.snapshot_url)}` : `/api/v1/events/${ev.id}/snapshot`;
+  const snap = ev.snapshot_url ? assetUrl(`/api/v1/snapshot/image?object_key=${encodeURIComponent(ev.snapshot_url)}`) : assetUrl(`/api/v1/events/${ev.id}/snapshot`);
   const tabBtn = (active) => `flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${active}`;
   const mediaBtn = (on) => `px-3 py-1 rounded-md font-bold text-xs transition-all cursor-pointer ${on ? 'bg-sky-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`;
 

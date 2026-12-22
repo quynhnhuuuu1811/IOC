@@ -1,5 +1,5 @@
 // Tiện ích dữ liệu cho màn Quản lý camera: cây phân cấp, Module AI, trạng thái.
-import { listOf, unwrap } from '@/lib/api';
+import { assetUrl, listOf, unwrap } from '@/lib/api';
 
 export const STATUS_LABEL = { ONLINE: 'Trực tuyến', OFFLINE: 'Ngoại tuyến', MAINTENANCE: 'Bảo trì' };
 export const statusOf = (c) => String(c?.status || '').trim().toUpperCase();
@@ -48,4 +48,4 @@ export function filterModules(body) {
   return listOf(body).filter((m) => m.code);
 }
 
-export const snapshotUrl = (c) => `/api/v1/cameras/${encodeURIComponent(c.code)}/snapshot`;
+export const snapshotUrl = (c) => assetUrl(`/api/v1/cameras/${encodeURIComponent(c.code)}/snapshot`);

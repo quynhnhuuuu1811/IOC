@@ -12,16 +12,23 @@ const qs = (params) => {
   return s ? `?${s}` : '';
 };
 
+export const BASE = import.meta.env?.BASE_URL || '/';
+export const assetUrl = (p) => `${BASE}${String(p || '').replace(/^\/+/, '')}`;
+
 export async function request(method, path, { params, body } = {}) {
-  const res = await fetch(`/api/v1${path}${qs(params)}`, {
+  const res = await fetch(`${BASE}api/v1${path}${qs(params)}`, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
-  const data = res.headers.get('content-type')?.includes('json') ? await res.json() : await res.text();
+  const ct = res.headers.get('content-type') || '';
+  const data = ct.includes('json') ? await res.json() : await res.text();
   if (!res.ok) {
     if (res.status === 401) window.dispatchEvent(new Event('auth:unauthorized'));
     throw new ApiError(res.status, data);
+  }
+  if (ct.includes('text/html')) {
+    throw new ApiError(503, { message: 'API chưa sẵn sàng (nhận phản hồi HTML)' });
   }
   return data;
 }

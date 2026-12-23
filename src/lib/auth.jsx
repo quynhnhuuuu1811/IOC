@@ -25,7 +25,7 @@ export function AuthProvider({ children }) {
     isLoading: me.isLoading,
     isSuperAdmin: role === 'superadmin',
     organizationId: me.data?.active_organization_id ?? me.data?.organization_id,
-    login(r) { setRole(r); qc.clear(); navigate(ROLES[r].home, { replace: true }); },
+    login(r, target) { setRole(r); qc.clear(); navigate(target || ROLES[r].home, { replace: true }); },
     async logout() { await api.post('/user-management/auth/logout').catch(() => {}); setRole(null); qc.clear(); navigate('/login', { replace: true }); },
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

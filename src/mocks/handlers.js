@@ -23,10 +23,13 @@ export function meUser(role) {
 
 const json = (body, status = 200) => HttpResponse.json(body, { status });
 
+const BASE_PREFIX = (import.meta.env?.BASE_URL || '/').replace(/\/+$/, '');
+const stripBase = (pathname) => (BASE_PREFIX && pathname.startsWith(BASE_PREFIX + '/') ? pathname.slice(BASE_PREFIX.length) : pathname);
+
 export const handlers = [
-  http.all('/api/*', async ({ request }) => {
+  http.all(`${BASE_PREFIX}/api/*`, async ({ request }) => {
     const url = new URL(request.url);
-    const p = url.pathname;
+    const p = stripBase(url.pathname);
     const m = request.method;
     const role = getRole();
 

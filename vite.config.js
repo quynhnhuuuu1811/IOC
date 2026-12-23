@@ -1,9 +1,23 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
+import { copyFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+function githubPages404() {
+  return {
+    name: 'github-pages-404',
+    closeBundle() {
+      const dist = resolve(fileURLToPath(new URL('./dist', import.meta.url)));
+      const idx = resolve(dist, 'index.html');
+      if (existsSync(idx)) copyFileSync(idx, resolve(dist, '404.html'));
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [react()],
+  base: process.env.VITE_BASE_PATH || '/',
+  plugins: [react(), githubPages404()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: { host: '127.0.0.1', port: 5173 },
   preview: { host: '127.0.0.1', port: 4173 },

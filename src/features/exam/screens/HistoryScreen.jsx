@@ -28,7 +28,7 @@ export default function HistoryScreen({ page }) {
   const start = () => {
     const area = db.areas.find((a) => a.id === params.get('khu-vuc')); // mở từ Dashboard
     const view = initialView(db);
-    return area && { ...view, from: params.get('tu') ?? view.from, to: params.get('den') ?? view.to, centerId: area.centerId, areaId: area.id };
+    return params.has('tu') && { ...view, from: params.get('tu'), to: params.get('den') ?? view.to, centerId: area?.centerId ?? params.get('co-so') ?? '', areaId: area?.id ?? '' };
   };
   const form = useSearchView('history', initialView(db), start());
   const { view, draft, edit } = form;

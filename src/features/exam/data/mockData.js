@@ -79,11 +79,16 @@ export const pad = (n, size) => String(n).padStart(size, '0');
 /** at('2026-12-22', 8, 15) → mốc thời gian theo giờ địa phương */
 export const at = (date, h, m = 0, s = 0) => { const [y, mo, d] = date.split('-').map(Number); return new Date(y, mo - 1, d, h, m, s).getTime(); };
 
-/** Mốc giờ trong dữ liệu mẫu. Các mốc hôm nay viết tới 10h; mở trang sớm hơn thì dồn lại để không có lượt nào ở tương lai. */
+/**
+ * Mốc giờ trong dữ liệu mẫu. Các mốc hôm nay viết trong khoảng 7h đến 10h rồi giãn ra tới giờ mở trang (muộn nhất 16h40),
+ * để biểu đồ theo giờ có đủ buổi sáng, buổi chiều. Mở trang trước 10h thì dồn lại để không có lượt nào ở tương lai.
+ */
 const moment = (date, h, m = 0, s = 0) => {
   const time = at(date, h, m, s);
-  const midnight = at(TODAY, 0);
-  return date === TODAY ? midnight + (time - midnight) * Math.min(1, (OPENED - midnight) / (at(TODAY, 10) - midnight)) : time;
+  if (date !== TODAY) return time;
+  const [midnight, open, last] = [0, 7, 10].map((hour) => at(TODAY, hour));
+  if (OPENED < last) return midnight + ((time - midnight) * (OPENED - midnight)) / (last - midnight);
+  return Math.round(open + ((time - open) * (Math.min(OPENED, at(TODAY, 16, 40)) - open)) / (last - open));
 };
 
 const accounts = [
@@ -260,7 +265,7 @@ export function createMockData() {
     vehicleOf: () => 'moto',
     roomOf: (stage, n) => (stage === 'TH' ? 'S01' : n < 10 ? 'P01' : 'P02'),
     result: (stage, n) => {
-      if (stage === 'LT') return n === 6 ? flagged(8, 14, 'khong_khop', 41, { capture: 43 }) : n < 18 ? ok(7, 38 + n, n) : null;
+      if (stage === 'LT') return n === 6 ? flagged(8, 14, 'khong_khop', 41, { capture: 43 }) : n < 18 ? ok(7, 6 + n * 4, n) : null;
       return n < 10 && n !== 6 ? ok(9, 10 + n * 4, n) : null;
     },
   });
@@ -269,7 +274,7 @@ export function createMockData() {
     vehicleOf: () => 'oto',
     roomOf: (stage) => ({ LT: 'P01', SH: 'S01', DT: 'X01' }[stage]),
     result: (stage, n) => {
-      if (stage === 'LT') return ok(7, 41 + n, n);
+      if (stage === 'LT') return ok(7, 14 + n * 5, n);
       if (stage === 'DT') return null;
       if (n === 6) return flagged(9, 47, 'sai_khu_vuc', 96, { actual: 'S02' });
       return n < 6 ? ok(9, 5 + n * 5, n) : null;
@@ -280,7 +285,7 @@ export function createMockData() {
     vehicleOf: () => 'moto',
     roomOf: (stage) => (stage === 'LT' ? 'P01' : 'S02'),
     result: (stage, n) => {
-      if (stage === 'LT') return n === 3 ? manual(8, 9) : n < 7 ? ok(7, 51 + n, n) : null;
+      if (stage === 'LT') return n === 3 ? manual(8, 9) : n < 7 ? ok(7, 22 + n * 6, n) : null;
       return n < 5 ? ok(9, 5 + n * 5, n) : null;
     },
   });

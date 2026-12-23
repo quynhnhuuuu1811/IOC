@@ -1,7 +1,5 @@
 import roomVideo from '../assets/live-phong.mp4';
-import carYardVideo from '../assets/live-san-oto.mp4';
-import motoYardVideo from '../assets/live-san-xe-may.mp4';
-import inCarVideo from '../assets/live-trong-xe.mp4';
+import yardVideo from '../assets/live-san-oto.mp4';
 
 export const SIZES = { 1: [1, 1], 4: [2, 2], 6: [3, 2], 9: [3, 3], 16: [4, 4] }; // số ô: [cột, hàng]
 const MAX = 16;
@@ -11,13 +9,9 @@ const pad = (list) => Array.from({ length: MAX }, (_, i) => list[i] ?? null);
 
 /**
  * Nguồn hình của một camera. Trình duyệt không phát được RTSP, nên khi nối thật thì trả về địa chỉ
- * mà máy chủ hình đã chuyển từ camera.stream sang dạng xem được trên web. Hiện dùng hình minh họa theo loại khu vực.
+ * mà máy chủ hình đã chuyển từ camera.stream sang dạng xem được trên web. Hiện dùng 2 hình minh họa: trong phòng và ngoài sân.
  */
-export function streamOf(camera, area) {
-  if (area?.kind === 'xe') return inCarVideo;
-  if (area?.kind === 'san') return area.vehicle === 'moto' ? motoYardVideo : carYardVideo;
-  return roomVideo;
-}
+export const streamOf = (camera, area) => (area?.kind === 'san' || area?.kind === 'xe' ? yardVideo : roomVideo);
 
 /** Bố cục: size là số ô đang hiện, cells là mã camera ở từng ô. Luôn giữ đủ 16 ô để đổi số ô không làm mất camera đã chọn. */
 export function readLayout(db) {
@@ -40,6 +34,13 @@ export function place(layout, index, id) {
   return { ...layout, cells };
 }
 export const clear = (layout, index) => ({ ...layout, cells: layout.cells.map((id, i) => (i === index ? null : id)) });
+
+/** Xếp nhiều camera vào các ô còn trống, hết ô thì dừng. Bỏ nhiều camera khỏi màn hình. */
+export const fill = (layout, ids) => ids.reduce((next, id) => {
+  const index = next.cells.findIndex((x, i) => !x && i < next.size);
+  return index < 0 ? next : place(next, index, id);
+}, layout);
+export const drop = (layout, ids) => ({ ...layout, cells: layout.cells.map((id) => (ids.includes(id) ? null : id)) });
 
 /** Đổi số ô. Camera nằm ngoài số ô mới được dồn vào các ô còn trống. */
 export function resize(layout, size) {

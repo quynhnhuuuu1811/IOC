@@ -137,7 +137,6 @@
   .xsel,
   .xfind,
   .xdate,
-  .xfooter,
   .xtabs,
   .xscore,
   .xupload,
@@ -160,7 +159,6 @@
     min-width: 0;
   }
   .xpanel,
-  .xdialog,
   .xnav {
     background: var(--paper);
     border: 1px solid var(--line);
@@ -723,31 +721,6 @@
   .xupload:focus-within {
     outline: 1px solid var(--pri);
   }
-  .xdialog {
-    margin: auto;
-    color: var(--ink);
-    padding: 0;
-    width: min(510px, 95vw);
-    max-height: 90dvh;
-    overflow: auto;
-    box-shadow: 0 24px 65px #0c1c3430;
-  }
-  .xdialog::backdrop {
-    background: #09193370;
-    backdrop-filter: blur(2px);
-  }
-  .xdialog .xpad {
-    padding: 20px;
-    overflow-wrap: anywhere;
-  }
-  .xdialog .large {
-    width: 100%;
-  }
-  .xfooter {
-    justify-content: flex-end;
-    border-top: 1px solid var(--line);
-    padding: 13px 18px;
-  }
   .xnotice {
     position: fixed;
     z-index: 10000;
@@ -882,8 +855,7 @@
     }
     .xbar,
     .xpad,
-    .xdetail .xpad,
-    .xdialog .xpad {
+    .xdetail .xpad {
       padding: 12px;
     }
     .xfind {

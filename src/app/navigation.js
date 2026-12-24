@@ -1,4 +1,9 @@
-import { LayoutDashboard, Monitor, PlayCircle, Network, ScanFace, Car, ShieldBan, PersonStanding, Hand, CigaretteOff, Swords, PocketKnife, LifeBuoy, Users, Footprints, Trash2, Flame, TrafficCone, Mic, Waves, HardHat, ArrowLeftRight, Camera, Radio, History, HardDrive, FileText, Wrench, Settings, HelpCircle, Bot } from 'lucide-react';
+import {
+  LayoutDashboard, Monitor, PlayCircle, Network, ScanFace, Car, ShieldBan, PersonStanding, Hand, CigaretteOff,
+  Swords, PocketKnife, LifeBuoy, Users, Footprints, Trash2, Flame, TrafficCone, Mic, Waves, HardHat, ArrowLeftRight,
+  Camera, Radio, History, HardDrive, FileText, Wrench, Settings, HelpCircle, Bot,
+  ClipboardCheck, MapPin, BarChart3,
+} from 'lucide-react';
 
 /**
  * Menu vai trò tổ chức (Demo): nhóm, thứ tự, nhãn và biểu tượng chép đúng menu bản gốc
@@ -10,6 +15,13 @@ export const ORG_NAV = [
     { to: '/monitoring', label: 'Giám Sát Trực Tiếp', icon: Monitor },
     { to: '/playback', label: 'Phát lại', icon: PlayCircle },
     { to: '/org/hierarchy', label: 'Cây tổ chức', icon: Network },
+  ] },
+  { group: 'Quản lý sát hạch', items: [
+    { to: '/sat-hach/theo-doi', label: 'Theo dõi nhận diện', icon: ScanFace },
+    { to: '/sat-hach/thi-sinh', label: 'Quản lý thí sinh', icon: Users },
+    { to: '/sat-hach/hau-kiem', label: 'Hậu kiểm', icon: ClipboardCheck },
+    { to: '/sat-hach/khu-vuc', label: 'Khu vực sát hạch', icon: MapPin },
+    { to: '/sat-hach/bao-cao', label: 'Báo cáo nhận diện', icon: BarChart3 },
   ] },
   { group: 'Dịch Vụ', ai: true, items: [] }, // sinh từ /ai-modules theo AI_MENU
   { group: 'Cấu hình & Thiết bị', items: [

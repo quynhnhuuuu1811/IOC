@@ -17,6 +17,8 @@ function SmartDashboard() {
  * - element: phần tử dựng sẵn (vd. dashboard chọn theo vai trò)
  * - legacy: tên chunk trong legacy/public/assets để đối chiếu với bản gốc
  */
+const ExamPage = lazy(() => import('@/features/exam/ExamPage'));
+
 const ORG = [
   { path: 'dashboard', title: 'Dashboard', legacy: 'Dashboard', element: <SmartDashboard /> },
   { path: 'tong-quan-ca-nhan', title: 'Tổng quan cá nhân', legacy: 'StaffDashboard', load: () => import('@/features/hrm/HrmStaffDashboardPage') },
@@ -26,6 +28,14 @@ const ORG = [
   { path: 'cong-cua-toi', title: 'Công của tôi', legacy: 'ca-nhan', load: () => import('@/features/hrm/HrmPersonalPage') },
   { path: 'don-cong-tac', title: 'Đơn công tác', legacy: 'ca-nhan', load: () => import('@/features/hrm/HrmPersonalPage') },
   { path: 'don-nghi-phep', title: 'Đơn nghỉ phép', legacy: 'ca-nhan', load: () => import('@/features/hrm/HrmPersonalPage') },
+  { path: 'sat-hach', title: 'Quản lý sát hạch', legacy: 'Exam', Component: ExamPage },
+  { path: 'sat-hach/theo-doi', title: 'Theo dõi nhận diện', legacy: 'Exam', Component: ExamPage },
+  { path: 'sat-hach/thi-sinh', title: 'Quản lý thí sinh', legacy: 'Exam', Component: ExamPage },
+  { path: 'sat-hach/hau-kiem', title: 'Hậu kiểm', legacy: 'Exam', Component: ExamPage },
+  { path: 'sat-hach/hau-kiem/:id', title: 'Chi tiết hậu kiểm', legacy: 'Exam', Component: ExamPage },
+  { path: 'sat-hach/khu-vuc', title: 'Khu vực sát hạch', legacy: 'Exam', Component: ExamPage },
+  { path: 'sat-hach/bao-cao', title: 'Báo cáo nhận diện', legacy: 'Exam', Component: ExamPage },
+  { path: 'sat-hach/*', title: 'Quản lý sát hạch', legacy: 'Exam', Component: ExamPage },
   { path: 'monitoring', title: 'Giám Sát Trực Tiếp', legacy: 'LiveMonitoring', load: () => import('@/features/monitoring/LiveMonitoringPage') },
   { path: 'playback', title: 'Phát lại', legacy: 'Playback', load: () => import('@/features/playback/PlaybackPage') },
   { path: 'org/hierarchy', title: 'Cây tổ chức', legacy: 'HierarchyPage', load: () => import('@/features/org/HierarchyPage') },
@@ -66,6 +76,7 @@ const ADMIN = [
 
 const toRoute = (r) => {
   if (r.element) return { path: r.path, element: r.element };
+  if (r.Component) { const Page = r.Component; return { path: r.path, element: <Page /> }; }
   const Page = lazy(r.load);
   return { path: r.path, element: <Page /> };
 };

@@ -35,10 +35,10 @@ export function AuthProvider({ children }) {
     isHrm: role === 'hrm',
     home: homeOf(role, hrmRole),
     organizationId: me.data?.active_organization_id ?? me.data?.organization_id,
-    login(r) {
+    login(r, target) {
       setRole(r);
       qc.clear();
-      navigate(r === 'hrm' ? '/chon-vai-tro' : ROLES[r].home, { replace: true });
+      navigate(target || (r === 'hrm' ? '/chon-vai-tro' : ROLES[r].home), { replace: true });
     },
     selectHrmRole(hr) {
       setRole('hrm');

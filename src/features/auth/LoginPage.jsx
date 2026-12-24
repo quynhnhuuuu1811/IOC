@@ -1,15 +1,16 @@
 import { Navigate } from 'react-router-dom';
-import { ShieldCheck, LayoutGrid, Users, ArrowRight } from 'lucide-react';
+import { ShieldCheck, LayoutGrid, Users, ClipboardCheck, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { ROLES } from '@/lib/session';
 import { assetUrl } from '@/lib/api';
 
 const OPTIONS = [
-  { role: 'superadmin', icon: ShieldCheck, tone: 'bg-[#0749a2] text-white' },
-  { role: 'demo', icon: LayoutGrid, tone: 'bg-[#fff0da] text-[#b85300]' },
-  { role: 'hrm', icon: Users, tone: 'bg-[#dcf5e8] text-[#0b7a4b]' },
+  { key: 'superadmin', role: 'superadmin', label: ROLES.superadmin.label, desc: ROLES.superadmin.desc, icon: ShieldCheck, tone: 'bg-[#0749a2] text-white' },
+  { key: 'demo', role: 'demo', label: ROLES.demo.label, desc: ROLES.demo.desc, icon: LayoutGrid, tone: 'bg-[#fff0da] text-[#b85300]' },
+  { key: 'hrm', role: 'hrm', label: ROLES.hrm.label, desc: ROLES.hrm.desc, icon: Users, tone: 'bg-[#e0f2fe] text-[#0369a1]' },
+  { key: 'exam', role: 'demo', target: '/sat-hach/theo-doi', label: 'Quản lý sát hạch', desc: 'Demo · Thí sinh và hậu kiểm', icon: ClipboardCheck, tone: 'bg-[#dcf5e8] text-[#0b7a4b]' },
 ];
-const FEATURES = ['Dashboard IOC', 'Camera AI', 'IoT môi trường', 'Quy trình xử lý (SOP)'];
+const FEATURES = ['Dashboard IOC', 'Quản lý nhân sự', 'Quản lý sát hạch', 'Camera AI', 'IoT môi trường', 'Quy trình xử lý (SOP)'];
 
 export default function LoginPage() {
   const { role, home, login } = useAuth();
@@ -31,11 +32,11 @@ export default function LoginPage() {
           <h2 className="mb-1 text-[28px] font-bold tracking-tight">Đăng nhập hệ thống</h2>
           <p className="mb-7 text-[#4b607e]">Chọn vai trò để tiếp tục.</p>
           <div className="space-y-4">
-            {OPTIONS.map(({ role: r, icon: Icon, tone }) => (
-              <button key={r} type="button" onClick={() => login(r)}
+            {OPTIONS.map(({ key, role: r, target, label, desc, icon: Icon, tone }) => (
+              <button key={key} type="button" onClick={() => login(r, target)}
                 className="flex w-full items-center gap-4 rounded-2xl border border-[#d5dfef] bg-white p-5 text-left shadow-[0_3px_8px_#233d6708] transition hover:border-[#4882cc] hover:shadow-[0_6px_18px_#153f7914] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#2873d1]">
                 <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[13px] ${tone}`}><Icon className="h-6 w-6" aria-hidden /></span>
-                <span className="flex-1"><strong className="block text-lg">{ROLES[r].label}</strong><small className="block text-sm text-[#4b607e]">{ROLES[r].desc}</small></span>
+                <span className="flex-1"><strong className="block text-lg">{label}</strong><small className="block text-sm text-[#4b607e]">{desc}</small></span>
                 <ArrowRight className="h-6 w-6 text-[#0649a1]" aria-hidden />
               </button>
             ))}

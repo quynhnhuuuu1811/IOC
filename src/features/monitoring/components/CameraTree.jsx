@@ -68,8 +68,8 @@ export function CameraTree({ collapsed, cameras, hierarchy, selectedIds, onToggl
             <div className="flex min-w-0 flex-1 flex-col gap-0.5 overflow-hidden">
               <span className={clsx('block w-full min-w-0 whitespace-normal break-words leading-snug', LABEL_TONE[Math.min(depth, 2)], g.level === 'unassigned' && 'uppercase')}>{g.label} ({g.total})</span>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-semibold tabular-nums leading-tight">
-                <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"><span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />{g.online} Trực tuyến</span>
-                <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400"><span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400" />{g.offline} Ngoại tuyến</span>
+                <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"><span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />{g.online} Online</span>
+                <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400"><span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400" />{g.offline} Offline</span>
               </div>
             </div>
           </button>
@@ -105,7 +105,7 @@ export function CameraTree({ collapsed, cameras, hierarchy, selectedIds, onToggl
               : <Search size={14} className="pointer-events-none absolute right-2.5 text-ink-mute" />}
           </div>
           <div className="mt-2 grid grid-cols-3 gap-1 rounded-lg border border-slate-200/70 bg-slate-100 p-0.5 dark:border-slate-700/70 dark:bg-slate-800/80">
-            {[{ v: 'all', l: 'Tất cả', n: counts.all }, { v: 'online', l: 'Trực tuyến', n: counts.online, dot: 'bg-emerald-500' }, { v: 'offline', l: 'Ngoại tuyến', n: counts.offline, dot: 'bg-slate-400' }].map((o) => (
+            {[{ v: 'all', l: 'Tất cả', n: counts.all }, { v: 'online', l: 'Online', n: counts.online, dot: 'bg-emerald-500' }, { v: 'offline', l: 'Offline', n: counts.offline, dot: 'bg-slate-400' }].map((o) => (
               <button key={o.v} type="button" aria-pressed={status === o.v} onClick={() => setStatus(o.v)}
                 className={clsx('inline-flex h-7 cursor-pointer items-center justify-center gap-1 truncate rounded-md px-1.5 text-[11px] font-semibold transition-all',
                   status === o.v ? 'bg-white text-blue-600 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-900 dark:text-blue-400 dark:ring-slate-700' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200')}>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ImageUp, ChevronDown, ChevronUp } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { api } from '@/lib/api';
+import { api, assetUrl } from '@/lib/api';
 import { Modal } from '@/components/ui/Modal';
 import { Btn, FormField, inputCls, errMsg } from './ui';
 
@@ -38,7 +38,7 @@ export function EmployeeFormModal({ employee, depts, onClose, notify }) {
       const id = edit ? employee.id : (saved?.data?.id ?? saved?.id);
       if (file && id) {
         const fd = new FormData(); fd.append('file', file);
-        const res = await fetch(`/api/v1/smart-face/detect-image?employee_id=${id}`, { method: 'POST', body: fd });
+        const res = await fetch(assetUrl(`/api/v1/smart-face/detect-image?employee_id=${id}`), { method: 'POST', body: fd });
         if (!res.ok) notify('Đã lưu thông tin nhân viên, nhưng lỗi tải ảnh khuôn mặt.', 'error');
       }
       qc.invalidateQueries({ predicate: (q) => /^\/smart-face\/(employees|departments)/.test(String(q.queryKey[0])) });

@@ -1,17 +1,24 @@
 import { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, RequireRole, useAuth } from '@/lib/auth';
-import { ROLES } from '@/lib/session';
+import { buildHrmNav } from '@/lib/hrmRoles';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { AdminLayout } from '@/components/layout/AdminLayout';
 import { PageLoader } from '@/components/ui/Spinner';
-import { ORG_NAV, ADMIN_NAV } from './navigation';
+import { ORG_NAV } from './navigation';
 import { orgRoutes, adminRoutes } from './routes';
 
 const LoginPage = lazy(() => import('@/features/auth/LoginPage'));
+const ChooseRolePage = lazy(() => import('@/features/hrm/ChooseRolePage'));
 
 function Home() {
-  const { role } = useAuth();
-  return <Navigate to={role ? ROLES[role].home : '/login'} replace />;
+  const { role, home } = useAuth();
+  return <Navigate to={role ? home : '/login'} replace />;
+}
+
+function OrgShell() {
+  const { isHrm, hrmRole } = useAuth();
+  return <AppLayout nav={isHrm ? buildHrmNav(hrmRole) : ORG_NAV} />;
 }
 
 export default function App() {
@@ -20,12 +27,14 @@ export default function App() {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/chon-vai-tro" element={<ChooseRolePage />} />
           <Route path="/admin/login" element={<Navigate to="/login" replace />} />
-          <Route path="/admin" element={<RequireRole area="admin"><AppLayout nav={ADMIN_NAV} admin /></RequireRole>}>
+          <Route path="/admin" element={<RequireRole area="admin"><AdminLayout /></RequireRole>}>
             <Route index element={<Navigate to="overview" replace />} />
+            <Route path="companies" element={<Navigate to="/admin/organizations" replace />} />
             {adminRoutes.map((r) => <Route key={r.path} {...r} />)}
           </Route>
-          <Route element={<RequireRole area="org"><AppLayout nav={ORG_NAV} /></RequireRole>}>
+          <Route element={<RequireRole area="org"><OrgShell /></RequireRole>}>
             {orgRoutes.map((r) => <Route key={r.path} {...r} />)}
           </Route>
           <Route path="*" element={<Home />} />

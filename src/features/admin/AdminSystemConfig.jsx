@@ -1,8 +1,8 @@
 // Cấu hình hệ thống — /admin/system-config (chunk gốc: AdminSystemConfig). Tab theo ?tab= như bản gốc.
 import { useEffect, useState } from 'react';
-import clsx from 'clsx';
 import { CloudSun, Globe, KeyRound, Wrench } from 'lucide-react';
 import { useTab } from '@/components/ui/Tabs';
+import { AdminHeaderTabs } from '@/components/layout/AdminLayout';
 import { useFlash } from './components/AdminKit';
 import BrandingTab from './components/AdminSystemConfigBranding';
 import { AuthTab, MaintenanceTab, WeatherTab } from './components/AdminSystemConfigTabs';
@@ -27,15 +27,7 @@ export default function AdminSystemConfig() {
   return (
     <div className="space-y-4">
       <h1 className="sr-only">Cấu hình hệ thống</h1>
-      <div role="tablist" aria-label="Cấu hình hệ thống" className="inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-xl border border-slate-200 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-800/60">
-        {TABS.map((t) => (
-          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} title={t.description} onClick={() => setTab(t.key)}
-            className={clsx('inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
-              tab === t.key ? 'bg-white text-blue-600 shadow-sm dark:bg-slate-900 dark:text-blue-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200')}>
-            <t.icon size={14} />{t.label}
-          </button>
-        ))}
-      </div>
+      <AdminHeaderTabs tabs={TABS.map((t) => ({ ...t, title: t.description }))} value={tab} onChange={setTab} />
       {panel('general', <BrandingTab flash={flash} />)}
       {panel('auth', <AuthTab flash={flash} />)}
       {panel('weather', <WeatherTab flash={flash} />)}

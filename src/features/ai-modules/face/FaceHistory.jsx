@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { History, Search, Building2, Users, Radio, MonitorSmartphone, Gauge, Camera, Fingerprint, RefreshCw, Download, Eye, ScanFace } from 'lucide-react';
 import { useApi, listOf, totalOf } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { fmtDate, fmtTime, fmtDateTime } from '@/lib/format';
+import { DEMO_NOW } from '@/mocks/hrmMock';
 import { Modal } from '@/components/ui/Modal';
 import {
   Panel, PanelTitle, FilterField, KSelect, KInput, Btn, Checkbox, RangeRow, useRange, fmtHms,
@@ -39,6 +41,7 @@ export function SourceTag({ event }) {
 }
 
 export default function FaceHistory() {
+  const { isHrm } = useAuth();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [q, setQ] = useState('');
@@ -63,8 +66,17 @@ export default function FaceHistory() {
   const devOptions = [{ value: 'all', label: 'Tất cả thiết bị' }, ...devices.filter((d) => source === 'all' || d.src === source)
     .map((d) => ({ value: d.value, label: `${source === 'all' ? `[${d.src === 'faceid' ? 'FaceID' : 'Camera'}] ` : ''}${d.label}${d.code && d.code !== d.label ? ` ${d.code}` : ''}` }))];
 
+  const hrmDay = new Date(DEMO_NOW + 7 * 3600e3).toISOString().slice(0, 10);
+  const effectiveRange = isHrm && rs.preset === 'today'
+    ? { from: `${hrmDay}T00:00:00+07:00`, to: `${hrmDay}T23:59:59+07:00` }
+    : isHrm && rs.preset === 'week'
+      ? { from: '2026-12-14T00:00:00+07:00', to: `${hrmDay}T23:59:59+07:00` }
+      : isHrm && rs.preset === 'month'
+        ? { from: '2026-12-01T00:00:00+07:00', to: `${hrmDay}T23:59:59+07:00` }
+        : rs.range;
+
   const params = {
-    limit: pageSize, offset: (page - 1) * pageSize, ...rs.range, q: q.trim() || undefined,
+    limit: pageSize, offset: (page - 1) * pageSize, ...effectiveRange, q: q.trim() || undefined,
     department_id: dept !== 'all' ? dept : undefined, person_type: personType !== 'all' ? personType : undefined,
     min_score: minScore !== 'all' ? minScore : undefined, source: source !== 'all' ? source : undefined,
   };
@@ -96,20 +108,24 @@ export default function FaceHistory() {
 
   return (
     <Panel>
-      <div className="flex flex-col gap-4 border-b border-line pb-3">
-        <PanelTitle icon={History} title="Lịch sử nhận diện" />
-        <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+      <div className="flex flex-col gap-3.5 border-b border-line pb-4">
+        <PanelTitle icon={History} title="Lịch sử nhận diện" iconClass="text-[#0284c7] dark:text-sky-400" />
+        <div className={`grid grid-cols-1 items-end gap-3 sm:grid-cols-2 md:grid-cols-3 ${isHrm ? 'lg:grid-cols-5' : 'lg:grid-cols-6'}`}>
           <FilterField icon={Search} label="Tìm kiếm"><KInput value={q} onChange={set(setQ)} placeholder="Nhập mã / tên nhân viên" /></FilterField>
           <FilterField icon={Building2} label="Phòng ban">
             <KSelect value={dept} onChange={set(setDept)} disabled={!showDept} title="Phòng ban"
               options={[{ value: 'all', label: 'Tất cả phòng ban' }, ...depts.map((d) => ({ value: String(d.id), label: d.name || d.code }))]} />
           </FilterField>
           <FilterField icon={Users} label="Đối tượng"><KSelect value={personType} onChange={set(setPersonType)} options={PERSON_TYPES} title="Lọc theo loại đối tượng" /></FilterField>
-          <FilterField icon={Radio} label="Nguồn nhận diện">
-            <KSelect value={source} onChange={(v) => { setSource(v); setDevice('all'); first(); }} title="Lọc theo nguồn nhận diện"
-              options={[{ value: 'all', label: 'Tất cả nguồn' }, { value: 'camera', label: 'Camera AI' }, { value: 'faceid', label: 'Thiết bị FaceID' }]} />
+          {!isHrm && (
+            <FilterField icon={Radio} label="Nguồn nhận diện">
+              <KSelect value={source} onChange={(v) => { setSource(v); setDevice('all'); first(); }} title="Lọc theo nguồn nhận diện"
+                options={[{ value: 'all', label: 'Tất cả nguồn' }, { value: 'camera', label: 'Camera AI' }, { value: 'faceid', label: 'Thiết bị FaceID' }]} />
+            </FilterField>
+          )}
+          <FilterField icon={isHrm ? Camera : MonitorSmartphone} label={isHrm ? 'Thiết bị' : 'Thiết bị nhận diện'}>
+            <KSelect value={device} onChange={set(setDevice)} options={devOptions} title="Lọc theo thiết bị" />
           </FilterField>
-          <FilterField icon={MonitorSmartphone} label="Thiết bị nhận diện"><KSelect value={device} onChange={set(setDevice)} options={devOptions} title="Lọc theo thiết bị nhận diện" /></FilterField>
           <FilterField icon={Gauge} label="Độ tương đồng"><KSelect value={minScore} onChange={set(setMinScore)} options={SIMILARITY} title="Độ tương đồng" /></FilterField>
         </div>
         <RangeRow state={rs}>
@@ -123,7 +139,7 @@ export default function FaceHistory() {
       <TableWrap>
         <thead><tr>
           <Th align="center" className="w-14">STT</Th><Th className="w-[105px]">Ngày</Th><Th className="w-[105px]">Thời gian</Th>
-          <Th>Thiết bị nhận diện</Th><Th className="w-[110px]">Mã NV</Th><Th>Họ tên</Th>{showDept && <Th>Phòng ban</Th>}
+          <Th>{isHrm ? 'Thiết bị' : 'Thiết bị nhận diện'}</Th><Th className="w-[110px]">Mã NV</Th><Th>Họ tên</Th>{showDept && <Th>Phòng ban</Th>}
           <Th align="center" title="Mức độ tương đồng với ảnh tìm kiếm">Độ tương đồng</Th><Th align="center">Hình ảnh</Th><Th align="center">Hành động</Th>
         </tr></thead>
         <tbody>

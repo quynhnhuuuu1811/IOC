@@ -1,9 +1,4 @@
-import {
-  LayoutDashboard, Monitor, PlayCircle, Network, ScanFace, Car, ShieldBan, PersonStanding, Hand, CigaretteOff,
-  Swords, PocketKnife, LifeBuoy, Users, Footprints, Trash2, Flame, TrafficCone, Mic, Waves, HardHat, ArrowLeftRight,
-  Camera, Radio, History, HardDrive, FileText, Wrench, Settings, HelpCircle, Bot, Gauge, Activity, Building2,
-  UserCog, ShieldCheck, KeyRound, ToggleRight, Server, Menu as MenuIcon, ScrollText, Megaphone, UserCircle,
-} from 'lucide-react';
+import { LayoutDashboard, Monitor, PlayCircle, Network, ScanFace, Car, ShieldBan, PersonStanding, Hand, CigaretteOff, Swords, PocketKnife, LifeBuoy, Users, Footprints, Trash2, Flame, TrafficCone, Mic, Waves, HardHat, ArrowLeftRight, Camera, Radio, History, HardDrive, FileText, Wrench, Settings, HelpCircle, Bot } from 'lucide-react';
 
 /**
  * Menu vai trò tổ chức (Demo): nhóm, thứ tự, nhãn và biểu tượng chép đúng menu bản gốc
@@ -58,30 +53,3 @@ export const AI_ICONS = Object.fromEntries(AI_MENU.map(([c, , i]) => [c, i]));
 export const AI_LABELS = Object.fromEntries(AI_MENU.map(([c, l]) => [c, l]));
 export const AI_ROUTED = AI_MENU.map(([c]) => c);
 export const AI_FALLBACK_ICON = Bot;
-
-/** Menu Superadmin (AdminLayout bản gốc) */
-export const ADMIN_NAV = [
-  { group: 'Tổng quan', items: [
-    { to: '/admin/overview', label: 'Tổng quan', icon: Gauge },
-    { to: '/admin/performance', label: 'Hiệu năng', icon: Activity },
-  ] },
-  { group: 'Khách hàng', items: [
-    { to: '/admin/companies', label: 'Tổ chức', icon: Building2 },
-    { to: '/admin/users', label: 'Người dùng', icon: UserCog },
-    { to: '/admin/roles', label: 'Vai trò', icon: ShieldCheck },
-    { to: '/admin/licenses', label: 'Giấy phép', icon: KeyRound },
-    { to: '/admin/features', label: 'Tính năng', icon: ToggleRight },
-  ] },
-  { group: 'Hạ tầng', items: [
-    { to: '/admin/devices', label: 'Thiết bị', icon: Camera },
-    { to: '/admin/edge-nodes', label: 'Edge node', icon: Server },
-    { to: '/admin/faceid-api-keys', label: 'FaceID API key', icon: KeyRound },
-  ] },
-  { group: 'Hệ thống', items: [
-    { to: '/admin/menus', label: 'Quản lý menu', icon: MenuIcon },
-    { to: '/admin/system-config', label: 'Cấu hình hệ thống', icon: Settings },
-    { to: '/admin/system-logs', label: 'Nhật ký hệ thống', icon: ScrollText },
-    { to: '/admin/changelog', label: 'Nhật ký thay đổi', icon: Megaphone },
-    { to: '/admin/profile', label: 'Hồ sơ', icon: UserCircle },
-  ] },
-];

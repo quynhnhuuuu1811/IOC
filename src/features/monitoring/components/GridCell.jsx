@@ -1,10 +1,11 @@
 import clsx from 'clsx';
 import { Plus, X, WifiOff } from 'lucide-react';
-import { isOnline } from '../utils';
+import { cellSpan, isOnline } from '../utils';
+import { assetUrl } from '@/lib/api';
 
 /** Một ô trong lưới giám sát: ô trống "Chọn Camera" hoặc ảnh minh họa + tên + trạng thái. */
-export function GridCell({ camera, gridSize, fit, nonce, active, onPick, onOpen, onRemove, onDropCamera }) {
-  const iconSize = gridSize >= 25 ? 20 : 32;
+export function GridCell({ camera, index = -1, gridSize, fit, nonce, active, onPick, onOpen, onRemove, onDropCamera }) {
+  const iconSize = gridSize >= 64 ? 16 : gridSize >= 36 ? 20 : 32;
   const onDrop = (e) => {
     e.preventDefault();
     const raw = e.dataTransfer.getData('text/plain');
@@ -16,11 +17,12 @@ export function GridCell({ camera, gridSize, fit, nonce, active, onPick, onOpen,
     <div onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; }} onDrop={onDrop}
       onClick={() => camera && onOpen(camera)}
       className={clsx('group relative box-border flex h-full max-h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-lg border bg-black transition-all duration-200',
+        cellSpan(gridSize, index),
         active ? 'z-20 border-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.4)]' : 'border-slate-900', camera ? 'cursor-pointer' : 'cursor-default')}>
       {camera ? (
         <>
           {isOnline(camera) ? (
-            <img src={`/api/v1/cameras/${camera.id}/snapshot?t=${nonce}`} alt={camera.name || camera.code} draggable={false}
+            <img src={assetUrl(`/api/v1/cameras/${camera.id}/snapshot?t=${nonce}`)} alt={camera.name || camera.code} draggable={false}
               className={clsx('absolute inset-0 h-full w-full', fit === 'fill' ? 'object-fill' : 'object-contain')} />
           ) : (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center text-white/60">
@@ -39,8 +41,8 @@ export function GridCell({ camera, gridSize, fit, nonce, active, onPick, onOpen,
       ) : (
         <button type="button" onClick={(e) => { e.stopPropagation(); onPick(); }} title="Chọn Camera" aria-label="Chọn Camera"
           className="flex h-full w-full flex-col items-center justify-center gap-1 text-white/70 transition-colors hover:text-white">
-          <Plus size={iconSize} strokeWidth={1.5} />
-          <span className={clsx('tracking-wide', gridSize >= 25 ? 'text-[10px]' : 'text-sm')}>Chọn Camera</span>
+          <Plus size={iconSize} />
+          {gridSize < 64 && <span className={gridSize >= 36 ? 'text-[10px]' : ''}>Chọn Camera</span>}
         </button>
       )}
     </div>

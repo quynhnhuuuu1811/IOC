@@ -1,13 +1,31 @@
 import { lazy } from 'react';
-import { ComingSoon } from '@/components/layout/ComingSoon';
+import { useAuth } from '@/lib/auth';
+
+const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'));
+const HrmDashboardPage = lazy(() => import('@/features/hrm/HrmDashboardPage'));
+const HrmStaffDashboardPage = lazy(() => import('@/features/hrm/HrmStaffDashboardPage'));
+
+function SmartDashboard() {
+  const { isHrm, hrmRole } = useAuth();
+  if (!isHrm) return <DashboardPage />;
+  return hrmRole === 'staff' ? <HrmStaffDashboardPage /> : <HrmDashboardPage />;
+}
 
 /**
- * Bảng định tuyến. Mỗi mục: { path, title, legacy, load? }
+ * Bảng định tuyến. Mỗi mục: { path, title, legacy, load | element }
  * - load: import() của trang đã viết lại (lazy, tách chunk)
- * - chưa có load → hiện ComingSoon với tên chunk bản gốc để đối chiếu
+ * - element: phần tử dựng sẵn (vd. dashboard chọn theo vai trò)
+ * - legacy: tên chunk trong legacy/public/assets để đối chiếu với bản gốc
  */
 const ORG = [
-  { path: 'dashboard', title: 'Dashboard', legacy: 'Dashboard', load: () => import('@/features/dashboard/DashboardPage') },
+  { path: 'dashboard', title: 'Dashboard', legacy: 'Dashboard', element: <SmartDashboard /> },
+  { path: 'tong-quan-ca-nhan', title: 'Tổng quan cá nhân', legacy: 'StaffDashboard', load: () => import('@/features/hrm/HrmStaffDashboardPage') },
+  { path: 'can-xu-ly', title: 'Cần xử lý', legacy: 'can-xu-ly', load: () => import('@/features/hrm/HrmTodoPage') },
+  { path: 'cham-cong', title: 'Chấm công', legacy: 'FacePage', load: () => import('@/features/ai-modules/face/FacePage') },
+  { path: 'bao-cao-tuan', title: 'Báo cáo tuần', legacy: 'WeeklyReport', load: () => import('@/features/hrm/WeeklyReportPage') },
+  { path: 'cong-cua-toi', title: 'Công của tôi', legacy: 'ca-nhan', load: () => import('@/features/hrm/HrmPersonalPage') },
+  { path: 'don-cong-tac', title: 'Đơn công tác', legacy: 'ca-nhan', load: () => import('@/features/hrm/HrmPersonalPage') },
+  { path: 'don-nghi-phep', title: 'Đơn nghỉ phép', legacy: 'ca-nhan', load: () => import('@/features/hrm/HrmPersonalPage') },
   { path: 'monitoring', title: 'Giám Sát Trực Tiếp', legacy: 'LiveMonitoring', load: () => import('@/features/monitoring/LiveMonitoringPage') },
   { path: 'playback', title: 'Phát lại', legacy: 'Playback', load: () => import('@/features/playback/PlaybackPage') },
   { path: 'org/hierarchy', title: 'Cây tổ chức', legacy: 'HierarchyPage', load: () => import('@/features/org/HierarchyPage') },
@@ -30,7 +48,8 @@ const ORG = [
 const ADMIN = [
   { path: 'overview', title: 'Tổng quan', legacy: 'AdminOverview', load: () => import('@/features/admin/AdminOverview') },
   { path: 'performance', title: 'Hiệu năng', legacy: 'AdminPerformance', load: () => import('@/features/admin/AdminPerformance') },
-  { path: 'companies', title: 'Tổ chức', legacy: 'AdminCompanies', load: () => import('@/features/admin/AdminCompanies') },
+  { path: 'organizations', title: 'Tổ chức', legacy: 'AdminCompanies', load: () => import('@/features/admin/AdminCompanies') },
+  { path: 'hierarchy', title: 'Cây tổ chức', legacy: 'HierarchyPage', load: () => import('@/features/org/HierarchyPage') },
   { path: 'users', title: 'Người dùng', legacy: 'AdminUsers', load: () => import('@/features/admin/AdminUsers') },
   { path: 'roles', title: 'Vai trò', legacy: 'AdminRoles', load: () => import('@/features/admin/AdminRoles') },
   { path: 'licenses', title: 'Giấy phép', legacy: 'AdminLicenses', load: () => import('@/features/admin/AdminLicenses') },
@@ -46,7 +65,7 @@ const ADMIN = [
 ];
 
 const toRoute = (r) => {
-  if (!r.load) return { path: r.path, element: <ComingSoon title={r.title} legacy={r.legacy} /> };
+  if (r.element) return { path: r.path, element: r.element };
   const Page = lazy(r.load);
   return { path: r.path, element: <Page /> };
 };

@@ -10,11 +10,18 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false, retry: 1 } },
 });
 
+const BASE = import.meta.env.BASE_URL || '/';
+const ROUTER_BASENAME = BASE.replace(/\/+$/, '') || undefined;
+
 async function enableMocks() {
   // Mặc định bật API giả (MSW). Build với VITE_ENABLE_MOCKS=false khi nối backend thật.
   if (import.meta.env.VITE_ENABLE_MOCKS === 'false') return;
   const { worker } = await import('@/mocks/browser');
-  await worker.start({ onUnhandledRequest: 'bypass', quiet: true });
+  await worker.start({
+    onUnhandledRequest: 'bypass',
+    quiet: true,
+    serviceWorker: { url: `${BASE}mockServiceWorker.js` },
+  });
 }
 
 applyStoredTheme();
@@ -22,7 +29,7 @@ enableMocks().then(() => {
   createRoot(document.getElementById('root')).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter><App /></BrowserRouter>
+        <BrowserRouter basename={ROUTER_BASENAME}><App /></BrowserRouter>
       </QueryClientProvider>
     </StrictMode>,
   );

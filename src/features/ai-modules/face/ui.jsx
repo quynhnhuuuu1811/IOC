@@ -2,6 +2,7 @@
 // dùng chung cho các tab FACE và PLATE. Class Tailwind lấy từ các chunk gốc (Table/Button/Input/DateRangeSelector/TablePagination).
 import { useState } from 'react';
 import clsx from 'clsx';
+import { useSnackbar } from '@/components/ui/Snackbar';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search, X, ImageOff, Loader2 } from 'lucide-react';
 import { useTab } from '@/components/ui/Tabs';
 import { vnDay, vnDayRange, fmtNumber } from '@/lib/format';
@@ -59,10 +60,10 @@ export function KSelect({ value, onChange, options, className, size = 'md', ...r
   return (
     <div className={clsx('relative w-full', className)}>
       <select value={value ?? ''} onChange={(e) => onChange(e.target.value)} {...rest}
-        className={clsx(FIELD, 'appearance-none truncate pr-9 font-semibold', size === 'sm' ? 'h-8 px-2.5 text-xs' : 'h-[31px] px-3 text-sm')}>
+        className={clsx(FIELD, 'appearance-none truncate pr-9 font-semibold', size === 'sm' ? 'h-8 px-2.5 text-xs' : 'h-9 px-3 text-sm')}>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
-      <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden />
+      <ChevronDown size={15} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#0284c7]" aria-hidden />
     </div>
   );
 }
@@ -72,7 +73,7 @@ export function KInput({ value, onChange, placeholder, icon: Icon = Search, clea
     <div className={clsx('relative flex w-full items-center', className)}>
       {Icon && <Icon size={15} className="pointer-events-none absolute left-[10px] top-1/2 z-[1] -translate-y-1/2 text-slate-400" aria-hidden />}
       <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} {...rest}
-        className={clsx(FIELD, 'h-[31px] px-3 text-sm font-medium', Icon && 'pl-[34px]', clearable && value && 'pr-9')} />
+        className={clsx(FIELD, 'h-9 px-3 text-sm font-medium', Icon && 'pl-[34px]', clearable && value && 'pr-9')} />
       {clearable && value ? (
         <button type="button" onClick={() => onChange('')} aria-label="Xóa tìm kiếm" title="Xóa"
           className="absolute right-2.5 top-1/2 z-10 -translate-y-1/2 p-1 text-slate-400 transition-colors hover:text-slate-600 dark:hover:text-slate-200"><X size={15} /></button>
@@ -85,9 +86,9 @@ export const inputCls = clsx(FIELD, 'h-9 px-3 text-sm font-medium');
 
 /* ---------- Nút ---------- */
 const BTN_VARIANTS = {
-  primary: 'bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white border-transparent shadow-sm focus-visible:ring-blue-500',
-  secondary: 'bg-white dark:bg-bg-card border-slate-200 dark:border-line text-slate-700 dark:text-ink hover:bg-slate-50 dark:hover:bg-bg-muted shadow-sm focus-visible:ring-slate-400',
-  soft: 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-200/60 dark:border-blue-500/20 hover:bg-blue-100 dark:hover:bg-blue-500/20',
+  primary: 'bg-[#0284c7] hover:bg-[#0369a1] active:bg-[#075985] text-white border-transparent shadow-sm focus-visible:ring-sky-500',
+  secondary: 'bg-slate-50/90 dark:bg-bg-card border-slate-300 dark:border-line text-slate-800 dark:text-ink hover:bg-slate-100 hover:border-slate-400 dark:hover:bg-bg-muted shadow-xs focus-visible:ring-slate-400',
+  soft: 'bg-sky-50 dark:bg-sky-500/15 text-[#0369a1] dark:text-sky-300 border-sky-300/80 dark:border-sky-500/35 hover:bg-sky-100 hover:border-sky-400 dark:hover:bg-sky-500/25 shadow-xs focus-visible:ring-sky-500',
   danger: 'bg-red-600 hover:bg-red-700 active:bg-red-800 text-white border-transparent shadow-sm focus-visible:ring-red-500',
   dangerSoft: 'bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border-red-200/60 dark:border-red-500/20 hover:bg-red-100 dark:hover:bg-red-500/20',
   ghost: 'bg-transparent border-transparent text-slate-600 dark:text-ink-soft hover:text-slate-900 dark:hover:text-ink hover:bg-slate-100 dark:hover:bg-bg-muted',
@@ -159,7 +160,7 @@ export function RangeSelector({ state, onChange, withTime = true }) {
         {RANGE_PRESETS.map((p) => (
           <button key={p.value} type="button" aria-pressed={preset === p.value} onClick={() => pick(p.value)}
             className={clsx('inline-flex h-[30px] min-w-[64px] cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border-0 px-3 text-xs font-bold transition-all duration-150',
-              preset === p.value ? 'bg-brand text-white hover:opacity-90 hover:shadow-sm' : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white')}>
+              preset === p.value ? 'bg-[#0284c7] text-white hover:opacity-90 hover:shadow-sm' : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white')}>
             {p.label}
           </button>
         ))}
@@ -177,9 +178,9 @@ export function RangeSelector({ state, onChange, withTime = true }) {
   );
 }
 
-/** Hàng "Khung thời gian" + các nút bên phải, có viền trên như bản gốc. */
+/** Hàng "Khung thời gian" + các nút bên phải. */
 export const RangeRow = ({ state, onChange, children, withTime }) => (
-  <div className="flex flex-wrap items-end justify-between gap-4 border-t border-line pt-3">
+  <div className="flex flex-wrap items-end justify-between gap-4 pt-1">
     <FilterField icon={CalendarDays} label="Khung thời gian"><RangeSelector state={state} onChange={onChange} withTime={withTime} /></FilterField>
     <div className="ml-auto flex flex-wrap items-center gap-2.5">{children}</div>
   </div>
@@ -246,7 +247,7 @@ export function TablePagination({ page, pageSize, total, onChange, onPageSize, s
         {nums.map((n, i) => n === '…' ? <span key={`e${i}`} className="select-none px-1.5 text-xs font-bold text-slate-400">…</span> : (
           <button key={n} type="button" onClick={() => onChange(n)} aria-current={n === page ? 'page' : undefined}
             className={clsx('flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-lg px-2 text-xs font-bold transition-all',
-              n === page ? 'border border-blue-600 bg-blue-600 text-white shadow-sm' : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100')}>{n}</button>
+              n === page ? 'border border-[#0284c7] bg-[#0284c7] text-white shadow-sm' : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100')}>{n}</button>
         ))}
         <button type="button" className={PG_BTN} disabled={page >= pages} onClick={() => onChange(page + 1)} aria-label="Trang sau"><ChevronRight size={14} /></button>
         <button type="button" className={PG_BTN} disabled={page >= pages} onClick={() => onChange(pages)} aria-label="Trang cuối"><ChevronsRight size={14} /></button>
@@ -306,11 +307,7 @@ export const FormField = ({ label, required, children, className, hint }) => (
 );
 
 export function useNotice() {
-  const [notice, setNotice] = useState(null);
-  const show = (text, tone = 'success') => { setNotice({ text, tone }); setTimeout(() => setNotice(null), 3500); };
-  const node = notice && (
-    <div role="status" className={clsx('fixed bottom-5 right-5 z-50 rounded-lg px-4 py-2.5 text-sm font-medium text-white shadow-lg', notice.tone === 'error' ? 'bg-red-600' : 'bg-emerald-600')}>{notice.text}</div>
-  );
+  const [show, node] = useSnackbar(3000);
   return [node, show];
 }
 

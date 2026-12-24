@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
-import { ChevronRight, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
+import { ChevronRight, Network } from 'lucide-react';
 import { SearchInput } from '@/components/ui/Field';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { FOCUS, ICON_TONE, PANEL, Pill, SELECT } from './parts';
+import { FOCUS, ICON_TONE, Pill, SELECT } from './parts';
+import { PER_PAGE, Pager } from './Pager';
 import { Select } from './Select';
 
 const fold = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('đ', 'd');
@@ -30,75 +31,57 @@ function pathTo(nodes, id, path = []) {
 }
 const parentIds = (nodes) => nodes.flatMap((n) => (n.children?.length ? [n.id, ...parentIds(n.children)] : []));
 
-// Đường nối từ nút cha: vạch dọc chạy suốt, vạch ngang chỉ vào từng nút con, dừng ở nút con cuối
-const BRANCH = 'relative before:absolute before:left-0 before:top-0 before:h-full before:w-px before:bg-line-strong last:before:h-[var(--elbow)] after:absolute after:left-0 after:top-[var(--elbow)] after:h-px after:bg-line-strong';
+const HEAD_BUTTON = clsx(FOCUS, 'cursor-pointer rounded px-2 py-0.5 text-xs font-bold text-slate-700 transition-colors enabled:hover:bg-slate-200 enabled:hover:text-slate-900 disabled:cursor-default disabled:opacity-45 dark:text-ioc-muted dark:enabled:hover:bg-ioc-panel2 dark:enabled:hover:text-ioc-text');
+const BADGE = 'shrink-0 !px-2 !py-0 !text-[10px] !font-bold !leading-[1rem]';
 
-/** Cấp thấp nhất (phòng, sân, xe, bài thi): dòng gọn nằm trong khung của nút cha */
-function Leaf({ node, active, onSelect }) {
-  return (
-    <li className={clsx(BRANCH, 'py-0.5 pl-5 [--elbow:24px] after:w-4')}>
-      <button type="button" onClick={() => onSelect(node.id)} aria-current={active || undefined}
-        className={clsx(FOCUS, 'flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left transition-colors', active ? 'bg-brand/10 ring-1 ring-brand/40' : 'hover:bg-bg-muted')}>
-        <span className={clsx('grid h-7 w-7 shrink-0 place-items-center rounded-md', ICON_TONE[node.tone])}><node.icon size={15} aria-hidden /></span>
-        <span className="min-w-0 flex-1">
-          <span className={clsx('block text-[13.5px] leading-snug', active ? 'font-semibold text-brand-primary dark:text-ioc-accent' : 'text-ink')}>{node.label}</span>
-          {node.sub && <span className="block text-[12.5px] leading-snug text-ink-soft">{node.sub}</span>}
-        </span>
-        {/* Trạng thái bình thường chỉ cần một chấm, để nhãn chữ cho chỗ cần chú ý */}
-        {node.badge && (node.badge.tone === 'success'
-          ? <span className="mr-1 h-2 w-2 shrink-0 rounded-full bg-emerald-500" title={node.badge.label}><span className="sr-only">{node.badge.label}</span></span>
-          : <Pill tone={node.badge.tone}>{node.badge.label}</Pill>)}
-        {node.count && <span className="shrink-0 text-[12.5px] tabular-nums text-ink-soft">{node.count}</span>}
-      </button>
-    </li>
-  );
-}
-
-/** Nút có cấp dưới. Gốc chứa các nhóm khác thì là dải màu, còn lại là khung bao lấy các dòng con. */
+/**
+ * Một dòng của cây. Kích thước theo trang Cây tổ chức (features/org/HierarchyPage): mọi cấp cùng chiều cao, cỡ chữ và độ đậm,
+ * chỉ khác nhau ở độ thụt lề. Dùng cỡ chữ theo rem để đổi theo cỡ chữ gốc như trang đó.
+ */
 function Node({ node, depth, isOpen, toggle, selected, onSelect }) {
   const active = selected === node.id;
-  if (node.leaf) return <Leaf node={node} active={active} onSelect={onSelect} />;
   const hasChildren = node.children.length > 0;
   const open = hasChildren && isOpen(node.id);
   const isRoot = depth === 0 && node.children.some((c) => !c.leaf);
-  const head = (
-    <div className={clsx('flex items-center transition-colors', isRoot && 'rounded-xl', isRoot ? (active ? 'bg-brand/15 ring-1 ring-brand' : 'bg-brand/10 hover:bg-brand/15') : active ? 'bg-brand/10' : 'hover:bg-bg-muted')}>
-      {hasChildren ? (
-        <button type="button" onClick={() => toggle(node.id)} aria-expanded={open} aria-label={`${open ? 'Thu gọn' : 'Mở'} ${node.label}`} className={clsx(FOCUS, 'grid h-12 w-9 shrink-0 place-items-center rounded-lg text-ink-soft hover:text-ink')}>
-          <ChevronRight size={18} className={clsx('transition-transform motion-reduce:transition-none', open && 'rotate-90')} aria-hidden />
-        </button>
-      ) : <span className="w-9 shrink-0" />}
-      <button type="button" onClick={() => onSelect(node.id)} aria-current={active || undefined} className={clsx(FOCUS, 'flex min-h-[60px] min-w-0 flex-1 items-center gap-2.5 rounded-lg py-2 pr-2.5 text-left')}>
-        <span className={clsx('grid h-9 w-9 shrink-0 place-items-center rounded-lg', isRoot ? 'bg-brand-primary text-white' : ICON_TONE[node.tone])}><node.icon size={19} aria-hidden /></span>
-        <span className="min-w-0 flex-1">
-          <span className={clsx('block font-semibold leading-snug text-ink', isRoot ? 'text-[15.5px]' : 'text-[14.5px]')}>{node.label}</span>
-          {node.type && <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-soft">{node.type}</span>}
-          <span className="mt-0.5 flex flex-wrap items-center justify-between gap-x-1 gap-y-1">
-            <span className="text-[12.5px] leading-snug text-ink-soft">{node.sub}</span>
-            {node.badge && !isRoot && <Pill tone={node.badge.tone}>{node.badge.label}</Pill>}
-          </span>
-        </span>
-      </button>
-    </div>
-  );
-  const children = open && node.children.map((c) => <Node key={c.id} {...{ node: c, depth: depth + 1, isOpen, toggle, selected, onSelect }} />);
-  if (isRoot) return <li>{head}{open && <ul className="ml-[18px] flex flex-col">{children}</ul>}</li>;
+  const badge = !isRoot && node.badge; // gốc bao các nhóm khác thì không cần nhãn trạng thái
+  // Phòng, sân, xe đang bình thường chỉ cần một chấm, để nhãn chữ cho chỗ cần chú ý
+  const status = badge && (node.leaf && badge.tone === 'success'
+    ? <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" title={badge.label}><span className="sr-only">{badge.label}</span></span>
+    : <Pill tone={badge.tone} className={BADGE}>{badge.label}</Pill>);
   return (
-    <li className={clsx(depth > 0 && clsx(BRANCH, 'pl-5 pt-2.5 [--elbow:40px] after:w-5'))}>
-      <div className={clsx('overflow-hidden rounded-xl border bg-bg-card', active ? 'border-brand' : open ? 'border-line-strong' : 'border-line')}>
-        {head}
-        {open && <ul className="ml-[53px] border-line pb-2 pr-2">{children}</ul>}
+    <li>
+      <div style={{ paddingLeft: `${depth * 16 + 8}px` }}
+        className={clsx('relative flex min-h-[3.107rem] min-w-0 items-center gap-2 rounded-xl border py-1 pr-2.5 transition-colors', active ? 'border-sky-200 bg-sky-50 shadow-2xs dark:border-sky-800/80 dark:bg-ioc-accent-bg' : 'border-transparent hover:bg-slate-100/80 dark:hover:bg-ioc-panel2')}>
+        {hasChildren ? (
+          <button type="button" onClick={() => toggle(node.id)} aria-expanded={open} aria-label={`${open ? 'Thu gọn' : 'Mở'} ${node.label}`} className={clsx(FOCUS, 'relative z-[1] grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded text-slate-700 transition-colors before:absolute before:-inset-1.5 hover:text-slate-900 dark:text-ioc-muted dark:hover:text-ioc-text')}>
+            <ChevronRight size={14} className={clsx('transition-transform motion-reduce:transition-none', open && 'rotate-90')} aria-hidden />
+          </button>
+        ) : <span className="w-5 shrink-0" />}
+        {/* after: bấm chỗ nào trên dòng cũng chọn được mục */}
+        <button type="button" onClick={() => onSelect(node.id)} aria-current={active || undefined} title={[node.label, node.sub].filter(Boolean).join('\n')} className={clsx(FOCUS, 'flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg text-left after:absolute after:inset-0')}>
+          <span className={clsx('shrink-0 rounded-lg p-1.5', ICON_TONE[node.tone])}><node.icon size={15} aria-hidden /></span>
+          <span className="min-w-0 flex-1">
+            <span className="flex min-w-0 items-center justify-between gap-2"><span className="truncate text-sm font-bold text-slate-900 dark:text-ioc-text">{node.label}</span>{status}</span>
+            {node.sub && <span className="block truncate text-xs font-medium text-slate-500 dark:text-ioc-muted">{node.sub}</span>}
+          </span>
+          {node.count && <span className="shrink-0 text-xs font-medium tabular-nums text-slate-500 dark:text-ioc-muted">{node.count}</span>}
+        </button>
       </div>
+      {open && <ul className="mt-1 space-y-1">{node.children.map((c) => <Node key={c.id} {...{ node: c, depth: depth + 1, isOpen, toggle, selected, onSelect }} />)}</ul>}
     </li>
   );
 }
 
+// Cây lấp đầy khung để thanh phân trang luôn nằm ở đáy, dài hơn thì cuộn bên trong
+const LIST_HEIGHT = 'xl:h-0 xl:min-h-[max(20rem,calc(100vh-20rem))] xl:flex-1';
+
 /**
- * Cây sơ đồ tổ chức dùng chung.
- * nodes: [{ id, label, type?, sub?, icon, tone, status?, badge?: {label, tone}, count?, children? }]
+ * Cây sơ đồ tổ chức dùng chung. Không có khung riêng, đặt vào một vùng của khung chung (PANEL).
+ * nodes: [{ id, label, type? (chỉ để tìm kiếm), sub?, icon, tone, status?, badge?: {label, tone}, count?, children? }]
+ * Chia trang theo mục cấp đầu (vd kỳ thi). underRoot: cây có một gốc bao tất cả thì chia trang theo các con của gốc (vd cơ sở). noun: tên gọi các mục đó.
  * status + onStatus + statusOptions: ô lọc trạng thái trên cây. Bỏ statusOptions nếu bộ lọc nằm ngoài cây.
  */
-export function OrgTree({ title, nodes, selected, onSelect, searchPlaceholder, status, onStatus, statusOptions, initialOpen = [], className }) {
+export function OrgTree({ title, nodes, selected, onSelect, searchPlaceholder, status, onStatus, statusOptions, initialOpen = [], noun, underRoot = false, className }) {
   const [query, setQuery] = useState('');
   const [opened, setOpened] = useState(() => new Set(initialOpen));
   const [closedInSearch, setClosedInSearch] = useState(() => new Set());
@@ -110,37 +93,52 @@ export function OrgTree({ title, nodes, selected, onSelect, searchPlaceholder, s
   const q = fold(query.trim());
   const shown = useMemo(() => filterTree(nodes, q, status), [nodes, q, status]);
 
+  const [page, setPage] = useState(1);
+  const items = underRoot ? shown[0]?.children ?? [] : shown;
+  const pages = Math.max(1, Math.ceil(items.length / PER_PAGE));
+  const now = Math.min(page, pages);
+  const onPage = items.slice((now - 1) * PER_PAGE, now * PER_PAGE);
+  const visible = underRoot ? shown.map((root) => ({ ...root, children: onPage })) : onPage;
+  const showSelected = () => {
+    const top = [...pathTo(shown, selected) ?? [], selected][underRoot ? 1 : 0];
+    setPage(Math.floor(Math.max(0, items.findIndex((n) => n.id === top)) / PER_PAGE) + 1);
+  };
+  // Danh sách đổi do tìm hoặc lọc: tìm thì về trang đầu, còn lại thì mở trang có mục đang chọn
+  useEffect(() => { if (q) setPage(1); else showSelected(); }, [items.map((n) => n.id).join()]);
+  useEffect(showSelected, [selected]);
+
   // Khi tìm kiếm, cây tự mở để thấy kết quả; người dùng vẫn thu gọn từng nhánh được
   const isOpen = (id) => (q ? !closedInSearch.has(id) : opened.has(id));
   const flip = (setter) => (id) => setter((s) => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n; });
   const toggle = flip(q ? setClosedInSearch : setOpened);
   const parents = parentIds(shown);
-  const allOpen = parents.length > 0 && parents.every(isOpen);
-  const flipAll = () => {
-    if (q) setClosedInSearch(new Set(allOpen ? parents : []));
-    else setOpened(new Set(allOpen ? [] : parentIds(nodes)));
-  };
-  const FlipIcon = allOpen ? ChevronsDownUp : ChevronsUpDown;
+  const openAll = () => (q ? setClosedInSearch(new Set()) : setOpened(new Set(parentIds(nodes))));
+  const closeAll = () => (q ? setClosedInSearch(new Set(parents)) : setOpened(new Set()));
 
   return (
-    <section className={clsx(PANEL, 'min-w-0', className)} aria-label={title}>
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2 pl-4 pr-2">
-        <h2 className="text-[12px] font-bold uppercase tracking-wide text-ink-soft">{title}</h2>
-        <button type="button" onClick={flipAll} disabled={!parents.length} className={clsx(FOCUS, 'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-brand-primary transition-colors enabled:hover:bg-brand/10 disabled:opacity-45 dark:text-ioc-accent')}>
-          <FlipIcon size={16} aria-hidden />{allOpen ? 'Thu gọn' : 'Mở tất cả'}
-        </button>
+    <section className={clsx('flex h-full min-w-0 flex-col', className)} aria-label={title}>
+      <header className="shrink-0 space-y-2.5 border-b border-slate-200 p-3 dark:border-ioc-border">
+        <div className="flex flex-wrap items-center justify-between gap-1">
+          <h2 className="flex items-center gap-1.5 !text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-ioc-text"><Network size={14} className="text-[#0284c7] dark:text-ioc-accent" aria-hidden />{title}</h2>
+          <div className="flex items-center gap-1">
+            <button type="button" onClick={openAll} disabled={!parents.length} className={HEAD_BUTTON}>Mở tất cả</button>
+            <span className="text-xs text-slate-300 dark:text-ioc-border2" aria-hidden>|</span>
+            <button type="button" onClick={closeAll} disabled={!parents.length} className={HEAD_BUTTON}>Thu gọn</button>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <SearchInput value={query} onChange={(v) => { setQuery(v); setClosedInSearch(new Set()); }} placeholder={searchPlaceholder} className="min-w-0 flex-1 [&_input]:!h-8 [&_input]:!rounded-lg [&_input]:!pl-8 [&_input]:!pr-2.5 [&_input]:!text-xs [&_svg]:!left-2.5 [&_svg]:!h-3.5 [&_svg]:!w-3.5" />
+          {statusOptions && (
+            <Select aria-label="Lọc trạng thái" value={status} onChange={onStatus} placeholder="Tất cả trạng thái" options={statusOptions} className={clsx(SELECT.replace('text-[13px]', 'text-xs'), '!h-8 shrink-0 !px-2 !font-semibold')} />
+          )}
+        </div>
       </header>
-      <div className="flex gap-2 px-4 pt-4">
-        <SearchInput value={query} onChange={(v) => { setQuery(v); setClosedInSearch(new Set()); }} placeholder={searchPlaceholder} className="min-w-0 flex-1 [&_input]:!text-[13px]" />
-        {statusOptions && (
-          <Select aria-label="Lọc trạng thái" value={status} onChange={onStatus} placeholder="Tất cả trạng thái" options={statusOptions} className={clsx(SELECT, 'shrink-0')} />
-        )}
-      </div>
       {shown.length ? (
-        <ul className="flex flex-col gap-2.5 p-4">
-          {shown.map((n) => <Node key={n.id} {...{ node: n, depth: 0, isOpen, toggle, selected, onSelect }} />)}
+        <ul key={now} className={clsx('space-y-1 overflow-y-auto p-2', LIST_HEIGHT)}>
+          {visible.map((n) => <Node key={n.id} {...{ node: n, depth: 0, isOpen, toggle, selected, onSelect }} />)}
         </ul>
-      ) : <EmptyState title="Không có kết quả" description="Thử từ khóa khác hoặc bỏ bớt bộ lọc." />}
+      ) : <div className={LIST_HEIGHT}><EmptyState title="Không có kết quả" description="Thử từ khóa khác hoặc bỏ bớt bộ lọc." /></div>}
+      {items.length > 0 && <div className="mt-auto shrink-0"><Pager compact noun={noun} page={now} total={items.length} onChange={setPage} /></div>}
     </section>
   );
 }

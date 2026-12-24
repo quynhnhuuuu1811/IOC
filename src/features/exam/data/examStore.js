@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { DECISIONS, REASONS, STAGES, VEHICLES, createMockData, isOneDay, pad, stagesOf, today } from './mockData';
+import { ATTEMPT_STATUS, DECISIONS, REASONS, STAGES, VEHICLES, createMockData, isOneDay, pad, stagesOf, today } from './mockData';
 
 /**
  * Kho dữ liệu duy nhất của phân hệ. Giữ trong bộ nhớ, tải lại trang sẽ về dữ liệu ban đầu.
@@ -38,6 +38,15 @@ export const onlyErrors = (found) => Object.fromEntries(Object.entries(found).fi
 /* ---------- Đọc ---------- */
 
 export const isVerified = (a) => a.status === 'tu_dong' || a.status === 'thu_cong';
+/** Trạng thái xác thực chung các bài thi của một lần đăng ký, để hiện trong Pill */
+export function verifyState(turns) {
+  if (!turns.length) return { tone: 'neutral', label: 'Chưa có phần thi' };
+  if (turns.some((a) => a.status === 'hau_kiem')) return { tone: 'danger', label: ATTEMPT_STATUS.hau_kiem };
+  if (turns.some((a) => a.status === 'sai_nguoi')) return { tone: 'danger', label: ATTEMPT_STATUS.sai_nguoi };
+  const done = turns.filter(isVerified).length;
+  if (!done) return { tone: 'neutral', label: 'Chưa xác thực' };
+  return done < turns.length ? { tone: 'warning', label: `Xác thực ${done}/${turns.length}` } : { tone: 'success', label: 'Đã xác thực' };
+}
 export const indexBy = (list, key) => Object.fromEntries(list.map((x) => [x[key], x]));
 /** Nguồn chung cho badge ở sidebar, thẻ KPI, bảng khu vực và màn Hậu kiểm */
 export const pendingCases = (db) => db.cases.filter((c) => c.status === 'cho_xu_ly');
@@ -91,6 +100,7 @@ export function deleteArea(area) {
   commit('Xóa khu vực', area.name, (s) => ({
     areas: s.areas.filter((a) => a.id !== area.id),
     cameras: s.cameras.map((c) => (c.areaId === area.id ? { ...c, areaId: null } : c)),
+    terminals: s.terminals.map((t) => (t.areaId === area.id ? { ...t, areaId: null } : t)),
   }));
 }
 export function deleteCenter(center) {
@@ -100,6 +110,7 @@ export function deleteCenter(center) {
       centers: s.centers.filter((c) => c.id !== center.id),
       areas: s.areas.filter((a) => !gone.has(a.id)),
       cameras: s.cameras.map((c) => (gone.has(c.areaId) ? { ...c, areaId: null } : c)),
+      terminals: s.terminals.map((t) => (gone.has(t.areaId) ? { ...t, areaId: null } : t)),
     };
   });
 }
@@ -141,6 +152,47 @@ export function saveCamera(id, values) {
 }
 export const importCameras = (list) => commit('Import camera', `${list.length} camera`, (s) => ({ cameras: [...list, ...s.cameras] }));
 export const deleteCamera = (camera) => commit('Xóa camera', camera.id, (s) => ({ cameras: s.cameras.filter((c) => c.id !== camera.id) }));
+
+/* ---------- Face Terminal ---------- */
+
+/** Ghi địa chỉ MAC về dạng 02:1A:2B:3C:4D:5E; chưa đủ 12 ký tự thì giữ nguyên để báo lỗi */
+export function macOf(text) {
+  const hex = text.replace(/[\s:.-]/g, '').toUpperCase();
+  return /^[0-9A-F]{12}$/.test(hex) ? hex.match(/../g).join(':') : text;
+}
+const isHost = (text) => (text.includes('//') ? isLink(text, ['http:', 'https:']) : /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?$/i.test(text));
+const inRange = (n, min, max) => n >= min && n <= max;
+/** Lỗi theo từng trường, dùng chung cho form và file Excel. threshold, distance, interval là số. id: thiết bị đang sửa */
+export function terminalErrors(db, v, id) {
+  const others = db.terminals.filter((t) => t.id !== id);
+  const usedBy = (key) => others.find((t) => t[key] === v[key]);
+  return onlyErrors({
+    centerId: !v.centerId && 'Vui lòng chọn cơ sở.',
+    areaId: !v.areaId && 'Vui lòng chọn khu vực.',
+    name: !v.name ? 'Vui lòng nhập tên thiết bị.' : v.name.length > 100 && 'Tên thiết bị dài quá 100 ký tự.',
+    use: !v.use && 'Vui lòng chọn chức năng thiết bị.',
+    note: !v.note ? 'Vui lòng nhập mô tả.' : v.note.length > 500 && 'Mô tả dài quá 500 ký tự.',
+    imei: !v.imei ? 'Vui lòng nhập số IMEI.' : !/^\d{15}$/.test(v.imei) ? 'Số IMEI gồm đúng 15 chữ số.' : usedBy('imei') && `Số IMEI này đang dùng cho ${usedBy('imei').id}.`,
+    mac: !v.mac ? 'Vui lòng nhập địa chỉ MAC.' : !/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(v.mac) ? 'Địa chỉ MAC chưa đúng, ví dụ 02:1A:2B:3C:4D:5E.' : usedBy('mac') && `Địa chỉ MAC này đang dùng cho ${usedBy('mac').id}.`,
+    host: !v.host ? 'Vui lòng nhập địa chỉ máy chủ.' : !isHost(v.host) && 'Địa chỉ chưa đúng, ví dụ http://10.0.10.5:8080.',
+    threshold: !inRange(v.threshold, 0, 1) && 'Ngưỡng điểm là số từ 0 đến 1, ví dụ 0.8.',
+    distance: !(Number.isInteger(v.distance) && inRange(v.distance, 10, 500)) && 'Khoảng cách là số nguyên từ 10 đến 500 cm.',
+    interval: !(Number.isInteger(v.interval) && inRange(v.interval, 100, 60000)) && 'Thời gian là số nguyên từ 100 đến 60000 mili giây.',
+    startTimer: !v.startTimer && 'Vui lòng chọn Bật hoặc Tắt.',
+    screensaver: !v.screensaver && 'Vui lòng chọn Bật hoặc Tắt.',
+  });
+}
+export const terminalLock = (db, id) => (db.attempts.some((a) => a.cameraId === id) ? 'Thiết bị đã ghi nhận lượt thi nên không xóa được.' : null);
+/** Mã thiết bị do hệ thống tự cấp. Thiết bị mới nằm đầu danh sách. Trả về mã. */
+export function saveTerminal(id, values) {
+  const key = id ?? nextId(state.terminals, 'FACE-', 2);
+  commit(id ? 'Sửa Face Terminal' : 'Thêm Face Terminal', `${key}, ${values.name}`, (s) => ({ terminals: id ? patch(s.terminals, id, values) : [{ id: key, device: 'face', ...values }, ...s.terminals] }));
+  return key;
+}
+export const importTerminals = (list) => commit('Import Face Terminal', `${list.length} Face Terminal`, (s) => ({
+  terminals: list.reduce((all, v) => [{ id: nextId(all, 'FACE-', 2), device: 'face', ...v }, ...all], s.terminals),
+}));
+export const deleteTerminal = (terminal) => commit('Xóa Face Terminal', terminal.id, (s) => ({ terminals: s.terminals.filter((t) => t.id !== terminal.id) }));
 
 /* ---------- Kỳ thi ---------- */
 
@@ -288,29 +340,26 @@ export function assignCases(ids, owner) {
   const text = owner === CURRENT_USER ? 'Tiếp nhận xử lý' : `Phân công cho ${owner}`;
   commit('Phân công hậu kiểm', `${ids.join(', ')}: ${owner}`, (s) => ({ cases: editCases(s, ids, (c) => ({ owner, status: 'dang_xu_ly', log: [logLine(text), ...c.log] })) }));
 }
+/** Nhận diện lại bằng ảnh cán bộ đưa lên: thay ảnh và điểm của lượt thi, hồ sơ vẫn mở để cán bộ kết luận. score: thang 100 */
+export function recognizeAgain(item, { photo, name, score }) {
+  const turn = state.attempts.find((a) => a.id === item.attemptId);
+  const point = (n) => (n / 100).toFixed(2);
+  const text = turn.score == null ? `Thay ảnh và nhận diện, ngưỡng điểm ${point(score)}.` : `Thay ảnh và nhận diện lại, ngưỡng điểm từ ${point(turn.score)} thành ${point(score)}.`;
+  commit('Nhận diện lại', `${item.id}: ngưỡng điểm ${point(score)}`, (s) => ({
+    attempts: s.attempts.map((a) => (a.id === turn.id ? { ...a, capture: photo, score } : a)),
+    cases: editCases(s, [item.id], (c) => ({ log: [logLine(text, CURRENT_USER, { name, url: photo }), ...c.log] })),
+  }));
+}
 export function decideCase(item, key, note, file) {
   const { label, turn } = DECISIONS[key];
   commit('Kết luận hậu kiểm', `${item.id}: ${label.toLowerCase()}`, (s) => ({
     attempts: editTurn(s, item, turn),
-    cases: editCases(s, [item.id], (c) => ({ owner: CURRENT_USER, status: turn ? 'da_ket_luan' : 'dang_xu_ly', result: turn ? label : '', log: [logLine(`${label}. ${note}`, CURRENT_USER, file), ...c.log] })),
+    cases: editCases(s, [item.id], (c) => ({ owner: CURRENT_USER, status: 'da_ket_luan', result: label, note, log: [logLine(`${label}. Lý do: ${note}`, CURRENT_USER, file), ...c.log] })),
   }));
 }
 export function reopenCase(item, reason) {
   commit('Mở lại hồ sơ hậu kiểm', item.id, (s) => ({
     attempts: editTurn(s, item, 'hau_kiem'),
-    cases: editCases(s, [item.id], (c) => ({ owner: CURRENT_USER, status: 'dang_xu_ly', result: '', log: [logLine(`Mở lại hồ sơ. ${reason}`), ...c.log] })),
+    cases: editCases(s, [item.id], (c) => ({ owner: CURRENT_USER, status: 'dang_xu_ly', result: '', note: '', log: [logLine(`Mở lại hồ sơ. ${reason}`), ...c.log] })),
   }));
-}
-/** Chuyển các lượt chưa có ảnh nhận diện sang hậu kiểm để cán bộ xác nhận */
-export function reviewWaiting(attemptIds) {
-  commit('Rà soát lượt chờ', `${attemptIds.length} lượt thi`, (s) => {
-    const first = Math.max(0, ...s.cases.map((c) => c.num)) + 1;
-    return {
-      attempts: s.attempts.map((a) => (attemptIds.includes(a.id) ? { ...a, status: 'hau_kiem' } : a)),
-      cases: [...s.cases, ...attemptIds.map((attemptId, i) => ({
-        id: `HK-${pad(first + i, 4)}`, num: first + i, attemptId, reason: 'thieu_ghi_nhan', openedAt: Date.now(), status: 'cho_xu_ly', owner: '', result: '',
-        log: [logLine(`Mở hồ sơ: ${REASONS.thieu_ghi_nhan}`, 'Hệ thống')],
-      }))],
-    };
-  });
 }

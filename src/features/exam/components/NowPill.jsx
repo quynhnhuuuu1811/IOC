@@ -5,9 +5,9 @@ import { refreshData } from '../data/examStore';
 import { pad } from '../data/mockData';
 import { FOCUS } from './parts';
 
-const BOX = 'h-10 rounded-lg border border-line-strong bg-bg-card';
+const BOX = 'h-10 rounded-xl border border-slate-200/90 bg-slate-50/95 shadow-2xs dark:border-ioc-border dark:bg-ioc-panel2';
 
-/** Đồng hồ chạy theo giây và ngày hôm nay của máy đang mở */
+/** Đồng hồ chạy theo giây và ngày hôm nay đồng bộ HeaderClock của AIOC Dashboard */
 export function NowPill() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -17,12 +17,21 @@ export function NowPill() {
     return () => window.clearTimeout(timer);
   }, []);
   return (
-    <div className={clsx(BOX, '!rounded-full flex items-center whitespace-nowrap px-4 text-[14px]')}>
-      <Clock size={16} className="mr-2 shrink-0 text-brand" aria-hidden />
-      <time className="tabular-nums text-ink"><b className="font-semibold">{pad(now.getHours(), 2)}:{pad(now.getMinutes(), 2)}</b><span className="text-sky-500 dark:text-sky-400" aria-hidden>:{pad(now.getSeconds(), 2)}</span></time>
-      <span className="mx-3 h-4 w-px bg-line-strong" aria-hidden />
-      <CalendarDays size={16} className="mr-2 shrink-0 text-brand" aria-hidden />
-      <span className="text-ink">{now.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+    <div className={clsx(BOX, 'inline-flex items-center gap-2.5 whitespace-nowrap px-3 text-[13px]')}>
+      <span className="inline-flex items-center gap-2">
+        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-sky-200/70 bg-sky-50 text-[#0284c7] dark:border-sky-800/60 dark:bg-sky-950/70 dark:text-ioc-accent" aria-hidden>
+          <Clock size={14} strokeWidth={2.2} />
+        </span>
+        <time className="font-mono tabular-nums tracking-tight leading-none">
+          <b className="text-[14px] font-bold text-slate-900 dark:text-ioc-text">{pad(now.getHours(), 2)}:{pad(now.getMinutes(), 2)}</b>
+          <span className="text-[12.5px] font-semibold text-sky-700 dark:text-ioc-accent" aria-hidden>:{pad(now.getSeconds(), 2)}</span>
+        </time>
+      </span>
+      <span className="h-4 w-px shrink-0 bg-slate-200 dark:bg-ioc-border" aria-hidden />
+      <span className="inline-flex items-center gap-1.5 leading-none">
+        <CalendarDays size={14} className="shrink-0 text-slate-400 dark:text-ioc-dim" aria-hidden />
+        <span className="text-xs font-medium text-slate-600 dark:text-ioc-muted">{now.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+      </span>
     </div>
   );
 }
@@ -38,7 +47,7 @@ export function RefreshButton() {
   };
   return (
     <>
-      <button type="button" onClick={refresh} aria-label="Làm mới" title={done || 'Làm mới'} className={clsx(FOCUS, BOX, 'grid w-10 place-items-center text-ink-soft transition-colors hover:border-brand hover:text-brand')}><span ref={icon} className="grid"><RotateCw size={17} aria-hidden /></span></button>
+      <button type="button" onClick={refresh} aria-label="Làm mới" title={done || 'Làm mới'} className={clsx(FOCUS, BOX, 'grid w-10 cursor-pointer place-items-center text-slate-600 transition-all hover:border-sky-300 hover:bg-white hover:text-[#0284c7] active:scale-95 dark:text-ioc-muted dark:hover:border-ioc-accent dark:hover:text-ioc-accent')}><span ref={icon} className="grid"><RotateCw size={15} aria-hidden /></span></button>
       <span role="status" className="sr-only">{done}</span>
     </>
   );

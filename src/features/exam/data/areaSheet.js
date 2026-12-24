@@ -22,7 +22,7 @@ export function exportAreas(db) {
     const cameras = db.cameras.filter((x) => x.areaId === a.id).map((x) => x.id).join(', ');
     return [c.name, AREA_KINDS[a.kind], a.name, a.capacity, vehicleName(a), STAGES[a.stage].name, cameras, a.active ? 'Đang hoạt động' : 'Ngừng hoạt động'];
   }));
-  downloadWorkbook(fileName('Danh sach khu vuc'), [{ name: 'Khu vực', columns: [...FIELDS.map((f) => f.title), 'Bài thi', 'Camera', 'Trạng thái'], rows, formats: FIELDS.map((f) => f.format) }]);
+  downloadWorkbook(fileName('Danh sach khu vuc'), [{ name: 'Khu vực', columns: [...FIELDS.map((f) => f.title), 'Phần thi', 'Camera', 'Trạng thái'], rows, formats: FIELDS.map((f) => f.format) }]);
   return rows.length;
 }
 

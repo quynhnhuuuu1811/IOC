@@ -1,14 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
-import { CalendarDays, CalendarX2, Camera, CameraOff, CircleCheck, ClipboardCheck, ClipboardX, EyeOff, ImageOff, MapPin, MapPinX, ShieldCheck, UserSearch, UserX, Users } from 'lucide-react';
+import { Activity, Building2, CalendarDays, CalendarX2, Camera, CameraOff, CircleCheck, ClipboardCheck, ClipboardX, EyeOff, ImageOff, LayoutDashboard, MapPin, MapPinX, ShieldCheck, UserSearch, UserX, Users } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { useAuth } from '@/lib/auth';
 import { userName } from '../components/HeaderTools';
 import { CameraDonut, Sparkline } from '../components/DashboardCharts';
 import { NowPill, RefreshButton } from '../components/NowPill';
-import { CAMERA_TONE, FOCUS, Pill, SELECT } from '../components/parts';
+import { CAMERA_TONE, FOCUS, PANEL, Pill, SELECT } from '../components/parts';
 import { Select } from '../components/Select';
 import { CAMERA_STATUS, REASONS, STAGES, STAGE_ORDER, stagesOf } from '../data/mockData';
 import { indexBy, isVerified, pendingCases, useExamData } from '../data/examStore';
@@ -16,21 +15,24 @@ import { hourlyTurns } from '../data/hourly';
 import { periodAt, periodRange } from '../data/period';
 import { examPath } from '../examNavigation';
 
-// Thẻ trắng nổi nhẹ trên nền xám xanh, không kẻ viền. Chiều cao cố định, nội dung dài thì cuộn bên trong, nên lọc hay đổi tab trang không xê dịch.
-const CARD = 'rounded-2xl bg-bg-card shadow-[0_1px_2px_rgba(15,42,80,0.04),0_6px_20px_-8px_rgba(15,42,80,0.10)] dark:border dark:border-line dark:shadow-none';
+const CARD = PANEL;
+// Hai cột dưới luôn cao bằng nhau: đủ chỗ cho mọi khu vực của cơ sở đang xem (tối đa 10 dòng), dài hơn thì cuộn bên trong.
+// Chiều cao = tiêu đề 52px + đầu bảng 28px + mỗi khu vực 50px + viền khung 2px
+const columnHeight = (areas) => `${82 + 50 * Math.min(10, areas)}px`;
 const SCROLL = 'min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] [scrollbar-width:thin]';
-const TITLE = 'truncate text-[15px] font-semibold text-ink';
+const TITLE = 'flex items-center gap-2 truncate text-xs font-bold text-slate-800 dark:text-ioc-text';
+const MICRO = 'text-[0.6875rem] leading-4 tracking-[0.01em]';
 
-// Màu nhận diện của từng thẻ số liệu: vạch bên trái và ô biểu tượng
+// Đồng bộ 1:1 với TONES trong DashboardWidgets.jsx của Demo ATIN HCM
 const KPI_TONE = {
-  blue: { line: 'bg-[#2563eb]', icon: 'bg-[#2563eb]/10 text-[#2563eb] dark:text-blue-300' },
-  teal: { line: 'bg-[#14b8a6]', icon: 'bg-[#14b8a6]/10 text-[#0f766e] dark:text-teal-300' },
-  red: { line: 'bg-[#ef4444]', icon: 'bg-[#ef4444]/10 text-[#dc2626] dark:text-red-300' },
-  orange: { line: 'bg-[#f59e0b]', icon: 'bg-[#f59e0b]/10 text-[#d97706] dark:text-amber-300' },
-  green: { line: 'bg-[#22c55e]', icon: 'bg-[#22c55e]/10 text-[#15803d] dark:text-green-300' },
+  blue: { border: 'border-l-[#0284c7] dark:border-l-[#0284c7]', icon: 'bg-sky-50 text-[#0284c7] dark:bg-sky-950/50 dark:text-sky-300' },
+  teal: { border: 'border-l-emerald-500 dark:border-l-emerald-500', icon: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300' },
+  red: { border: 'border-l-rose-500 dark:border-l-rose-500', icon: 'bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-300' },
+  orange: { border: 'border-l-amber-500 dark:border-l-amber-500', icon: 'bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300' },
+  green: { border: 'border-l-emerald-500 dark:border-l-emerald-500', icon: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300' },
 };
 
-const CAMERA_DOT = { online: 'bg-[#22c55e]', offline: 'bg-[#ef4444]', bao_tri: 'bg-[#f59e0b]' };
+const CAMERA_DOT = { online: 'bg-emerald-500', offline: 'bg-rose-500' };
 
 // Mỗi lý do hậu kiểm một biểu tượng, khóa trùng với REASONS
 const REASON_ICON = { chua_ro: UserSearch, khong_khop: UserX, thieu_ghi_nhan: ClipboardX, sai_khu_vuc: MapPinX, thieu_anh: ImageOff, khong_ro: EyeOff, thay_nguoi: Users, su_co: CameraOff };
@@ -87,84 +89,89 @@ function useDashboard(db, centerId) {
   }, [db, centerId]);
 }
 
-/** Mở màn khác kèm bộ lọc gắn sẵn (to, state) để danh sách khớp với thẻ. chart: đường cong nhỏ ở góc dưới. */
-function Kpi({ to, state, icon: Icon, tone, label, value, unit, alert, chart, children }) {
+/** Thẻ KPI đồng bộ 1:1 kích thước & font với KpiCard của Demo ATIN HCM */
+function Kpi({ to, state, icon: Icon, tone, label, value, unit, alert, chart }) {
+  const t = KPI_TONE[tone];
   return (
-    <Link to={to} state={state} className={clsx(CARD, FOCUS, 'relative flex h-[132px] min-w-0 flex-col px-6 py-4 transition-shadow hover:shadow-md')}>
-      <span className={clsx('absolute bottom-6 left-0 top-6 w-[3px] rounded-r-full', KPI_TONE[tone].line)} aria-hidden />
-      <span className="flex items-center justify-between gap-3 text-[14px] font-medium text-ink-soft">
-        <span className="truncate">{label}</span><span className={clsx('grid h-10 w-10 shrink-0 place-items-center rounded-xl', KPI_TONE[tone].icon)}><Icon size={20} aria-hidden /></span>
+    <Link to={to} state={state} className={clsx(CARD, FOCUS, 'flex min-w-0 items-center gap-3 border-l-4 p-3 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-3.5', t.border)}>
+      <span className={clsx('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', t.icon)}>
+        <Icon size={18} aria-hidden />
       </span>
-      <span className="flex items-baseline gap-2">
-        <span className={clsx('text-[32px] font-semibold leading-none tracking-tight', alert ? 'text-ioc-danger' : 'text-ink')}>{value}</span>
-        <span className="text-[14px] text-ink-soft">{unit}</span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex items-baseline gap-1.5">
+          <span className={clsx('font-mono text-xl font-bold leading-none tracking-tight tabular-nums', alert ? 'text-rose-700 dark:text-rose-300' : 'text-slate-900 dark:text-ioc-text')}>{value}</span>
+          {unit && <span className={clsx(MICRO, 'font-medium text-slate-500 dark:text-ioc-muted')}>{unit}</span>}
+        </span>
+        <span className={clsx(MICRO, 'mt-1 truncate font-semibold text-slate-600 dark:text-slate-300')}>{label}</span>
       </span>
-      <span className="mt-auto truncate text-[13px] text-ink-soft">{children}</span>
-      {chart && <span className="pointer-events-none absolute bottom-4 right-5 h-9 w-[88px] xl:max-[1439px]:hidden" aria-hidden>{chart}</span>}
+      {chart && <span className="pointer-events-none hidden h-8 w-16 shrink-0 2xl:block" aria-hidden>{chart}</span>}
     </Link>
   );
 }
 
-// Dấu ! để thắng kiểu thead th chung của ứng dụng (chữ hoa, có lề trái)
-const TH = 'sticky top-0 z-10 h-9 whitespace-nowrap !border-0 !bg-bg-card !py-0 !pl-0 !pr-3 text-left !text-[12.5px] !font-medium !normal-case !tracking-normal !text-ink-soft';
-const TD = 'h-[68px] border-t border-line/70 !py-0 !pl-0 pr-3 text-[14px] tabular-nums text-ink';
+const TH = 'sticky top-0 z-10 h-8 whitespace-nowrap !border-b !border-slate-200 !bg-[#f4f7fc] !py-0 !px-3.5 text-left !text-[10.5px] !font-bold !uppercase !tracking-wider !text-slate-600 dark:!border-ioc-border dark:!bg-ioc-panel2 dark:!text-ioc-muted';
+const TD = '[tr:last-child>&]:border-b-0 h-[50px] border-b border-slate-100 px-3.5 py-0 text-xs tabular-nums text-slate-800 dark:border-ioc-border dark:text-ioc-text';
 
 /** Một khu vực đang thi. Bấm chỗ nào trên dòng cũng mở chi tiết. */
 function AreaRow({ row: { area, center, done, waiting, review, total }, to }) {
   const percent = Math.round((done / total) * 100);
   return (
-    <tr title={`${waiting} lượt đang chờ`} className="group relative transition-colors hover:bg-[#f4f7fb] dark:hover:bg-bg-muted">
+    <tr title={`${waiting} lượt đang chờ`} className="group relative transition-colors hover:bg-slate-50/90 dark:hover:bg-ioc-panel2">
       <td className={TD}>
         <div className="flex items-center gap-2.5">
-          <MapPin size={20} className="shrink-0 max-sm:hidden fill-[#2563eb] text-[#2563eb] [&_circle]:fill-white [&_circle]:stroke-white" aria-hidden />
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-sky-200/70 bg-sky-50 text-[#0284c7] max-sm:hidden dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-ioc-accent">
+            <MapPin size={15} aria-hidden />
+          </span>
           <div className="min-w-0">
-            <Link to={to} title={area.name} className={clsx(FOCUS, "block rounded font-medium leading-5 sm:truncate after:absolute after:inset-0 after:content-['']")}>{area.name}</Link>
-            <p className="truncate text-[12.5px] leading-[18px] text-ink-soft">{center.name}</p>
+            <Link to={to} title={area.name} className={clsx(FOCUS, "block rounded font-semibold leading-5 text-slate-900 no-underline group-hover:text-sky-700 dark:text-ioc-text dark:group-hover:text-ioc-accent sm:truncate after:absolute after:inset-0 after:content-['']")}>{area.name}</Link>
+            <p className={clsx(MICRO, 'truncate text-slate-500 dark:text-ioc-muted')}>{center.name}</p>
           </div>
         </div>
       </td>
-      <td className={clsx(TD, 'max-sm:hidden')}>{total}</td>
-      <td className={TD}>{done}</td>
-      <td className={clsx(TD, review > 0 && 'font-semibold !text-ioc-danger')}>{review}</td>
-      <td className={clsx(TD, '!pr-0')}>
-        <div className="flex items-center gap-3">
-          <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-[#e3eaf3] dark:bg-line max-sm:hidden" aria-hidden>
-            <span className={clsx('block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none', percent >= 80 ? 'bg-[#22b573]' : 'bg-[#3b82f6]')} style={{ width: `${percent}%` }} />
+      <td className={clsx(TD, 'font-mono font-semibold max-sm:hidden')}>{total}</td>
+      <td className={clsx(TD, 'font-mono font-semibold')}>{done}</td>
+      <td className={clsx(TD, 'font-mono', review > 0 ? 'font-bold !text-rose-700 dark:!text-rose-300' : 'text-slate-500 dark:text-ioc-muted')}>{review}</td>
+      <td className={TD}>
+        <div className="flex items-center gap-2.5">
+          <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full border border-slate-200/70 bg-slate-100 p-px dark:border-slate-700 dark:bg-slate-800 max-sm:hidden" aria-hidden>
+            <span className={clsx('block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none', percent >= 100 ? 'bg-emerald-500' : 'bg-[#0284c7]')} style={{ width: `${percent}%` }} />
           </span>
-          <span className="w-10 shrink-0 text-right">{percent}%</span>
+          <span className="w-9 shrink-0 text-right font-mono text-xs font-bold">{percent}%</span>
         </div>
       </td>
     </tr>
   );
 }
 
-/** Bảng tiến độ từng khu vực, xếp theo cơ sở, có ô lọc theo cơ sở khi trang đang xem tất cả. today: khoảng ngày hôm nay, gắn vào liên kết sang Lịch sử nhận diện */
+/** Bảng tiến độ từng khu vực, xếp theo cơ sở, có ô lọc theo cơ sở khi trang đang xem tất cả. */
 function AreaProgress({ areas, centerId, centerName, today }) {
   const { from, to } = periodRange(today);
   const history = `${examPath('theo-doi-nhan-dien')}?tu=${from}&den=${to}`;
   const [picked, setPicked] = useState('');
   const centers = [...new Set(areas.map((a) => a.center))];
-  const current = centers.length > 1 && centers.some((c) => c.id === picked) ? picked : ''; // cơ sở đang chọn không còn khu vực nào thì về Tất cả
+  const current = centers.length > 1 && centers.some((c) => c.id === picked) ? picked : '';
   const shown = areas.filter((a) => !current || a.center.id === current);
   const options = centers.map((c) => [c.id, c.name, `${areas.filter((a) => a.center === c).length} khu vực đang thi`]);
   return (
-    <section className={clsx(CARD, 'flex h-[664px] min-w-0 flex-col overflow-hidden xl:h-full')} aria-labelledby="area-title">
-      {/* Điện thoại: ô lọc xuống hàng riêng bên dưới tiêu đề */}
-      <header className="flex min-h-[56px] shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-6 pb-1 pt-3">
-        <h2 id="area-title" className={clsx(TITLE, 'min-w-0 flex-1')}>Tiến độ các khu vực đang thi</h2>
-        {centers.length > 1 && <Select aria-label="Lọc bảng theo cơ sở" value={current} onChange={setPicked} placeholder="Tất cả cơ sở" options={options} className={clsx(SELECT, '!h-9 max-sm:order-last max-sm:!w-full sm:min-w-[140px] sm:max-w-[220px]')} />}
+    <section className={clsx(CARD, 'flex max-h-[620px] min-w-0 flex-col overflow-hidden')} aria-labelledby="area-title">
+      <header className="flex min-h-[52px] shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-slate-100 px-4 py-2.5 dark:border-ioc-border">
+        <h2 id="area-title" className={clsx(TITLE, 'min-w-0 flex-1')}>
+          <MapPin size={15} className="shrink-0 text-[#0284c7] dark:text-ioc-accent" aria-hidden />
+          <span className="truncate">Tiến độ các khu vực đang thi</span>
+        </h2>
+        {centers.length > 1 && <Select aria-label="Lọc bảng theo cơ sở" value={current} onChange={setPicked} placeholder="Tất cả cơ sở" options={options} className={clsx(SELECT, '!h-8 text-xs max-sm:order-last max-sm:!w-full sm:min-w-[140px] sm:max-w-[210px]')} />}
         {areas.length > 0 && <Link to={`${history}&co-so=${current || centerId}`} className={TEXT_LINK}>Xem tất cả</Link>}
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-3 [scrollbar-width:thin]">
-        {areas.length === 0 ? <EmptyState icon={CalendarDays} title={`${centerName ? `${centerName} không` : 'Không'} có bài thi nào hôm nay`} description={centerName ? 'Chọn cơ sở khác để xem khu vực đang thi.' : 'Lịch thi các ngày khác nằm ở màn Quản lý kỳ thi.'} /> : (
-          <table className="w-full table-fixed border-separate border-spacing-0" aria-labelledby="area-title">
+      <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin]">
+        {areas.length === 0 ? <EmptyState icon={CalendarDays} title={`${centerName ? `${centerName} không` : 'Không'} có phần thi nào hôm nay`} description={centerName ? 'Chọn cơ sở khác để xem khu vực đang thi.' : 'Lịch thi các ngày khác nằm ở màn Quản lý kỳ thi.'} /> : (
+          <table className="w-full table-fixed border-separate border-spacing-0" style={{ height: `min(100%, ${28 + 66 * shown.length}px)` }} aria-labelledby="area-title">
             <thead>
               <tr>
                 <th scope="col" className={TH}>Khu vực</th>
-                <th scope="col" className={clsx(TH, 'w-[68px] max-sm:hidden min-[1440px]:w-[80px]')}>Lượt thi</th>
-                <th scope="col" className={clsx(TH, 'w-[84px] sm:w-[92px] min-[1440px]:w-[104px]')}>Đã xác thực</th>
-                <th scope="col" className={clsx(TH, 'w-[70px] sm:w-[76px] min-[1440px]:w-[90px]')}>Hậu kiểm</th>
-                <th scope="col" className={clsx(TH, 'w-[52px] max-sm:!pr-0 max-sm:text-right sm:w-[24%]')}>Tiến độ</th>
+                <th scope="col" className={clsx(TH, 'w-[76px] max-sm:hidden min-[1440px]:w-[86px]')}>Lượt thi</th>
+                <th scope="col" className={clsx(TH, 'w-[96px] sm:w-[104px] min-[1440px]:w-[114px]')}>Đã xác thực</th>
+                <th scope="col" className={clsx(TH, 'w-[84px] sm:w-[88px] min-[1440px]:w-[96px]')}>Hậu kiểm</th>
+                <th scope="col" className={clsx(TH, 'w-[60px] max-sm:!pl-0 max-sm:text-right sm:w-[25%]')}>Tiến độ</th>
               </tr>
             </thead>
             <tbody>{shown.map((row) => <AreaRow key={row.area.id} row={row} to={`${history}&khu-vuc=${row.area.id}`} />)}</tbody>
@@ -175,24 +182,24 @@ function AreaProgress({ areas, centerId, centerName, today }) {
   );
 }
 
-const TEXT_LINK = clsx(FOCUS, 'shrink-0 rounded text-[13px] font-medium text-brand-primary hover:underline dark:text-ioc-accent');
-const ROW_BUTTON = clsx(FOCUS, 'inline-flex h-8 w-[84px] shrink-0 items-center justify-center rounded-full border border-line text-[13px] font-medium text-brand-primary transition-colors hover:border-brand hover:bg-brand/5 dark:text-ioc-accent');
+const TEXT_LINK = clsx(FOCUS, 'shrink-0 rounded-lg border border-sky-200/80 bg-sky-50/80 px-2.5 py-1 text-[0.6875rem] font-semibold text-sky-700 no-underline transition-colors hover:bg-sky-100 dark:border-sky-800/70 dark:bg-sky-950/50 dark:text-ioc-accent dark:hover:bg-sky-950');
+const ROW_BUTTON = clsx(FOCUS, 'inline-flex h-7 w-[5.5rem] shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-slate-200 bg-white text-[0.6875rem] font-semibold text-sky-700 no-underline shadow-2xs transition-colors hover:border-sky-300 hover:bg-sky-50 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-accent dark:hover:bg-ioc-accent-bg');
 
 /** Một việc trong danh sách: tên việc, lý do, nút mở đúng màn xử lý */
 function Task({ icon: Icon, tone, title, note, place, to, state, action, label }) {
   return (
-    <li className="flex h-[50px] items-center gap-3 rounded-xl px-3 transition-colors hover:bg-[#f4f7fb] dark:hover:bg-bg-muted">
-      <span className={clsx('grid h-9 w-9 shrink-0 place-items-center rounded-xl', KPI_TONE[tone].icon)}><Icon size={16} aria-hidden /></span>
+    <li className="flex min-h-[44px] items-center gap-2.5 rounded-xl px-2.5 py-1.5 transition-colors hover:bg-slate-50 dark:hover:bg-ioc-panel2">
+      <span className={clsx('grid h-7 w-7 shrink-0 place-items-center rounded-lg', KPI_TONE[tone].icon)}><Icon size={14} aria-hidden /></span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[14px] font-semibold text-ink" title={title}>{title}</p>
-        <p className="truncate text-[13px] text-ink-soft" title={`${note}, ${place}`}><span className={tone === 'red' ? 'text-ioc-danger' : 'text-amber-700 dark:text-amber-300'}>{note}</span>, {place}</p>
+        <p className="truncate text-xs font-bold text-slate-900 dark:text-ioc-text" title={title}>{title}</p>
+        <p className={clsx(MICRO, 'truncate text-slate-500 dark:text-ioc-muted')} title={`${note}, ${place}`}><span className={clsx('font-medium', tone === 'red' ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300')}>{note}</span>, {place}</p>
       </div>
       <Link to={to} state={state} aria-label={label} className={ROW_BUTTON}>{action}</Link>
     </li>
   );
 }
 
-const Quiet = ({ icon: Icon = CircleCheck, children }) => <p className="flex h-full flex-col items-center justify-center gap-2 px-5 text-center text-[14px] text-ink-soft"><Icon size={24} className="text-emerald-500" aria-hidden />{children}</p>;
+const Quiet = ({ icon: Icon = CircleCheck, children }) => <p className="flex h-full flex-col items-center justify-center gap-2 px-5 text-center text-xs font-medium text-slate-500 dark:text-ioc-muted"><Icon size={20} className="text-emerald-600 dark:text-emerald-300" aria-hidden />{children}</p>;
 
 /** Việc cần làm ngay, chia 2 tab. */
 function TaskCard({ cases, undated, noPhoto, place, centerId }) {
@@ -206,20 +213,23 @@ function TaskCard({ cases, undated, noPhoto, place, centerId }) {
   };
   const empty = tab === 'review' ? !cases.length && 'Không có hồ sơ nào đang chờ.' : !undated.length && !noPhoto.length && 'Đã đủ lịch thi và ảnh nhận diện.';
   return (
-    <section className={clsx(CARD, 'flex h-[280px] min-w-0 flex-col overflow-hidden xl:h-auto xl:min-h-0 xl:flex-1')} aria-label="Việc cần làm ngay">
-      <header className="flex shrink-0 items-center justify-between gap-3 px-6 pb-2 pt-4">
-        <h2 className={TITLE}>Việc cần làm ngay</h2>
+    <section className={clsx(CARD, 'flex min-w-0 flex-[1_0_20.5rem] flex-col overflow-hidden')} aria-label="Việc cần làm ngay">
+      <header className="flex min-h-[52px] shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5 dark:border-ioc-border">
+        <h2 className={TITLE}>
+          <ClipboardCheck size={15} className="shrink-0 text-[#0284c7] dark:text-ioc-accent" aria-hidden />
+          <span>Việc cần làm ngay</span>
+        </h2>
         {tab === 'review' && <Link to={examPath('hau-kiem')} state={{ focus: { status: 'cho_xu_ly', centerId } }} className={TEXT_LINK}>Xem tất cả</Link>}
       </header>
-      <div role="tablist" aria-label="Nhóm việc" onKeyDown={onKeyDown} className="mx-6 mb-1 grid shrink-0 grid-cols-2 rounded-xl bg-[#f1f5fa] p-1 dark:bg-bg-muted">
+      <div role="tablist" aria-label="Nhóm việc" onKeyDown={onKeyDown} className="mx-3.5 mb-1.5 mt-2.5 grid shrink-0 grid-cols-2 rounded-xl border border-slate-200/70 bg-slate-100/80 p-0.5 dark:border-ioc-border dark:bg-ioc-panel2">
         {tabs.map(([key, label]) => (
           <button key={key} id={`task-tab-${key}`} type="button" role="tab" aria-selected={tab === key} aria-controls="task-panel" tabIndex={tab === key ? 0 : -1} onClick={() => setTab(key)}
-            className={clsx(FOCUS, 'h-8 truncate rounded-lg px-2 text-[13.5px] font-medium transition-colors', tab === key ? 'bg-bg-card text-brand-primary shadow-sm dark:text-ioc-accent' : 'text-ink-soft hover:text-ink')}>{label}</button>
+            className={clsx(FOCUS, 'h-7 cursor-pointer truncate rounded-lg px-2 text-xs font-semibold transition-all', tab === key ? 'bg-white text-sky-700 shadow-2xs dark:bg-ioc-panel dark:text-ioc-accent' : 'text-slate-600 hover:text-slate-900 dark:text-ioc-muted dark:hover:text-ioc-text')}>{label}</button>
         ))}
       </div>
-      <div key={tab} id="task-panel" role="tabpanel" aria-labelledby={`task-tab-${tab}`} className={clsx(SCROLL, 'pb-1 pl-3 pr-1')}>
+      <div key={tab} id="task-panel" role="tabpanel" aria-labelledby={`task-tab-${tab}`} className={clsx(SCROLL, 'px-2 pb-2')}>
         {empty ? <Quiet>{empty}</Quiet> : (
-          <ul>
+          <ul className="m-0 list-none p-0">
             {tab === 'review' ? cases.map((c) => (
               <Task key={c.id} icon={REASON_ICON[c.reason] ?? ClipboardCheck} tone="red" title={`${c.name}, SBD ${c.sbd}`} note={REASONS[c.reason]} place={place(c)} to={`${examPath('hau-kiem')}/${c.num}`} action="Hậu kiểm" label={`Hậu kiểm ${c.name}`} />
             )) : (
@@ -241,29 +251,59 @@ function TaskCard({ cases, undated, noPhoto, place, centerId }) {
   );
 }
 
+/** Sức khỏe camera, vòng tròn bên trái, camera cần kiểm tra bên phải. */
 function CameraHealth({ total, broken, offline, percent, place, centerId }) {
-  const counts = { online: total - broken.length, offline, bao_tri: broken.length - offline };
+  const counts = { online: total - broken.length, offline };
+  const pill = total === 0
+    ? { dot: 'bg-slate-400', cls: 'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300', label: 'Chưa có dữ liệu' }
+    : offline === 0
+      ? { dot: 'bg-emerald-500', cls: 'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300', label: 'Hoạt động ổn định' }
+      : { dot: 'bg-amber-500 animate-pulse', cls: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300', label: 'Cần kiểm tra' };
+
   return (
-    <section className={clsx(CARD, 'flex h-[366px] min-w-0 shrink-0 flex-col overflow-hidden')} aria-labelledby="camera-title">
-      <header className="flex shrink-0 items-center justify-between gap-3 px-6 pt-5">
-        <h2 id="camera-title" className={TITLE}>Sức khỏe hệ thống (Camera)</h2>
-        <Link to={examPath('thiet-bi-camera')} state={{ focus: { centerId } }} className={TEXT_LINK}>Quản lý camera</Link>
+    <section className={clsx(CARD, 'min-w-0 shrink-0 overflow-hidden')} aria-labelledby="camera-title">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5 dark:border-ioc-border">
+        <h2 id="camera-title" className={TITLE}>
+          <Activity size={15} className="shrink-0 text-[#0284c7] dark:text-ioc-accent" aria-hidden />
+          <span className="truncate">Sức khỏe hệ thống (Camera)</span>
+        </h2>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className={clsx('hidden items-center gap-1.5 rounded-md border px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide 2xl:inline-flex', pill.cls)}>
+            <span className={clsx('h-1.5 w-1.5 rounded-full', pill.dot)} aria-hidden />
+            {pill.label}
+          </span>
+          <Link to={examPath('thiet-bi-camera')} state={{ focus: { centerId } }} className={TEXT_LINK}>Quản lý</Link>
+        </div>
       </header>
-      <CameraDonut counts={counts} percent={percent} />
-      <ul className="flex h-7 shrink-0 items-center justify-center gap-x-3.5 whitespace-nowrap px-3 text-[12.5px] text-ink-soft">
-        {Object.entries(counts).map(([key, n]) => <li key={key} className="flex items-center"><span className={clsx('mr-1.5 h-2 w-2 rounded-full', CAMERA_DOT[key])} aria-hidden />{CAMERA_STATUS[key]} ({n})</li>)}
-      </ul>
-      <div className={clsx(SCROLL, 'mb-3 mt-1 pl-3 pr-1')}>
-        {!broken.length ? <Quiet icon={total ? CircleCheck : Camera}>{total ? 'Tất cả camera đang hoạt động.' : 'Cơ sở này chưa có camera.'}</Quiet> : (
-          <ul aria-label="Camera cần kiểm tra">
-            {broken.map((c) => (
-              <li key={c.id} className="flex h-9 items-center justify-between gap-3 px-3">
-                <p className="min-w-0 truncate text-[13px] text-ink-soft" title={place(c)}><span className="mr-2 font-semibold text-ink">{c.id}</span>{place(c)}</p>
-                <Pill tone={CAMERA_TONE[c.status]}>{CAMERA_STATUS[c.status]}</Pill>
+      <div className="flex flex-col sm:flex-row">
+        <div className="shrink-0 pb-3 sm:w-[min(11.5rem,40%)]">
+          <CameraDonut counts={counts} percent={percent} />
+          <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 whitespace-nowrap px-3 text-[10.5px] font-medium text-slate-600 dark:text-ioc-muted">
+            {Object.entries(counts).map(([key, n]) => (
+              <li key={key} className="flex items-center">
+                <span className={clsx('mr-1.5 h-1.5 w-1.5 rounded-full', CAMERA_DOT[key])} aria-hidden />
+                {CAMERA_STATUS[key]}: <strong className="ml-1 font-mono text-slate-900 dark:text-ioc-text">{n}</strong>
               </li>
             ))}
           </ul>
-        )}
+        </div>
+        <div className="relative min-w-0 flex-1 border-t border-slate-100 dark:border-ioc-border sm:border-l sm:border-t-0">
+          <div className="flex max-h-[260px] min-h-[96px] flex-col overflow-y-auto p-3 [scrollbar-width:thin] sm:absolute sm:inset-0 sm:max-h-none">
+            {!broken.length ? <Quiet icon={total ? CircleCheck : Camera}>{total ? 'Tất cả camera đang hoạt động.' : 'Cơ sở này chưa có camera.'}</Quiet> : (
+              <ul className="my-auto list-none divide-y divide-slate-100 p-0 dark:divide-ioc-border" aria-label="Camera cần kiểm tra">
+                {broken.map((c) => (
+                  <li key={c.id} className="flex min-w-0 items-center justify-between gap-2.5 px-1 py-2.5">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-slate-900 dark:text-ioc-text" title={`${c.id}, ${c.name}`}><span className="mr-2 font-mono font-bold">{c.id}</span>{c.name}</p>
+                      <p className={clsx(MICRO, 'truncate text-slate-500 dark:text-ioc-muted')} title={place(c)}>{place(c)}</p>
+                    </div>
+                    <Pill tone={CAMERA_TONE[c.status]} className="shrink-0 !py-0.5 !text-[0.6875rem] !leading-4">{CAMERA_STATUS[c.status]}</Pill>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -276,43 +316,48 @@ export default function Dashboard() {
   const name = userName(user);
   const today = periodAt('day', db.date);
   const { from } = periodRange(today);
-  const now = new Date().toTimeString().slice(0, 5); // xem tới giờ hiện tại thì danh sách chỉ có lượt đã nhận diện, khớp với thẻ tỷ lệ
+  const now = new Date().toTimeString().slice(0, 5);
   const d = useDashboard(db, centerId);
   const place = (x) => (x.area ? `${x.center.name}, ${x.area.name.toLowerCase()}` : 'Chưa gán khu vực');
-  const maintenance = d.broken.length - d.offline;
   const online = d.cameraTotal - d.broken.length;
   const percent = d.cameraTotal ? Math.round((online * 100) / d.cameraTotal) : 0;
-  const cameraNote = [d.offline > 0 && `${d.offline} mất kết nối`, maintenance > 0 && `${maintenance} bảo trì`].filter(Boolean).join(', ');
 
   return (
-    <>
-      <div className="fixed inset-0 bg-[#f4f7fb] dark:hidden" aria-hidden />
-      <div className="relative">
-        <PageHeader title={name ? `Xin chào, ${name}` : 'Xin chào'} actions={(
-          <>
-            <Select aria-label="Cơ sở" value={centerId} onChange={setCenterId} placeholder="Tất cả cơ sở" options={d.centers.map((c) => [c.id, c.name])} className={clsx(SELECT, '!h-10 min-w-[160px]')} />
-            {/* giữ chỗ cho giờ, chữ số rộng hẹp khác nhau không làm ô đồng hồ và dropdown nhích theo từng giây */}
-            <div className="contents [&_time]:inline-block [&_time]:w-[60px] sm:[&_time]:w-[64px]"><NowPill /></div>
-            <RefreshButton />
-          </>
-        )} />
-
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          <Kpi to={examPath('thi-sinh')} state={{ focus: { centerId, period: today } }} icon={Users} tone="blue" label="Đang thi hôm nay" value={d.people} unit="thí sinh" chart={<Sparkline values={d.arrived} />}>{d.arrived.at(-1) ?? 0} người đã nhận diện</Kpi>
-          <Kpi to={`${examPath('theo-doi-nhan-dien')}?co-so=${centerId}&tu=${from}&den=${db.date}T${now}`} icon={ShieldCheck} tone="teal" label="Tỷ lệ xác thực đạt" value={d.checked ? `${Math.round((d.valid * 100) / d.checked)}%` : 'Chưa có'}>{d.checked ? `${d.valid}/${d.checked} lượt nhận diện` : 'Chưa có lượt nhận diện'}</Kpi>
-          <Kpi to={examPath('hau-kiem')} state={{ focus: { status: 'cho_xu_ly', centerId } }} icon={ClipboardCheck} tone="red" label="Cần hậu kiểm" value={d.cases.length} unit="hồ sơ" alert={d.cases.length > 0}>{d.cases.length ? 'Đang chờ xử lý' : 'Không có hồ sơ chờ'}</Kpi>
-          <Kpi to={examPath('thiet-bi-camera')} state={{ focus: { centerId } }} icon={Camera} tone="green" label="Camera trực tuyến" value={`${online}/${d.cameraTotal}`} unit={`${percent}%`}>{cameraNote || 'Tất cả đang hoạt động'}</Kpi>
-        </div>
-
-        {/* Chiều cao bám theo màn hình (286px là phần phía trên và lề dưới), không theo nội dung, nên lọc cơ sở hay đổi tab không xê dịch */}
-        <div className="mt-5 grid gap-5 xl:h-[clamp(664px,calc(100dvh-286px),760px)] xl:grid-cols-[minmax(0,60fr)_minmax(0,40fr)]">
-          <AreaProgress areas={d.areas} centerId={centerId} centerName={d.centerName} today={today} />
-          <div className="flex min-w-0 flex-col gap-5 xl:min-h-0">
-            <TaskCard cases={d.cases} undated={d.undated} noPhoto={d.noPhoto} place={place} centerId={centerId} />
-            <CameraHealth total={d.cameraTotal} broken={d.broken} offline={d.offline} percent={percent} place={place} centerId={centerId} />
+    <div className="flex w-full min-w-0 flex-col gap-3">
+      <header className="flex flex-col items-start justify-between gap-2.5 rounded-2xl border border-slate-200/80 bg-white px-4 py-2.5 shadow-xs dark:border-ioc-border dark:bg-ioc-panel sm:px-5 sm:py-3 xl:flex-row xl:items-center">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#0284c7] dark:bg-sky-950/50 dark:text-ioc-accent">
+            <LayoutDashboard size={16} aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <h1 className="m-0 truncate text-sm font-bold tracking-tight text-slate-900 dark:text-ioc-text">{name ? `Xin chào, ${name}` : 'Tổng quan sát hạch'}</h1>
+            <p className={clsx(MICRO, 'm-0 truncate font-medium text-slate-500 dark:text-ioc-muted')}>Giám sát kỳ thi sát hạch &amp; xác thực thí sinh theo thời gian thực</p>
           </div>
         </div>
+        <div className="flex flex-wrap items-center gap-2 self-stretch xl:self-auto xl:justify-end">
+          <div className="inline-flex items-center gap-1.5">
+            <Building2 size={15} className="hidden text-[#0284c7] sm:block dark:text-ioc-accent" aria-hidden />
+            <Select aria-label="Cơ sở" value={centerId} onChange={setCenterId} placeholder="Tất cả cơ sở" options={d.centers.map((c) => [c.id, c.name])} className={clsx(SELECT, '!h-10 min-w-[164px] !rounded-xl !bg-slate-50/95 text-xs font-semibold sm:text-sm dark:!bg-ioc-panel2')} />
+          </div>
+          <div className="contents"><NowPill /></div>
+          <RefreshButton />
+        </div>
+      </header>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Kpi to={examPath('thi-sinh')} state={{ focus: { centerId, period: today } }} icon={Users} tone="blue" label="Đang thi hôm nay" value={d.people} unit="thí sinh" chart={<Sparkline values={d.arrived} />} />
+        <Kpi to={`${examPath('theo-doi-nhan-dien')}?co-so=${centerId}&tu=${from}&den=${db.date}T${now}`} icon={ShieldCheck} tone="teal" label="Tỷ lệ xác thực đạt" value={d.checked ? `${Math.round((d.valid * 100) / d.checked)}%` : 'Chưa có'} />
+        <Kpi to={examPath('hau-kiem')} state={{ focus: { status: 'cho_xu_ly', centerId } }} icon={ClipboardCheck} tone="red" label="Cần hậu kiểm" value={d.cases.length} unit="hồ sơ" alert={d.cases.length > 0} />
+        <Kpi to={examPath('thiet-bi-camera')} state={{ focus: { centerId } }} icon={Camera} tone="green" label="Camera trực tuyến" value={`${online}/${d.cameraTotal}`} unit={`${percent}%`} />
       </div>
-    </>
+
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <AreaProgress areas={d.areas} centerId={centerId} centerName={d.centerName} today={today} />
+        <div className="flex min-w-0 flex-col gap-3" style={{ minHeight: columnHeight(d.areas.length) }}>
+          <TaskCard cases={d.cases} undated={d.undated} noPhoto={d.noPhoto} place={place} centerId={centerId} />
+          <CameraHealth total={d.cameraTotal} broken={d.broken} offline={d.offline} percent={percent} place={place} centerId={centerId} />
+        </div>
+      </div>
+    </div>
   );
 }

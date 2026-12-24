@@ -43,14 +43,14 @@ export const EXAM_TYPES = Object.entries(VEHICLES).map(([id, x]) => [id, x.exam,
 /** Mỗi kỳ thi chỉ một loại xe. Xe máy thi gọn trong một ngày; ô tô bắt buộc có ngày bắt đầu, ngày kết thúc (to) có thể để trống, mỗi bài có ngày riêng và được cập nhật dần */
 export const isOneDay = (vehicles) => !vehicles.includes('oto');
 
-export const EXAM_STATUS = { dang_dien_ra: 'Đang diễn ra', cho_thi: 'Chờ tới ngày thi', hoan_thanh: 'Đã hoàn thành' };
+export const EXAM_STATUS = { dang_dien_ra: 'Đang diễn ra', cho_thi: 'Chưa diễn ra', hoan_thanh: 'Đã hoàn thành' };
 export const ATTEMPT_STATUS = {
   tu_dong: 'Xác thực tự động',
   thu_cong: 'Xác nhận thủ công',
   cho: 'Chờ nhận diện',
   hau_kiem: 'Cần hậu kiểm',
   vang: 'Vắng mặt',
-  chua_du: 'Chưa đủ căn cứ',
+  sai_nguoi: 'Sai thí sinh',
 };
 export const CASE_STATUS = { cho_xu_ly: 'Chờ xử lý', dang_xu_ly: 'Đang xử lý', da_ket_luan: 'Đã kết luận' };
 export const REASONS = {
@@ -63,17 +63,14 @@ export const REASONS = {
   thay_nguoi: 'Nghi vấn thi hộ',
   su_co: 'Sự cố thiết bị',
 };
-/** Kết luận hậu kiểm. turn: trạng thái của lượt thi sau kết luận; không có turn thì hồ sơ vẫn đang xử lý. */
+/** Kết luận hậu kiểm. short: ghi gọn trong bảng; turn: trạng thái của lượt thi sau kết luận */
 export const DECISIONS = {
-  dung_nguoi: { label: 'Xác nhận đúng thí sinh', turn: 'thu_cong' },
-  dung_khu_vuc: { label: 'Đúng thí sinh, đã đối soát khu vực', turn: 'thu_cong' },
-  vang: { label: 'Xác nhận vắng mặt', turn: 'vang' },
-  khong_du: { label: 'Không đủ căn cứ', turn: 'chua_du' },
-  bo_sung: { label: 'Yêu cầu bổ sung thông tin', turn: null },
+  dung_nguoi: { label: 'Xác nhận đúng thí sinh', short: 'Đúng thí sinh', turn: 'thu_cong' },
+  sai_nguoi: { label: 'Xác nhận sai thí sinh', short: 'Sai thí sinh', turn: 'sai_nguoi' },
 };
 export const CAMERA_USES = { nhan_dien: 'Nhận diện khuôn mặt', giam_sat: 'Giám sát khu vực' };
 export const CAMERA_TYPES = { ban_cau: 'Bán cầu (Dome)', than_tru: 'Thân trụ (Bullet)', quay_quet: 'Quay quét (PTZ)', trong_xe: 'Gắn trong xe' };
-export const CAMERA_STATUS = { online: 'Trực tuyến', offline: 'Mất kết nối', bao_tri: 'Bảo trì' };
+export const CAMERA_STATUS = { online: 'Trực tuyến', offline: 'Mất kết nối' };
 
 export const pad = (n, size) => String(n).padStart(size, '0');
 /** at('2026-12-22', 8, 15) → mốc thời gian theo giờ địa phương */
@@ -130,8 +127,8 @@ const areaSpec = [
 ];
 const areas = areaSpec.map(([centerId, code, kind, stage, vehicle, name, capacity]) => ({ id: `${centerId}-${code}`, centerId, kind, stage, vehicle, name, capacity, active: true }));
 
-// 17 trực tuyến, 2 mất kết nối, 1 bảo trì
-const BROKEN = { 'CS1-X02': 'offline', 'CS4-S01': 'offline', 'CS2-S01/1': 'bao_tri' };
+// 18 trực tuyến, 2 mất kết nối
+const BROKEN = { 'CS1-X02': 'offline', 'CS4-S01': 'offline' };
 /** Máy chủ nhận hình và xử lý nhận diện, mỗi cơ sở một máy */
 const servers = centers.map((c) => ({ id: `SV-${c.id}`, name: `Server ${c.name}`, centerId: c.id }));
 const TYPE_OF = { phong: 'ban_cau', san: 'than_tru', xe: 'trong_xe' };
@@ -144,6 +141,19 @@ const cameras = areaSpec.flatMap(([centerId, code, kind, , , , , names]) => name
       stream: `rtsp://${ip}:554/stream1`, url: `http://${ip}`, serverId: `SV-${centerId}`, license: `GSSH-2026-${pad(n + 1, 4)}`, status: BROKEN[key] ?? 'online',
     };
   });
+
+/** Loại thiết bị nhận diện. Face Terminal chỉ chụp ảnh khuôn mặt, không ghi video */
+export const DEVICE_TYPES = { camera: 'Camera', face: 'Face Terminal' };
+/** Face Terminal chỉ có một chức năng */
+export const FACE_USES = { nhan_dien: 'Nhận diện thí sinh' };
+export const ON_OFF = { off: 'Tắt', on: 'Bật' };
+/** Cấu hình ban đầu của một Face Terminal. threshold: ngưỡng điểm 0 đến 1; distance: cm; interval: mili giây giữa 2 lần nhận diện */
+export const TERMINAL_DEFAULTS = { threshold: 0.8, distance: 80, interval: 2000, startTimer: 'off', screensaver: 'off', antiSpoof: false, autoStart: false, light: false, logo: null };
+/** Face Terminal đặt ở lối vào, chạy song song với camera nhận diện của khu vực */
+const terminals = ['CS1-P01', 'CS1-S01', 'CS2-P01', 'CS2-S01', 'CS3-P01', 'CS4-P01'].map((areaId, i) => ({ id: `FACE-${pad(i + 1, 2)}`, name: 'Face Terminal lối vào', areaId, device: 'face', use: 'nhan_dien',
+  note: 'Gắn tại lối vào khu vực', imei: `8600000000000${pad(i + 11, 2)}`, mac: `02:00:00:00:00:${pad(i + 1, 2)}`, host: `http://10.0.${areaId[2]}0.5:8080`, ...TERMINAL_DEFAULTS, status: areaId === 'CS4-P01' ? 'offline' : 'online',
+}));
+const terminalAt = (areaId) => terminals.find((t) => t.areaId === areaId)?.id;
 
 /** Khu vực có nhiều camera đang chạy thì chia đều theo thứ tự thí sinh, chỉ tính camera nhận diện */
 const cameraAt = (areaId, n) => { const list = cameras.filter((c) => c.areaId === areaId && c.use === 'nhan_dien' && c.status === 'online'); return list[n % list.length]?.id ?? null; };
@@ -223,7 +233,8 @@ export function createMockData() {
         const attempt = {
           id: `${reg.id}-${stage}`, regId: reg.id, examId, stage, areaId, status, reason: r.reason ?? null,
           actualAreaId: status === 'cho' ? null : r.actual ? `${centerId}-${r.actual}` : areaId,
-          cameraId: status === 'cho' ? null : cameraAt(r.actual ? `${centerId}-${r.actual}` : areaId, n), // camera đã ghi nhận
+          // Thiết bị đã ghi nhận, là mã camera hoặc mã Face Terminal. Cứ 3 người thì 1 người đi qua Face Terminal; lượt có hồ sơ hậu kiểm lấy từ camera
+          cameraId: status === 'cho' ? null : (n % 3 === 1 && !r.case && terminalAt(areaId)) || cameraAt(r.actual ? `${centerId}-${r.actual}` : areaId, n),
           score: r.score ?? null, at: r.at ?? null, capture: status === 'cho' ? null : r.capture ?? candidate.photo, log: [],
         };
         attempts.push(attempt);
@@ -242,7 +253,7 @@ export function createMockData() {
   // Hai kỳ đã xong: 10 + 10 thí sinh, trong đó 5 người đang thi lại hôm nay (cùng CCCD)
   const finished = (date, closed) => (stage, n) => {
     const time = moment(date, stage === 'LT' ? 8 : 9, n * 4);
-    if (stage === 'TH' && n === closed) return { status: 'thu_cong', score: 71, reason: 'khong_ro', at: time, case: { status: 'da_ket_luan', owner: 'Lê Thị Hạnh', result: 'Xác nhận đúng thí sinh' } };
+    if (stage === 'TH' && n === closed) return { status: 'thu_cong', score: 71, reason: 'khong_ro', at: time, case: { status: 'da_ket_luan', owner: 'Lê Thị Hạnh', result: 'Xác nhận đúng thí sinh', note: 'Ảnh mờ do ngược sáng, cán bộ đã đối chiếu CCCD tại chỗ và xác nhận đúng thí sinh.' } };
     return { status: 'tu_dong', score: 90 + ((n * 3) % 10), at: time };
   };
   const motoDone = { vehicleOf: () => 'moto', roomOf: (stage) => (stage === 'LT' ? 'P01' : 'S01') };
@@ -301,13 +312,13 @@ export function createMockData() {
   const auditLogs = [];
   [
     [day(-12), 'hanh.lt', 'Chrome, Windows', [7, 40], [11, 5], [[9, 40, 'Kết luận hậu kiểm', 'HK-0002: xác nhận đúng thí sinh']]],
-    [day(-10), 'toan.vd', 'Edge, Windows', [7, 15], [11, 20], [[8, 6, 'Xác nhận thủ công', 'SBD 1211, bài lý thuyết']]],
+    [day(-10), 'toan.vd', 'Edge, Windows', [7, 15], [11, 20], [[8, 6, 'Xác nhận thủ công', 'SBD 1211, phần thi lý thuyết']]],
     [day(-7), 'hanh.lt', 'Chrome, Windows', [7, 30], [11, 10], [[9, 30, 'Kết luận hậu kiểm', 'HK-0001: xác nhận đúng thí sinh'], [10, 45, 'Xuất danh sách ra Excel', 'Sát hạch xe máy đợt 23, 10 thí sinh']]],
     [day(-4), 'tam.nm', 'Chrome, Windows', [8, 2], [16, 48], [[8, 20, 'Tạo kỳ thi', 'Sát hạch xe máy đợt 09'], [8, 41, 'Nhập danh sách từ Excel', 'Sát hạch xe máy đợt 09, 8 thí sinh'], [14, 5, 'Cập nhật ảnh nhận diện', '7 thí sinh']]],
     [day(-1), 'tam.nm', 'Chrome, Windows', [8, 10], [17, 2], [[9, 12, 'Tạo kỳ thi', 'Sát hạch ô tô đợt 13'], [10, 30, 'Gán camera', 'Sân thực hành 01: CAM-07, CAM-08'], [15, 25, 'Sửa khu vực', 'Phòng lý thuyết 02']]],
-    [TODAY, 'tam.nm', 'Chrome, Windows', [7, 5], null, [[7, 18, 'Nhập danh sách từ Excel', 'Sát hạch ô tô đợt 13, 12 thí sinh'], [7, 32, 'Cập nhật ngày thi', `Sát hạch ô tô đợt 08, đường trường ${day(15).split('-').reverse().join('/')}`], [8, 40, 'Chuyển bảo trì', 'Camera CAM-08'], [9, 15, 'Sửa kỳ thi', 'Sát hạch ô tô đợt 13']]],
+    [TODAY, 'tam.nm', 'Chrome, Windows', [7, 5], null, [[7, 18, 'Nhập danh sách từ Excel', 'Sát hạch ô tô đợt 13, 12 thí sinh'], [7, 32, 'Cập nhật ngày thi', `Sát hạch ô tô đợt 08, đường trường ${day(15).split('-').reverse().join('/')}`], [8, 40, 'Sửa camera', 'Camera CAM-08'], [9, 15, 'Sửa kỳ thi', 'Sát hạch ô tô đợt 13']]],
     [TODAY, 'hanh.lt', 'Chrome, Windows', [7, 25], null, []],
-    [TODAY, 'toan.vd', 'Edge, Windows', [7, 50], [8, 35], [[8, 9, 'Xác nhận thủ công', 'SBD 0904, bài lý thuyết']]],
+    [TODAY, 'toan.vd', 'Edge, Windows', [7, 50], [8, 35], [[8, 9, 'Xác nhận thủ công', 'SBD 0904, phần thi lý thuyết']]],
     [TODAY, 'demo', 'Chrome, Windows', [9, 50], null, []],
   ].forEach(([date, username, device, start, end, actions], i) => {
     const session = { id: `PH-${pad(i + 1, 4)}`, username, device, ip: `10.0.10.${21 + accounts.findIndex((a) => a.username === username)}`, start: moment(date, ...start), end: end && moment(date, ...end) };
@@ -316,5 +327,5 @@ export function createMockData() {
       .forEach(([h, m, action, target]) => auditLogs.push({ id: auditLogs.length + 1, sessionId: session.id, at: moment(date, h, m), action, target }));
   });
 
-  return structuredClone({ date: TODAY, centers, areas, servers, cameras, candidates, exams, registrations, attempts, cases, accounts, sessions, sessionId: sessions.at(-1).id, auditLogs });
+  return structuredClone({ date: TODAY, centers, areas, servers, cameras, terminals, candidates, exams, registrations, attempts, cases, accounts, sessions, sessionId: sessions.at(-1).id, auditLogs });
 }

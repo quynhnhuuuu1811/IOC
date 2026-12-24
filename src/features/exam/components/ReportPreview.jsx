@@ -1,100 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ChartColumn, ChevronDown, ChevronUp } from 'lucide-react';
 import clsx from 'clsx';
-import { DETAIL_COLUMNS, DETAIL_WIDTHS, SUMMARY_WIDTHS, paginate } from '../data/report';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { fold } from '../data/sheetTable';
-import { IconButton, PANEL } from './parts';
+import { PER_PAGE, Pager } from './Pager';
+import { IconButton } from './parts';
+import { ReportPaper } from './ReportPaper';
+import { ReportTable } from './ReportTable';
 import { ReportToolbar } from './ReportToolbar';
 
-const PAPER = { width: 1123, height: 794 }; // A4 ngang ở 96 điểm mỗi inch
 const ZOOM = { min: 0.5, max: 1.5, step: 0.1 };
-// Mọi trang giấy được dàn sẵn ở ngoài màn hình để in và để vẽ thành file. Khi in chỉ còn các trang này, phần còn lại của ứng dụng ẩn đi.
-const PRINT_CSS = `
-.exam-report-print { position: fixed; top: 0; left: -20000px; visibility: hidden; pointer-events: none; }
-@media print {
-  @page { size: A4 landscape; margin: 0; }
-  html, body { background: #fff !important; }
-  body > *:not(.exam-report-print) { display: none !important; }
-  .exam-report-print { position: static; visibility: visible; }
-  .exam-report-print > * { break-after: page; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .exam-report-print > :last-child { break-after: auto; }
-}`;
-
-/* Trang giấy luôn nền trắng chữ đen, kể cả khi ứng dụng ở chế độ tối */
-const CELL = 'h-7 truncate border border-slate-300 px-2 text-[12px]';
-const HEAD = 'border border-slate-300 bg-slate-100 px-2 py-1 text-center text-[12px] font-semibold leading-tight';
-const STATUS_COLOR = { tu_dong: 'text-emerald-700', thu_cong: 'text-sky-700', cho: 'text-amber-700', hau_kiem: 'text-red-700', vang: 'text-slate-600' };
-const LEFT_ALIGNED = new Set([2, 5]); // họ tên, khu vực
-
-const markOf = (key, marks) => (key === marks?.current ? '[&>*]:!bg-amber-300' : marks?.keys.has(key) && '[&>*]:!bg-amber-100');
-
-function SummaryTable({ lines, marks }) {
-  return (
-    <table className="w-full table-fixed border-collapse">
-      <colgroup>{SUMMARY_WIDTHS.map((width, i) => <col key={i} style={{ width: `${width}%` }} />)}</colgroup>
-      <thead>
-        <tr>
-          <th rowSpan={2} className={HEAD}>STT</th><th rowSpan={2} className={HEAD}>Bước quy trình / Khu vực</th><th rowSpan={2} className={HEAD}>Cơ sở</th><th rowSpan={2} className={HEAD}>Tổng lượt</th>
-          <th colSpan={2} scope="colgroup" className={HEAD}>Xác thực</th><th colSpan={3} scope="colgroup" className={HEAD}>Chưa hoàn tất</th><th rowSpan={2} className={HEAD}>Tỷ lệ hợp lệ</th>
-        </tr>
-        <tr>{['Tự động', 'Thủ công', 'Chờ nhận diện', 'Cần hậu kiểm', 'Vắng mặt'].map((h) => <th key={h} className={HEAD}>{h}</th>)}</tr>
-      </thead>
-      <tbody>
-        {lines.map((x) => {
-          const strong = x.kind === 'group' || x.kind === 'total';
-          if (x.kind === 'note') return <tr key={x.key}><td className={CELL} /><td colSpan={9} className={clsx(CELL, 'text-slate-600')}>{x.label}</td></tr>;
-          return (
-            <tr key={x.key} data-line={x.key} className={clsx(markOf(x.key, marks), strong && 'font-semibold', x.kind === 'group' && 'bg-slate-50', x.kind === 'total' && 'bg-slate-100')}>
-              {x.kind === 'row' && <td className={clsx(CELL, 'text-center tabular-nums')}>{x.no}</td>}
-              <th scope="row" colSpan={strong ? 3 : 1} title={x.label} className={clsx(CELL, 'text-left', strong ? 'font-semibold' : 'font-normal')}>{x.label}</th>
-              {x.kind === 'row' && <td className={clsx(CELL, 'text-center')}>{x.center}</td>}
-              {[...x.counts, x.rate].map((n, i) => <td key={i} className={clsx(CELL, 'text-center tabular-nums')}>{n}</td>)}
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  );
-}
-
-const DetailTable = ({ lines, marks }) => (
-  <table className="w-full table-fixed border-collapse">
-    <colgroup>{DETAIL_WIDTHS.map((width, i) => <col key={i} style={{ width: `${width}%` }} />)}</colgroup>
-    <thead><tr>{DETAIL_COLUMNS.map((h) => <th key={h} scope="col" className={clsx(HEAD, 'h-9')}>{h}</th>)}</tr></thead>
-    <tbody>
-      {lines.map((x) => (
-        <tr key={x.key} data-line={x.key} className={clsx(markOf(x.key, marks))}>{x.cells.map((text, i) => <td key={i} title={String(text)} className={clsx(CELL, 'tabular-nums', !LEFT_ALIGNED.has(i) && 'text-center', i === 8 && clsx('font-medium', STATUS_COLOR[x.status]))}>{text}</td>)}</tr>
-      ))}
-    </tbody>
-  </table>
-);
-
-function Page({ report, lines, number, total, marks }) {
-  const Table = report.type === 'summary' ? SummaryTable : DetailTable;
-  return (
-    <article style={PAPER} className="flex flex-col overflow-hidden bg-white px-11 pb-6 pt-9 text-slate-900" aria-label={`Trang ${number} trên ${total}`}>
-      {number === 1 && (
-        <header className="mb-4">
-          <h2 className="bg-slate-50 py-2 text-center text-[21px] font-bold uppercase leading-tight">{report.title}</h2>
-          <dl className="mx-auto mt-3 grid max-w-[860px] grid-cols-2 gap-x-12 gap-y-1.5 text-[13px]">
-            {report.conditions.map(([label, value]) => <div key={label} className="flex gap-2"><dt className="w-[110px] shrink-0 text-slate-600">{label}:</dt><dd className="min-w-0 font-medium">{value}</dd></div>)}
-          </dl>
-        </header>
-      )}
-      <Table {...{ lines, marks }} />
-      {!report.lines.length && <p className="border border-t-0 border-slate-300 py-10 text-center text-[13px] text-slate-600">Không có dữ liệu khớp điều kiện lọc.</p>}
-      <footer className="mt-auto text-right text-[11px] tabular-nums text-slate-600">Trang {number}/{total}</footer>
-    </article>
-  );
-}
+const NOUN = { summary: 'khu vực', detail: 'thí sinh' };
 
 /** Hàng tìm chữ trong báo cáo. Enter là kết quả kế, Shift + Enter là kết quả trước. */
 function FindBar({ text, onText, at, count, onStep, onClose }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-2 border-b border-line bg-bg-muted px-4 py-2" role="search">
-      <input autoFocus type="search" value={text} aria-label="Tìm trong báo cáo" placeholder="Tên, SBD, CCCD, khu vực" onChange={(e) => onText(e.target.value)}
-        onKeyDown={(e) => { if (e.key === 'Enter') onStep(e.shiftKey ? -1 : 1); if (e.key === 'Escape') onClose(); }} className="input !h-9 !w-[280px] max-w-full !text-[14px]" />
+      <input autoFocus type="search" value={text} aria-label="Tìm trong báo cáo" placeholder="Khu vực, SBD, họ tên" onChange={(e) => onText(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter') onStep(e.shiftKey ? -1 : 1); if (e.key === 'Escape') onClose(); }} className="input !h-9 !w-[280px] max-w-full !text-[0.8125rem]" />
       <span role="status" className="min-w-[96px] text-center text-[13px] tabular-nums text-ink-soft">{text.trim() ? (count ? `${at + 1}/${count} kết quả` : 'Không tìm thấy') : ''}</span>
       <IconButton icon={ChevronUp} label="Kết quả trước" onClick={() => onStep(-1)} />
       <IconButton icon={ChevronDown} label="Kết quả sau" onClick={() => onStep(1)} />
@@ -102,41 +25,46 @@ function FindBar({ text, onText, at, count, onStep, onClose }) {
   );
 }
 
-const textOf = (line) => fold(line.cells ? line.cells.join(' ') : `${line.label} ${line.center ?? ''}`);
+const textOf = (x) => fold([x.sbd, x.name, x.exam, x.area, x.stage, x.center, x.state?.label].filter(Boolean).join(' '));
 
 /**
- * Khung xem trước: thanh công cụ và từng trang giấy A4. stale: bộ lọc đã đổi nhưng chưa bấm Báo cáo.
+ * Nội dung báo cáo: thanh công cụ, bảng có phân trang. File PDF, bản in lấy từ các trang giấy ẩn (ReportPaper).
  * onExport(loại, các trang giấy) và onMail(các trang giấy) chạy xong thì trả về câu báo kết quả; onBack, onForward, onRefresh cũng vậy.
  */
-export function ReportPreview({ report, page, onPage, onExport, onMail, onBack, onForward, onRefresh, onClose, filtering, onFilter, stale }) {
+export function ReportPreview({ report, page, onPage, onExport, onMail, onBack, onForward, onRefresh, onClose, filtering, onFilter, backLabel }) {
   const frame = useRef(null);
   const desk = useRef(null);
   const printed = useRef(null);
-  const [zoom, setZoom] = useState(null); // null: vừa bề ngang khung, không quá 100%
-  const [fit, setFit] = useState(1);
+  const [zoom, setZoom] = useState(1);
+  const [fitting, setFitting] = useState(false); // vừa bấm Vừa bề ngang, chờ đo bảng ở cỡ 100%
   const [full, setFull] = useState(false);
   const [hint, setHint] = useState(null); // { text } câu báo ngắn, tự tắt
   const [find, setFind] = useState(null); // { text, at } khi đang mở ô tìm
   useEffect(() => {
-    const watcher = new window.ResizeObserver(([entry]) => setFit(Math.min(1, Math.floor((entry.contentRect.width / PAPER.width) * 100) / 100)));
-    watcher.observe(desk.current);
     const onFull = () => setFull(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onFull);
-    return () => { watcher.disconnect(); document.removeEventListener('fullscreenchange', onFull); };
+    return () => document.removeEventListener('fullscreenchange', onFull);
   }, []);
   useEffect(() => {
     if (!hint || hint.wait) return undefined;
     const timer = window.setTimeout(() => setHint(null), 3500);
     return () => window.clearTimeout(timer);
   }, [hint]);
+  // Bảng rộng hơn khung thì thu nhỏ cho vừa, còn lại giữ 100%
+  useLayoutEffect(() => {
+    if (!fitting) return;
+    const { clientWidth, scrollWidth } = desk.current;
+    setZoom(Math.max(ZOOM.min, Math.floor((clientWidth / scrollWidth) * 100) / 100));
+    setFitting(false);
+  }, [fitting]);
 
-  const pages = paginate(report.lines);
-  const now = Math.min(page, pages.length);
-  const scale = zoom ?? fit;
+  const { type, lines } = report;
+  const pageCount = Math.max(1, Math.ceil(lines.length / PER_PAGE));
+  const now = Math.min(page, pageCount);
   const say = (text) => setHint({ text });
 
   const query = fold(find?.text ?? '');
-  const hits = query ? pages.flatMap((lines, i) => lines.filter((x) => textOf(x).includes(query)).map((x) => ({ key: x.key, page: i + 1 }))) : [];
+  const hits = query ? lines.flatMap((x, i) => (textOf(x).includes(query) ? [{ key: x.key, page: Math.floor(i / PER_PAGE) + 1 }] : [])) : [];
   const at = Math.min(find?.at ?? 0, Math.max(0, hits.length - 1));
   const current = hits[at];
   const marks = current && { current: current.key, keys: new Set(hits.map((h) => h.key)) };
@@ -147,13 +75,13 @@ export function ReportPreview({ report, page, onPage, onExport, onMail, onBack, 
   useEffect(() => { if (currentKey) desk.current.querySelector(`[data-line="${window.CSS.escape(currentKey)}"]`)?.scrollIntoView({ block: 'nearest' }); }, [currentKey, now]);
 
   const goTo = (n) => {
-    if (n < 1 || (n === now && n === 1)) return say(pages.length === 1 ? 'Báo cáo chỉ có 1 trang.' : 'Đang ở trang đầu.');
-    if (n > pages.length || n === now) return say(pages.length === 1 ? 'Báo cáo chỉ có 1 trang.' : 'Đang ở trang cuối.');
+    if (n < 1 || (n === now && n === 1)) return say(pageCount === 1 ? 'Báo cáo chỉ có 1 trang.' : 'Đang ở trang đầu.');
+    if (n > pageCount || n === now) return say(pageCount === 1 ? 'Báo cáo chỉ có 1 trang.' : 'Đang ở trang cuối.');
     return onPage(n);
   };
   const step = (by) => {
-    const next = Math.min(ZOOM.max, Math.max(ZOOM.min, Math.round((scale + by * ZOOM.step) * 10) / 10));
-    if (next === scale) say(by > 0 ? 'Đã phóng to hết mức.' : 'Đã thu nhỏ hết mức.');
+    const next = Math.min(ZOOM.max, Math.max(ZOOM.min, Math.round((zoom + by * ZOOM.step) * 10) / 10));
+    if (next === zoom) say(by > 0 ? 'Đã phóng to hết mức.' : 'Đã thu nhỏ hết mức.');
     setZoom(next);
   };
   const make = async (work) => {
@@ -161,26 +89,26 @@ export function ReportPreview({ report, page, onPage, onExport, onMail, onBack, 
     setHint({ text: 'Đang tạo file...', wait: true });
     try { say(await work([...printed.current.querySelectorAll('article')])); } catch { say('Chưa tạo được file. Bấm lại để thử lần nữa.'); }
   };
-  const sheet = (lines, i, extra) => <Page key={i} {...{ report, lines, ...extra }} number={i + 1} total={pages.length} />;
 
   return (
-    <section ref={frame} className={clsx(PANEL, 'relative min-w-0', full ? 'flex flex-col overflow-hidden !rounded-none' : 'overflow-hidden')} aria-label="Bản xem trước báo cáo">
-      <ReportToolbar {...{ now, scale, full, filtering, onFilter, onClose }} total={pages.length} onPage={goTo} onZoom={step} onFit={() => setZoom(null)}
-        onFull={() => (document.fullscreenElement ? document.exitFullscreen() : frame.current.requestFullscreen())}
-        finding={Boolean(find)} onFind={() => setFind(find ? null : { text: '', at: 0 })}
-        onBack={() => say(onBack())} onForward={() => say(onForward())} onRefresh={() => say(onRefresh())}
-        onExport={(format) => make((sheets) => onExport(format, sheets))} onMail={() => make(onMail)} onPrint={() => window.print()} />
-      {find && <FindBar text={find.text} at={at} count={hits.length} onText={(text) => setFind({ text, at: 0 })} onStep={(by) => hits.length && setFind({ ...find, at: (at + by + hits.length) % hits.length })} onClose={() => setFind(null)} />}
-      {stale && <p role="status" className="border-b border-line bg-amber-50 px-4 py-2 text-center text-[13px] text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">Bộ lọc đã đổi. Bấm Báo cáo để cập nhật.</p>}
-      <div className="relative min-h-0 flex-1">
-        <p role="status" className={hint ? 'absolute left-1/2 top-3 z-10 max-w-[calc(100%-24px)] -translate-x-1/2 rounded-lg bg-slate-800 px-4 py-2 text-[14px] text-white shadow-lg' : 'sr-only'}>{hint?.text}</p>
-        <div className="h-full overflow-auto bg-slate-200 p-3 dark:bg-slate-800 sm:p-6">
-          <div ref={desk}>
-            <div className="mx-auto w-fit shadow-lg" style={{ zoom: scale }}>{sheet(pages[now - 1], now - 1, { marks })}</div>
+    <>
+      <section ref={frame} className={clsx('min-w-0', full && 'overflow-y-auto bg-white dark:bg-ioc-panel')} aria-label="Báo cáo">
+        <ReportToolbar {...{ now, full, filtering, onFilter, onClose }} scale={zoom} total={pageCount} onPage={goTo} onZoom={step} onFit={() => { setZoom(1); setFitting(true); }}
+          onFull={() => (document.fullscreenElement ? document.exitFullscreen() : frame.current.requestFullscreen())}
+          finding={Boolean(find)} onFind={() => setFind(find ? null : { text: '', at: 0 })}
+          onBack={() => say(onBack())} onForward={() => say(onForward())} onRefresh={() => say(onRefresh())}
+          onExport={(format) => make((sheets) => onExport(format, sheets))} onMail={() => make(onMail)} onPrint={() => window.print()} />
+        {find && <FindBar text={find.text} at={at} count={hits.length} onText={(text) => setFind({ text, at: 0 })} onStep={(by) => hits.length && setFind({ ...find, at: (at + by + hits.length) % hits.length })} onClose={() => setFind(null)} />}
+        <div className="relative">
+          <p role="status" className={hint ? 'absolute left-1/2 top-3 z-10 max-w-[calc(100%-24px)] -translate-x-1/2 rounded-lg bg-slate-800 px-4 py-2 text-[13px] text-white shadow-lg' : 'sr-only'}>{hint?.text}</p>
+          <div ref={desk} className="overflow-x-auto">
+            {lines.length ? <div style={{ zoom }}><ReportTable {...{ type, marks, backLabel }} lines={lines.slice((now - 1) * PER_PAGE, now * PER_PAGE)} /></div>
+              : <EmptyState icon={ChartColumn} title="Không có dữ liệu" description="Mở rộng khoảng thời gian hoặc bỏ bớt bộ lọc." />}
           </div>
         </div>
-      </div>
-      {createPortal(<div ref={printed} aria-hidden className="exam-report-print"><style>{PRINT_CSS}</style>{pages.map((lines, i) => sheet(lines, i))}</div>, document.body)}
-    </section>
+        {lines.length > 0 && <Pager noun={NOUN[type]} page={now} total={lines.length} onChange={onPage} />}
+      </section>
+      <ReportPaper report={report} box={printed} />
+    </>
   );
 }

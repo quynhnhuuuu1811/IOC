@@ -18,7 +18,7 @@ export const notifyError = show('danger');
 
 const TONE = {
   success: { icon: CircleCheck, box: 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100', badge: 'bg-emerald-600', bar: 'bg-emerald-500' },
-  danger: { icon: CircleAlert, box: 'border-red-200 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100', badge: 'bg-red-600', bar: 'bg-red-500' },
+  danger: { icon: CircleAlert, box: 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-100', badge: 'bg-rose-600', bar: 'bg-rose-500' },
 };
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

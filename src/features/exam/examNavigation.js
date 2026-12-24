@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, CalendarDays, Users, MapPin, ScanFace, ClipboardCheck, Camera, BarChart3, FileText, MonitorPlay,
+  LayoutDashboard, CalendarDays, Users, MapPin, ScanFace, ClipboardCheck, MonitorSmartphone, BarChart3, FileText, MonitorPlay,
 } from 'lucide-react';
 
 export const EXAM_BASE = '/sat-hach';
@@ -20,7 +20,7 @@ export const EXAM_NAV = [
     { key: 'hau-kiem', label: 'Hậu kiểm', icon: ClipboardCheck, badge: 'pendingCases' },
   ] },
   { group: 'Thiết bị & báo cáo', items: [
-    { key: 'thiet-bi-camera', label: 'Quản lý thiết bị camera', icon: Camera },
+    { key: 'thiet-bi-camera', label: 'Quản lý thiết bị', icon: MonitorSmartphone },
     { key: 'bao-cao', label: 'Báo cáo thống kê', icon: BarChart3 },
     { key: 'nhat-ky-he-thong', label: 'Nhật ký hệ thống', icon: FileText },
   ] },

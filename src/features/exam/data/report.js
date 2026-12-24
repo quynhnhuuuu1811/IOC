@@ -1,21 +1,17 @@
 import { STAGES, VEHICLES, stagesOf } from './mockData';
-import { isVerified } from './examStore';
-import { historyOf, turnFilter } from './turns';
+import { TURN_KINDS, TURN_STATE, historyOf, turnFilter } from './turns';
 
-/** Số liệu và phân trang của màn Báo cáo thống kê */
+/** Số liệu, phân trang và bảng xuất file của màn Báo cáo thống kê */
 
-export const REPORT_TYPES = { summary: 'Tổng hợp theo quy trình', detail: 'Danh sách chi tiết thí sinh' };
+export const REPORT_TYPES = { summary: 'Theo quy trình', detail: 'Theo thí sinh' };
 const TITLES = { summary: 'Báo cáo kết quả xác thực sát hạch', detail: 'Báo cáo chi tiết thí sinh sát hạch' };
-export const REPORT_STATUS = { tu_dong: 'Xác thực tự động', thu_cong: 'Xác thực thủ công', cho: 'Chờ nhận diện', hau_kiem: 'Cần hậu kiểm', vang: 'Vắng mặt' };
+export const REPORT_COLUMNS = {
+  summary: ['STT', 'Khu vực / Phần thi', 'Cơ sở', 'Tổng lượt', 'Thành công', 'Sai khu vực', 'Không thành công', 'Tỷ lệ đạt'],
+  detail: ['STT', 'SBD', 'Họ tên', 'Kỳ thi', 'Khu vực', 'Trạng thái', 'Cập nhật gần nhất'],
+};
+// Bề rộng cột trên giấy, tính theo phần trăm
+const WIDTHS = { summary: [5, 31, 12, 10, 10, 10, 12, 10], detail: [5, 7, 18, 24, 22, 10, 14] };
 const FLOW = ['LT', 'SH', 'DT', 'TH'];
-export const DETAIL_COLUMNS = ['STT', 'SBD', 'Họ tên', 'CCCD', 'Bước quy trình', 'Khu vực', 'Thời gian xác thực', 'Thiết bị (Camera)', 'Trạng thái'];
-const SUMMARY_COLUMNS = ['STT', 'Bước quy trình / Khu vực', 'Cơ sở', 'Tổng lượt', ...Object.values(REPORT_STATUS), 'Tỷ lệ hợp lệ'];
-// Bề rộng cột, tính theo phần trăm
-export const SUMMARY_WIDTHS = [5, 25, 10, 9, 9, 9, 9, 9, 7, 8];
-export const DETAIL_WIDTHS = [4, 6, 16, 11, 9, 19, 14, 8, 13];
-
-/** Lượt hậu kiểm xong mà chưa đủ căn cứ vẫn là chưa hoàn tất, tính chung vào Cần hậu kiểm để các cột cộng lại đúng tổng */
-const statusOf = (turn) => (turn.status === 'chua_du' ? 'hau_kiem' : turn.status);
 
 /* ---------- Bộ lọc phụ thuộc: cơ sở, loại kỳ thi → kỳ thi → bước → khu vực ---------- */
 
@@ -43,37 +39,42 @@ export function narrow(db, view, values) {
 
 /* ---------- Số liệu ---------- */
 
+const [PASSED, FAILED, WRONG_AREA] = TURN_KINDS;
+/** Chỉ đếm lượt đã nhận diện, nên Thành công + Sai khu vực + Không thành công luôn bằng Tổng lượt */
 function tally(turns) {
-  const counts = Object.keys(REPORT_STATUS).map((key) => turns.filter((r) => statusOf(r.turn) === key).length);
-  const valid = turns.filter((r) => isVerified(r.turn)).length;
-  return { counts: [turns.length, ...counts], rate: turns.length ? `${Math.round((valid * 100) / turns.length)}%` : '' };
+  const count = (kind) => turns.filter((r) => r.kind === kind).length;
+  const total = turns.filter((r) => r.kind).length;
+  const passed = count(PASSED);
+  return { counts: [total, passed, count(WRONG_AREA), count(FAILED)], rate: total ? `${((passed * 100) / total).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%` : 'Chưa có' };
 }
 
-function summaryLines(db, view, rows) {
-  const exam = db.exams.find((e) => e.id === view.examId);
-  // Đã chọn một kỳ thi thì hiện đủ các bước của kỳ đó, kể cả bước chưa thi
-  const stages = FLOW.filter((s) => rows.some((r) => r.turn.stage === s) || (exam && stagesOf(exam).includes(s) && (!view.stage || view.stage === s)));
-  let no = 0;
-  const lines = stages.flatMap((stage) => {
-    const turns = rows.filter((r) => r.turn.stage === stage);
-    const byArea = new Map();
-    turns.forEach((r) => { const id = `${r.center.id}/${r.area?.id ?? ''}`; byArea.set(id, [...(byArea.get(id) ?? []), r]); });
-    const day = exam?.schedule[stage];
-    return [
-      { kind: 'group', key: stage, label: STAGES[stage].name, center: '', ...tally(turns) },
-      ...[...byArea].sort(([a], [b]) => a.localeCompare(b)).map(([id, list]) => { no += 1; return { kind: 'row', key: `${stage}/${id}`, no, label: list[0].area?.name ?? 'Chưa phân khu vực', center: list[0].center.name, ...tally(list) }; }),
-      ...(turns.length ? [] : [{ kind: 'note', key: `${stage}/note`, label: exam && !day ? 'Chưa chọn ngày thi cho bước này.' : day > db.date ? 'Chưa tới ngày thi.' : 'Không có lượt thi nào khớp điều kiện lọc.' }]),
-    ];
+const NO_AREA = 'Chưa phân khu vực';
+
+/** Mỗi dòng là một phần thi ở một khu vực, xếp theo thứ tự quy trình thi */
+function summaryLines(rows) {
+  const groups = new Map();
+  rows.filter((r) => r.kind).forEach((r) => {
+    const key = `${FLOW.indexOf(r.turn.stage)}/${r.center.id}/${r.area?.id ?? ''}`;
+    groups.set(key, [...(groups.get(key) ?? []), r]);
   });
-  return rows.length ? [...lines, { kind: 'total', key: 'total', label: 'Tổng cộng', center: '', ...tally(rows) }] : [];
+  return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([key, list], i) => ({ key, no: i + 1, area: list[0].area?.name ?? NO_AREA, stage: STAGES[list[0].turn.stage].name, center: list[0].center.name, ...tally(list) }));
 }
 
-const detailLines = (rows) => [...rows]
-  .sort((a, b) => a.exam.id.localeCompare(b.exam.id) || FLOW.indexOf(a.turn.stage) - FLOW.indexOf(b.turn.stage) || a.reg.sbd.localeCompare(b.reg.sbd))
-  .map((r, i) => ({
-    kind: 'row', key: r.turn.id, status: statusOf(r.turn),
-    cells: [i + 1, r.reg.sbd, r.person.name, r.person.cccd, STAGES[r.turn.stage].name, `${r.area?.name ?? 'Chưa phân khu vực'}, ${r.center.name}`, r.turn.at ? r.when : 'Chưa có', r.turn.cameraId ?? 'Chưa có', REPORT_STATUS[statusOf(r.turn)]],
-  }));
+/** Lượt vắng mặt không có giờ nhận diện nên tính vào cuối ngày thi; lượt còn chờ chỉ dùng khi thí sinh chưa có lượt nào khác */
+const lastTouch = ({ turn, day }) => turn.at ?? (turn.status === 'vang' ? new Date(`${day}T23:59`).getTime() : 0);
+
+/** Mỗi dòng là một thí sinh trong một kỳ thi, lấy theo lượt mới nhất khớp bộ lọc */
+function detailLines(rows) {
+  const latest = new Map();
+  rows.forEach((r) => {
+    const old = latest.get(r.reg.id);
+    const newer = !old || lastTouch(r) > lastTouch(old) || (lastTouch(r) === lastTouch(old) && FLOW.indexOf(r.turn.stage) < FLOW.indexOf(old.turn.stage));
+    if (newer) latest.set(r.reg.id, r);
+  });
+  return [...latest.values()]
+    .sort((a, b) => a.exam.id.localeCompare(b.exam.id) || a.reg.sbd.localeCompare(b.reg.sbd))
+    .map((r, i) => ({ key: r.reg.id, no: i + 1, sbd: r.reg.sbd, name: r.person.name, personId: r.person.id, examId: r.exam.id, exam: r.exam.name, area: r.area?.name ?? NO_AREA, center: r.center.name, state: r.state, at: r.turn.at ? r.when : 'Chưa có' }));
+}
 
 const timeText = (value) => { const [day, time] = value.split('T'); return `${day.split('-').reverse().join('/')} ${time}`; };
 function rangeText({ from, to }) {
@@ -83,41 +84,45 @@ function rangeText({ from, to }) {
 
 /** Báo cáo ứng với bộ lọc đang áp dụng. Khu vực là nơi thí sinh được xếp, không phải nơi camera ghi nhận. */
 export function buildReport(db, view) {
-  const fits = turnFilter(view);
-  const rows = historyOf(db).map((r) => ({ ...r, area: r.planned ?? r.area })).filter((r) => fits(r) && (!view.vehicle || r.exam.vehicles.includes(view.vehicle)) && (!view.status || statusOf(r.turn) === view.status));
+  const query = view.type === 'detail' ? view.query.trim() : ''; // ô tìm thí sinh chỉ có ở tab Theo thí sinh
+  const fits = turnFilter({ ...view, query });
+  const rows = historyOf(db).map((r) => ({ ...r, area: r.planned ?? r.area })).filter((r) => fits(r) && (!view.vehicle || r.exam.vehicles.includes(view.vehicle)) && (!view.status || r.stateKey === view.status));
   const nameIn = (list, id, all = 'Tất cả') => list.find((x) => x.id === id)?.name ?? all;
   return {
     type: view.type, title: TITLES[view.type],
     conditions: [
       ['Cơ sở', nameIn(db.centers, view.centerId)], ['Kỳ thi', nameIn(db.exams, view.examId, view.vehicle ? `Tất cả kỳ thi ${VEHICLES[view.vehicle].exam}` : undefined)],
-      ['Bước quy trình', STAGES[view.stage]?.name ?? 'Tất cả các bước'], ['Khu vực', nameIn(db.areas, view.areaId)],
-      ['Trạng thái', REPORT_STATUS[view.status] ?? 'Tất cả'], ['Thời gian', rangeText(view)],
+      ['Phần thi', STAGES[view.stage]?.name ?? 'Tất cả phần thi'], ['Khu vực', nameIn(db.areas, view.areaId)],
+      ['Trạng thái', TURN_STATE[view.status]?.label ?? 'Tất cả'], ['Thời gian', rangeText(view)],
+      ...(query ? [['SBD/tên thí sinh', query]] : []),
     ],
-    lines: view.type === 'summary' ? summaryLines(db, view, rows) : detailLines(rows),
+    lines: view.type === 'summary' ? summaryLines(rows) : detailLines(rows),
+    total: tally(rows),
   };
 }
 
-/* ---------- Chia trang và bảng để xuất file ---------- */
+/* ---------- Chia trang và bảng để in, xuất file ---------- */
 
 // Số dòng vừa một trang A4 ngang. Trang đầu ít hơn vì có tiêu đề và điều kiện lọc.
 const FIRST = 20;
 const NEXT = 26;
 
-export function paginate(lines) {
+/** Vị trí [đầu, cuối) của các dòng trên từng trang giấy */
+export function paginate(count) {
   const pages = [];
   let start = 0;
   do {
-    let end = Math.min(lines.length, start + (pages.length ? NEXT : FIRST));
-    if (end < lines.length && lines[end - 1].kind === 'group') end -= 1; // tên bước không nằm trơ ở cuối trang
-    pages.push(lines.slice(start, end));
+    const end = Math.min(count, start + (pages.length ? NEXT : FIRST));
+    pages.push([start, end]);
     start = end;
-  } while (start < lines.length);
+  } while (start < count);
   return pages;
 }
 
-/** Bảng phẳng dùng cho mọi loại file. strong: dòng tên bước và dòng tổng cộng. */
-export function tableOf({ type, lines }) {
-  const strong = lines.map((x) => x.kind === 'group' || x.kind === 'total');
-  return type === 'detail' ? { columns: DETAIL_COLUMNS, widths: DETAIL_WIDTHS, left: [2, 5], strong, rows: lines.map((x) => x.cells) }
-    : { columns: SUMMARY_COLUMNS, widths: SUMMARY_WIDTHS, left: [1], strong, rows: lines.map((x) => [x.no ?? '', x.label, x.center ?? '', ...(x.counts ?? Array(6).fill('')), x.rate ?? '']) };
+/** Bảng phẳng dùng cho trang giấy và mọi loại file. left: cột canh trái. strong: dòng tổng cộng. */
+export function tableOf({ type, lines, total }) {
+  const rows = type === 'detail' ? lines.map((x) => [x.no, x.sbd, x.name, x.exam, `${x.area}, ${x.center}`, x.state.label, x.at])
+    : lines.map((x) => [x.no, `${x.area}, ${x.stage.toLowerCase()}`, x.center, ...x.counts, x.rate]);
+  if (type === 'summary' && lines.length) rows.push(['', 'Tổng cộng', '', ...total.counts, total.rate]);
+  return { columns: REPORT_COLUMNS[type], widths: WIDTHS[type], left: type === 'detail' ? [2, 3, 4] : [1], rows, strong: rows.map((_, i) => i >= lines.length) };
 }

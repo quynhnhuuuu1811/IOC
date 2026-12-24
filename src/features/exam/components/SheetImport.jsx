@@ -3,7 +3,7 @@ import { Download, FileSpreadsheet, FileUp } from 'lucide-react';
 import clsx from 'clsx';
 import { Dialog } from './Dialog';
 import { ImportResult, ValidRows } from './ImportResult';
-import { FOCUS } from './parts';
+import { FOCUS, TABLE_HEAD } from './parts';
 
 /**
  * Hộp thoại nhập Excel dùng chung: chọn file, xem kết quả kiểm tra và bảng dòng lỗi, rồi mới thêm.
@@ -33,7 +33,7 @@ export function SheetImport({ title, description, noun, idTitle, required, read,
           <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); load(e.dataTransfer.files[0]); }}
             className={clsx('relative flex cursor-pointer flex-col items-center justify-center gap-4 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors focus-within:ring-2 focus-within:ring-brand/50', over ? 'border-brand bg-brand/10' : 'border-line-strong hover:border-brand hover:bg-brand/5')}>
             <input type="file" accept=".xlsx" aria-label="Chọn file Excel" onChange={(e) => { load(e.target.files[0]); e.target.value = ''; }} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-300"><FileSpreadsheet size={28} aria-hidden /></span>
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-900/40 dark:text-sky-300"><FileSpreadsheet size={28} aria-hidden /></span>
             <span>
               <span className="block text-[15px] font-semibold text-ink">Kéo file Excel vào đây hoặc bấm để chọn</span>
               <span className="mt-0.5 block text-[14px] text-ink-soft">File .xlsx, tối đa 1.000 {noun}</span>
@@ -55,16 +55,16 @@ export function SheetImport({ title, description, noun, idTitle, required, read,
           {broken && <div>{template}</div>}
           {good.length > 0 && (
             <ValidRows key={bad > 0} title={`Các dòng hợp lệ (${good.length})`} open={!bad}>
-              <table className="w-full text-left text-[14px]">
-                <thead className="sticky top-0 bg-bg-muted text-[13px] text-ink"><tr>{['Dòng', ...columns.map((c) => c.title), 'Kết quả'].map((h) => <th key={h} scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
-                <tbody className="divide-y divide-line">
+              <table className="w-full text-left text-[13px]">
+                <thead className={clsx('sticky top-0', TABLE_HEAD)}><tr>{['Dòng', ...columns.map((c) => c.title), 'Kết quả'].map((h) => <th key={h} scope="col" className="whitespace-nowrap">{h}</th>)}</tr></thead>
+                <tbody className="divide-y divide-slate-200/80 dark:divide-ioc-border">
                   {good.map((row) => (
-                    <tr key={row.line} className="[&>*]:px-4 [&>*]:py-2.5">
-                      <td className="tabular-nums text-ink-soft">{row.line}</td>
+                    <tr key={row.line} className="[&>*]:px-3 [&>*]:py-2.5 [&>*:first-child]:pl-4 [&>*:last-child]:pr-4">
+                      <td className="tabular-nums text-slate-500 dark:text-ioc-muted">{row.line}</td>
                       {columns.map((c) => (c.strong
-                        ? <th key={c.title} scope="row" className="min-w-[130px] font-medium text-ink">{c.text(row)}</th>
-                        : <td key={c.title} className="tabular-nums text-ink-soft">{c.text(row)}</td>))}
-                      <td className="min-w-[160px] text-ioc-ok dark:text-emerald-400">{okText(row)}</td>
+                        ? <td key={c.title} className="min-w-[130px] font-semibold text-slate-900 dark:text-ioc-text">{c.text(row)}</td>
+                        : <td key={c.title} className="tabular-nums text-slate-600 dark:text-ioc-muted">{c.text(row)}</td>))}
+                      <td className="min-w-[160px] text-slate-900 dark:text-ioc-text">{okText(row)}</td>
                     </tr>
                   ))}
                 </tbody>

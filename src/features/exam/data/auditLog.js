@@ -5,11 +5,11 @@ import { downloadWorkbook } from './xlsx';
 /** Phân nhóm nhật ký theo tên thao tác, tên này do các hàm ghi trong examStore.js đặt */
 
 export const LOG_GROUPS = {
-  auth: { label: 'Đăng nhập, đăng xuất', tone: 'success' },
-  data: { label: 'Thay đổi dữ liệu', tone: 'brand' },
-  review: { label: 'Xử lý hậu kiểm', tone: 'danger' },
+  auth: { label: 'Đăng nhập, đăng xuất', tone: 'neutral' },
+  data: { label: 'Thay đổi dữ liệu', tone: 'neutral' },
+  review: { label: 'Xử lý hậu kiểm', tone: 'neutral' },
   sheet: { label: 'Nhập, xuất dữ liệu', tone: 'neutral' },
-  config: { label: 'Thay đổi cấu hình', tone: 'warning' },
+  config: { label: 'Thay đổi cấu hình', tone: 'neutral' },
 };
 const ACTIONS = {
   'Đăng nhập': ['auth', 'Tài khoản'],
@@ -33,6 +33,7 @@ const ACTIONS = {
   'Xuất báo cáo': ['sheet', 'Danh sách xuất'],
   'Import khu vực': ['sheet', 'Khu vực'],
   'Import camera': ['sheet', 'Camera'],
+  'Import Face Terminal': ['sheet', 'Face Terminal'],
   'Thêm cơ sở': ['config', 'Khu vực'],
   'Sửa cơ sở': ['config', 'Khu vực'],
   'Xóa cơ sở': ['config', 'Khu vực'],
@@ -43,7 +44,9 @@ const ACTIONS = {
   'Thêm camera': ['config', 'Camera'],
   'Sửa camera': ['config', 'Camera'],
   'Xóa camera': ['config', 'Camera'],
-  'Chuyển bảo trì': ['config', 'Camera'],
+  'Thêm Face Terminal': ['config', 'Face Terminal'],
+  'Sửa Face Terminal': ['config', 'Face Terminal'],
+  'Xóa Face Terminal': ['config', 'Face Terminal'],
 };
 export const LOG_OBJECTS = [...new Set(Object.values(ACTIONS).map(([, object]) => object))];
 

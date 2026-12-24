@@ -1,12 +1,11 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, Check, Paperclip, RotateCcw, UserRoundPlus } from 'lucide-react';
 import clsx from 'clsx';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { AssignDialog } from '../components/AssignDialog';
 import { Dialog, Note, SelectField, TextAreaField } from '../components/Dialog';
 import { Face } from '../components/faces';
-import { Action, CASE_TONE, FOCUS, FieldError, Info, PANEL, Pill, SubmitButton, focusInvalid } from '../components/parts';
+import { ATTEMPT_TONE, Action, CASE_TONE, FOCUS, FieldError, Info, PANEL, Pill, SubmitButton, focusInvalid } from '../components/parts';
 import { notify } from '../components/Toast';
 import { useErrors } from '../components/useErrors';
 import { CASE_STATUS, DECISIONS, REASONS, STAGES } from '../data/mockData';
@@ -16,6 +15,14 @@ import { cameraOf, isBlurred, isLowScore, placeOf, scoreText } from '../data/tur
 const MAX_FILE = 800_000;
 const FILE_TYPES = ['application/pdf', 'image/png', 'image/jpeg'];
 const HEADING = 'text-[16px] font-semibold text-ink';
+
+/** Màu khối kết luận theo trạng thái của lượt thi sau kết luận, không cố định xanh lá */
+const RESULT_BOX = {
+  brand: 'bg-sky-50 text-sky-900 dark:bg-sky-950/60 dark:text-sky-100',
+  warning: 'bg-amber-50 text-amber-900 dark:bg-amber-950/60 dark:text-amber-100',
+  neutral: 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-ioc-text',
+};
+const resultBox = (result) => RESULT_BOX[ATTEMPT_TONE[Object.values(DECISIONS).find((d) => d.label === result)?.turn]] ?? RESULT_BOX.neutral;
 
 /** Vào sai khu vực thì phải đối soát khu vực; đã có ảnh nhận diện thì không thể kết luận vắng mặt */
 const decisionsFor = ({ file, turn }) => Object.entries(DECISIONS).filter(([key]) => ({
@@ -49,14 +56,14 @@ function DecisionForm({ row, onDone }) {
   };
   const submit = (e) => {
     e.preventDefault();
-    if (!check({ key: !key && 'Vui lòng chọn kết luận.', note: !note.trim() && 'Vui lòng ghi căn cứ của kết luận.' })) { focusInvalid(form.current); return; }
+    if (!check({ key: !key && 'Vui lòng chọn kết luận.', note: !note.trim() && 'Vui lòng nhập lý do.' })) { focusInvalid(form.current); return; }
     decideCase(row.file, key, note.trim(), file);
     onDone(DECISIONS[key].turn ? `Đã kết luận hồ sơ ${row.file.id}.` : 'Đã ghi yêu cầu bổ sung, hồ sơ vẫn đang xử lý.');
   };
   return (
     <form ref={form} noValidate onSubmit={submit} className="flex flex-col gap-5">
       <SelectField label="Kết luận" required error={errors.key} value={key} placeholder="Chọn kết luận" options={decisionsFor(row)} onChange={(value) => { setKey(value); clear('key'); }} />
-      <TextAreaField label="Ghi chú và căn cứ" required error={errors.note} value={note} rows={4} maxLength={500} placeholder="Ghi kết quả đối chiếu hoặc nội dung cần bổ sung" onChange={(e) => { setNote(e.target.value); clear('note'); }} />
+      <TextAreaField label="Lý do" required error={errors.note} value={note} rows={4} maxLength={500} placeholder="Nhập lý do của kết luận" onChange={(e) => { setNote(e.target.value); clear('note'); }} />
       <div>
         <label className={clsx('flex cursor-pointer items-center gap-2.5 rounded-lg border border-dashed px-3.5 py-3 text-[14px] text-ink transition-colors focus-within:ring-2 focus-within:ring-brand/50 hover:border-brand hover:bg-bg-muted', fileError ? 'border-ioc-danger' : 'border-line-strong')}>
           <Paperclip size={17} className="shrink-0 text-ink-soft" aria-hidden />
@@ -84,20 +91,29 @@ function ReopenDialog({ item, onClose, onDone }) {
 /** Màn xử lý một hồ sơ: đối chiếu ảnh và thông tin lượt thi ở bên trái, kết luận và lịch sử xử lý ở bên phải */
 export default function ReviewDetail({ row, backLabel, onBack }) {
   const [dialog, setDialog] = useState(null); // 'assign' | 'reopen'
-  const back = <button type="button" onClick={onBack} className={clsx(FOCUS, 'mb-3 inline-flex items-center gap-2 rounded text-[14px] font-medium text-brand-primary hover:underline dark:text-ioc-accent')}><ArrowLeft size={17} aria-hidden />{backLabel}</button>;
-  if (!row) return <>{back}<section className={PANEL}><EmptyState title="Không tìm thấy hồ sơ" description="Hồ sơ này không còn trên hệ thống." /></section></>;
+  const backBtn = (
+    <button type="button" onClick={onBack} className={clsx(FOCUS, 'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text dark:hover:text-ioc-accent')}>
+      <ArrowLeft size={14} aria-hidden />{backLabel}
+    </button>
+  );
+  if (!row) return <><div className="mb-3">{backBtn}</div><section className={PANEL}><EmptyState title="Không tìm thấy hồ sơ" description="Hồ sơ này không còn trên hệ thống." /></section></>;
   const { file, turn, person, reg, exam, planned } = row;
   const closed = file.status === 'da_ket_luan';
   const done = (text) => { setDialog(null); notify(text); };
   return (
     <>
-      {back}
-      <PageHeader title={`Hồ sơ ${file.id}`} actions={!closed && (
-        <>
-          <Action icon={UserRoundPlus} onClick={() => setDialog('assign')}>Phân công</Action>
-          {file.owner !== CURRENT_USER && <Action icon={Check} tone="primary" onClick={() => { assignCases([file.id], CURRENT_USER); done('Đã tiếp nhận hồ sơ.'); }}>Tiếp nhận</Action>}
-        </>
-      )} />
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          {backBtn}
+          <h2 className="m-0 text-base font-bold text-slate-900 dark:text-ioc-text">Hồ sơ {file.id}</h2>
+        </div>
+        {!closed && (
+          <div className="flex items-center gap-2">
+            <Action icon={UserRoundPlus} onClick={() => setDialog('assign')}>Phân công</Action>
+            {file.owner !== CURRENT_USER && <Action icon={Check} tone="primary" onClick={() => { assignCases([file.id], CURRENT_USER); done('Đã tiếp nhận hồ sơ.'); }}>Tiếp nhận</Action>}
+          </div>
+        )}
+      </div>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         <section className={clsx(PANEL, 'min-w-0')} aria-label="Đối chiếu khuôn mặt">
           <header className="flex min-h-[60px] flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-3">
@@ -116,7 +132,7 @@ export default function ReviewDetail({ row, backLabel, onBack }) {
               <Info label="Số CCCD"><span className="tabular-nums">{person.cccd}</span></Info>
               <Info label={turn.at ? 'Ngày giờ' : 'Ngày thi'}><span className="tabular-nums">{row.when}</span></Info>
               <Info label="Kỳ thi">{exam.name}</Info>
-              <Info label="Bài thi">{STAGES[turn.stage].name}</Info>
+              <Info label="Phần thi">{STAGES[turn.stage].name}</Info>
               <Info label={turn.actualAreaId ? 'Khu vực' : 'Khu vực dự kiến'}>{placeOf(row)}</Info>
               <Info label="Camera">{cameraOf(row)}</Info>
               <Info label="Lý do hậu kiểm" bad={!closed}>{REASONS[file.reason]}</Info>
@@ -130,7 +146,7 @@ export default function ReviewDetail({ row, backLabel, onBack }) {
             <h2 className={clsx(HEADING, 'mb-5')}>Kết quả hậu kiểm</h2>
             {closed ? (
               <div className="flex flex-col items-start gap-4">
-                <p className="w-full rounded-lg bg-emerald-50 px-4 py-3 text-[14px] font-medium text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">{file.result}</p>
+                <p className={clsx('w-full rounded-lg px-4 py-3 text-[14px] font-medium', resultBox(file.result))}>{file.result}</p>
                 <Action icon={RotateCcw} onClick={() => setDialog('reopen')}>Mở lại hồ sơ</Action>
               </div>
             ) : <DecisionForm key={file.log.length} row={row} onDone={done} />}

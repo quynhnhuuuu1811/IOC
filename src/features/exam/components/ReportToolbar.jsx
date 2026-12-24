@@ -9,7 +9,7 @@ const FORMAT_ICON = { pdf: FileText, xlsx: FileSpreadsheet, docx: FileType, pptx
 
 /** Nút công cụ luôn bấm được. Khi không có gì để làm thì bản xem trước tự báo lý do. */
 const Tool = ({ icon: Icon, label, on, children, ...props }) => (
-  <button type="button" aria-label={label} title={label} {...props} className={clsx(FOCUS, 'inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-lg px-2 transition-colors', on ? 'bg-brand-primary text-white hover:bg-brand-hover' : 'text-brand-primary hover:bg-brand/10 dark:text-ioc-accent')}>
+  <button type="button" aria-label={label} title={label} {...props} className={clsx(FOCUS, 'inline-flex h-9 min-w-9 cursor-pointer items-center justify-center gap-1 rounded-lg px-2 transition-colors', on ? 'bg-[#0284c7] text-white hover:bg-[#0369a1]' : 'text-[#0284c7] hover:bg-sky-50 dark:text-ioc-accent dark:hover:bg-ioc-accent-bg')}>
     <Icon size={17} aria-hidden />{children}
   </button>
 );

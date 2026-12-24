@@ -73,7 +73,7 @@ export const DECISIONS = {
 };
 export const CAMERA_USES = { nhan_dien: 'Nhận diện khuôn mặt', giam_sat: 'Giám sát khu vực' };
 export const CAMERA_TYPES = { ban_cau: 'Bán cầu (Dome)', than_tru: 'Thân trụ (Bullet)', quay_quet: 'Quay quét (PTZ)', trong_xe: 'Gắn trong xe' };
-export const CAMERA_STATUS = { online: 'Trực tuyến', offline: 'Mất kết nối', bao_tri: 'Bảo trì' };
+export const CAMERA_STATUS = { online: 'Trực tuyến', offline: 'Mất kết nối' };
 
 export const pad = (n, size) => String(n).padStart(size, '0');
 /** at('2026-12-22', 8, 15) → mốc thời gian theo giờ địa phương */
@@ -130,8 +130,8 @@ const areaSpec = [
 ];
 const areas = areaSpec.map(([centerId, code, kind, stage, vehicle, name, capacity]) => ({ id: `${centerId}-${code}`, centerId, kind, stage, vehicle, name, capacity, active: true }));
 
-// 17 trực tuyến, 2 mất kết nối, 1 bảo trì
-const BROKEN = { 'CS1-X02': 'offline', 'CS4-S01': 'offline', 'CS2-S01/1': 'bao_tri' };
+// 18 trực tuyến, 2 mất kết nối
+const BROKEN = { 'CS1-X02': 'offline', 'CS4-S01': 'offline' };
 /** Máy chủ nhận hình và xử lý nhận diện, mỗi cơ sở một máy */
 const servers = centers.map((c) => ({ id: `SV-${c.id}`, name: `Server ${c.name}`, centerId: c.id }));
 const TYPE_OF = { phong: 'ban_cau', san: 'than_tru', xe: 'trong_xe' };
@@ -301,13 +301,13 @@ export function createMockData() {
   const auditLogs = [];
   [
     [day(-12), 'hanh.lt', 'Chrome, Windows', [7, 40], [11, 5], [[9, 40, 'Kết luận hậu kiểm', 'HK-0002: xác nhận đúng thí sinh']]],
-    [day(-10), 'toan.vd', 'Edge, Windows', [7, 15], [11, 20], [[8, 6, 'Xác nhận thủ công', 'SBD 1211, bài lý thuyết']]],
+    [day(-10), 'toan.vd', 'Edge, Windows', [7, 15], [11, 20], [[8, 6, 'Xác nhận thủ công', 'SBD 1211, phần thi lý thuyết']]],
     [day(-7), 'hanh.lt', 'Chrome, Windows', [7, 30], [11, 10], [[9, 30, 'Kết luận hậu kiểm', 'HK-0001: xác nhận đúng thí sinh'], [10, 45, 'Xuất danh sách ra Excel', 'Sát hạch xe máy đợt 23, 10 thí sinh']]],
     [day(-4), 'tam.nm', 'Chrome, Windows', [8, 2], [16, 48], [[8, 20, 'Tạo kỳ thi', 'Sát hạch xe máy đợt 09'], [8, 41, 'Nhập danh sách từ Excel', 'Sát hạch xe máy đợt 09, 8 thí sinh'], [14, 5, 'Cập nhật ảnh nhận diện', '7 thí sinh']]],
     [day(-1), 'tam.nm', 'Chrome, Windows', [8, 10], [17, 2], [[9, 12, 'Tạo kỳ thi', 'Sát hạch ô tô đợt 13'], [10, 30, 'Gán camera', 'Sân thực hành 01: CAM-07, CAM-08'], [15, 25, 'Sửa khu vực', 'Phòng lý thuyết 02']]],
-    [TODAY, 'tam.nm', 'Chrome, Windows', [7, 5], null, [[7, 18, 'Nhập danh sách từ Excel', 'Sát hạch ô tô đợt 13, 12 thí sinh'], [7, 32, 'Cập nhật ngày thi', `Sát hạch ô tô đợt 08, đường trường ${day(15).split('-').reverse().join('/')}`], [8, 40, 'Chuyển bảo trì', 'Camera CAM-08'], [9, 15, 'Sửa kỳ thi', 'Sát hạch ô tô đợt 13']]],
+    [TODAY, 'tam.nm', 'Chrome, Windows', [7, 5], null, [[7, 18, 'Nhập danh sách từ Excel', 'Sát hạch ô tô đợt 13, 12 thí sinh'], [7, 32, 'Cập nhật ngày thi', `Sát hạch ô tô đợt 08, đường trường ${day(15).split('-').reverse().join('/')}`], [8, 40, 'Sửa camera', 'Camera CAM-08'], [9, 15, 'Sửa kỳ thi', 'Sát hạch ô tô đợt 13']]],
     [TODAY, 'hanh.lt', 'Chrome, Windows', [7, 25], null, []],
-    [TODAY, 'toan.vd', 'Edge, Windows', [7, 50], [8, 35], [[8, 9, 'Xác nhận thủ công', 'SBD 0904, bài lý thuyết']]],
+    [TODAY, 'toan.vd', 'Edge, Windows', [7, 50], [8, 35], [[8, 9, 'Xác nhận thủ công', 'SBD 0904, phần thi lý thuyết']]],
     [TODAY, 'demo', 'Chrome, Windows', [9, 50], null, []],
   ].forEach(([date, username, device, start, end, actions], i) => {
     const session = { id: `PH-${pad(i + 1, 4)}`, username, device, ip: `10.0.10.${21 + accounts.findIndex((a) => a.username === username)}`, start: moment(date, ...start), end: end && moment(date, ...end) };

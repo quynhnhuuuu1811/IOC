@@ -76,7 +76,7 @@ export function resolveCase(db, item, decision, id, note, file) {
         !['wait', 'check'].includes(row.state) ||
         row.photo
       )
-        throw Error('Cần chọn lượt chưa có ảnh cùng cơ sở, kỳ thi và bài thi.');
+        throw Error('Cần chọn lượt chưa có ảnh cùng cơ sở, kỳ thi và phần thi.');
       const linked = db.cases.filter((c) => c.row === row.id && c.stage !== 4 && [2, 7].includes(c.reason));
       for (const c of linked) {
         c.stage = 4;

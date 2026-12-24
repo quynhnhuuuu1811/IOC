@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { DECISIONS, REASONS, STAGES, VEHICLES, createMockData, isOneDay, pad, stagesOf, today } from './mockData';
+import { ATTEMPT_STATUS, DECISIONS, REASONS, STAGES, VEHICLES, createMockData, isOneDay, pad, stagesOf, today } from './mockData';
 
 /**
  * Kho dữ liệu duy nhất của phân hệ. Giữ trong bộ nhớ, tải lại trang sẽ về dữ liệu ban đầu.
@@ -38,6 +38,14 @@ export const onlyErrors = (found) => Object.fromEntries(Object.entries(found).fi
 /* ---------- Đọc ---------- */
 
 export const isVerified = (a) => a.status === 'tu_dong' || a.status === 'thu_cong';
+/** Trạng thái xác thực chung các bài thi của một lần đăng ký, để hiện trong Pill */
+export function verifyState(turns) {
+  if (!turns.length) return { tone: 'neutral', label: 'Chưa có phần thi' };
+  if (turns.some((a) => a.status === 'hau_kiem')) return { tone: 'danger', label: ATTEMPT_STATUS.hau_kiem };
+  const done = turns.filter(isVerified).length;
+  if (!done) return { tone: 'neutral', label: 'Chưa xác thực' };
+  return done < turns.length ? { tone: 'warning', label: `Xác thực ${done}/${turns.length}` } : { tone: 'success', label: 'Đã xác thực' };
+}
 export const indexBy = (list, key) => Object.fromEntries(list.map((x) => [x[key], x]));
 /** Nguồn chung cho badge ở sidebar, thẻ KPI, bảng khu vực và màn Hậu kiểm */
 export const pendingCases = (db) => db.cases.filter((c) => c.status === 'cho_xu_ly');

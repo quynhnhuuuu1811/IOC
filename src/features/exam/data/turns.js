@@ -1,4 +1,4 @@
-import { ATTEMPT_STATUS, REASONS } from './mockData';
+import { REASONS } from './mockData';
 import { indexBy } from './examStore';
 
 /** Lượt thi kèm thông tin thí sinh, kỳ thi, khu vực, camera, hồ sơ: nguồn chung cho Lịch sử nhận diện, Hậu kiểm và Báo cáo */
@@ -9,8 +9,17 @@ export const TURN_STATE = {
   waiting: { label: 'Chờ nhận diện', tone: 'warning' },
   review: { label: 'Cần hậu kiểm', tone: 'danger' },
   absent: { label: 'Vắng mặt', tone: 'neutral' },
-  unclear: { label: 'Chưa đủ căn cứ', tone: 'neutral' },
+  unclear: { label: 'Chưa đủ căn cứ', tone: 'warning' },
 };
+
+/** Loại nhận diện chỉ có 3 mức. Lượt chờ nhận diện hoặc vắng mặt thì chưa có lần nhận diện nào nên để trống. */
+export const TURN_KINDS = ['Nhận diện thành công', 'Nhận diện không thành công', 'Sai khu vực'];
+function kindOf(turn, reason) {
+  const [success, failed, wrongArea] = TURN_KINDS;
+  if (turn.status === 'cho' || turn.status === 'vang') return '';
+  if (turn.status === 'tu_dong' || turn.status === 'thu_cong') return success;
+  return reason === 'sai_khu_vuc' ? wrongArea : failed;
+}
 
 export const isBlurred = (row) => row.turn.reason === 'khong_ro'; // ảnh minh họa cho trường hợp không rõ mặt
 export const placeOf = ({ area, center }) => (area ? `${area.name}, ${center.name}` : 'Không rõ');
@@ -38,12 +47,13 @@ export function historyOf(db) {
     const time = turn.at && new Date(turn.at);
     const file = cases[turn.id];
     const stateKey = STATE_OF[turn.status];
+    const reason = turn.reason ?? file?.reason;
     return {
       turn, reg, area, file, exam, day, stateKey, state: TURN_STATE[stateKey],
       person: people[reg.cccd], center: centers[area?.centerId ?? exam.centerId], camera: cameras[turn.cameraId],
       planned: !turn.actualAreaId || turn.areaId === turn.actualAreaId ? null : areas[turn.areaId],
       when: time ? `${time.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })} ${time.toLocaleTimeString('vi-VN', { hour12: false })}` : day.split('-').reverse().join('/'),
-      kind: turn.status === 'tu_dong' ? 'Nhận diện thành công' : turn.status === 'cho' ? 'Chưa nhận diện' : turn.status === 'hau_kiem' ? REASONS[turn.reason ?? file?.reason] ?? 'Cần xem lại' : ATTEMPT_STATUS[turn.status],
+      kind: kindOf(turn, reason), reason: reason === 'sai_khu_vuc' ? undefined : REASONS[reason], // sai khu vực thì loại nhận diện đã nói đủ
     };
   });
 }

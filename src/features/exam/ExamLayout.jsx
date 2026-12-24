@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import clsx from "clsx";
-import { X } from "lucide-react";
+import { GitBranch, X } from "lucide-react";
 import { EXAM_NAV, examPath } from "./examNavigation";
 import { Toaster } from "./components/Toast";
 import { HeaderTools } from "./components/HeaderTools";
@@ -10,16 +10,17 @@ import { pendingCases, useExamData } from "./data/examStore";
 const COLLAPSE_KEY = "aioc.exam.sidebar";
 const HEADER_BUTTON = '[data-testid="header-menu-toggle-btn"]';
 
-// Kiểu mục menu lấy theo Sidebar của AIOC
+// Sidebar nền xanh rất nhạt (sky-50), mục đang chọn nền xanh dịu, chữ và biểu tượng xanh đậm.
+// Độ đậm chữ và lề không đổi theo trạng thái nên chọn mục khác không bị xê dịch.
 const linkCls =
   (collapsed) =>
   ({ isActive }) =>
     clsx(
-      "relative flex min-h-[36px] items-center gap-2.5 rounded-lg px-3 py-1.5 no-underline transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50",
+      "relative flex min-h-[44px] items-center gap-2.5 rounded-lg px-3 py-1.5 no-underline transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 motion-reduce:transition-none lg:min-h-[36px] dark:focus-visible:ring-ioc-accent",
       collapsed && "lg:justify-center lg:px-0",
       isActive
-        ? "border-l-4 border-brand-primary bg-brand-primary/10 font-bold text-brand-primary dark:bg-brand-primary/15 dark:text-ioc-accent"
-        : "font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-ioc-muted dark:hover:bg-ioc-panel2 dark:hover:text-ioc-text",
+        ? "bg-sky-200/70 text-sky-800 dark:bg-ioc-accent-bg dark:text-ioc-accent"
+        : "text-slate-700 hover:bg-sky-100 hover:text-slate-900 active:bg-sky-200/50 dark:text-ioc-muted dark:hover:bg-ioc-panel2 dark:hover:text-ioc-text",
     );
 
 /** Khung riêng của phân hệ */
@@ -59,7 +60,7 @@ export function ExamLayout({ children }) {
     <div
       className={clsx(
         "min-w-0 transition-[padding] duration-200 motion-reduce:transition-none",
-        collapsed ? "lg:!pl-20" : "lg:!pl-[264px]",
+        collapsed ? "lg:!pl-20" : "lg:!pl-[252px]",
       )}
     >
       <HeaderTools />
@@ -74,19 +75,19 @@ export function ExamLayout({ children }) {
 
       <aside
         className={clsx(
-          "fixed bottom-0 left-0 top-0 z-[156] flex w-[280px] flex-col border-r border-slate-200 bg-white transition-[width,transform] duration-200 dark:border-ioc-border dark:bg-ioc-panel motion-reduce:transition-none",
+          "fixed bottom-0 left-0 top-0 z-[156] flex w-[280px] flex-col border-r border-sky-100 bg-sky-50 text-slate-800 transition-[width,transform] duration-200 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text motion-reduce:transition-none",
           "lg:visible lg:top-16 lg:z-[140] lg:translate-x-0",
-          collapsed ? "lg:w-16" : "lg:w-[248px]",
+          collapsed ? "lg:w-16" : "lg:w-[236px]",
           open ? "translate-x-0" : "invisible -translate-x-full",
         )}
       >
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-100 px-4 dark:border-ioc-border lg:hidden">
-          <span className="text-sm font-semibold">Menu sát hạch</span>
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-sky-100 px-4 dark:border-ioc-border lg:hidden">
+          <span className="text-sm font-bold text-slate-900 dark:text-ioc-text">Quản lý sát hạch</span>
           <button
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Đóng menu"
-            className="grid h-9 w-9 place-items-center rounded-lg text-ink-soft hover:bg-bg-muted"
+            className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-sky-200 bg-white text-slate-600 transition-colors before:absolute before:-inset-1.5 hover:bg-sky-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted dark:hover:text-ioc-text"
           >
             <X size={18} aria-hidden />
           </button>
@@ -100,11 +101,11 @@ export function ExamLayout({ children }) {
             {EXAM_NAV.map((g, i) => (
               <div key={g.group} className="flex flex-col gap-0.5">
                 {collapsed && i > 0 && (
-                  <div className="mx-3 mb-1.5 hidden border-t border-slate-200 dark:border-ioc-border lg:block" />
+                  <div className="mx-3 mb-1.5 hidden border-t border-sky-200/70 dark:border-ioc-border lg:block" />
                 )}
                 <div
                   className={clsx(
-                    "select-none px-3 pb-0.5 pt-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-ioc-dim",
+                    "select-none px-3 pb-0.5 pt-2 text-[9.5px] font-bold uppercase tracking-widest text-slate-600 dark:text-ioc-muted",
                     hideText,
                   )}
                 >
@@ -126,25 +127,38 @@ export function ExamLayout({ children }) {
                           onClick={() => setOpen(false)}
                           className={linkCls(collapsed)}
                         >
-                          <it.icon size={18} className="shrink-0" aria-hidden />
-                          <span
-                            className={clsx(
-                              "truncate text-xs font-semibold",
-                              hideText,
-                            )}
-                          >
-                            {it.label}
-                          </span>
-                          {count > 0 && (
-                            <span
-                              className={clsx(
-                                "ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ioc-badge-crit px-1 text-[10px] font-bold tabular-nums text-white",
-                                collapsed &&
-                                  "lg:absolute lg:right-1 lg:top-0.5",
+                          {({ isActive }) => (
+                            <>
+                              <it.icon
+                                size={18}
+                                className={clsx(
+                                  "shrink-0",
+                                  isActive
+                                    ? "text-sky-700 dark:text-ioc-accent"
+                                    : "text-slate-500 dark:text-ioc-muted",
+                                )}
+                                aria-hidden
+                              />
+                              <span
+                                className={clsx(
+                                  "truncate text-xs font-semibold",
+                                  hideText,
+                                )}
+                              >
+                                {it.label}
+                              </span>
+                              {count > 0 && (
+                                <span
+                                  className={clsx(
+                                    "ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold tabular-nums text-white",
+                                    collapsed &&
+                                      "lg:absolute lg:-right-0.5 lg:-top-1",
+                                  )}
+                                >
+                                  {count}
+                                </span>
                               )}
-                            >
-                              {count}
-                            </span>
+                            </>
                           )}
                         </NavLink>
                       </li>
@@ -155,6 +169,13 @@ export function ExamLayout({ children }) {
             ))}
           </div>
         </nav>
+
+        <div className={clsx("border-t border-sky-100 px-3 py-2.5 dark:border-ioc-border", hideText)}>
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-sky-100 bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-slate-500 select-none dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted">
+            <GitBranch size={12} className="shrink-0 opacity-70" aria-hidden />
+            <span className="truncate">v2.0.8</span>
+          </span>
+        </div>
       </aside>
 
       {children}

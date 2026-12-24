@@ -11,7 +11,7 @@ const clock = (s) => `${two(s / 60)}:${two(s % 60)}`;
 const stamp = (ms) => { const d = new Date(ms); return `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`; };
 const BUTTON = 'grid h-10 w-10 shrink-0 place-items-center rounded-lg text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
 const RANGE = 'h-1 cursor-pointer appearance-none rounded-full [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
-const filled = (ratio) => ({ background: `linear-gradient(to right, #3b82f6 ${ratio * 100}%, rgba(255,255,255,.45) ${ratio * 100}%)` });
+const filled = (ratio) => ({ background: `linear-gradient(to right, #0284c7 ${ratio * 100}%, rgba(255,255,255,.45) ${ratio * 100}%)` });
 
 /** Popup phát lại video sự kiện. startAt: thời điểm thực (ms) của khung hình đầu tiên, để hiện giờ camera trên hình. */
 export function VideoDialog({ src, title = 'Xem video', description, startAt, onClose }) {
@@ -71,7 +71,7 @@ export function VideoDialog({ src, title = 'Xem video', description, startAt, on
           <p className="truncate text-[13px] text-ink-soft">{description}</p>
         </div>
         <span className="max-sm:hidden"><Pill tone={failed ? 'danger' : playing ? 'success' : 'neutral'}>{failed ? 'Không phát được' : playing ? 'Đang phát' : ended ? 'Đã phát hết' : 'Tạm dừng'}</Pill></span>
-        <button type="button" onClick={onClose} aria-label="Đóng" title="Đóng" className={clsx(FOCUS, 'grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-red-200 bg-red-50 text-red-600 transition-colors hover:bg-red-100 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300')}><X size={20} aria-hidden /></button>
+        <button type="button" onClick={onClose} aria-label="Đóng" title="Đóng" className={clsx(FOCUS, 'grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-muted dark:hover:bg-ioc-panel2')}><X size={20} aria-hidden /></button>
       </header>
       <div className="p-3 sm:p-5">
         <div ref={stage} className="relative grid aspect-video w-full place-items-center overflow-hidden rounded-xl bg-black">

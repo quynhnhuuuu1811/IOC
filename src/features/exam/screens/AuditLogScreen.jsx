@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Activity, ChevronDown, Clock3, Eye, FileText, Globe, Layers, List, LogIn, Monitor, Users } from 'lucide-react';
 import clsx from 'clsx';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Dialog } from '../components/Dialog';
 import { SearchFilter, SelectFilter } from '../components/filters';
@@ -10,7 +9,7 @@ import { PeriodBar } from '../components/PeriodBar';
 import { SearchForm } from '../components/SearchForm';
 import { InfoCards } from '../components/StatCards';
 import { useSearchView } from '../components/useSearchView';
-import { ACTION_CELL, ACTION_HEAD, FOCUS, IconButton, Info, PANEL, Pill } from '../components/parts';
+import { ACTION_CELL, ACTION_HEAD, FOCUS, IconButton, Info, PANEL, Pill, TABLE_HEAD } from '../components/parts';
 import { notify } from '../components/Toast';
 import { logExport, useExamData } from '../data/examStore';
 import { periodAt, periodRange } from '../data/period';
@@ -23,11 +22,11 @@ const initialView = (db) => { const period = periodAt('day', db.date); return { 
 
 /** Dãy nút chọn một. options: [[value, label, Icon?]] */
 const Segments = ({ label, value, options, onChange }) => (
-  <div role="group" aria-label={label} className="inline-flex max-w-full overflow-x-auto rounded-lg border border-line bg-bg-muted p-1">
+  <div role="group" aria-label={label} className="inline-flex max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-slate-100/80 p-0.5 dark:border-ioc-border dark:bg-ioc-panel2">
     {options.map(([key, text, Icon]) => (
       <button key={key} type="button" aria-pressed={key === value} onClick={() => onChange(key)}
-        className={clsx(FOCUS, 'inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-md px-3.5 text-[13px] font-medium transition-colors', key === value ? 'bg-brand-primary text-white' : 'text-ink-soft hover:text-ink')}>
-        {Icon && <Icon size={15} aria-hidden />}{text}
+        className={clsx(FOCUS, 'inline-flex h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition-all', key === value ? 'bg-[#0284c7] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 dark:text-ioc-muted dark:hover:text-ioc-text')}>
+        {Icon && <Icon size={14} aria-hidden />}{text}
       </button>
     ))}
   </div>
@@ -42,7 +41,7 @@ function Session({ session, open, onToggle, onDetail }) {
     <li className={clsx(PANEL, 'overflow-hidden')}>
       <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle} className={clsx(FOCUS, 'flex w-full flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4 text-left transition-colors hover:bg-bg-muted focus-visible:ring-inset')}>
         <ChevronDown size={18} className={clsx('shrink-0 text-ink-soft transition-transform motion-reduce:transition-none', !open && '-rotate-90')} aria-hidden />
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-primary/10 text-[15px] font-semibold text-brand-primary dark:text-ioc-accent" aria-hidden>{account.name.split(' ').at(-1)[0]}</span>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-sky-200/80 bg-sky-50 text-[15px] font-bold text-sky-700 dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-ioc-accent" aria-hidden>{account.name.split(' ').at(-1)[0]}</span>
         <span className="min-w-0 flex-1 basis-[240px]">
           <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1"><b className="text-[15px] font-semibold text-ink">{account.name}</b><span className="text-[13px] text-ink-soft">{session.username}</span><LivePill session={session} /></span>
           <span className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-soft">
@@ -78,18 +77,18 @@ function LogTable({ logs, first, onDetail }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-[13px]">
-        <thead className="border-b border-line bg-bg-muted text-[13px] text-ink-soft"><tr>{COLUMNS.map((h) => <th key={h} scope="col" className={clsx('whitespace-nowrap px-3 py-3 font-medium first:pl-5 last:pr-5', h === 'Thao tác' && ACTION_HEAD)}>{h}</th>)}</tr></thead>
-        <tbody className="divide-y divide-line">
+        <thead className={TABLE_HEAD}><tr>{COLUMNS.map((h) => <th key={h} scope="col" className={clsx('whitespace-nowrap px-3 py-2.5 first:pl-4 last:pr-4', h === 'Thao tác' && ACTION_HEAD)}>{h}</th>)}</tr></thead>
+        <tbody className="divide-y divide-slate-200/80 dark:divide-ioc-border">
           {logs.map((log, i) => (
-            <tr key={log.id} className="group hover:bg-bg-muted [&>*]:px-3 [&>*]:py-2 [&>*:first-child]:pl-5 [&>*:last-child]:pr-5">
-              <td className="tabular-nums text-ink-soft">{first + i + 1}</td>
-              <td className="whitespace-nowrap tabular-nums text-ink">{log.when}</td>
-              <th scope="row" className="min-w-[130px] font-semibold text-ink">{log.account.name}<span className="block text-[12px] font-normal text-ink-soft">{log.session.username}</span></th>
-              <td className="tabular-nums text-ink">{log.session.ip}</td>
+            <tr key={log.id} className="group transition-colors hover:bg-slate-50/90 dark:hover:bg-ioc-panel2 [&>*]:px-3 [&>*]:py-2.5 [&>*:first-child]:pl-4 [&>*:last-child]:pr-4">
+              <td className="tabular-nums text-slate-500 dark:text-ioc-muted">{first + i + 1}</td>
+              <td className="whitespace-nowrap font-mono text-xs tabular-nums text-slate-700 dark:text-ioc-text">{log.when}</td>
+              <td className="min-w-[130px] font-semibold text-slate-900 dark:text-ioc-text">{log.account.name}<span className="block text-[11.5px] font-normal text-slate-500 dark:text-ioc-muted">{log.session.username}</span></td>
+              <td className="font-mono text-xs tabular-nums text-slate-700 dark:text-ioc-text">{log.session.ip}</td>
               <td><Pill tone={LOG_GROUPS[log.group].tone}>{LOG_GROUPS[log.group].label}</Pill></td>
-              <td className="min-w-[150px] text-ink">{log.action}</td>
-              <td className="min-w-[200px] text-ink">{log.target}</td>
-              <td className={ACTION_CELL}><span className="flex"><IconButton icon={Eye} label={`Xem chi tiết ${log.action.toLowerCase()} lúc ${log.when}`} onClick={() => onDetail(log)} /></span></td>
+              <td className="min-w-[150px] font-medium text-slate-900 dark:text-ioc-text">{log.action}</td>
+              <td className="min-w-[200px] text-slate-700 dark:text-ioc-muted">{log.target}</td>
+              <td className={ACTION_CELL}><span className="flex gap-1.5"><IconButton icon={Eye} label={`Xem chi tiết ${log.action.toLowerCase()} lúc ${log.when}`} onClick={() => onDetail(log)} /></span></td>
             </tr>
           ))}
         </tbody>
@@ -145,29 +144,25 @@ export default function AuditLogScreen({ page }) {
 
   return (
     <>
-      <PageHeader title={page.label} />
-      <SearchForm form={form} onExport={download} canExport={logs.length > 0}>
-        <div className="border-b border-line pb-5 md:col-span-2 xl:col-span-3">
-          <PeriodBar value={view.period} today={db.date} onChange={(period) => form.pick({ period, ...periodRange(period) })} />
-        </div>
+      <SearchForm form={form} onExport={download} canExport={logs.length > 0} top={<PeriodBar value={view.period} today={db.date} onChange={(period) => form.pick({ period, ...periodRange(period) })} />}>
+        <SearchFilter label="Tìm kiếm" value={draft.query} onChange={(query) => edit({ query })} placeholder="Tài khoản, IP, nội dung" />
         <SelectFilter label="Người dùng" value={draft.username} onChange={(username) => edit({ username })} options={db.accounts.map((a) => [a.username, a.name])} />
         <SelectFilter label="Loại dữ liệu" value={draft.object} onChange={(object) => edit({ object })} options={LOG_OBJECTS.map((x) => [x, x])} />
         <SelectFilter label="Phiên" value={draft.live} onChange={(value) => edit({ live: value })} options={LIVE} />
-        <SearchFilter label="Tìm kiếm" value={draft.query} onChange={(query) => edit({ query })} placeholder="Tài khoản, IP, nội dung" />
       </SearchForm>
       <InfoCards items={[
         { label: 'Phiên làm việc', Icon: Layers, tone: 'sky', value: sessions.length },
         { label: 'Đang hoạt động', Icon: Activity, tone: 'emerald', value: live, note: `${sessions.length - live} đã đăng xuất` },
-        { label: 'Thao tác', Icon: List, tone: 'amber', value: logs.length },
-        { label: 'Người dùng', Icon: Users, tone: 'violet', value: unique((s) => s.username), note: `${unique((s) => s.ip)} địa chỉ IP` },
+        { label: 'Thao tác', Icon: List, tone: 'slate', value: logs.length },
+        { label: 'Người dùng', Icon: Users, tone: 'slate', value: unique((s) => s.username), note: `${unique((s) => s.ip)} địa chỉ IP` },
       ]} />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label="Nhóm thao tác" className="flex flex-wrap gap-2">
           {[['', 'Tất cả'], ...Object.entries(LOG_GROUPS).map(([key, g]) => [key, g.label])].map(([key, label]) => {
             const on = view.group === key;
             return (
-              <button key={key} type="button" aria-pressed={on} onClick={() => form.pick({ group: key })} className={clsx(FOCUS, 'inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-[13px] font-medium transition-colors', on ? 'border-brand bg-brand/10 text-brand-primary dark:text-ioc-accent' : 'border-line bg-bg-card text-ink hover:border-brand')}>
-                {label}<span className="tabular-nums text-ink-soft">{key ? matched.filter((l) => l.group === key).length : matched.length}</span>
+              <button key={key} type="button" aria-pressed={on} onClick={() => form.pick({ group: key })} className={clsx(FOCUS, 'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-all shadow-2xs', on ? 'border-[#0284c7] bg-sky-50 text-sky-700 dark:border-ioc-accent dark:bg-ioc-accent-bg dark:text-ioc-accent' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text')}>
+                {label}<span className={clsx('rounded-md px-1.5 py-0.5 font-mono text-[11px] tabular-nums', on ? 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-ioc-accent' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-ioc-muted')}>{key ? matched.filter((l) => l.group === key).length : matched.length}</span>
               </button>
             );
           })}

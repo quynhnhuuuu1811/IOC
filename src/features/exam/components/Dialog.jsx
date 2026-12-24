@@ -26,23 +26,23 @@ export function Dialog({ icon: Icon, title, description, tone = 'brand', size = 
   const Shell = onSubmit ? 'form' : 'div';
 
   return createPortal(
-    <dialog ref={ref} aria-labelledby={id}
+    <dialog ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
       onCancel={(e) => { if (e.target === ref.current) onClose(); }}
       onClick={(e) => { if (!onSubmit && e.target === ref.current) onClose(); }}
-      className={clsx('m-auto w-[calc(100%-2rem)] overflow-hidden rounded-2xl border border-line bg-bg-card p-0 text-ink shadow-2xl backdrop:bg-slate-900/55', WIDTH[size])}>
+      className={clsx('m-auto w-[calc(100%-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/65 backdrop:backdrop-blur-[4px] dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text', WIDTH[size])}>
       <Shell {...(onSubmit && { noValidate: true, onSubmit: (e) => { e.preventDefault(); onSubmit(); focusInvalid(ref.current); } })} className="flex max-h-[88vh] flex-col">
-        <header className={clsx('flex items-center gap-4 border-b px-6 py-5 sm:px-7', danger ? 'border-red-100 bg-red-50 dark:border-red-900/50 dark:bg-red-950/40' : 'border-sky-100 bg-sky-50 dark:border-sky-900/50 dark:bg-sky-950/40')}>
-          <span className={clsx('grid h-12 w-12 shrink-0 place-items-center rounded-xl text-white', danger ? 'bg-ioc-badge-crit' : 'bg-brand-primary')}><Icon size={24} aria-hidden /></span>
+        <header className="flex items-center gap-3 border-b border-slate-200 bg-slate-50/70 px-5 py-4 dark:border-ioc-border dark:bg-ioc-panel2">
+          <span className={clsx('grid h-10 w-10 shrink-0 place-items-center rounded-xl border', danger ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-400' : 'border-sky-200 bg-sky-50 text-[#0284c7] dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-ioc-accent')}><Icon size={20} aria-hidden /></span>
           <div className="min-w-0 flex-1">
-            <h2 id={id} className="text-[19px] font-semibold leading-snug text-ink">{title}</h2>
-            {description && <p className="mt-0.5 text-[14px] text-ink-soft">{description}</p>}
+            <h2 id={id} className="text-base font-bold leading-snug text-slate-900 dark:text-ioc-text sm:text-[17px]">{title}</h2>
+            {description && <p className="mt-0.5 text-xs text-slate-500 dark:text-ioc-muted">{description}</p>}
           </div>
-          <button type="button" onClick={onClose} aria-label="Đóng" className={clsx(FOCUS, 'grid h-10 w-10 shrink-0 place-items-center self-start rounded-lg text-ink-soft transition-colors hover:bg-bg-card hover:text-ink')}><X size={20} aria-hidden /></button>
+          <button type="button" onClick={onClose} aria-label="Đóng" className={clsx(FOCUS, 'grid h-8 w-8 shrink-0 cursor-pointer place-items-center self-start rounded-lg text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 dark:text-ioc-muted dark:hover:bg-slate-800 dark:hover:text-white')}><X size={18} aria-hidden /></button>
         </header>
-        <div data-body className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-6 text-[14px] sm:px-7">{children}</div>
+        <div data-body className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-5 text-[13.5px] sm:px-6">{children}</div>
         {onSubmit && (
-          <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-line bg-bg-muted px-6 py-4 sm:px-7">
-            <button type="button" data-cancel onClick={onCancel} className={clsx(FOCUS, 'h-11 rounded-lg border border-line-strong bg-bg-card px-5 text-[14px] font-medium text-ink transition-colors hover:bg-bg-muted')}>{cancelLabel}</button>
+          <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-50/80 px-5 py-3.5 dark:border-ioc-border dark:bg-ioc-panel2 sm:px-6">
+            <button type="button" data-cancel onClick={onCancel} className={clsx(FOCUS, 'h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-4 text-[13px] font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text dark:hover:bg-slate-800')}>{cancelLabel}</button>
             <SubmitButton dim={incomplete} danger={danger} disabled={submitDisabled}>{submitLabel}</SubmitButton>
           </footer>
         )}
@@ -54,8 +54,8 @@ export function Dialog({ icon: Icon, title, description, tone = 'brand', size = 
 
 /* ---------- Ô nhập trong hộp thoại ---------- */
 
-const LABEL = 'block text-[14px] font-medium text-ink';
-const INPUT = 'input mt-2 !h-11 !px-3.5 !text-[14px] disabled:cursor-not-allowed disabled:bg-bg-muted disabled:text-ink-soft';
+const LABEL = 'block text-xs font-bold text-slate-700 dark:text-ioc-text';
+const INPUT = 'input mt-1.5 !h-10 !px-3 !text-[13.5px] shadow-2xs disabled:cursor-not-allowed disabled:bg-bg-muted disabled:text-ink-soft';
 const Hint = ({ id, children }) => (children ? <span id={id} className="mt-1.5 block text-[13px] font-normal text-ink-soft">{children}</span> : null);
 
 /** Nhãn, ô nhập và chú thích được nối với nhau cho trình đọc màn hình */
@@ -84,7 +84,7 @@ export const SwitchField = ({ label, note, checked, onChange }) => (
   <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-line px-4 py-3 hover:bg-bg-muted">
     <span><span className="block text-[14px] font-medium text-ink">{label}</span><span className="block text-[13px] text-ink-soft">{note}</span></span>
     <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
-    <span aria-hidden className={clsx('relative h-6 w-11 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brand/50', checked ? 'bg-brand-primary' : 'bg-line-strong')}>
+    <span aria-hidden className={clsx('relative h-6 w-11 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brand/50', checked ? 'bg-[#0284c7]' : 'bg-line-strong')}>
       <span className={clsx('absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform motion-reduce:transition-none', checked && 'translate-x-5')} />
     </span>
   </label>

@@ -20,7 +20,7 @@ export function readLayout(db) {
     if (SIZES[size] && Array.isArray(cells)) return { size, cells: pad(cells.map((id) => (db.cameras.some((c) => c.id === id) ? id : null))) };
   } catch { /* chưa lưu lần nào hoặc dữ liệu hỏng thì dùng bố cục mặc định */ }
   const first = new Set(db.areas.filter((a) => a.centerId === db.centers[0]?.id).map((a) => a.id));
-  return { size: 9, cells: pad(db.cameras.filter((c) => first.has(c.areaId)).slice(0, 9).map((c) => c.id)) };
+  return { size: 4, cells: pad(db.cameras.filter((c) => first.has(c.areaId)).slice(0, 4).map((c) => c.id)) };
 }
 export const saveLayout = (layout) => localStorage.setItem(KEY, pack(layout));
 export const isSaved = (layout) => localStorage.getItem(KEY) === pack(layout);

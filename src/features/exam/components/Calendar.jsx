@@ -21,7 +21,7 @@ const Head = ({ children, before, after, onMove }) => (
     <button type="button" aria-label={after} onClick={() => onMove(1)} className={ARROW}><ChevronRight size={18} aria-hidden /></button>
   </div>
 );
-const tone = (on, now, faded) => (on ? 'bg-brand-primary font-semibold text-white' : clsx('hover:bg-bg-muted', now ? 'font-semibold text-brand-primary ring-1 ring-inset ring-brand dark:text-ioc-accent' : faded ? 'text-ink-soft opacity-60' : 'text-ink'));
+const tone = (on, now, faded) => (on ? 'bg-[#0284c7] font-semibold text-white' : clsx('hover:bg-slate-100 dark:hover:bg-ioc-panel2', now ? 'font-semibold text-sky-700 ring-1 ring-inset ring-[#0284c7] dark:text-ioc-accent' : faded ? 'text-ink-soft opacity-60' : 'text-ink'));
 
 /** Lịch chọn ngày. month: tháng đang xem dạng yyyy-mm; isOn(ngày): ngày đang được chọn */
 export function Calendar({ month, onMonth, isOn, today, onPick }) {

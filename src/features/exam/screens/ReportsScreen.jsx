@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChartColumn } from 'lucide-react';
 import clsx from 'clsx';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { SelectFilter } from '../components/filters';
 import { FOCUS, PANEL } from '../components/parts';
 import { ReportPreview } from '../components/ReportPreview';
@@ -61,22 +60,26 @@ export default function ReportsScreen({ page }) {
   };
   return (
     <>
-      <PageHeader title={page.label} />
-      <form hidden={Boolean(report) && !filtering} className={clsx(PANEL, 'mb-4')} aria-labelledby="report-title" onSubmit={(e) => { e.preventDefault(); if (!wrongRange) run(); }}>
-        <h2 id="report-title" className="border-b border-line px-5 py-4 text-[16px] font-semibold text-ink lg:px-6">Báo cáo xác thực sát hạch</h2>
-        <div className="p-5 lg:p-6">
-          <div className="grid items-start gap-x-8 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
+      <form hidden={Boolean(report) && !filtering} className={clsx(PANEL, 'mb-4 overflow-hidden')} aria-labelledby="report-title" onSubmit={(e) => { e.preventDefault(); if (!wrongRange) run(); }}>
+        <header className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-3 dark:border-ioc-border dark:bg-ioc-panel2 sm:px-5">
+          <ChartColumn size={16} className="shrink-0 text-[#0284c7] dark:text-ioc-accent" aria-hidden />
+          <h2 id="report-title" className="text-sm font-bold text-slate-800 dark:text-ioc-text">Báo cáo xác thực sát hạch</h2>
+        </header>
+        <div className="px-4 py-3.5 sm:px-5">
+          <div className="grid items-start gap-x-3.5 gap-y-3 grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
             <SelectFilter label="Loại báo cáo" all={null} value={draft.type} onChange={pick('type')} options={Object.entries(REPORT_TYPES)} />
             <SelectFilter label="Cơ sở" value={draft.centerId} onChange={pick('centerId')} options={db.centers.map((c) => [c.id, c.name])} />
             <SelectFilter label="Loại kỳ thi" value={draft.vehicle} onChange={pick('vehicle')} options={EXAM_TYPES} />
             <SelectFilter label="Kỳ thi" value={draft.examId} onChange={pick('examId')} options={options.exams.map((e) => [e.id, e.name])} />
-            <SelectFilter label="Bước quy trình" all="Tất cả các bước" value={draft.stage} onChange={pick('stage')} options={options.stages.map((s) => [s, STAGES[s].name])} />
+            <SelectFilter label="Phần thi" all="Tất cả phần thi" value={draft.stage} onChange={pick('stage')} options={options.stages.map((s) => [s, STAGES[s].name])} />
             <SelectFilter label="Khu vực" value={draft.areaId} onChange={pick('areaId')} options={options.areas.map((a) => [a.id, draft.centerId ? a.name : `${centerName(a.centerId)}, ${a.name.toLowerCase()}`])} />
             <SelectFilter label="Trạng thái" value={draft.status} onChange={pick('status')} options={Object.entries(REPORT_STATUS)} />
             <RangeFilters form={form} />
-          </div>
-          <div className="mt-6 flex justify-center">
-            <button type="submit" disabled={wrongRange} className={clsx(FOCUS, 'inline-flex h-10 min-w-[140px] items-center justify-center gap-2 rounded-lg border border-sky-300 bg-sky-100 px-5 text-[14px] font-medium text-sky-800 transition-colors enabled:hover:bg-sky-200 disabled:cursor-not-allowed disabled:opacity-45 dark:border-sky-800 dark:bg-sky-900/50 dark:text-sky-200 dark:enabled:hover:bg-sky-900')}><ChartColumn size={17} aria-hidden />Báo cáo</button>
+            {/* Ô cuối của lưới: nút ngang hàng với các ô nhập */}
+            <div className="flex flex-col gap-1">
+              <span className="text-[11px]" aria-hidden>&nbsp;</span>
+              <button type="submit" disabled={wrongRange} className={clsx(FOCUS, 'inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0284c7] px-4 text-[13px] font-semibold text-white shadow-xs transition-all enabled:hover:bg-[#0369a1] disabled:cursor-not-allowed disabled:opacity-45')}><ChartColumn size={15} aria-hidden />Xem báo cáo</button>
+            </div>
           </div>
         </div>
       </form>

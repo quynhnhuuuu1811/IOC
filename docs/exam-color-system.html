@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quy ước màu phân hệ sát hạch</title>
+<!-- File tự chứa, mở thẳng bằng trình duyệt. Sửa màu ở mảng TONES, INK, STATUS cuối file; tỷ lệ tương phản tự tính lại. -->
+<style>
+:root{--ink:#0f172a;--soft:#475569;--line:#e2e8f0;--bg:#f1f5f9;--muted:#f8fafc;--brand:#0369a1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1120px;margin:auto;padding:40px 24px 80px}
+h1{font-size:28px;line-height:1.25;margin:0 0 8px}
+h2{font-size:20px;margin:48px 0 6px}
+p{margin:0 0 14px;max-width:76ch}
+.lead,.sub{color:var(--soft)}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px}
+a{color:var(--brand)}
+code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#334155;overflow-wrap:anywhere}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{background:var(--muted);font-weight:600;color:var(--soft);font-size:13px;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:500;line-height:1;white-space:nowrap}
+.pill:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.tone{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:14px;padding:18px 20px}
+.tone h3{margin:0;font-size:17px}
+.tone>p{margin:2px 0 14px;color:var(--soft)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mode{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;color:#0f172a}
+.mode.d{background:#0f1626;color:#f8fafc;border-color:#1e293b}
+.demo{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:14px;font-size:14px;font-weight:500}
+.ico{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font-size:17px;font-weight:700}
+.role{display:grid;grid-template-columns:22px 104px 72px 1fr;gap:10px;align-items:center;font-size:13px;padding:4px 0}
+.sw{width:22px;height:22px;border-radius:6px;border:1px solid #94a3b866}
+.role code{color:inherit}
+@media(max-width:760px){table{min-width:0}th,td{padding:10px}.modes{grid-template-columns:1fr}main{padding:24px 16px 60px}.role{grid-template-columns:22px 96px 66px 1fr;gap:8px}}
+</style>
+</head>
+<body><main>
+<h1>Quy ước màu phân hệ sát hạch</h1>
+<p class="lead">Bảng màu và quy ước màu chữ, nền, biểu tượng cho mọi màn trong <code>src/features/exam</code>. Màu lấy từ bộ đang có trong code (Tailwind và biến CSS), không thêm màu mới. Bản chuẩn để agent làm theo là <code>docs/exam-color-rules.md</code>.</p>
+<nav><a href="#chon">Chọn màu</a><a href="#nhom">5 nhóm màu</a><a href="#chu">Màu chữ</a><a href="#trangthai">Tra theo trạng thái</a><a href="#thanhphan">Theo thành phần</a><a href="#phanloai">Màu phân loại</a></nav>
+
+<h2 id="chon">Chọn màu nào?</h2>
+<p class="sub">Hỏi lần lượt từ trên xuống, dừng ở câu đầu tiên trả lời "có".</p>
+<div class="panel"><table><thead><tr><th>Câu hỏi</th><th>Nhóm</th><th>Ví dụ</th></tr></thead><tbody id="ask"></tbody></table></div>
+
+<h2 id="nhom">5 nhóm màu ý nghĩa</h2>
+<p class="sub">Tên nhóm trùng với <code>tone</code> của <code>Pill</code>. Con số là tỷ lệ tương phản: chữ cần từ 4,5; biểu tượng cần từ 3. "Chấm" có thể thấp hơn 3 nên luôn phải có chữ đi kèm.</p>
+<div id="tones"></div>
+
+<h2 id="chu">Màu chữ</h2>
+<p class="sub">Mặc định mọi chữ là màu trung tính. Chỉ tô màu ý nghĩa cho phần chữ nói về trạng thái, không tô cả dòng hay cả ô.</p>
+<div class="panel"><table><thead><tr><th>Dùng cho</th><th>Sáng</th><th>Tối</th><th>Class</th></tr></thead><tbody id="ink"></tbody></table></div>
+
+<h2 id="trangthai">Tra theo trạng thái</h2>
+<p class="sub">Cùng một trạng thái phải cùng màu ở mọi màn: bảng, thẻ số liệu, thông báo, biểu đồ, báo cáo.</p>
+<div class="panel"><table><thead><tr><th>Đối tượng</th><th>Trạng thái</th><th>Lý do</th></tr></thead><tbody id="status"></tbody></table></div>
+
+<h2 id="thanhphan">Theo thành phần</h2>
+<div class="panel"><table><thead><tr><th>Thành phần</th><th>Quy ước</th></tr></thead><tbody>
+<tr><td>Nhãn trạng thái</td><td>Luôn dùng <code>&lt;Pill tone&gt;</code>, không tự ghép class.</td></tr>
+<tr><td>Thẻ số liệu</td><td>Màu nằm ở ô biểu tượng. Con số giữ màu chữ thường. Ngoại lệ: số "Cần hậu kiểm" lớn hơn 0 thì dùng chữ đỏ.</td></tr>
+<tr><td>Ô trong bảng</td><td>Màu chữ thường. Chỉ ô chứa lỗi hoặc bất thường mới dùng chữ đỏ.</td></tr>
+<tr><td>Khối thông báo, toast</td><td>Nền nhạt, viền và chữ đậm cùng nhóm (dòng "Chữ trong khối"). Có biểu tượng đi kèm.</td></tr>
+<tr><td>Nút</td><td>Hành động chính: nền <code>#0284c7</code>, chữ trắng. Xóa: chữ đỏ, nút xác nhận xóa nền <code>bg-rose-600</code>. Mọi nút khác, gồm Làm mới, Xuất Excel, Đóng: trung tính.</td></tr>
+<tr><td>Ô nhập liệu</td><td>Lỗi: viền và câu báo lỗi đỏ (<code>INVALID</code>, <code>FieldError</code>). Đang chọn, đang focus: xanh dương.</td></tr>
+<tr><td>Thanh tiến độ</td><td>Xanh dương khi đang chạy, xanh lá khi đủ 100%.</td></tr>
+<tr><td>Chấm, biểu đồ</td><td>Dùng dòng "Chấm, biểu đồ" của từng nhóm, luôn có nhãn chữ hoặc chú giải.</td></tr>
+</tbody></table></div>
+
+<h2 id="phanloai">Màu phân loại</h2>
+<p class="sub">Dùng để phân biệt loại, không mang ý tốt xấu. Chỉ dùng cho ô biểu tượng, không dùng cho nhãn trạng thái. Không lấy xanh lá, vàng, đỏ làm màu phân loại.</p>
+<div class="panel"><table><thead><tr><th>Loại</th><th>Màu</th><th>Class (sáng)</th></tr></thead><tbody id="cat"></tbody></table></div>
+
+</main>
+<script>
+const CARD = { l: '#ffffff', d: '#0f1626' };
+// Mỗi vai trò: [mã sáng, mã tối, class]. bg tối là màu đã trộn 60% lên nền card.
+const TONES = {
+  success: { name: 'Tích cực', use: 'Đạt, hợp lệ, đã giải quyết xong, thiết bị hoạt động bình thường.', word: 'Hợp lệ',
+    bg: ['#f0fdf4', '#072324', 'bg-emerald-50 dark:bg-emerald-950/60'], tag: ['#047857', '#86efac', 'text-emerald-700 dark:text-emerald-300'],
+    block: ['#064e3b', '#dcfce7', 'text-emerald-900 dark:text-emerald-100'], icon: ['#0f8540', '#86efac', 'text-emerald-600 dark:text-emerald-300'],
+    line: ['#a7f3d0', '#065f46', 'border-emerald-200 dark:border-emerald-800'], dot: ['#10b981', '#10b981', 'bg-emerald-500'] },
+  brand: { name: 'Thông tin, đang xử lý', use: 'Có người đang hoặc đã xử lý thủ công. Cũng là màu của liên kết, nút chính, mục đang chọn.', word: 'Đang xử lý',
+    bg: ['#f0f9ff', '#0b253b', 'bg-sky-50 dark:bg-sky-950/60'], tag: ['#0369a1', '#7dd3fc', 'text-sky-700 dark:text-sky-300'],
+    block: ['#0c4a6e', '#e0f2fe', 'text-sky-900 dark:text-sky-100'], icon: ['#0284c7', '#7dd3fc', 'text-sky-600 dark:text-sky-300'],
+    line: ['#bae6fd', '#075985', 'border-sky-200 dark:border-sky-800'], dot: ['#0ea5e9', '#0ea5e9', 'bg-sky-500'] },
+  warning: { name: 'Cần chú ý', use: 'Còn chờ, còn thiếu hoặc chưa chắc chắn. Chưa sai, nhưng việc chưa xong.', word: 'Chờ nhận diện',
+    bg: ['#fffbeb', '#2f1811', 'bg-amber-50 dark:bg-amber-950/60'], tag: ['#b45309', '#fcd34d', 'text-amber-700 dark:text-amber-300'],
+    block: ['#78350f', '#fef3c7', 'text-amber-900 dark:text-amber-100'], icon: ['#d97706', '#fcd34d', 'text-amber-600 dark:text-amber-300'],
+    line: ['#fde68a', '#92400e', 'border-amber-200 dark:border-amber-800'], dot: ['#f59e0b', '#f59e0b', 'bg-amber-500'] },
+  danger: { name: 'Tiêu cực', use: 'Sai, lỗi, bất thường, mất kết nối. Cũng dùng cho hành động xóa.', word: 'Cần hậu kiểm',
+    bg: ['#fff1f2', '#340c1e', 'bg-rose-50 dark:bg-rose-950/60'], tag: ['#be123c', '#fda4af', 'text-rose-700 dark:text-rose-300'],
+    block: ['#881337', '#ffe4e6', 'text-rose-900 dark:text-rose-100'], icon: ['#e11d48', '#fda4af', 'text-rose-600 dark:text-rose-300'],
+    line: ['#fecdd3', '#9f1239', 'border-rose-200 dark:border-rose-800'], dot: ['#f43f5e', '#f43f5e', 'bg-rose-500'] },
+  neutral: { name: 'Trung tính', use: 'Đã khép lại hoặc không hoạt động, không tốt cũng không xấu.', word: 'Vắng mặt',
+    bg: ['#f1f5f9', '#1e293b', 'bg-slate-100 dark:bg-slate-800'], tag: ['#475569', '#cbd5e1', 'text-slate-600 dark:text-slate-300'],
+    block: ['#0f172a', '#e8eefb', 'text-slate-900 dark:text-ioc-text'], icon: ['#475569', '#cbd5e1', 'text-slate-600 dark:text-slate-300'],
+    line: ['#e2e8f0', '#334155', 'border-slate-200 dark:border-slate-700'], dot: ['#94a3b8', '#94a3b8', 'bg-slate-400'] },
+};
+const ASK = [
+  ['Có gì sai, lỗi hoặc bất thường không?', 'danger', 'Cần hậu kiểm, Mất kết nối, dòng nhập bị lỗi'],
+  ['Có đang chờ, đang thiếu hoặc chưa chắc chắn không?', 'warning', 'Chờ nhận diện, Chưa có ảnh, Chưa đủ căn cứ'],
+  ['Có cán bộ đang xử lý hoặc đã can thiệp thủ công không?', 'brand', 'Đang xử lý, Xác nhận thủ công'],
+  ['Có đạt, xong việc hoặc đang hoạt động tốt không?', 'success', 'Xác thực tự động, Trực tuyến, Đã kết luận'],
+  ['Không rơi vào câu nào ở trên', 'neutral', 'Vắng mặt, Đã hoàn thành, Ngừng hoạt động'],
+];
+const INK = [
+  ['Tiêu đề, nội dung chính, số liệu', '#0f172a', '#e8eefb', 'text-slate-900 dark:text-ioc-text'],
+  ['Nhãn, chú thích, nội dung phụ', '#475569', '#93a7cc', 'text-slate-600 dark:text-ioc-muted'],
+  ['Chỉ cho biểu tượng trang trí, chữ gợi ý trong ô nhập. Không dùng cho nội dung cần đọc', '#64748b', '#64748b', 'text-ink-mute'],
+  ['Liên kết', '#0369a1', '#38bdf8', 'text-sky-700 dark:text-ioc-accent'],
+  ['Kết quả tốt', '#047857', '#86efac', 'text-emerald-700 dark:text-emerald-300'],
+  ['Còn thiếu, cần chú ý', '#b45309', '#fcd34d', 'text-amber-700 dark:text-amber-300'],
+  ['Bất thường, mất kết nối', '#be123c', '#fda4af', 'text-rose-700 dark:text-rose-300'],
+  ['Lỗi nhập liệu, dấu * bắt buộc', '#c81e1e', '#ff4d4f', 'text-ioc-danger'],
+];
+const STATUS = [
+  ['Lượt thi', 'success', 'Xác thực tự động', 'Đạt, không cần làm gì'],
+  ['Lượt thi', 'brand', 'Xác nhận thủ công', 'Hợp lệ nhờ cán bộ xác nhận. Khi gộp vào nhóm "Hợp lệ" thì dùng xanh lá'],
+  ['Lượt thi', 'warning', 'Chờ nhận diện', 'Chưa có kết quả'],
+  ['Lượt thi', 'danger', 'Cần hậu kiểm', 'Kết quả bất thường'],
+  ['Lượt thi', 'warning', 'Chưa đủ căn cứ', 'Chưa chắc chắn, chưa được coi là hợp lệ'],
+  ['Lượt thi', 'neutral', 'Vắng mặt', 'Đã khép lại, không phải lỗi'],
+  ['Lượt thi', 'warning', 'Xác thực 2/3', 'Mới xác thực một phần. Đủ thì xanh lá, có lượt bất thường thì đỏ, chưa có lượt nào thì xám'],
+  ['Hồ sơ hậu kiểm', 'warning', 'Chờ xử lý', 'Nói về tiến độ hồ sơ nên dùng vàng. Số lượt "Cần hậu kiểm" vẫn đỏ'],
+  ['Hồ sơ hậu kiểm', 'brand', 'Đang xử lý', 'Có cán bộ tiếp nhận'],
+  ['Hồ sơ hậu kiểm', 'success', 'Đã kết luận', 'Đã xử lý xong. Nội dung kết luận tô theo trạng thái lượt thi'],
+  ['Kỳ thi', 'success', 'Đang diễn ra', 'Đang hoạt động bình thường'],
+  ['Kỳ thi', 'warning', 'Chờ tới ngày thi', 'Còn chờ'],
+  ['Kỳ thi', 'neutral', 'Đã hoàn thành', 'Đã khép lại'],
+  ['Camera', 'success', 'Trực tuyến', 'Hoạt động tốt'],
+  ['Camera', 'warning', 'Bảo trì', 'Tạm ngừng có chủ đích'],
+  ['Camera', 'danger', 'Mất kết nối', 'Sự cố'],
+  ['Ảnh thí sinh', 'success', 'Đã có ảnh nhận diện', 'Đủ điều kiện'],
+  ['Ảnh thí sinh', 'warning', 'Chưa có ảnh nhận diện', 'Còn thiếu'],
+  ['Cơ sở, khu vực', 'success', 'Đang hoạt động', 'Hoạt động tốt'],
+  ['Cơ sở, khu vực', 'neutral', 'Ngừng hoạt động', 'Đã khép lại'],
+  ['Phiên đăng nhập', 'success', 'Đang hoạt động', 'Hoạt động tốt'],
+  ['Phiên đăng nhập', 'neutral', 'Đã đăng xuất', 'Đã khép lại'],
+  ['Nhập file', 'success', 'Tất cả hợp lệ', 'Đạt'],
+  ['Nhập file', 'warning', 'Có dòng lỗi', 'Nhập được một phần'],
+  ['Nhập file', 'danger', 'Không có dòng hợp lệ', 'Không nhập được'],
+];
+const CAT = [
+  ['Cơ sở, ô tô, kỳ thi', '#f0f9ff', '#0284c7', 'bg-sky-50 text-sky-600'],
+  ['Sân, bài sa hình, xe máy', '#f0fdfa', '#0d9488', 'bg-teal-50 text-teal-600'],
+  ['Xe, bài đường trường', '#faf5ff', '#9333ea', 'bg-purple-50 text-purple-600'],
+  ['Phòng, bài lý thuyết', '#f1f5f9', '#475569', 'bg-slate-100 text-slate-600'],
+];
+
+const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => { const x = parseInt(h.slice(i, i + 2), 16) / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return ((hi + 0.05) / (lo + 0.05)).toFixed(1).replace('.', ','); };
+const put = (id, html) => { document.getElementById(id).innerHTML = html; };
+const pill = (tone, text, m = 0) => `<span class="pill" style="background:${TONES[tone].bg[m]};color:${TONES[tone].tag[m]}">${text}</span>`;
+const ROLES = [['tag', 'Chữ', 'bg'], ['block', 'Chữ trong khối', 'bg'], ['icon', 'Biểu tượng', 'bg'], ['bg', 'Nền nhạt'], ['line', 'Viền khối'], ['dot', 'Chấm, biểu đồ', '']];
+
+put('ask', ASK.map(([q, t, ex]) => `<tr><td>${q}</td><td>${pill(t, TONES[t].name)}</td><td>${ex}</td></tr>`).join(''));
+put('tones', Object.entries(TONES).map(([key, t]) => `<section class="tone"><h3>${t.name} <code>tone="${key}"</code></h3><p>${t.use}</p><div class="modes">${['l', 'd'].map((m, i) => `
+  <div class="mode ${m}"><div class="demo">${pill(key, t.word, i)}<span style="color:${t.tag[i]}">${t.word}</span><span class="ico" style="background:${t.bg[i]};color:${t.icon[i]}">●</span></div>
+  ${ROLES.map(([r, label, on]) => `<div class="role"><span class="sw" style="background:${t[r][i]}"></span><span>${label}</span><code>${t[r][i]}</code><span>${on === undefined ? '' : ratio(t[r][i], on ? t.bg[i] : CARD[m])}</span></div>`).join('')}</div>`).join('')}</div>
+  <details style="margin-top:12px"><summary style="cursor:pointer">Class Tailwind</summary>${ROLES.map(([r, label]) => `<div>${label}: <code>${t[r][2]}</code></div>`).join('')}</details></section>`).join(''));
+put('ink', INK.map(([use, l, d, c]) => `<tr><td style="max-width:300px">${use}</td>${[[l, CARD.l], [d, CARD.d]].map(([f, b]) => `<td style="background:${b};color:${f};white-space:nowrap"><b style="font-weight:600">Nguyễn Văn An</b><br>${f} (${ratio(f, b)})</td>`).join('')}<td><code>${c}</code></td></tr>`).join(''));
+put('status', STATUS.map(([o, t, s, why]) => `<tr><td>${o}</td><td>${pill(t, s)}</td><td>${why}</td></tr>`).join(''));
+put('cat', CAT.map(([n, b, f, c]) => `<tr><td>${n}</td><td><span class="ico" style="background:${b};color:${f}">●</span></td><td><code>${c}</code></td></tr>`).join(''));
+</script>
+</body></html>

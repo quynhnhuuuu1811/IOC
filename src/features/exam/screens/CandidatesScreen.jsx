@@ -1,18 +1,17 @@
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, Eye, FileDown, FileUp, Images, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Eye, FileDown, FileUp, Images, Pencil, Plus, Trash2, Users } from 'lucide-react';
 import clsx from 'clsx';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SearchInput } from '@/components/ui/Field';
 import { Face } from '../components/faces';
 import { PER_PAGE, Pager } from '../components/Pager';
-import { ACTION_CELL, ACTION_HEAD, Action, FOCUS, IconButton, PANEL, SELECT } from '../components/parts';
+import { ACTION_CELL, ACTION_HEAD, Action, FOCUS, IconButton, PANEL, Pill, SELECT, TABLE_HEAD } from '../components/parts';
 import { notify } from '../components/Toast';
 import { PeriodChip } from '../components/PeriodBar';
 import { Select } from '../components/Select';
 import { inPeriod } from '../data/period';
-import { candidateLock, deleteCandidate, deleteRegistration, indexBy, isVerified, logExport, registrationLock, useExamData } from '../data/examStore';
+import { candidateLock, deleteCandidate, deleteRegistration, indexBy, isVerified, logExport, registrationLock, useExamData, verifyState } from '../data/examStore';
 import { exportPeople, exportRegistrations } from '../data/candidateSheet';
 import { EXAM_STATUS } from '../data/mockData';
 import { examPath } from '../examNavigation';
@@ -26,7 +25,7 @@ const RUNNING = 'dang_dien_ra';
 const ALL = 'all';
 const STATUSES = [...[RUNNING, 'cho_thi', 'hoan_thanh'].map((key) => [key, EXAM_STATUS[key]]), [ALL, 'Tất cả kỳ thi']];
 /** Bộ lọc mặc định được tô xanh nhạt để thấy ngay danh sách đang thu hẹp theo trạng thái */
-const ON = '!border-emerald-300 !bg-emerald-50 font-semibold !text-emerald-700 dark:!border-emerald-800 dark:!bg-emerald-950 dark:!text-emerald-300';
+const ON = '!border-sky-300 !bg-sky-50 font-semibold !text-sky-700 dark:!border-sky-800 dark:!bg-sky-950 dark:!text-sky-300';
 
 /** Bộ lọc được giữ lại khi mở hồ sơ rồi quay về. Không đưa lên URL vì ô tìm kiếm có thể chứa tên thí sinh. */
 let kept = null;
@@ -54,18 +53,18 @@ function useRegistrations(db) {
   }, [db]);
 }
 
-const LINK = clsx(FOCUS, 'rounded text-left font-semibold text-ink hover:text-brand-primary hover:underline dark:hover:text-ioc-accent');
+const LINK = clsx(FOCUS, 'cursor-pointer rounded text-left font-semibold text-slate-900 hover:text-sky-700 hover:underline dark:text-ioc-text dark:hover:text-ioc-accent');
 function PeopleTable({ columns, rows, page, onPage, render, empty }) {
   if (!rows.length) return <EmptyState {...empty} />;
   const now = Math.min(page, Math.ceil(rows.length / PER_PAGE));
   const start = (now - 1) * PER_PAGE;
   return (
     <>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-[13.5px]">
-          <thead className="border-t border-line bg-bg-muted text-[13px] text-ink-soft"><tr>{columns.map((h) => <th key={h} scope="col" className={clsx('whitespace-nowrap px-3 py-3 font-medium first:pl-5 last:pr-5', h === 'Thao tác' && ACTION_HEAD)}>{h}</th>)}</tr></thead>
-          <tbody className="divide-y divide-line border-t border-line">
-            {rows.slice(start, start + PER_PAGE).map((row, i) => <tr key={row.key} className="group hover:bg-bg-muted [&>*]:px-3 [&>*]:py-2.5 [&>*:first-child]:pl-5 [&>*:last-child]:pr-5">{render(row, start + i + 1)}</tr>)}
+      <div className="overflow-x-auto border-t border-slate-200 dark:border-ioc-border">
+        <table className="w-full text-left text-[13px]">
+          <thead className={TABLE_HEAD}><tr>{columns.map((h) => <th key={h} scope="col" className={clsx('whitespace-nowrap px-3 py-2.5 first:pl-4 last:pr-4', h === 'Thao tác' && ACTION_HEAD)}>{h}</th>)}</tr></thead>
+          <tbody className="divide-y divide-slate-200/80 dark:divide-ioc-border">
+            {rows.slice(start, start + PER_PAGE).map((row, i) => <tr key={row.key} className="group transition-colors hover:bg-slate-50/90 dark:hover:bg-ioc-panel2 [&>*]:px-3 [&>*]:py-2.5 [&>*:first-child]:pl-4 [&>*:last-child]:pr-4">{render(row, start + i + 1)}</tr>)}
           </tbody>
         </table>
       </div>
@@ -76,7 +75,12 @@ function PeopleTable({ columns, rows, page, onPage, render, empty }) {
 
 const Photo = ({ person }) => (person.photo
   ? <Face photo={person.photo} alt={`Ảnh ${person.name}`} className="h-12 w-10" />
-  : <span className="grid h-12 w-10 place-items-center rounded-md border border-dashed border-line-strong text-center text-[11px] leading-tight text-ioc-danger">Chưa có</span>);
+  : <span className="grid h-12 w-10 place-items-center rounded-md border border-dashed border-line-strong text-center text-[11px] leading-tight text-amber-700 dark:text-amber-300">Chưa có</span>);
+
+function Verify({ turns }) {
+  const { tone, label } = verifyState(turns);
+  return <Pill tone={tone}>{label}</Pill>;
+}
 
 function List({ page, regs }) {
   const db = useExamData();
@@ -132,16 +136,20 @@ function List({ page, regs }) {
   const noOpen = target ? null : 'Chưa có kỳ thi nào còn nhận thí sinh.';
   return (
     <>
-      <PageHeader title={page.label} actions={(
-        <>
-          <Action icon={FileUp} reason={noOpen} onClick={() => setDialog({ type: 'import' })}>Import Excel</Action>
-          <Action icon={FileDown} reason={rows.length ? null : 'Chưa có thí sinh để xuất.'} onClick={download}>Xuất Excel</Action>
-          <Action icon={Images} reason={db.exams.length ? null : 'Chưa có kỳ thi nào.'} onClick={() => setDialog({ type: 'photos' })}>Import ảnh hàng loạt</Action>
-          <Action icon={Plus} tone="primary" reason={noOpen} onClick={() => setDialog({ type: 'add' })}>Thêm thí sinh</Action>
-        </>
-      )} />
-      <section className={clsx(PANEL, 'min-w-0')} aria-label="Danh sách thí sinh">
-        <div className="flex flex-wrap items-center gap-3 p-5">
+      <section className={clsx(PANEL, 'min-w-0 overflow-hidden')} aria-label="Danh sách thí sinh">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-ioc-border sm:px-5">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-ioc-text">
+            <Users size={16} className="text-[#0284c7] dark:text-ioc-accent" aria-hidden />
+            <span>Danh sách thí sinh ({rows.length})</span>
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <Action icon={FileUp} iconClassName="text-slate-500 dark:text-ioc-muted" reason={noOpen} onClick={() => setDialog({ type: 'import' })}>Import Excel</Action>
+            <Action icon={FileDown} iconClassName="text-[#0284c7] dark:text-ioc-accent" reason={rows.length ? null : 'Chưa có thí sinh để xuất.'} onClick={download}>Xuất Excel</Action>
+            <Action icon={Images} iconClassName="text-slate-500 dark:text-ioc-muted" reason={db.exams.length ? null : 'Chưa có kỳ thi nào.'} onClick={() => setDialog({ type: 'photos' })}>Import ảnh hàng loạt</Action>
+            <Action icon={Plus} tone="primary" reason={noOpen} onClick={() => setDialog({ type: 'add' })}>Thêm thí sinh</Action>
+          </div>
+        </header>
+        <div className="flex flex-wrap items-center gap-2.5 p-4">
           <Select aria-label="Trạng thái kỳ thi" value={view.status} onChange={(status) => update({ status, examId: '' })} options={STATUSES} dot={view.status === RUNNING && 'bg-emerald-500'} className={clsx(SELECT, view.status === RUNNING && ON)} />
           <Select aria-label="Kỳ thi" value={examId} onChange={(id) => update({ examId: id })} placeholder={byExam ? `Tất cả kỳ ${EXAM_STATUS[view.status].toLowerCase()}` : 'Chọn kỳ thi'} options={exams.map((e) => [e.id, e.name])} className={SELECT} />
           <Select aria-label="Cơ sở" value={view.centerId} onChange={(id) => update({ centerId: id })} placeholder="Tất cả cơ sở" options={db.centers.map((c) => [c.id, c.name])} className={SELECT} />
@@ -150,30 +158,32 @@ function List({ page, regs }) {
           {view.period && <PeriodChip period={view.period} onClear={() => update({ period: null })} />}
         </div>
         {byExam ? (
-          <PeopleTable columns={['STT', 'SBD', 'Ảnh nhận diện', 'Họ tên', 'CCCD', 'Kỳ thi', 'Phòng / Khu vực', 'Thao tác']} rows={rows} page={view.page} onPage={(n) => update({ page: n })} empty={empty}
+          <PeopleTable columns={['STT', 'SBD', 'Ảnh', 'Họ tên', 'CCCD', 'Kỳ thi', 'Phòng / Khu vực', 'Trạng thái xác thực', 'Thao tác']} rows={rows} page={view.page} onPage={(n) => update({ page: n })} empty={empty}
             render={(r, n) => (
               <>
-                <td className="tabular-nums text-ink-soft">{n}</td>
-                <td className="font-medium tabular-nums text-ink">{r.reg.sbd}</td>
+                <td className="tabular-nums text-slate-500 dark:text-ioc-muted">{n}</td>
+                <td className="font-mono font-semibold tabular-nums text-slate-900 dark:text-ioc-text">{r.reg.sbd}</td>
                 <td><Photo person={r.person} /></td>
-                <th scope="row" className="min-w-[130px]"><button type="button" className={LINK} onClick={() => show(r.person, r.exam)}>{r.person.name}</button></th>
-                <td className="tabular-nums text-ink-soft">{r.person.cccd}</td>
-                <td className="min-w-[130px] text-ink">{r.exam.name}</td>
-                <td className="min-w-[110px] text-ink">{r.area?.name ?? 'Chưa phân phòng'}</td>
+                <td className="min-w-[130px]"><button type="button" className={LINK} onClick={() => show(r.person, r.exam)}>{r.person.name}</button></td>
+                <td className="font-mono text-xs tabular-nums text-slate-600 dark:text-ioc-muted">{r.person.cccd}</td>
+                <td className="min-w-[130px] text-slate-800 dark:text-ioc-text">{r.exam.name}</td>
+                <td className="min-w-[110px] text-slate-700 dark:text-ioc-text">{r.area?.name ?? 'Chưa phân phòng'}</td>
+                <td><Verify turns={r.turns} /></td>
                 <td className={ACTION_CELL}><RowActions name={r.person.name} lock={registrationLock(db, r.reg.id)} onView={() => show(r.person, r.exam)} onEdit={() => show(r.person, r.exam, true)} onDelete={() => setDialog({ type: 'delete', row: r })} /></td>
               </>
             )} />
         ) : (
-          <PeopleTable columns={['STT', 'SBD', 'Ảnh nhận diện', 'Họ tên', 'CCCD', 'Số kỳ đã tham gia', narrowed || words ? 'Kỳ thi' : 'Kỳ thi gần nhất', 'Thao tác']} rows={rows} page={view.page} onPage={(n) => update({ page: n })} empty={empty}
+          <PeopleTable columns={['STT', 'SBD', 'Ảnh', 'Họ tên', 'CCCD', 'Số kỳ đã tham gia', narrowed || words ? 'Kỳ thi' : 'Kỳ thi gần nhất', 'Trạng thái xác thực', 'Thao tác']} rows={rows} page={view.page} onPage={(n) => update({ page: n })} empty={empty}
             render={(r, n) => (
               <>
-                <td className="tabular-nums text-ink-soft">{n}</td>
-                <td className="font-medium tabular-nums text-ink">{r.shown?.reg.sbd ?? 'Chưa có'}</td>
+                <td className="tabular-nums text-slate-500 dark:text-ioc-muted">{n}</td>
+                <td className="font-mono font-semibold tabular-nums text-slate-900 dark:text-ioc-text">{r.shown?.reg.sbd ?? 'Chưa có'}</td>
                 <td><Photo person={r.person} /></td>
-                <th scope="row" className="min-w-[130px]"><button type="button" className={LINK} onClick={() => show(r.person, r.shown?.exam)}>{r.person.name}</button></th>
-                <td className="tabular-nums text-ink-soft">{r.person.cccd}</td>
-                <td className="font-medium tabular-nums text-ink">{r.joined.length} kỳ</td>
-                <td className="min-w-[130px] text-ink">{r.shown?.exam.name ?? 'Chưa đăng ký'}</td>
+                <td className="min-w-[130px]"><button type="button" className={LINK} onClick={() => show(r.person, r.shown?.exam)}>{r.person.name}</button></td>
+                <td className="font-mono text-xs tabular-nums text-slate-600 dark:text-ioc-muted">{r.person.cccd}</td>
+                <td className="font-semibold tabular-nums text-slate-900 dark:text-ioc-text">{r.joined.length} kỳ</td>
+                <td className="min-w-[130px] text-slate-800 dark:text-ioc-text">{r.shown?.exam.name ?? 'Chưa đăng ký'}</td>
+                <td><Verify turns={r.shown?.turns ?? []} /></td>
                 <td className={ACTION_CELL}><RowActions name={r.person.name} lock={examId ? registrationLock(db, r.shown.reg.id) : candidateLock(db, r.person.cccd)} onView={() => show(r.person, r.shown?.exam)} onEdit={() => show(r.person, r.shown?.exam, true)} onDelete={() => setDialog({ type: 'delete', row: examId ? r.shown : r })} /></td>
               </>
             )} />
@@ -191,7 +201,7 @@ function List({ page, regs }) {
 }
 
 const RowActions = ({ name, lock, onView, onEdit, onDelete }) => (
-  <div className="flex items-center">
+  <div className="flex items-center gap-1.5">
     <IconButton icon={Eye} label={`Xem ${name}`} onClick={onView} />
     <IconButton icon={Pencil} label={`Sửa ${name}`} onClick={onEdit} />
     <IconButton icon={Trash2} label={`Xóa ${name}`} danger reason={lock} onClick={onDelete} />

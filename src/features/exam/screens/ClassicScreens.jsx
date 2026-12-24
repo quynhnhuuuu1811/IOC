@@ -177,7 +177,7 @@ function Filters() {
       />
       <Sel
         items={phases}
-        all="Tất cả bài thi"
+        all="Tất cả phần thi"
         value={f.phase}
         change={(phase) => filter({ phase, area: '' })}
       />
@@ -663,7 +663,7 @@ function Detail({ item: c }) {
                 <UserRoundSearch size={18} />
                 Tìm lượt thi chưa có ảnh
               </h3>
-              <p className="xmuted">Cùng cơ sở, kỳ thi và bài thi</p>
+              <p className="xmuted">Cùng cơ sở, kỳ thi và phần thi</p>
               <Find value={q} change={search} />
               <div className="xchoices">
                 {choices.map((x) => (
@@ -991,7 +991,7 @@ function Modal({ type, data, close }) {
     if (ok) close();
   };
   // Biểu tượng, tiêu đề, mô tả và nút chính của từng hộp thoại
-  const scope = [f.center || 'Tất cả cơ sở', f.phase || 'Tất cả bài thi', f.area ? areaName(db, +f.area) : 'Tất cả khu vực', fmt(f.date || db.date)].join(', ');
+  const scope = [f.center || 'Tất cả cơ sở', f.phase || 'Tất cả phần thi', f.area ? areaName(db, +f.area) : 'Tất cả khu vực', fmt(f.date || db.date)].join(', ');
   const [icon, title, description, submitLabel] = {
     move: [ArrowLeftRight, 'Chuyển khu vực', selected[0] && `${selected.length} lượt thi, ${selected[0].center}, ${selected[0].phase.toLowerCase()}`, 'Chuyển khu vực'],
     person: [UserRound, 'Hồ sơ thí sinh', r && `${r.exam}, ${fmt(db.date)}`],
@@ -1025,7 +1025,7 @@ function Modal({ type, data, close }) {
           {targets.length ? (
             sel('Khu vực mới', 'area', targets, 'Chọn khu vực')
           ) : (
-            <Note tone="warning">Không có khu vực phù hợp. Chọn các lượt cùng cơ sở, bài thi và loại xe.</Note>
+            <Note tone="warning">Không có khu vực phù hợp. Chọn các lượt cùng cơ sở, phần thi và loại xe.</Note>
           )}
           {selected.some((x) => x.actual) && (
             <Note tone="warning">Lượt đã có ảnh giữ nguyên vị trí ghi nhận. Nếu khác khu vực mới, cần đối soát.</Note>

@@ -48,10 +48,10 @@ export function PeriodBar({ value, today, onChange }) {
   const unit = PERIOD_MODES[mode].toLowerCase();
   return (
     <div className="flex flex-wrap items-center gap-3" role="group" aria-label="Lọc theo thời gian">
-      <div className="inline-flex max-w-full rounded-lg border border-line bg-bg-muted">
+      <div className="inline-flex max-w-full rounded-xl border border-slate-200 bg-slate-100/80 p-0.5 dark:border-ioc-border dark:bg-ioc-panel2">
         {Object.entries(PERIOD_MODES).map(([key, label]) => (
           <button key={key} type="button" aria-pressed={key === mode} onClick={() => key !== mode && onChange(switchMode(value, key, today))}
-            className={clsx(FOCUS, 'h-[38px] whitespace-nowrap rounded-lg px-3 text-[13px] font-semibold transition-colors sm:px-5', key === mode ? 'bg-brand-primary text-white' : 'text-ink-soft hover:text-ink')}>{label}</button>
+            className={clsx(FOCUS, 'h-8 cursor-pointer whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition-all sm:px-4', key === mode ? 'bg-[#0284c7] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 dark:text-ioc-muted dark:hover:text-ioc-text')}>{label}</button>
         ))}
       </div>
       {mode === 'range' ? <>{end('Từ', from, setFrom)}{end('Đến', to, setTo)}</> : (

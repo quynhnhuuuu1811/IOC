@@ -5,11 +5,11 @@ import { downloadWorkbook } from './xlsx';
 /** Phân nhóm nhật ký theo tên thao tác, tên này do các hàm ghi trong examStore.js đặt */
 
 export const LOG_GROUPS = {
-  auth: { label: 'Đăng nhập, đăng xuất', tone: 'success' },
-  data: { label: 'Thay đổi dữ liệu', tone: 'brand' },
-  review: { label: 'Xử lý hậu kiểm', tone: 'danger' },
+  auth: { label: 'Đăng nhập, đăng xuất', tone: 'neutral' },
+  data: { label: 'Thay đổi dữ liệu', tone: 'neutral' },
+  review: { label: 'Xử lý hậu kiểm', tone: 'neutral' },
   sheet: { label: 'Nhập, xuất dữ liệu', tone: 'neutral' },
-  config: { label: 'Thay đổi cấu hình', tone: 'warning' },
+  config: { label: 'Thay đổi cấu hình', tone: 'neutral' },
 };
 const ACTIONS = {
   'Đăng nhập': ['auth', 'Tài khoản'],
@@ -43,7 +43,6 @@ const ACTIONS = {
   'Thêm camera': ['config', 'Camera'],
   'Sửa camera': ['config', 'Camera'],
   'Xóa camera': ['config', 'Camera'],
-  'Chuyển bảo trì': ['config', 'Camera'],
 };
 export const LOG_OBJECTS = [...new Set(Object.values(ACTIONS).map(([, object]) => object))];
 

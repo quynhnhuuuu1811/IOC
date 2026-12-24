@@ -1,7 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { ArrowLeft, CalendarDays, MapPin, Pencil } from 'lucide-react';
 import clsx from 'clsx';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Tabs } from '@/components/ui/Tabs';
 import { PhotoField } from '../components/PhotoField';
@@ -144,13 +143,19 @@ function History({ joined }) {
 /** Hồ sơ của một thí sinh. joined: các lần đăng ký, mới nhất trước. examId: kỳ thi đang xem ở danh sách. */
 export default function CandidateDetail({ person, joined, examId, startEditing, backLabel = 'Quản lý thí sinh', onBack }) {
   const [tab, setTab] = useState('info');
-  const back = <button type="button" onClick={onBack} className={clsx(FOCUS, 'mb-3 inline-flex items-center gap-2 rounded text-[14px] font-medium text-brand-primary hover:underline dark:text-ioc-accent')}><ArrowLeft size={17} aria-hidden />{backLabel}</button>;
-  if (!person) return <>{back}<section className={PANEL}><EmptyState title="Không tìm thấy thí sinh" description="Hồ sơ này đã bị xóa hoặc không còn trên hệ thống." /></section></>;
+  const backBtn = (
+    <button type="button" onClick={onBack} className={clsx(FOCUS, 'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text dark:hover:text-ioc-accent')}>
+      <ArrowLeft size={14} aria-hidden />{backLabel}
+    </button>
+  );
+  if (!person) return <><div className="mb-3">{backBtn}</div><section className={PANEL}><EmptyState title="Không tìm thấy thí sinh" description="Hồ sơ này đã bị xóa hoặc không còn trên hệ thống." /></section></>;
   const current = joined.find((x) => x.exam.id === examId) ?? joined[0];
   return (
     <>
-      {back}
-      <PageHeader title={person.name} />
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        {backBtn}
+        <h2 className="m-0 text-base font-bold text-slate-900 dark:text-ioc-text">{person.name}</h2>
+      </div>
       <Tabs className="overflow-y-hidden" tabs={TABS} value={tab} onChange={setTab} />
       <Profile key={current?.reg.id ?? person.id} person={person} current={current} startEditing={startEditing} hidden={tab !== 'info'} />
       {tab === 'history' && <History joined={joined} />}

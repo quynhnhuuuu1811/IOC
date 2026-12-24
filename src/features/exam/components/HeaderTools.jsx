@@ -29,7 +29,7 @@ export function HeaderTools() {
       ?.closest("header > div");
     if (!original) return undefined; // header đổi cấu trúc thì giữ nguyên cụm gốc
     const box = document.createElement("div");
-    box.className = "flex shrink-0 items-center gap-2 sm:gap-3";
+    box.className = "flex shrink-0 items-center gap-1.5";
     original.style.display = "none";
     original.after(box);
     setHost(box);
@@ -51,7 +51,7 @@ export function HeaderTools() {
   );
 }
 
-/** Nút mở bảng thả xuống: bấm ra ngoài, bấm Esc hoặc chọn một mục thì đóng */
+/** Nút mở bảng thả xuống đồng bộ style .ioc-hbtn của AIOC */
 function Popover({ label, button, className, panelClass, children }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -83,8 +83,8 @@ function Popover({ label, button, className, panelClass, children }) {
         onClick={() => setOpen(!open)}
         className={clsx(
           FOCUS,
-          "relative flex h-10 items-center rounded-full transition-colors hover:bg-bg-muted",
-          open && "bg-bg-muted",
+          "ioc-hbtn relative h-9",
+          open && "!border-brand text-brand dark:!border-ioc-accent dark:text-ioc-accent",
           className,
         )}
       >
@@ -93,7 +93,7 @@ function Popover({ label, button, className, panelClass, children }) {
       {open && (
         <div
           className={clsx(
-            "absolute right-0 top-[calc(100%+10px)] overflow-hidden rounded-xl border border-line bg-bg-card shadow-xl",
+            "absolute right-0 top-[calc(100%+6px)] z-[160] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-ioc-border dark:bg-ioc-panel",
             panelClass,
           )}
         >
@@ -120,20 +120,21 @@ function Weather() {
     staleTime: 10 * 60e3,
   });
   if (!data) return null;
+  const loc = data.shortName ?? data.locationName;
   return (
-    <div
-      className="flex items-center gap-2.5 border-r border-line pr-3 sm:pr-4"
-      title={`Thời tiết ${data.locationName}`}
-    >
-      <CloudSun size={24} className="shrink-0 text-amber-500" aria-hidden />
-      <span className="leading-tight">
-        <span className="block text-[14px] font-semibold tabular-nums text-ink">
-          {Math.round(data.temp)}°C
+    <div className="mr-0.5 flex shrink-0 items-center gap-1.5 border-r border-slate-200 pr-2 dark:border-ioc-border sm:pr-2.5">
+      <div
+        className="ioc-hbtn h-9 shrink-0 cursor-default items-center gap-1.5 px-2 sm:gap-2 sm:px-3"
+        title={`Thời tiết ${data.locationName}: ${data.temp}°C`}
+      >
+        <CloudSun size={16} className="shrink-0 text-amber-500" aria-hidden />
+        <span className="inline text-xs font-bold tabular-nums sm:hidden">
+          {Math.round(data.temp)}°
         </span>
-        <span className="hidden whitespace-nowrap text-[12px] text-ink-soft sm:block">
-          {data.shortName ?? data.locationName}
+        <span className="hidden text-xs font-bold tabular-nums sm:inline">
+          {data.temp}°C · {loc}
         </span>
-      </span>
+      </div>
     </div>
   );
 }
@@ -151,7 +152,7 @@ function noticesOf(db) {
     cases > 0 && {
       id: `case-${cases}`,
       icon: ClipboardCheck,
-      tone: "bg-red-50 text-red-600 dark:bg-red-900/40 dark:text-red-300",
+      tone: "bg-rose-50 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300",
       title: `${cases} hồ sơ chờ hậu kiểm`,
       text: "Ảnh nhận diện cần cán bộ xem lại",
       time: "5 phút trước",
@@ -160,7 +161,7 @@ function noticesOf(db) {
     area && {
       id: `camera-${camera.id}`,
       icon: VideoOff,
-      tone: "bg-amber-50 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300",
+      tone: "bg-rose-50 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300",
       title: `${camera.id} mất kết nối`,
       text: `${area.name}, ${center.name}`,
       time: "18 phút trước",
@@ -170,7 +171,7 @@ function noticesOf(db) {
     noPhoto > 0 && {
       id: `photo-${noPhoto}`,
       icon: UserX,
-      tone: "bg-sky-50 text-sky-600 dark:bg-sky-900/40 dark:text-sky-300",
+      tone: "bg-amber-50 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300",
       title: `${noPhoto} thí sinh chưa có ảnh nhận diện`,
       text: "Cần quét CCCD và chụp ảnh trước khi thi",
       time: "1 giờ trước",
@@ -190,13 +191,13 @@ function Notifications() {
       label={
         unread.length ? `Thông báo, ${unread.length} chưa đọc` : "Thông báo"
       }
-      className="w-10 justify-center text-ink-soft hover:text-ink"
-      panelClass="w-[min(380px,calc(100vw-24px))] max-sm:fixed max-sm:!right-3 max-sm:!top-[62px]"
+      className="w-9 justify-center !p-0"
+      panelClass="w-[min(360px,calc(100vw-24px))] max-sm:fixed max-sm:!right-3 max-sm:!top-[62px]"
       button={() => (
         <>
-          <Bell size={21} aria-hidden />
+          <Bell size={18} className="shrink-0" aria-hidden />
           {unread.length > 0 && (
-            <span className="absolute right-0 top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-ioc-badge-crit px-1 text-[11px] font-semibold leading-none tabular-nums text-white ring-2 ring-white dark:ring-ioc-panel">
+            <span className="absolute -right-1 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-ioc-badge-crit px-1 text-[10px] font-bold leading-none tabular-nums text-white shadow-xs">
               {unread.length}
             </span>
           )}
@@ -292,32 +293,23 @@ function Account() {
   const { user, logout } = useAuth();
   const { dark, toggle } = useTheme();
   const name = userName(user) || "Tài khoản";
-  const avatar = (size) => (
-    <span
-      className={clsx(
-        "grid shrink-0 place-items-center rounded-full bg-brand-primary font-semibold text-white",
-        size,
-      )}
-      aria-hidden
-    >
-      {name.charAt(0).toUpperCase()}
-    </span>
-  );
   return (
     <Popover
       label={`Tài khoản ${name}`}
-      className="gap-2 pl-1 pr-1 sm:pr-2.5"
-      panelClass="w-[260px]"
+      className="gap-2 !px-2"
+      panelClass="w-64 p-2"
       button={(open) => (
         <>
-          {avatar("h-8 w-8 text-[14px]")}
-          <span className="hidden max-w-[140px] truncate text-[14px] font-medium text-ink sm:block">
+          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-sky-200 bg-sky-100 text-xs font-bold text-sky-700 dark:border-ioc-accent dark:bg-ioc-accent-bg dark:text-ioc-accent">
+            {name.charAt(0).toUpperCase()}
+          </div>
+          <span className="max-w-[120px] truncate text-xs font-semibold text-slate-700 dark:text-ioc-text max-md:hidden">
             {name}
           </span>
           <ChevronDown
-            size={16}
+            size={14}
             className={clsx(
-              "hidden text-ink-soft transition-transform motion-reduce:transition-none sm:block",
+              "text-slate-400 transition-transform motion-reduce:transition-none dark:text-ioc-dim",
               open && "rotate-180",
             )}
             aria-hidden
@@ -327,61 +319,51 @@ function Account() {
     >
       {() => (
         <>
-          <div className="flex items-center gap-3 border-b border-line p-4">
-            {avatar("h-10 w-10 text-[16px]")}
-            <span className="min-w-0">
-              <span className="block truncate text-[14px] font-semibold text-ink">
-                {name}
-              </span>
-              <span className="block truncate text-[13px] text-ink-soft">
-                {user?.keycloak_email}
-              </span>
+          <div className="mb-1.5 border-b border-slate-100 px-2.5 py-2 dark:border-ioc-border">
+            <div className="truncate text-sm font-bold text-slate-900 dark:text-ioc-text">
+              {name}
+            </div>
+            <div className="truncate text-[11px] text-slate-500 dark:text-ioc-dim">
+              {user?.keycloak_email}
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5 px-2.5 pb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-ioc-dim">
+              Giao diện (Theme)
             </span>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                ["dark", "Tối", Moon, "text-amber-400"],
+                ["light", "Sáng", Sun, "text-amber-500"],
+              ].map(([k, label, Icon, ic]) => {
+                const on = (k === "dark") === dark;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => !on && toggle()}
+                    className={clsx(
+                      "flex h-9 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs transition-all",
+                      on
+                        ? "border-sky-500 bg-sky-50 font-bold text-sky-700 shadow-xs dark:border-ioc-accent dark:bg-ioc-accent-bg dark:text-ioc-accent"
+                        : "border-slate-200 bg-slate-50 font-semibold text-slate-700 hover:border-slate-300 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted",
+                    )}
+                  >
+                    <Icon size={14} className={clsx(ic, "shrink-0")} aria-hidden />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div className="p-2">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={dark}
-              onClick={toggle}
-              className={clsx(
-                FOCUS,
-                "flex h-10 w-full items-center gap-3 rounded-lg px-3 text-[14px] text-ink hover:bg-bg-muted",
-              )}
-            >
-              {dark ? (
-                <Moon size={18} className="text-ink-soft" aria-hidden />
-              ) : (
-                <Sun size={18} className="text-ink-soft" aria-hidden />
-              )}
-              Giao diện tối
-              <span
-                aria-hidden
-                className={clsx(
-                  "relative ml-auto h-5 w-9 rounded-full transition-colors",
-                  dark ? "bg-brand-primary" : "bg-line-strong",
-                )}
-              >
-                <span
-                  className={clsx(
-                    "absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform motion-reduce:transition-none",
-                    dark && "translate-x-4",
-                  )}
-                />
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={logout}
-              className={clsx(
-                FOCUS,
-                "flex h-10 w-full items-center gap-3 rounded-lg px-3 text-[14px] text-ioc-danger hover:bg-ioc-danger-bg",
-              )}
-            >
-              <LogOut size={18} aria-hidden />
-              Đăng xuất
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={logout}
+            className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950"
+          >
+            <LogOut size={15} aria-hidden />
+            Đăng xuất
+          </button>
         </>
       )}
     </Popover>

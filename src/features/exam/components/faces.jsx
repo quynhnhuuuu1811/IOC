@@ -20,7 +20,7 @@ export function Face({ photo, alt, variant = 'sample', blur, className }) {
 /** Cặp ảnh đối chiếu: ảnh mẫu (từ CCCD) cạnh ảnh camera */
 export function FacePair({ sample, capture, name, blur, bad, size = 'h-14 w-12' }) {
   return (
-    <span className={clsx('flex shrink-0 gap-0.5 rounded-lg p-0.5 ring-1', bad ? 'ring-2 ring-ioc-danger' : 'ring-line')}>
+    <span className={clsx('flex shrink-0 gap-0.5 rounded-lg p-0.5 ring-1', bad ? 'ring-2 ring-rose-500' : 'ring-line')}>
       <Face photo={sample} alt={`Ảnh mẫu của ${name}`} className={size} />
       <Face photo={capture} alt="Ảnh camera chụp" variant="camera" blur={blur} className={size} />
     </span>

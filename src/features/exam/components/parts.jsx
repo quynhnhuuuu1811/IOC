@@ -2,49 +2,54 @@ import clsx from 'clsx';
 import { BookOpen, Car, CircleAlert, DoorOpen, Flag, Motorbike, Route } from 'lucide-react';
 
 export const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50';
-export const PANEL = 'rounded-xl border border-line bg-bg-card';
+export const PANEL = 'rounded-2xl border border-slate-200/90 bg-white shadow-xs dark:border-ioc-border dark:bg-ioc-panel';
+export const TABLE_HEAD = 'border-b border-slate-200 bg-[#f4f7fc] text-slate-600 [&_th]:!px-3 [&_th]:!py-2.5 [&_th]:text-left [&_th:first-child]:!pl-4 [&_th:last-child]:!pr-4 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted dark:[&_th]:!border-ioc-border dark:[&_th]:!text-ioc-muted';
 /** Cột Thao tác: luôn là cột cuối, dính mép phải khi bảng phải cuộn ngang. Hàng cần có class group. */
-export const ACTION_HEAD = 'sticky right-0 bg-bg-muted text-right shadow-[inset_1px_0_0_rgb(var(--line))]';
-export const ACTION_CELL = 'sticky right-0 w-px bg-bg-card shadow-[inset_1px_0_0_rgb(var(--line))] transition-colors group-hover:bg-bg-muted [&>*]:-mr-1.5 [&>*]:justify-end';
-export const SELECT = 'input !w-auto max-w-full cursor-pointer !text-[13px]';
+export const ACTION_HEAD = 'sticky right-0 z-10 !bg-[#f4f7fc] !text-right dark:!bg-ioc-panel2';
+export const ACTION_CELL = 'sticky right-0 w-px bg-white transition-colors group-hover:bg-slate-50/90 dark:bg-ioc-panel dark:group-hover:bg-ioc-panel2 [&>*]:justify-end';
+export const SELECT = 'h-9 !w-auto max-w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-800 shadow-2xs transition-colors hover:border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text dark:hover:border-ioc-border2';
 
 const PILL = {
-  success: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-  brand: 'bg-sky-50 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
-  warning: 'bg-amber-50 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-  danger: 'bg-red-50 text-red-700 dark:bg-red-900/40 dark:text-red-300',
-  neutral: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+  success: 'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300',
+  brand: 'border-sky-200/80 bg-sky-50 text-sky-700 dark:border-sky-800/70 dark:bg-sky-950/60 dark:text-sky-300',
+  warning: 'border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300',
+  danger: 'border-rose-200/80 bg-rose-50 text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300',
+  neutral: 'border-slate-200 bg-slate-100/90 text-slate-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300',
 };
 
-/** Badge bo tròn có chấm trạng thái */
-export const Pill = ({ tone = 'neutral', children }) => (
-  <span className={clsx('inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-medium leading-none', PILL[tone])}>
+/** Badge bo tròn có chấm trạng thái và viền sắc nét theo chuẩn AIOC */
+export const Pill = ({ tone = 'neutral', className, children }) => (
+  <span className={clsx('inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11.5px] font-semibold leading-5', PILL[tone], className)}>
     <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />{children}
   </span>
 );
 
 export const EXAM_TONE = { dang_dien_ra: 'success', cho_thi: 'warning', hoan_thanh: 'neutral' };
-export const CAMERA_TONE = { online: 'success', offline: 'danger', bao_tri: 'warning' };
+export const CAMERA_TONE = { online: 'success', offline: 'danger' };
 export const CASE_TONE = { cho_xu_ly: 'warning', dang_xu_ly: 'brand', da_ket_luan: 'success' };
-export const ATTEMPT_TONE = { tu_dong: 'success', thu_cong: 'brand', cho: 'neutral', hau_kiem: 'danger', vang: 'neutral', chua_du: 'warning' };
+export const ATTEMPT_TONE = { tu_dong: 'success', thu_cong: 'brand', cho: 'warning', hau_kiem: 'danger', vang: 'neutral', chua_du: 'warning' };
 
 export function Bar({ done, total, className }) {
   return (
-    <span className={clsx('block overflow-hidden rounded-full bg-line', className)} aria-hidden>
+    <span className={clsx('block overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800', className)} aria-hidden>
       <span className="block h-full rounded-full bg-brand transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
     </span>
   );
 }
 
-/** Nút thao tác: khi chưa dùng được thì mờ đi và nêu lý do khi rê chuột */
-export function Action({ icon: Icon, tone = 'default', reason, children, ...props }) {
+/** Nút thao tác theo chuẩn AIOC (#0284c7 primary, trắng viền slate-200 secondary) */
+export function Action({ icon: Icon, iconClassName, tone = 'default', reason, children, className, ...props }) {
   return (
     <button type="button" {...props} disabled={Boolean(reason)} title={reason || undefined}
-      className={clsx(FOCUS, 'inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45',
-        tone === 'primary' && 'border-transparent bg-brand-primary text-white enabled:hover:bg-brand-hover',
-        tone === 'danger' && 'border-line text-ioc-danger enabled:hover:border-ioc-danger/50 enabled:hover:bg-ioc-danger-bg',
-        tone === 'default' && 'border-line bg-bg-card text-ink enabled:hover:bg-bg-muted')}>
-      {Icon && <Icon size={16} aria-hidden />}{children}
+      className={clsx(FOCUS, 'inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 text-[13px] font-semibold transition-all duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-45',
+        tone === 'primary' && 'border-transparent bg-[#0284c7] text-white shadow-xs enabled:hover:bg-[#0369a1]',
+        tone === 'danger' && 'border-rose-200 bg-white text-rose-600 shadow-2xs enabled:hover:border-rose-300 enabled:hover:bg-rose-50 dark:border-rose-900/60 dark:bg-ioc-panel dark:text-rose-400 dark:enabled:hover:bg-rose-950/50',
+        // Nền nhạt có màu, cho cặp nút Sửa và Xóa đứng cạnh nhau
+        tone === 'softBrand' && 'border-sky-200 bg-sky-50 text-sky-700 enabled:hover:border-sky-300 enabled:hover:bg-sky-100 dark:border-sky-800/70 dark:bg-sky-950/50 dark:text-sky-300 dark:enabled:hover:bg-sky-900/50',
+        tone === 'softDanger' && 'border-rose-200 bg-rose-50 text-rose-700 enabled:hover:border-rose-300 enabled:hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:enabled:hover:bg-rose-900/50',
+        tone === 'default' && 'border-slate-200 bg-white text-slate-700 shadow-2xs enabled:hover:border-slate-300 enabled:hover:bg-slate-50 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text dark:enabled:hover:bg-ioc-panel2',
+        className)}>
+      {Icon && <Icon size={15} className={clsx('shrink-0', iconClassName)} aria-hidden />}{children}
     </button>
   );
 }
@@ -55,21 +60,27 @@ export function Action({ icon: Icon, tone = 'default', reason, children, ...prop
  */
 export const SubmitButton = ({ icon: Icon, dim, danger, disabled, children }) => (
   <button type="submit" disabled={disabled} aria-disabled={dim || undefined} title={dim ? 'Điền đủ các ô bắt buộc để tiếp tục' : undefined}
-    className={clsx(FOCUS, 'inline-flex h-11 min-w-[132px] items-center justify-center gap-2 rounded-lg px-6 text-[14px] font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40',
-      danger ? 'bg-ioc-badge-crit' : 'bg-brand-primary', dim ? 'cursor-not-allowed opacity-40' : danger ? 'enabled:hover:brightness-110' : 'enabled:hover:bg-brand-hover')}>
-    {Icon && <Icon size={17} aria-hidden />}{children}
+    className={clsx(FOCUS, 'inline-flex h-9 min-w-[120px] cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-[13px] font-semibold text-white shadow-xs transition-all disabled:cursor-not-allowed disabled:opacity-40',
+      danger ? 'bg-rose-600' : 'bg-[#0284c7]', dim ? 'cursor-not-allowed opacity-45' : danger ? 'enabled:hover:bg-rose-700' : 'enabled:hover:bg-[#0369a1]')}>
+    {Icon && <Icon size={15} aria-hidden />}{children}
   </button>
 );
 
-/** Nút chỉ có biểu tượng, tên nút hiện khi rê chuột */
-export const IconButton = ({ icon: Icon, label, reason, danger, ...props }) => (
+/** Nút chỉ có biểu tượng dạng ô vuông có viền giống bảng Thiết bị của AIOC */
+export const IconButton = ({ icon: Icon, label, reason, danger, className, ...props }) => (
   <button type="button" {...props} disabled={Boolean(reason)} aria-label={label} title={reason || label}
-    className={clsx(FOCUS, 'grid h-9 w-9 place-items-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-35', danger ? 'text-ioc-danger enabled:hover:bg-ioc-danger-bg' : 'text-ink-soft enabled:hover:bg-bg-muted enabled:hover:text-ink')}><Icon size={17} aria-hidden /></button>
+    className={clsx(FOCUS, 'grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border border-slate-200 bg-white transition-all shadow-2xs disabled:cursor-not-allowed disabled:opacity-35 dark:border-ioc-border dark:bg-ioc-panel',
+      danger
+        ? 'text-slate-600 enabled:hover:border-rose-300 enabled:hover:bg-rose-50 enabled:hover:text-rose-600 dark:text-ioc-muted dark:enabled:hover:border-rose-800 dark:enabled:hover:bg-rose-950/50 dark:enabled:hover:text-rose-400'
+        : 'text-slate-600 enabled:hover:border-sky-400 enabled:hover:bg-sky-50/70 enabled:hover:text-[#0284c7] dark:text-ioc-muted dark:enabled:hover:border-ioc-accent dark:enabled:hover:bg-ioc-panel2 dark:enabled:hover:text-ioc-accent',
+      className)}>
+    <Icon size={15} aria-hidden />
+  </button>
 );
 
 /** Câu báo lỗi ngay dưới một ô nhập */
 export const FieldError = ({ id, className, children }) => (
-  <span id={id} className={clsx('mt-1.5 flex items-start gap-1.5 text-[13px] font-medium text-ioc-danger', className)}><CircleAlert size={15} className="mt-px shrink-0" aria-hidden /><span className="min-w-0">{children}</span></span>
+  <span id={id} className={clsx('mt-1.5 flex items-start gap-1.5 text-[12.5px] font-medium text-ioc-danger', className)}><CircleAlert size={14} className="mt-0.5 shrink-0" aria-hidden /><span className="min-w-0">{children}</span></span>
 );
 /** Viền đỏ cho ô đang có lỗi */
 export const INVALID = '!border-ioc-danger focus:!ring-ioc-danger/25';
@@ -81,23 +92,23 @@ export const REQUIRED = "after:ml-1 after:text-ioc-danger after:content-['*']";
 /** Dòng thông tin chỉ xem: nhãn bên trái, giá trị trong ô nền xám, giống form ở màn chi tiết thí sinh. Đặt trong thẻ dl. */
 export const Info = ({ label, bad, children }) => (
   <div className="grid items-start gap-x-4 gap-y-1.5 xl:grid-cols-[124px_minmax(0,1fr)]">
-    <dt className="text-[14px] text-ink-soft xl:pt-3">{label}</dt>
-    <dd className={clsx('flex min-h-[44px] min-w-0 items-center rounded-lg border border-line bg-bg-muted px-3.5 py-2 text-[14px]', bad ? 'text-ioc-danger' : 'text-ink')}>{children}</dd>
+    <dt className="text-[13px] font-medium text-slate-500 dark:text-ioc-muted xl:pt-2.5">{label}</dt>
+    <dd className={clsx('flex min-h-[40px] min-w-0 items-center rounded-lg border border-slate-200/90 bg-slate-50/90 px-3 py-2 text-[13.5px] font-medium dark:border-ioc-border dark:bg-ioc-panel2', bad ? 'border-rose-200 bg-rose-50/60 text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300' : 'text-slate-900 dark:text-ioc-text')}>{children}</dd>
   </div>
 );
 
 /** Màu nền biểu tượng, dùng chung cho cây và hộp thoại */
 export const ICON_TONE = {
-  root: 'bg-brand-primary/10 text-brand-primary dark:text-ioc-accent',
-  sky: 'bg-sky-50 text-sky-600 dark:bg-sky-900/40 dark:text-sky-300',
-  amber: 'bg-amber-50 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300',
-  teal: 'bg-teal-50 text-teal-600 dark:bg-teal-900/40 dark:text-teal-300',
-  violet: 'bg-violet-50 text-violet-600 dark:bg-violet-900/40 dark:text-violet-300',
+  root: 'bg-sky-50 text-[#0284c7] border border-sky-200/80 dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-ioc-accent',
+  sky: 'bg-sky-50 text-sky-600 border border-sky-200/70 dark:border-sky-800/50 dark:bg-sky-950/50 dark:text-sky-300',
+  slate: 'bg-slate-100 text-slate-600 border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
+  teal: 'bg-teal-50 text-teal-600 border border-teal-200/70 dark:border-teal-800/50 dark:bg-teal-950/50 dark:text-teal-300',
+  violet: 'bg-purple-50 text-purple-600 border border-purple-200/70 dark:border-purple-800/50 dark:bg-purple-950/50 dark:text-purple-300',
 };
 
 export const STAGE_ICON = { LT: BookOpen, SH: Flag, TH: Motorbike, DT: Route };
-export const STAGE_TONE = { LT: 'amber', SH: 'teal', TH: 'teal', DT: 'violet' };
+export const STAGE_TONE = { LT: 'slate', SH: 'teal', TH: 'teal', DT: 'violet' };
 export const KIND_ICON = { phong: DoorOpen, san: Flag, xe: Car };
-export const KIND_TONE = { phong: 'amber', san: 'teal', xe: 'violet' };
+export const KIND_TONE = { phong: 'slate', san: 'teal', xe: 'violet' };
 export const VEHICLE_ICON = { oto: Car, moto: Motorbike };
 export const VEHICLE_TONE = { oto: 'sky', moto: 'teal' };

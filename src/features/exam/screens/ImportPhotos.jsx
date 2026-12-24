@@ -52,7 +52,7 @@ export default function ImportPhotos({ exam: initial, exams, onClose, onDone }) 
       <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}
         className={clsx('relative flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 text-center transition-colors focus-within:ring-2 focus-within:ring-brand/50', files.length ? 'py-5' : 'py-10', over ? 'border-brand bg-brand/10' : error ? 'border-ioc-danger' : 'border-line-strong hover:border-brand hover:bg-brand/5')}>
         <input type="file" multiple accept={PHOTO_ACCEPT} aria-label="Chọn nhiều ảnh" onChange={(e) => { add(e.target.files); e.target.value = ''; }} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
-        {!files.length && <span className="grid h-14 w-14 place-items-center rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-900/40 dark:text-violet-300"><Images size={28} aria-hidden /></span>}
+        {!files.length && <span className="grid h-14 w-14 place-items-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-900/40 dark:text-sky-300"><Images size={28} aria-hidden /></span>}
         <span>
           <span className="block text-[15px] font-semibold text-ink">{busy ? 'Đang đọc ảnh...' : files.length ? 'Kéo thêm ảnh hoặc bấm để chọn' : 'Kéo nhiều ảnh vào đây hoặc bấm để chọn'}</span>
           <span className="mt-0.5 block text-[14px] text-ink-soft">JPG, PNG hoặc WebP, tối đa {MAX_FILES} ảnh</span>
@@ -67,14 +67,14 @@ export default function ImportPhotos({ exam: initial, exams, onClose, onDone }) 
           {good.length > 0 && (
             <ValidRows key={bad.length > 0} title={`Các ảnh hợp lệ (${good.length})`} open={!bad.length}>
               <table className="w-full text-left text-[14px]">
-                <thead className="sticky top-0 z-10 bg-bg-muted text-[13px] text-ink"><tr>{['Ảnh', 'Tên file', 'Thí sinh', 'Kết quả'].map((h) => <th key={h} scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+                <thead className="sticky top-0 z-10 bg-bg-muted text-[13px] text-ink [&_th]:!px-4 [&_th]:!py-2.5 [&_th]:text-left"><tr>{['Ảnh', 'Tên file', 'Thí sinh', 'Kết quả'].map((h) => <th key={h} scope="col" className="whitespace-nowrap font-semibold">{h}</th>)}</tr></thead>
                 <tbody className="divide-y divide-line">
                   {good.map((r) => (
                     <tr key={r.name} className="[&>*]:px-4 [&>*]:py-2.5">
                       <td><Face photo={r.photo} alt={`Ảnh ${r.name}`} className="h-12 w-10" /></td>
-                      <th scope="row" className="break-all font-medium text-ink">{r.name}</th>
+                      <td className="break-all font-semibold text-slate-900 dark:text-ioc-text">{r.name}</td>
                       <td className="text-ink">{r.person.name}</td>
-                      <td className="text-ioc-ok dark:text-emerald-400">{r.person.photo ? 'Thay ảnh cũ' : 'Thêm ảnh mới'}</td>
+                      <td className="text-ink">{r.person.photo ? 'Thay ảnh cũ' : 'Thêm ảnh mới'}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -64,7 +64,7 @@ export function PhotoField({ label, photo, name, onChange, className }) {
       <div className="mt-3 flex gap-2">
         {stream ? (
           <>
-            <button type="button" onClick={capture} className={clsx(BUTTON, '!border-transparent !bg-brand-primary !text-white hover:!bg-brand-hover')}><Camera size={16} aria-hidden />Chụp</button>
+            <button type="button" onClick={capture} className={clsx(BUTTON, '!border-transparent !bg-[#0284c7] !text-white hover:!bg-[#0369a1]')}><Camera size={16} aria-hidden />Chụp</button>
             <button type="button" onClick={() => setStream(null)} className={BUTTON}><X size={16} aria-hidden />Tắt webcam</button>
           </>
         ) : (

@@ -4,7 +4,7 @@ import clsx from 'clsx';
 const TONE = {
   success: ['border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-100', CircleCheck],
   warning: ['border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-100', TriangleAlert],
-  danger: ['border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/60 dark:text-red-100', CircleX],
+  danger: ['border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-100', CircleX],
 };
 const MAX_ROWS = 200;
 
@@ -34,7 +34,7 @@ export function ImportResult({ tone, title, text, stats, columns, issues, issueT
           <h3 className="mb-2.5 flex items-center gap-2 text-[14px] font-semibold text-ink"><CircleX size={17} className="text-ioc-danger" aria-hidden />{issueTitle}</h3>
           <div className="max-h-[320px] overflow-auto rounded-xl border border-line">
             <table className="w-full text-left text-[14px]">
-              <thead className="sticky top-0 bg-bg-muted text-[13px] text-ink"><tr>{columns.map((h) => <th key={h} scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+              <thead className="sticky top-0 bg-bg-muted text-[13px] text-ink [&_th]:!px-4 [&_th]:!py-3 [&_th]:text-left"><tr>{columns.map((h) => <th key={h} scope="col" className="whitespace-nowrap font-semibold">{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-line">
                 {issues.slice(0, MAX_ROWS).map((cells, i) => (
                   <tr key={i} className="align-top">{cells.map((cell, c) => <td key={columns[c]} className={clsx('px-4 py-3', c === cells.length - 1 ? 'min-w-[220px] text-ioc-danger' : 'break-words tabular-nums text-ink')}>{cell}</td>)}</tr>

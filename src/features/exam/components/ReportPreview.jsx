@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import clsx from 'clsx';
-import { DETAIL_COLUMNS, DETAIL_WIDTHS, SUMMARY_WIDTHS, paginate } from '../data/report';
+import { DETAIL_COLUMNS, DETAIL_WIDTHS, REPORT_STATUS, SUMMARY_WIDTHS, paginate } from '../data/report';
 import { fold } from '../data/sheetTable';
 import { IconButton, PANEL } from './parts';
 import { ReportToolbar } from './ReportToolbar';
@@ -23,8 +23,11 @@ const PRINT_CSS = `
 
 /* Trang giấy luôn nền trắng chữ đen, kể cả khi ứng dụng ở chế độ tối */
 const CELL = 'h-7 truncate border border-slate-300 px-2 text-[12px]';
-const HEAD = 'border border-slate-300 bg-slate-100 px-2 py-1 text-center text-[12px] font-semibold leading-tight';
-const STATUS_COLOR = { tu_dong: 'text-emerald-700', thu_cong: 'text-sky-700', cho: 'text-amber-700', hau_kiem: 'text-red-700', vang: 'text-slate-600' };
+// CSS chung ép th viết hoa, không xuống dòng, lề rộng; ở tờ giấy cột hẹp nên phải cho xuống dòng
+const HEAD = 'border border-slate-300 bg-slate-100 !whitespace-normal !px-1 !py-1 !text-center text-[12px] font-semibold !normal-case leading-tight !tracking-normal';
+const STATUS_COLOR = { tu_dong: 'text-emerald-700', thu_cong: 'text-sky-700', cho: 'text-amber-700', hau_kiem: 'text-rose-700', chua_du: 'text-amber-700', vang: 'text-slate-600' };
+// Bảng tổng hợp: số lượt cần chú ý (lớn hơn 0) được tô màu. Vị trí trong counts, ô đầu là tổng lượt.
+const COUNT_COLOR = Object.keys(REPORT_STATUS).reduce((out, key, i) => (['hau_kiem', 'chua_du'].includes(key) ? { ...out, [i + 1]: STATUS_COLOR[key] } : out), {});
 const LEFT_ALIGNED = new Set([2, 5]); // họ tên, khu vực
 
 const markOf = (key, marks) => (key === marks?.current ? '[&>*]:!bg-amber-300' : marks?.keys.has(key) && '[&>*]:!bg-amber-100');
@@ -35,21 +38,21 @@ function SummaryTable({ lines, marks }) {
       <colgroup>{SUMMARY_WIDTHS.map((width, i) => <col key={i} style={{ width: `${width}%` }} />)}</colgroup>
       <thead>
         <tr>
-          <th rowSpan={2} className={HEAD}>STT</th><th rowSpan={2} className={HEAD}>Bước quy trình / Khu vực</th><th rowSpan={2} className={HEAD}>Cơ sở</th><th rowSpan={2} className={HEAD}>Tổng lượt</th>
-          <th colSpan={2} scope="colgroup" className={HEAD}>Xác thực</th><th colSpan={3} scope="colgroup" className={HEAD}>Chưa hoàn tất</th><th rowSpan={2} className={HEAD}>Tỷ lệ hợp lệ</th>
+          <th rowSpan={2} className={HEAD}>STT</th><th rowSpan={2} className={HEAD}>Phần thi / Khu vực</th><th rowSpan={2} className={HEAD}>Cơ sở</th><th rowSpan={2} className={HEAD}>Tổng lượt</th>
+          <th colSpan={2} scope="colgroup" className={HEAD}>Xác thực</th><th colSpan={4} scope="colgroup" className={HEAD}>Chưa hoàn tất</th><th rowSpan={2} className={HEAD}>Tỷ lệ hợp lệ</th>
         </tr>
-        <tr>{['Tự động', 'Thủ công', 'Chờ nhận diện', 'Cần hậu kiểm', 'Vắng mặt'].map((h) => <th key={h} className={HEAD}>{h}</th>)}</tr>
+        <tr>{['Tự động', 'Thủ công', 'Chờ nhận diện', 'Cần hậu kiểm', 'Chưa đủ căn cứ', 'Vắng mặt'].map((h) => <th key={h} className={clsx(HEAD, h === REPORT_STATUS.chua_du && '!bg-amber-50 !text-amber-800')}>{h}</th>)}</tr>
       </thead>
       <tbody>
         {lines.map((x) => {
           const strong = x.kind === 'group' || x.kind === 'total';
-          if (x.kind === 'note') return <tr key={x.key}><td className={CELL} /><td colSpan={9} className={clsx(CELL, 'text-slate-600')}>{x.label}</td></tr>;
+          if (x.kind === 'note') return <tr key={x.key}><td className={CELL} /><td colSpan={10} className={clsx(CELL, 'text-slate-600')}>{x.label}</td></tr>;
           return (
             <tr key={x.key} data-line={x.key} className={clsx(markOf(x.key, marks), strong && 'font-semibold', x.kind === 'group' && 'bg-slate-50', x.kind === 'total' && 'bg-slate-100')}>
               {x.kind === 'row' && <td className={clsx(CELL, 'text-center tabular-nums')}>{x.no}</td>}
               <th scope="row" colSpan={strong ? 3 : 1} title={x.label} className={clsx(CELL, 'text-left', strong ? 'font-semibold' : 'font-normal')}>{x.label}</th>
               {x.kind === 'row' && <td className={clsx(CELL, 'text-center')}>{x.center}</td>}
-              {[...x.counts, x.rate].map((n, i) => <td key={i} className={clsx(CELL, 'text-center tabular-nums')}>{n}</td>)}
+              {[...x.counts, x.rate].map((n, i) => <td key={i} className={clsx(CELL, 'text-center tabular-nums', n > 0 && COUNT_COLOR[i] && ['font-semibold', COUNT_COLOR[i]])}>{n}</td>)}
             </tr>
           );
         })}

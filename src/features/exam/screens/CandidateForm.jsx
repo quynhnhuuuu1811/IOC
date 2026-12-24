@@ -32,7 +32,7 @@ export default function CandidateForm({ exams, defaultExam, onClose, onSaved }) 
   };
 
   const joined = known && exam && db.registrations.some((r) => r.examId === exam.id && r.cccd === known.cccd);
-  const cccdHint = known && !joined && <span className="font-medium text-ioc-ok dark:text-emerald-400">Đã có hồ sơ của {known.name}. Đã điền sẵn họ tên{known.photo ? ' và ảnh' : ', chưa có ảnh'}.</span>;
+  const cccdHint = known && !joined && <span className="font-medium text-emerald-700 dark:text-emerald-300">Đã có hồ sơ của {known.name}. Đã điền sẵn họ tên{known.photo ? ' và ảnh' : ', chưa có ảnh'}.</span>;
   return (
     <Dialog icon={UserRoundPlus} title="Thêm thí sinh" description="Nhập đủ 12 số CCCD, hệ thống tự tìm hồ sơ cũ nếu có." onClose={onClose} onSubmit={submit} submitLabel="Thêm thí sinh" incomplete={incomplete || Boolean(joined)}>
       <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_210px]">

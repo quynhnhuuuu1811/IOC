@@ -6,16 +6,13 @@ import { historyOf, turnFilter } from './turns';
 
 export const REPORT_TYPES = { summary: 'Tổng hợp theo quy trình', detail: 'Danh sách chi tiết thí sinh' };
 const TITLES = { summary: 'Báo cáo kết quả xác thực sát hạch', detail: 'Báo cáo chi tiết thí sinh sát hạch' };
-export const REPORT_STATUS = { tu_dong: 'Xác thực tự động', thu_cong: 'Xác thực thủ công', cho: 'Chờ nhận diện', hau_kiem: 'Cần hậu kiểm', vang: 'Vắng mặt' };
+export const REPORT_STATUS = { tu_dong: 'Xác thực tự động', thu_cong: 'Xác thực thủ công', cho: 'Chờ nhận diện', hau_kiem: 'Cần hậu kiểm', chua_du: 'Chưa đủ căn cứ', vang: 'Vắng mặt' };
 const FLOW = ['LT', 'SH', 'DT', 'TH'];
-export const DETAIL_COLUMNS = ['STT', 'SBD', 'Họ tên', 'CCCD', 'Bước quy trình', 'Khu vực', 'Thời gian xác thực', 'Thiết bị (Camera)', 'Trạng thái'];
-const SUMMARY_COLUMNS = ['STT', 'Bước quy trình / Khu vực', 'Cơ sở', 'Tổng lượt', ...Object.values(REPORT_STATUS), 'Tỷ lệ hợp lệ'];
+export const DETAIL_COLUMNS = ['STT', 'SBD', 'Họ tên', 'CCCD', 'Phần thi', 'Khu vực', 'Thời gian xác thực', 'Thiết bị (Camera)', 'Trạng thái'];
+const SUMMARY_COLUMNS = ['STT', 'Phần thi / Khu vực', 'Cơ sở', 'Tổng lượt', ...Object.values(REPORT_STATUS), 'Tỷ lệ hợp lệ'];
 // Bề rộng cột, tính theo phần trăm
-export const SUMMARY_WIDTHS = [5, 25, 10, 9, 9, 9, 9, 9, 7, 8];
+export const SUMMARY_WIDTHS = [4, 23, 9, 8, 8, 8, 8, 8, 9, 7, 8];
 export const DETAIL_WIDTHS = [4, 6, 16, 11, 9, 19, 14, 8, 13];
-
-/** Lượt hậu kiểm xong mà chưa đủ căn cứ vẫn là chưa hoàn tất, tính chung vào Cần hậu kiểm để các cột cộng lại đúng tổng */
-const statusOf = (turn) => (turn.status === 'chua_du' ? 'hau_kiem' : turn.status);
 
 /* ---------- Bộ lọc phụ thuộc: cơ sở, loại kỳ thi → kỳ thi → bước → khu vực ---------- */
 
@@ -44,7 +41,7 @@ export function narrow(db, view, values) {
 /* ---------- Số liệu ---------- */
 
 function tally(turns) {
-  const counts = Object.keys(REPORT_STATUS).map((key) => turns.filter((r) => statusOf(r.turn) === key).length);
+  const counts = Object.keys(REPORT_STATUS).map((key) => turns.filter((r) => r.turn.status === key).length);
   const valid = turns.filter((r) => isVerified(r.turn)).length;
   return { counts: [turns.length, ...counts], rate: turns.length ? `${Math.round((valid * 100) / turns.length)}%` : '' };
 }
@@ -62,7 +59,7 @@ function summaryLines(db, view, rows) {
     return [
       { kind: 'group', key: stage, label: STAGES[stage].name, center: '', ...tally(turns) },
       ...[...byArea].sort(([a], [b]) => a.localeCompare(b)).map(([id, list]) => { no += 1; return { kind: 'row', key: `${stage}/${id}`, no, label: list[0].area?.name ?? 'Chưa phân khu vực', center: list[0].center.name, ...tally(list) }; }),
-      ...(turns.length ? [] : [{ kind: 'note', key: `${stage}/note`, label: exam && !day ? 'Chưa chọn ngày thi cho bước này.' : day > db.date ? 'Chưa tới ngày thi.' : 'Không có lượt thi nào khớp điều kiện lọc.' }]),
+      ...(turns.length ? [] : [{ kind: 'note', key: `${stage}/note`, label: exam && !day ? 'Chưa chọn ngày thi cho phần thi này.' : day > db.date ? 'Chưa tới ngày thi.' : 'Không có lượt thi nào khớp điều kiện lọc.' }]),
     ];
   });
   return rows.length ? [...lines, { kind: 'total', key: 'total', label: 'Tổng cộng', center: '', ...tally(rows) }] : [];
@@ -71,8 +68,8 @@ function summaryLines(db, view, rows) {
 const detailLines = (rows) => [...rows]
   .sort((a, b) => a.exam.id.localeCompare(b.exam.id) || FLOW.indexOf(a.turn.stage) - FLOW.indexOf(b.turn.stage) || a.reg.sbd.localeCompare(b.reg.sbd))
   .map((r, i) => ({
-    kind: 'row', key: r.turn.id, status: statusOf(r.turn),
-    cells: [i + 1, r.reg.sbd, r.person.name, r.person.cccd, STAGES[r.turn.stage].name, `${r.area?.name ?? 'Chưa phân khu vực'}, ${r.center.name}`, r.turn.at ? r.when : 'Chưa có', r.turn.cameraId ?? 'Chưa có', REPORT_STATUS[statusOf(r.turn)]],
+    kind: 'row', key: r.turn.id, status: r.turn.status,
+    cells: [i + 1, r.reg.sbd, r.person.name, r.person.cccd, STAGES[r.turn.stage].name, `${r.area?.name ?? 'Chưa phân khu vực'}, ${r.center.name}`, r.turn.at ? r.when : 'Chưa có', r.turn.cameraId ?? 'Chưa có', REPORT_STATUS[r.turn.status]],
   }));
 
 const timeText = (value) => { const [day, time] = value.split('T'); return `${day.split('-').reverse().join('/')} ${time}`; };
@@ -84,13 +81,13 @@ function rangeText({ from, to }) {
 /** Báo cáo ứng với bộ lọc đang áp dụng. Khu vực là nơi thí sinh được xếp, không phải nơi camera ghi nhận. */
 export function buildReport(db, view) {
   const fits = turnFilter(view);
-  const rows = historyOf(db).map((r) => ({ ...r, area: r.planned ?? r.area })).filter((r) => fits(r) && (!view.vehicle || r.exam.vehicles.includes(view.vehicle)) && (!view.status || statusOf(r.turn) === view.status));
+  const rows = historyOf(db).map((r) => ({ ...r, area: r.planned ?? r.area })).filter((r) => fits(r) && (!view.vehicle || r.exam.vehicles.includes(view.vehicle)) && (!view.status || r.turn.status === view.status));
   const nameIn = (list, id, all = 'Tất cả') => list.find((x) => x.id === id)?.name ?? all;
   return {
     type: view.type, title: TITLES[view.type],
     conditions: [
       ['Cơ sở', nameIn(db.centers, view.centerId)], ['Kỳ thi', nameIn(db.exams, view.examId, view.vehicle ? `Tất cả kỳ thi ${VEHICLES[view.vehicle].exam}` : undefined)],
-      ['Bước quy trình', STAGES[view.stage]?.name ?? 'Tất cả các bước'], ['Khu vực', nameIn(db.areas, view.areaId)],
+      ['Phần thi', STAGES[view.stage]?.name ?? 'Tất cả phần thi'], ['Khu vực', nameIn(db.areas, view.areaId)],
       ['Trạng thái', REPORT_STATUS[view.status] ?? 'Tất cả'], ['Thời gian', rangeText(view)],
     ],
     lines: view.type === 'summary' ? summaryLines(db, view, rows) : detailLines(rows),
@@ -119,5 +116,5 @@ export function paginate(lines) {
 export function tableOf({ type, lines }) {
   const strong = lines.map((x) => x.kind === 'group' || x.kind === 'total');
   return type === 'detail' ? { columns: DETAIL_COLUMNS, widths: DETAIL_WIDTHS, left: [2, 5], strong, rows: lines.map((x) => x.cells) }
-    : { columns: SUMMARY_COLUMNS, widths: SUMMARY_WIDTHS, left: [1], strong, rows: lines.map((x) => [x.no ?? '', x.label, x.center ?? '', ...(x.counts ?? Array(6).fill('')), x.rate ?? '']) };
+    : { columns: SUMMARY_COLUMNS, widths: SUMMARY_WIDTHS, left: [1], strong, rows: lines.map((x) => [x.no ?? '', x.label, x.center ?? '', ...(x.counts ?? Array(Object.keys(REPORT_STATUS).length + 1).fill('')), x.rate ?? '']) };
 }

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
-import { CalendarDays, CalendarX2, Camera, CameraOff, CircleCheck, ClipboardCheck, ClipboardX, Eye, EyeOff, ImageOff, MapPinX, ShieldCheck, UserSearch, UserX, Users } from 'lucide-react';
+import { CalendarDays, CalendarX2, Camera, CameraOff, CircleCheck, ClipboardCheck, ClipboardX, EyeOff, ImageOff, MapPin, MapPinX, ShieldCheck, UserSearch, UserX, Users } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useAuth } from '@/lib/auth';
@@ -105,55 +105,71 @@ function Kpi({ to, state, icon: Icon, tone, label, value, unit, alert, chart, ch
   );
 }
 
-const COUNT_TONE = { ok: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300', warn: 'bg-amber-50 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300', bad: 'bg-red-50 text-red-700 dark:bg-red-900/40 dark:text-red-300' };
+// Dấu ! để thắng kiểu thead th chung của ứng dụng (chữ hoa, có lề trái)
+const TH = 'sticky top-0 z-10 h-9 whitespace-nowrap !border-0 !bg-bg-card !py-0 !pl-0 !pr-3 text-left !text-[12.5px] !font-medium !normal-case !tracking-normal !text-ink-soft';
+const TD = 'h-[68px] border-t border-line/70 !py-0 !pl-0 pr-3 text-[14px] tabular-nums text-ink';
 
-const barTone = (percent) => (percent >= 80 ? 'bg-[#22c55e]' : percent >= 50 ? 'bg-[#2563eb]' : 'bg-[#f97316]');
-
-/** Một khu vực đang thi. Cột chia theo tỷ lệ cố định nên các thanh tiến độ luôn thẳng hàng. Bấm chỗ nào trên dòng cũng mở chi tiết. */
-function AreaRow({ row: { area, done, waiting, review, total, online, cameras }, to }) {
+/** Một khu vực đang thi. Bấm chỗ nào trên dòng cũng mở chi tiết. */
+function AreaRow({ row: { area, center, done, waiting, review, total }, to }) {
   const percent = Math.round((done / total) * 100);
   return (
-    <li className="relative grid grid-cols-[minmax(0,1fr)_52px_32px] items-center gap-x-4 gap-y-2 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#f4f7fb] dark:hover:bg-bg-muted sm:h-[70px] sm:grid-cols-[minmax(0,8fr)_minmax(0,15fr)_52px_32px] sm:py-0">
-      <div className="min-w-0">
-        <p className="truncate text-[14px] font-semibold leading-5 text-ink" title={area.name}>{area.name}</p>
-        <span className="mt-1 inline-flex h-5 items-center rounded-md bg-slate-100 px-2 text-[12px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{STAGES[area.stage].name}</span>
-      </div>
-      <div className="min-w-0 max-sm:order-last max-sm:col-span-full">
-        <div className="flex h-5 items-center gap-3">
-          <span className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-[#e3eaf3] dark:bg-line" aria-hidden>
-            <span className={clsx('block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none', barTone(percent))} style={{ width: `${percent}%` }} />
-          </span>
-          <b className="w-11 shrink-0 text-right text-[15px] font-bold tabular-nums text-ink"><span className="sr-only">Tiến độ </span>{percent}%</b>
+    <tr title={`${waiting} lượt đang chờ`} className="group relative transition-colors hover:bg-[#f4f7fb] dark:hover:bg-bg-muted">
+      <td className={TD}>
+        <div className="flex items-center gap-2.5">
+          <MapPin size={20} className="shrink-0 max-sm:hidden fill-[#2563eb] text-[#2563eb] [&_circle]:fill-white [&_circle]:stroke-white" aria-hidden />
+          <div className="min-w-0">
+            <Link to={to} title={area.name} className={clsx(FOCUS, "block rounded font-medium leading-5 sm:truncate after:absolute after:inset-0 after:content-['']")}>{area.name}</Link>
+            <p className="truncate text-[12.5px] leading-[18px] text-ink-soft">{center.name}</p>
+          </div>
         </div>
-        <p className="mt-1 grid h-5 grid-cols-[minmax(110px,13fr)_minmax(76px,10fr)_minmax(68px,9fr)] items-center gap-x-1.5 whitespace-nowrap text-[13px] text-ink-soft min-[1440px]:pr-14">
-          <span>Đã xác thực <b className="font-semibold text-ink">{done}/{total}</b></span>
-          <span>Đang chờ <b className="font-semibold text-ink">{waiting}</b></span>
-          <span className={clsx(review > 0 && 'font-semibold text-ioc-danger')}>Hậu kiểm <b className={clsx('font-semibold', !review && 'text-ink')}>{review}</b></span>
-        </p>
-      </div>
-      <span title={`${online} trên ${cameras} camera trực tuyến`} className={clsx('inline-flex h-6 items-center justify-center gap-1 rounded-full text-[12.5px] font-semibold', COUNT_TONE[online === 0 ? 'bad' : online < cameras ? 'warn' : 'ok'])}><Camera size={12} aria-hidden /><span className="sr-only">Camera trực tuyến </span>{online}/{cameras}</span>
-      <Link to={to} aria-label={`Xem chi tiết ${area.name}`} title="Xem chi tiết" className={clsx(FOCUS, "grid h-8 w-8 place-items-center rounded-lg text-ink-soft transition-colors after:absolute after:inset-0 after:rounded-xl after:content-[''] hover:text-brand-primary dark:hover:text-ioc-accent")}><Eye size={17} aria-hidden /></Link>
-    </li>
+      </td>
+      <td className={clsx(TD, 'max-sm:hidden')}>{total}</td>
+      <td className={TD}>{done}</td>
+      <td className={clsx(TD, review > 0 && 'font-semibold !text-ioc-danger')}>{review}</td>
+      <td className={clsx(TD, '!pr-0')}>
+        <div className="flex items-center gap-3">
+          <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-[#e3eaf3] dark:bg-line max-sm:hidden" aria-hidden>
+            <span className={clsx('block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none', percent >= 80 ? 'bg-[#22b573]' : 'bg-[#3b82f6]')} style={{ width: `${percent}%` }} />
+          </span>
+          <span className="w-10 shrink-0 text-right">{percent}%</span>
+        </div>
+      </td>
+    </tr>
   );
 }
 
-/** Tiến độ từng khu vực, gom theo cơ sở. today: khoảng ngày hôm nay, gắn vào liên kết sang Lịch sử nhận diện */
-function AreaProgress({ areas, centerName, today }) {
+/** Bảng tiến độ từng khu vực, xếp theo cơ sở, có ô lọc theo cơ sở khi trang đang xem tất cả. today: khoảng ngày hôm nay, gắn vào liên kết sang Lịch sử nhận diện */
+function AreaProgress({ areas, centerId, centerName, today }) {
   const { from, to } = periodRange(today);
-  const groups = [...new Set(areas.map((a) => a.center))].map((center) => ({ center, rows: areas.filter((a) => a.center === center) }));
+  const history = `${examPath('theo-doi-nhan-dien')}?tu=${from}&den=${to}`;
+  const [picked, setPicked] = useState('');
+  const centers = [...new Set(areas.map((a) => a.center))];
+  const current = centers.length > 1 && centers.some((c) => c.id === picked) ? picked : ''; // cơ sở đang chọn không còn khu vực nào thì về Tất cả
+  const shown = areas.filter((a) => !current || a.center.id === current);
+  const options = centers.map((c) => [c.id, c.name, `${areas.filter((a) => a.center === c).length} khu vực đang thi`]);
   return (
     <section className={clsx(CARD, 'flex h-[664px] min-w-0 flex-col overflow-hidden xl:h-full')} aria-labelledby="area-title">
-      <h2 id="area-title" className={clsx(TITLE, 'shrink-0 px-6 pb-3 pt-4')}>Tiến độ các khu vực đang thi</h2>
-      <div className={clsx(SCROLL, 'pb-2 pl-3 pr-1')}>
-        {groups.map(({ center, rows }) => (
-          <section key={center.id} aria-label={center.name} className="mb-1.5">
-            <h3 className="sticky top-0 z-10 flex h-8 items-center justify-between gap-3 rounded-lg bg-[#edf2f8] px-3 text-[13px] font-semibold text-ink dark:bg-bg-muted">
-              <span className="truncate">{center.name}</span><span className="shrink-0 font-normal text-ink-soft">{rows.length} khu vực đang thi</span>
-            </h3>
-            <ul>{rows.map((row) => <AreaRow key={row.area.id} row={row} to={`${examPath('theo-doi-nhan-dien')}?khu-vuc=${row.area.id}&tu=${from}&den=${to}`} />)}</ul>
-          </section>
-        ))}
-        {areas.length === 0 && <EmptyState icon={CalendarDays} title={`${centerName ? `${centerName} không` : 'Không'} có bài thi nào hôm nay`} description={centerName ? 'Chọn cơ sở khác để xem khu vực đang thi.' : 'Lịch thi các ngày khác nằm ở màn Quản lý kỳ thi.'} />}
+      {/* Điện thoại: ô lọc xuống hàng riêng bên dưới tiêu đề */}
+      <header className="flex min-h-[56px] shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-6 pb-1 pt-3">
+        <h2 id="area-title" className={clsx(TITLE, 'min-w-0 flex-1')}>Tiến độ các khu vực đang thi</h2>
+        {centers.length > 1 && <Select aria-label="Lọc bảng theo cơ sở" value={current} onChange={setPicked} placeholder="Tất cả cơ sở" options={options} className={clsx(SELECT, '!h-9 max-sm:order-last max-sm:!w-full sm:min-w-[140px] sm:max-w-[220px]')} />}
+        {areas.length > 0 && <Link to={`${history}&co-so=${current || centerId}`} className={TEXT_LINK}>Xem tất cả</Link>}
+      </header>
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-3 [scrollbar-width:thin]">
+        {areas.length === 0 ? <EmptyState icon={CalendarDays} title={`${centerName ? `${centerName} không` : 'Không'} có bài thi nào hôm nay`} description={centerName ? 'Chọn cơ sở khác để xem khu vực đang thi.' : 'Lịch thi các ngày khác nằm ở màn Quản lý kỳ thi.'} /> : (
+          <table className="w-full table-fixed border-separate border-spacing-0" aria-labelledby="area-title">
+            <thead>
+              <tr>
+                <th scope="col" className={TH}>Khu vực</th>
+                <th scope="col" className={clsx(TH, 'w-[68px] max-sm:hidden min-[1440px]:w-[80px]')}>Lượt thi</th>
+                <th scope="col" className={clsx(TH, 'w-[84px] sm:w-[92px] min-[1440px]:w-[104px]')}>Đã xác thực</th>
+                <th scope="col" className={clsx(TH, 'w-[70px] sm:w-[76px] min-[1440px]:w-[90px]')}>Hậu kiểm</th>
+                <th scope="col" className={clsx(TH, 'w-[52px] max-sm:!pr-0 max-sm:text-right sm:w-[24%]')}>Tiến độ</th>
+              </tr>
+            </thead>
+            <tbody>{shown.map((row) => <AreaRow key={row.area.id} row={row} to={`${history}&khu-vuc=${row.area.id}`} />)}</tbody>
+          </table>
+        )}
       </div>
     </section>
   );
@@ -290,7 +306,7 @@ export default function Dashboard() {
 
         {/* Chiều cao bám theo màn hình (286px là phần phía trên và lề dưới), không theo nội dung, nên lọc cơ sở hay đổi tab không xê dịch */}
         <div className="mt-5 grid gap-5 xl:h-[clamp(664px,calc(100dvh-286px),760px)] xl:grid-cols-[minmax(0,60fr)_minmax(0,40fr)]">
-          <AreaProgress areas={d.areas} centerName={d.centerName} today={today} />
+          <AreaProgress areas={d.areas} centerId={centerId} centerName={d.centerName} today={today} />
           <div className="flex min-w-0 flex-col gap-5 xl:min-h-0">
             <TaskCard cases={d.cases} undated={d.undated} noPhoto={d.noPhoto} place={place} centerId={centerId} />
             <CameraHealth total={d.cameraTotal} broken={d.broken} offline={d.offline} percent={percent} place={place} centerId={centerId} />

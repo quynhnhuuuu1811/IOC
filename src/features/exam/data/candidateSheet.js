@@ -1,4 +1,4 @@
-import { ATTEMPT_STATUS, STAGES, pad, stagesOf } from './mockData';
+import { STAGES, pad, stagesOf, turnState } from './mockData';
 import { candidateErrors, indexBy, onlyErrors } from './examStore';
 import { downloadTemplate, fileName, findRepeats, fold, issuesOf, readTable, tidy } from './sheetTable';
 import { downloadWorkbook } from './xlsx';
@@ -30,7 +30,7 @@ export function exportCandidates(db, exam, stage) {
     const p = people[r.cccd];
     return [i + 1, r.sbd, p.name, p.cccd, p.dob, p.gender, p.phone, p.address, p.photo ? 'Đã có' : 'Chưa có', ...stages.flatMap((s) => {
       const a = turns[`${r.id}-${s}`];
-      return [exam.schedule[s] || 'Chưa chọn ngày', areas[a.areaId]?.name ?? 'Chưa phân phòng', ATTEMPT_STATUS[a.status], a.at ? new Date(a.at).toLocaleString('vi-VN') : ''];
+      return [exam.schedule[s] || 'Chưa chọn ngày', areas[a.areaId]?.name ?? 'Chưa phân phòng', turnState(a).label, a.at ? new Date(a.at).toLocaleString('vi-VN') : ''];
     })];
   });
   downloadWorkbook(fileName(exam.name, stage ? STAGES[stage].name : ''), [{ name: 'Thí sinh', columns, rows, formats: columns.map((h) => (h === 'Ngày sinh' || h.endsWith(': ngày thi') ? 'date' : undefined)) }]);

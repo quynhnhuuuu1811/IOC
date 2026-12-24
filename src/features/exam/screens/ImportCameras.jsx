@@ -14,7 +14,7 @@ const COLUMNS = [
 export default function ImportCameras({ onClose, onDone }) {
   const db = useExamData();
   return (
-    <SheetImport title="Import Excel" description="Thêm nhiều camera cùng lúc, đủ các trường như form thêm mới." noun="camera" idTitle="Mã camera"
+    <SheetImport title="Import Excel" noun="camera" idTitle="Mã camera"
       required="Cơ sở, Khu vực, Chức năng, Mã camera, Tên camera, Loại camera, Đường dẫn link, URL, Server, Giấy phép sản phẩm" columns={COLUMNS}
       read={(file) => readCameras(file, db)} onTemplate={() => downloadCameraTemplate(db)} okText={() => 'Camera mới'} onClose={onClose}
       onSubmit={(good) => { importCameras(good.map((r) => r.camera)); onDone(good.length); }} />

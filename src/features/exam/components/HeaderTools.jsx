@@ -200,7 +200,7 @@ function Notifications() {
         <>
           <Bell size={18} className="shrink-0" aria-hidden />
           {unread.length > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-ioc-badge-crit px-1 text-[10px] font-bold leading-none tabular-nums text-white shadow-xs">
+            <span className="absolute -right-1 -top-1 flex h-[1.21rem] min-w-[1.21rem] items-center justify-center rounded-full bg-ioc-badge-crit px-1 text-[11px] font-bold leading-none tabular-nums text-white shadow-xs">
               {unread.length}
             </span>
           )}
@@ -210,14 +210,14 @@ function Notifications() {
       {(close) => (
         <>
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <h2 className="text-[15px] font-semibold text-ink">Thông báo</h2>
+            <h2 className="text-sm font-bold text-ink">Thông báo</h2>
             {unread.length > 0 && (
               <button
                 type="button"
                 onClick={() => readNotices(list.map((n) => n.id))}
                 className={clsx(
                   FOCUS,
-                  "rounded text-[13px] font-medium text-brand-primary hover:underline dark:text-ioc-accent",
+                  "rounded-md text-[13px] font-semibold text-brand-primary hover:underline dark:text-ioc-accent",
                 )}
               >
                 Đánh dấu đã đọc
@@ -261,10 +261,10 @@ function Notifications() {
                       >
                         {n.title}
                       </span>
-                      <span className="mt-0.5 block text-[13px] text-ink-soft">
+                      <span className="mt-0.5 block text-xs font-medium text-ink-soft">
                         {n.text}
                       </span>
-                      <span className="mt-1 block text-[12px] text-ink-soft">
+                      <span className="mt-1 block text-xs font-medium text-ink-soft">
                         {n.time}
                       </span>
                     </span>
@@ -306,7 +306,7 @@ function Account({ font, onFont }) {
           <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-sky-200 bg-sky-100 text-xs font-bold text-sky-700 dark:border-ioc-accent dark:bg-ioc-accent-bg dark:text-ioc-accent">
             {name.charAt(0).toUpperCase()}
           </div>
-          <span className="max-w-[120px] truncate text-xs font-semibold text-slate-700 dark:text-ioc-text max-md:hidden">
+          <span className="max-w-[8.57rem] truncate text-xs font-semibold text-slate-700 dark:text-ioc-text max-md:hidden">
             {name}
           </span>
           <ChevronDown
@@ -326,7 +326,7 @@ function Account({ font, onFont }) {
             <div className="truncate text-sm font-bold text-slate-900 dark:text-ioc-text">
               {name}
             </div>
-            <div className="truncate text-[11px] text-slate-500 dark:text-ioc-dim">
+            <div className="truncate text-xs font-medium text-slate-500 dark:text-ioc-dim">
               {user?.keycloak_email}
             </div>
           </div>
@@ -346,9 +346,9 @@ function Account({ font, onFont }) {
                     type="button"
                     onClick={() => !on && toggle()}
                     className={clsx(
-                      "flex h-9 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs transition-all",
+                      "flex h-9 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] transition-all",
                       on
-                        ? "border-sky-500 bg-sky-50 font-bold text-sky-700 shadow-xs dark:border-ioc-accent dark:bg-ioc-accent-bg dark:text-ioc-accent"
+                        ? "border-sky-500 bg-sky-50 font-semibold text-sky-700 shadow-xs dark:border-ioc-accent dark:bg-ioc-accent-bg dark:text-ioc-accent"
                         : "border-slate-200 bg-slate-50 font-semibold text-slate-700 hover:border-slate-300 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted",
                     )}
                   >
@@ -364,7 +364,7 @@ function Account({ font, onFont }) {
               <Monitor size={14} className="shrink-0 text-slate-500 dark:text-ioc-muted" aria-hidden />
               <span id="font-size-label">Cỡ chữ</span>
               {font === DEFAULT_FONT && (
-                <span className="rounded-full border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[11px] leading-none text-sky-700 dark:border-ioc-accent dark:bg-ioc-accent-bg dark:text-ioc-accent">
+                <span className="rounded-full border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-xs font-medium leading-none text-sky-700 dark:border-ioc-accent dark:bg-ioc-accent-bg dark:text-ioc-accent">
                   Mặc định
                 </span>
               )}
@@ -375,7 +375,7 @@ function Account({ font, onFont }) {
             <div
               role="group"
               aria-labelledby="font-size-label"
-              className="mt-2 grid grid-cols-7 gap-1"
+              className="mt-2 flex gap-1"
             >
               {Object.entries(FONT_SIZES).map(([key, size]) => (
                 <button
@@ -386,7 +386,7 @@ function Account({ font, onFont }) {
                   onClick={() => onFont(key)}
                   className={clsx(
                     FOCUS,
-                    "h-8 cursor-pointer rounded-md border text-[11px] font-semibold transition-colors",
+                    "h-8 flex-auto cursor-pointer whitespace-nowrap rounded-md border px-1 text-[11px] font-semibold transition-colors",
                     key === font
                       ? "border-[#0284c7] bg-[#0284c7] text-white"
                       : "border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-300 hover:text-sky-700 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted dark:hover:text-ioc-text",
@@ -400,7 +400,7 @@ function Account({ font, onFont }) {
           <button
             type="button"
             onClick={logout}
-            className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950"
+            className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-[13px] font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950"
           >
             <LogOut size={15} aria-hidden />
             Đăng xuất

@@ -38,8 +38,8 @@ export function LiveCell({ index, row, time, small, fit = 'cover', targeted, zoo
         <button type="button" onClick={onTarget} aria-pressed={targeted} aria-label={`Ô ${index + 1}, chọn camera`}
           className={clsx(RING, 'flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1 p-2 text-center text-white/70 transition-colors hover:bg-white/[0.03] hover:text-white')}>
           <Plus size={iconSize} strokeWidth={1.75} aria-hidden />
-          <span className={clsx('font-medium', small ? 'text-[10.5px]' : 'text-xs')}>{targeted ? 'Chọn camera từ danh sách' : 'Chọn Camera'}</span>
-          {!small && <span className="text-[10.5px] text-white/40 max-sm:hidden">Nhấn hoặc kéo thả từ danh sách</span>}
+          <span className={clsx('font-medium', 'text-xs')}>{targeted ? 'Chọn camera từ danh sách' : 'Chọn Camera'}</span>
+          {!small && <span className="text-xs font-medium text-white/40 max-sm:hidden">Nhấn hoặc kéo thả từ danh sách</span>}
         </button>
       ) : (
         <>
@@ -57,14 +57,14 @@ export function LiveCell({ index, row, time, small, fit = 'cover', targeted, zoo
               <span className="truncate text-xs font-semibold leading-tight"><span className="font-mono">{camera.id}</span> · {camera.name}</span>
             </span>
             {live && (
-              <time className="shrink-0 font-mono text-[10.5px] tabular-nums text-white/85 max-sm:hidden">
+              <time className="shrink-0 font-mono text-xs tabular-nums text-white/85 max-sm:hidden">
                 {!small && <span className="max-2xl:hidden">{time.slice(0, 11)}</span>}{time.slice(11)}
               </time>
             )}
           </div>
 
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-2.5 py-1.5 text-white">
-            <span className="min-w-0 truncate text-[10.5px] font-medium text-white/85 max-sm:invisible">{area ? `${area.name}, ${center.name}` : 'Chưa gán khu vực'}</span>
+            <span className="min-w-0 truncate text-xs font-medium text-white/85 max-sm:invisible">{area ? `${area.name}, ${center.name}` : 'Chưa gán khu vực'}</span>
             <span className="pointer-events-auto flex shrink-0 gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
               <button type="button" onClick={onZoom} aria-label={`${zoomed ? 'Thu nhỏ' : 'Phóng to'} ${camera.id}`} title={zoomed ? 'Thu nhỏ' : 'Phóng to'} className={TOOL}>
                 {zoomed ? <Minimize2 size={14} aria-hidden /> : <Maximize2 size={14} aria-hidden />}

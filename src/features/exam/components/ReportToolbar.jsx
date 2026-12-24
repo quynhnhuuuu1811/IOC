@@ -3,6 +3,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Do
 import clsx from 'clsx';
 import { FORMATS } from '../data/reportFiles';
 import { FOCUS } from './parts';
+import { TextInput } from './inputs';
 import { Popover } from './Popover';
 
 const FORMAT_ICON = { pdf: FileText, xlsx: FileSpreadsheet, docx: FileType, pptx: Presentation, csv: Sheet, rtf: FileText, tiff: FileImage };
@@ -21,7 +22,7 @@ function PageInput({ now, total, onPage }) {
   const go = () => { const n = Math.min(total, Math.max(1, Number(text) || now)); setText(String(n)); if (n !== now) onPage(n); };
   return (
     <span className="flex items-center gap-1.5 px-1 text-[13px] tabular-nums text-ink">
-      <input value={text} inputMode="numeric" aria-label="Số trang" onChange={(e) => setText(e.target.value.replace(/\D/g, ''))} onBlur={go} onKeyDown={(e) => { if (e.key === 'Enter') go(); }} className="input !h-8 !w-11 !px-1 text-center !text-[13px]" />
+      <TextInput compact value={text} inputMode="numeric" aria-label="Số trang" onChange={(e) => setText(e.target.value.replace(/\D/g, ''))} onBlur={go} onKeyDown={(e) => { if (e.key === 'Enter') go(); }} className="!w-11 !px-1 text-center" />
       <span>/ {total}</span>
     </span>
   );
@@ -41,10 +42,10 @@ function ExportMenu({ onExport }) {
     <span ref={ref}>
       <Tool icon={Download} label="Xuất file" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><ChevronDown size={14} aria-hidden /></Tool>
       {open && (
-        <Popover anchor={ref} role="menu" aria-label="Xuất file" onKeyDown={move} onClose={() => setOpen(false)} className="w-[240px] p-1.5">
+        <Popover anchor={ref} role="menu" aria-label="Xuất file" onKeyDown={move} onClose={() => setOpen(false)} className="w-[17.14rem] p-1.5">
           {Object.entries(FORMATS).map(([key, label]) => {
             const Icon = FORMAT_ICON[key];
-            return <button key={key} type="button" role="menuitem" onClick={() => { setOpen(false); onExport(key); }} className={clsx(FOCUS, 'flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[14px] text-ink hover:bg-bg-muted focus:bg-bg-muted')}><Icon size={17} className="shrink-0 text-brand" aria-hidden />{label}<span className="ml-auto text-[12px] text-ink-soft">.{key}</span></button>;
+            return <button key={key} type="button" role="menuitem" onClick={() => { setOpen(false); onExport(key); }} className={clsx(FOCUS, 'flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[13px] font-semibold text-ink hover:bg-bg-muted focus:bg-bg-muted')}><Icon size={17} className="shrink-0 text-brand" aria-hidden />{label}<span className="ml-auto text-xs text-ink-soft">.{key}</span></button>;
           })}
         </Popover>
       )}

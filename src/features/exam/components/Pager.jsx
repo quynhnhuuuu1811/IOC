@@ -25,7 +25,7 @@ export function Pager({ page, total, noun, onChange, perPage = PER_PAGE, compact
         <button type="button" className={PG_BTN} disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label="Trang trước" title="Trang trước">
           <ChevronLeft size={15} aria-hidden />
         </button>
-        {compact && <span className="min-w-[44px] text-center font-semibold tabular-nums text-slate-700 dark:text-ioc-text">{page} / {pages}</span>}
+        {compact && <span className="min-w-[3.14rem] text-center font-semibold tabular-nums text-slate-700 dark:text-ioc-text">{page} / {pages}</span>}
         {!compact && nums.map((n, idx) => (
           <span key={n} className="inline-flex items-center gap-1.5">
             {idx > 0 && n - nums[idx - 1] > 1 && <span className="px-1 text-slate-400">…</span>}
@@ -35,7 +35,7 @@ export function Pager({ page, total, noun, onChange, perPage = PER_PAGE, compact
               aria-current={n === page ? 'page' : undefined}
               className={clsx(
                 FOCUS,
-                'flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-lg border px-2 text-xs font-bold tabular-nums transition-colors',
+                'flex h-8 min-w-[2.29rem] cursor-pointer items-center justify-center rounded-lg border px-2 text-[13px] font-semibold tabular-nums transition-colors',
                 n === page
                   ? 'border-[#0284c7] bg-[#0284c7] text-white shadow-xs'
                   : 'border-slate-200 bg-slate-50 text-slate-700 shadow-2xs hover:bg-slate-100 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-text dark:hover:bg-slate-800',

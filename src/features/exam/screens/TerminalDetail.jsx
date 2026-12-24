@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import { ImageUp, X } from 'lucide-react';
 import clsx from 'clsx';
-import { DevicePage, FormButton, FormRow, SelectRow } from '../components/DeviceForm';
-import { SwitchField } from '../components/Dialog';
-import { FOCUS, focusInvalid } from '../components/parts';
+import { DeviceBody, DevicePage, FORM_GRID, SelectRow } from '../components/DeviceForm';
+import { Field, SwitchField } from '../components/Dialog';
+import { IconButton, focusInvalid } from '../components/parts';
+import { FileBox, TextInput } from '../components/inputs';
 import { useErrors } from '../components/useErrors';
 import { FACE_USES, ON_OFF, TERMINAL_DEFAULTS } from '../data/mockData';
 import { macOf, saveTerminal, terminalErrors, useExamData } from '../data/examStore';
@@ -14,34 +15,26 @@ const NUMBERS = ['threshold', 'distance', 'interval']; // bỏ trống thì dùn
 const SWITCHES = [['antiSpoof', 'Kiểm tra giả mạo'], ['autoStart', 'Tự động bật chương trình'], ['light', 'Sử dụng đèn']];
 const EMPTY = { centerId: '', areaId: '', use: 'nhan_dien', name: '', note: '', imei: '', mac: '', host: '', ...TERMINAL_DEFAULTS };
 const REQUIRED_KEYS = ['centerId', 'areaId', 'use', ...Object.keys(TEXT), 'startTimer', 'screensaver'];
-// Tối đa 2 cột, tự về 1 cột khi mỗi cột hẹp hơn 27rem (kể cả khi tăng Cỡ chữ)
-const GRID = 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(27rem,40%)),1fr))] gap-x-8 gap-y-3';
 
 /** Ô chọn logo hiện trên màn hình thiết bị. logo: { name, url } hoặc null */
 function LogoRow({ logo, editing, error, onChange, onError }) {
-  const pick = async (e) => {
-    const file = e.target.files[0];
-    e.target.value = '';
+  const pick = async ([file]) => {
     if (!file) return;
     if (!['image/jpeg', 'image/png'].includes(file.type)) { onError('Chỉ nhận ảnh JPG hoặc PNG.'); return; }
     if (file.size > MAX_REVIEW_FILE) { onError('Ảnh vượt quá 5 MB.'); return; }
     try { onChange({ name: file.name, url: await readPhoto(file) }); } catch (x) { onError(x.message); }
   };
-  const preview = logo && <img src={logo.url} alt="Logo của thiết bị" className="h-6 w-10 shrink-0 rounded border border-line bg-white object-contain" />;
+  const preview = logo && <img src={logo.url} alt="Logo của thiết bị" className="h-6 w-10 shrink-0 rounded-md border border-line bg-white object-contain" />;
   return (
-    <FormRow label="Logo" error={error}>
-      {({ className, ...link }) => (editing ? (
+    <Field label="Logo" error={error}>
+      {(link) => (editing ? (
         <div className="flex items-center gap-2">
-          <label className={clsx('flex h-9 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg border border-dashed px-3 text-[13px] text-ink transition-colors focus-within:ring-2 focus-within:ring-brand/50 hover:border-brand hover:bg-bg-muted', error ? 'border-ioc-danger' : 'border-line-strong')}>
-            {preview ?? <ImageUp size={15} className="shrink-0 text-ink-soft" aria-hidden />}
-            <span className="truncate">{logo?.name ?? 'Chọn ảnh (JPG, PNG ≤ 5MB)'}</span>
-            <input {...link} type="file" accept=".jpg,.jpeg,.png" onChange={pick} className="sr-only" />
-          </label>
-          {logo && <button type="button" aria-label="Bỏ logo" title="Bỏ logo" onClick={() => onChange(null)} className={clsx(FOCUS, 'grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-lg border border-line text-ink-soft transition-colors hover:bg-bg-muted hover:text-ioc-danger')}><X size={15} aria-hidden /></button>}
+          <FileBox {...link} icon={ImageUp} name={logo?.name} placeholder="Chọn ảnh (JPG, PNG ≤ 5MB)" preview={preview} accept=".jpg,.jpeg,.png" invalid={Boolean(error)} onFiles={pick} />
+          {logo && <IconButton icon={X} label="Bỏ logo" danger onClick={() => onChange(null)} />}
         </div>
-      ) : logo ? <span className={clsx(className, 'flex items-center gap-2 !bg-bg-muted')}>{preview}<span className="truncate">{logo.name}</span></span>
-        : <input {...link} className={className} readOnly value="Chưa có" />)}
-    </FormRow>
+      ) : logo ? <span className={clsx(link.className, 'flex items-center gap-2 !bg-bg-muted')}>{preview}<span className="truncate">{logo.name}</span></span>
+        : <TextInput {...link} readOnly value="Chưa có" />)}
+    </Field>
   );
 }
 
@@ -71,9 +64,9 @@ export default function TerminalDetail({ device, adding, startEditing, onBack, o
   };
 
   const text = (key, label, { placeholder, ...props } = {}) => (
-    <FormRow label={label} required={editing && key in TEXT} error={errors[key]}>
-      {(link) => <input {...link} {...props} name={key} value={v[key]} readOnly={!editing} maxLength={TEXT[key] ?? 8} placeholder={editing ? placeholder : undefined} autoComplete="off" spellCheck={false} onChange={(e) => change({ [key]: e.target.value })} />}
-    </FormRow>
+    <Field label={label} required={editing && key in TEXT} error={errors[key]}>
+      {(link) => <TextInput {...link} {...props} name={key} value={v[key]} readOnly={!editing} maxLength={TEXT[key] ?? 8} placeholder={editing ? placeholder : undefined} autoComplete="off" spellCheck={false} onChange={(e) => change({ [key]: e.target.value })} />}
+    </Field>
   );
   const select = (key, label, options, props) => (
     <SelectRow required {...{ label, options, editing }} value={v[key]} error={errors[key]} onChange={(value) => change({ [key]: value })} {...props} />
@@ -82,31 +75,30 @@ export default function TerminalDetail({ device, adding, startEditing, onBack, o
 
   return (
     <DevicePage noun="Face Terminal" {...{ title, device, adding, editing, onBack }} onEdit={() => setDraft(valuesOf(device))}>
-      <form ref={form} noValidate onSubmit={submit} className="flex flex-col gap-5 px-5 py-5">
-        <div className={GRID}>
+      <DeviceBody formRef={form} onSubmit={submit} dim={incomplete} {...{ adding, editing }}>
+        <div className={FORM_GRID}>
           {select('centerId', 'Cơ sở', db.centers.map((c) => [c.id, c.name]), { onChange: (centerId) => change({ centerId, areaId: '' }) })}
-          {select('areaId', 'Khu vực', db.areas.filter((a) => a.centerId === v.centerId).map((a) => [a.id, a.name]), { disabled: !v.centerId, placeholder: v.centerId ? 'Lựa chọn' : 'Chọn cơ sở trước' })}
-          {text('name', 'Tên thiết bị', { placeholder: 'Face Terminal lối vào' })}
+          {select('areaId', 'Khu vực', db.areas.filter((a) => a.centerId === v.centerId).map((a) => [a.id, a.name]), { disabled: !v.centerId, placeholder: v.centerId ? undefined : 'Chọn cơ sở trước' })}
+          {text('name', 'Tên thiết bị', { placeholder: 'Ví dụ: Face Terminal lối vào' })}
           {select('use', 'Chức năng thiết bị', Object.entries(FACE_USES))}
-          {text('imei', 'Số IMEI', { placeholder: '15 chữ số', inputMode: 'numeric' })}
-          {text('mac', 'Địa chỉ MAC', { placeholder: '02:1A:2B:3C:4D:5E' })}
-          {text('host', 'Địa chỉ máy chủ', { placeholder: 'http://10.0.10.5:8080' })}
-          {text('note', 'Mô tả', { placeholder: 'Vị trí lắp, ghi chú' })}
+          {text('imei', 'Số IMEI', { placeholder: 'Đủ 15 chữ số', inputMode: 'numeric' })}
+          {text('mac', 'Địa chỉ MAC', { placeholder: 'Ví dụ: 02:1A:2B:3C:4D:5E' })}
+          {text('host', 'Địa chỉ máy chủ', { placeholder: 'Ví dụ: http://10.0.10.5:8080' })}
+          {text('note', 'Mô tả', { placeholder: 'Ví dụ: Lắp cạnh cửa vào' })}
         </div>
         <h3 className="border-t border-line pt-4 text-sm font-bold text-slate-900 dark:text-ioc-text">Cấu hình nhận diện</h3>
-        <div className={GRID}>
-          {text('threshold', 'Ngưỡng điểm nhận diện', { placeholder: '0.8', inputMode: 'decimal' })}
-          {text('distance', 'Khoảng cách nhận diện (cm)', { placeholder: '80', inputMode: 'numeric' })}
-          {text('interval', 'Thời gian giữa 2 lần nhận diện (mili giây)', { placeholder: '2000', inputMode: 'numeric' })}
+        <div className={FORM_GRID}>
+          {text('threshold', 'Ngưỡng điểm nhận diện', { placeholder: 'Ví dụ: 0.8', inputMode: 'decimal' })}
+          {text('distance', 'Khoảng cách nhận diện (cm)', { placeholder: 'Ví dụ: 80', inputMode: 'numeric' })}
+          {text('interval', 'Thời gian giữa 2 lần nhận diện (mili giây)', { placeholder: 'Ví dụ: 2000', inputMode: 'numeric' })}
           {select('startTimer', 'Bật/Tắt thời gian khởi động', Object.entries(ON_OFF))}
           {select('screensaver', 'Chế độ bảo vệ màn hình', Object.entries(ON_OFF))}
           <LogoRow logo={v.logo} editing={editing} error={logoError} onError={setLogoError} onChange={(logo) => { setLogoError(''); change({ logo }); }} />
         </div>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-3">
-          {SWITCHES.map(([key, label]) => <SwitchField key={key} compact label={label} checked={v[key]} disabled={!editing} onChange={(on) => change({ [key]: on })} />)}
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-x-5 gap-y-4">
+          {SWITCHES.map(([key, label]) => <SwitchField key={key} label={label} checked={v[key]} disabled={!editing} onChange={(on) => change({ [key]: on })} />)}
         </div>
-        {editing && <FormButton adding={adding} dim={incomplete} />}
-      </form>
+      </DeviceBody>
     </DevicePage>
   );
 }

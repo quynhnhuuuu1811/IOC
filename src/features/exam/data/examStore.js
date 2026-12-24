@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { ATTEMPT_STATUS, DECISIONS, REASONS, STAGES, VEHICLES, createMockData, isOneDay, pad, stagesOf, today } from './mockData';
+import { DECISIONS, REASONS, STAGES, VEHICLES, createMockData, isOneDay, pad, stagesOf, today, turnKey, turnState } from './mockData';
 
 /**
  * Kho dữ liệu duy nhất của phân hệ. Giữ trong bộ nhớ, tải lại trang sẽ về dữ liệu ban đầu.
@@ -41,9 +41,9 @@ export const isVerified = (a) => a.status === 'tu_dong' || a.status === 'thu_con
 /** Trạng thái xác thực chung các bài thi của một lần đăng ký, để hiện trong Pill */
 export function verifyState(turns) {
   if (!turns.length) return { tone: 'neutral', label: 'Chưa có phần thi' };
-  if (turns.some((a) => a.status === 'hau_kiem')) return { tone: 'danger', label: ATTEMPT_STATUS.hau_kiem };
-  if (turns.some((a) => a.status === 'sai_nguoi')) return { tone: 'danger', label: ATTEMPT_STATUS.sai_nguoi };
-  const done = turns.filter(isVerified).length;
+  const bad = turns.find((a) => turnKey(a) === 'failed') ?? turns.find((a) => turnKey(a) === 'wrong_area');
+  if (bad) return turnState(bad);
+  const done = turns.filter((a) => turnKey(a) === 'success').length;
   if (!done) return { tone: 'neutral', label: 'Chưa xác thực' };
   return done < turns.length ? { tone: 'warning', label: `Xác thực ${done}/${turns.length}` } : { tone: 'success', label: 'Đã xác thực' };
 }
@@ -278,8 +278,8 @@ export function candidateLock(db, cccd) {
 
 const lastNumber = (list, prefix) => Math.max(0, ...list.filter((x) => x.startsWith(prefix)).map((x) => Number(x.slice(prefix.length)) || 0));
 
-/** Thêm một thí sinh kèm đủ lượt thi. CCCD đã có thì dùng lại hồ sơ cũ. */
-function enroll(s, exam, { sbd, name, cccd, gender = '', dob = '', phone = '', address = '', photo = null }) {
+/** Thêm một thí sinh kèm đủ lượt thi. CCCD đã có thì dùng lại hồ sơ cũ; update: ghi luôn thông tin cá nhân mới vào hồ sơ đó. */
+function enroll(s, exam, { sbd, name, cccd, gender = '', dob = '', phone = '', address = '', photo = null, update = false }) {
   const vehicle = exam.vehicles[0];
   const own = s.registrations.filter((r) => r.examId === exam.id);
   const id = `${exam.id}-${pad(lastNumber(own.map((r) => r.id), `${exam.id}-`) + 1, 2)}`;
@@ -292,7 +292,7 @@ function enroll(s, exam, { sbd, name, cccd, gender = '', dob = '', phone = '', a
   return {
     ...s,
     candidates: known
-      ? s.candidates.map((c) => (c === known && photo ? { ...c, photo } : c))
+      ? s.candidates.map((c) => (c === known ? { ...c, ...(update && { name, gender, dob, address }), ...(photo && { photo }) } : c))
       : [...s.candidates, { id: nextId(s.candidates, 'TS-', 4), cccd, name, gender, dob, phone, address, photo }],
     registrations: [...s.registrations, reg],
     attempts: [...s.attempts, ...VEHICLES[vehicle].stages.map((stage) => ({ id: `${reg.id}-${stage}`, regId: reg.id, examId: exam.id, stage, areaId: areaFor(stage), actualAreaId: null, status: 'cho', reason: null, score: null, at: null, capture: null, log: [] }))],

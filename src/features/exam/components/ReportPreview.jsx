@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { fold } from '../data/sheetTable';
 import { PER_PAGE, Pager } from './Pager';
 import { IconButton } from './parts';
+import { TextInput } from './inputs';
 import { ReportPaper } from './ReportPaper';
 import { ReportTable } from './ReportTable';
 import { ReportToolbar } from './ReportToolbar';
@@ -16,9 +17,9 @@ const NOUN = { summary: 'khu vực', detail: 'thí sinh' };
 function FindBar({ text, onText, at, count, onStep, onClose }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-2 border-b border-line bg-bg-muted px-4 py-2" role="search">
-      <input autoFocus type="search" value={text} aria-label="Tìm trong báo cáo" placeholder="Khu vực, SBD, họ tên" onChange={(e) => onText(e.target.value)}
-        onKeyDown={(e) => { if (e.key === 'Enter') onStep(e.shiftKey ? -1 : 1); if (e.key === 'Escape') onClose(); }} className="input !h-9 !w-[280px] max-w-full !text-[0.8125rem]" />
-      <span role="status" className="min-w-[96px] text-center text-[13px] tabular-nums text-ink-soft">{text.trim() ? (count ? `${at + 1}/${count} kết quả` : 'Không tìm thấy') : ''}</span>
+      <TextInput compact autoFocus type="search" value={text} aria-label="Tìm trong báo cáo" placeholder="Khu vực, SBD, họ tên" onChange={(e) => onText(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter') onStep(e.shiftKey ? -1 : 1); if (e.key === 'Escape') onClose(); }} className="!w-[20rem] max-w-full" />
+      <span role="status" className="min-w-[6.86rem] text-center text-[13px] tabular-nums text-ink-soft">{text.trim() ? (count ? `${at + 1}/${count} kết quả` : 'Không tìm thấy') : ''}</span>
       <IconButton icon={ChevronUp} label="Kết quả trước" onClick={() => onStep(-1)} />
       <IconButton icon={ChevronDown} label="Kết quả sau" onClick={() => onStep(1)} />
     </div>

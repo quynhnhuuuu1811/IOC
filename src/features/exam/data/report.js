@@ -1,5 +1,5 @@
-import { STAGES, VEHICLES, stagesOf } from './mockData';
-import { TURN_KINDS, TURN_STATE, historyOf, turnFilter } from './turns';
+import { STAGES, TURN_STATE, VEHICLES, stagesOf } from './mockData';
+import { historyOf, isRecognized, turnFilter } from './turns';
 
 /** Số liệu, phân trang và bảng xuất file của màn Báo cáo thống kê */
 
@@ -39,13 +39,12 @@ export function narrow(db, view, values) {
 
 /* ---------- Số liệu ---------- */
 
-const [PASSED, FAILED, WRONG_AREA] = TURN_KINDS;
-/** Chỉ đếm lượt đã nhận diện, nên Thành công + Sai khu vực + Không thành công luôn bằng Tổng lượt */
+/** Mọi lượt trong báo cáo đều đã nhận diện, nên Thành công + Sai khu vực + Không thành công luôn bằng Tổng lượt */
 function tally(turns) {
-  const count = (kind) => turns.filter((r) => r.kind === kind).length;
-  const total = turns.filter((r) => r.kind).length;
-  const passed = count(PASSED);
-  return { counts: [total, passed, count(WRONG_AREA), count(FAILED)], rate: total ? `${((passed * 100) / total).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%` : 'Chưa có' };
+  const count = (key) => turns.filter((r) => r.stateKey === key).length;
+  const total = turns.length;
+  const passed = count('success');
+  return { counts: [total, passed, count('wrong_area'), count('failed')], rate: total ? `${((passed * 100) / total).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%` : 'Chưa có' };
 }
 
 const NO_AREA = 'Chưa phân khu vực';
@@ -53,15 +52,14 @@ const NO_AREA = 'Chưa phân khu vực';
 /** Mỗi dòng là một phần thi ở một khu vực, xếp theo thứ tự quy trình thi */
 function summaryLines(rows) {
   const groups = new Map();
-  rows.filter((r) => r.kind).forEach((r) => {
+  rows.forEach((r) => {
     const key = `${FLOW.indexOf(r.turn.stage)}/${r.center.id}/${r.area?.id ?? ''}`;
     groups.set(key, [...(groups.get(key) ?? []), r]);
   });
   return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([key, list], i) => ({ key, no: i + 1, area: list[0].area?.name ?? NO_AREA, stage: STAGES[list[0].turn.stage].name, center: list[0].center.name, ...tally(list) }));
 }
 
-/** Lượt vắng mặt không có giờ nhận diện nên tính vào cuối ngày thi; lượt còn chờ chỉ dùng khi thí sinh chưa có lượt nào khác */
-const lastTouch = ({ turn, day }) => turn.at ?? (turn.status === 'vang' ? new Date(`${day}T23:59`).getTime() : 0);
+const lastTouch = ({ turn }) => turn.at ?? 0;
 
 /** Mỗi dòng là một thí sinh trong một kỳ thi, lấy theo lượt mới nhất khớp bộ lọc */
 function detailLines(rows) {
@@ -86,7 +84,7 @@ function rangeText({ from, to }) {
 export function buildReport(db, view) {
   const query = view.type === 'detail' ? view.query.trim() : ''; // ô tìm thí sinh chỉ có ở tab Theo thí sinh
   const fits = turnFilter({ ...view, query });
-  const rows = historyOf(db).map((r) => ({ ...r, area: r.planned ?? r.area })).filter((r) => fits(r) && (!view.vehicle || r.exam.vehicles.includes(view.vehicle)) && (!view.status || r.stateKey === view.status));
+  const rows = historyOf(db).filter(isRecognized).map((r) => ({ ...r, area: r.planned ?? r.area })).filter((r) => fits(r) && (!view.vehicle || r.exam.vehicles.includes(view.vehicle)) && (!view.status || r.stateKey === view.status));
   const nameIn = (list, id, all = 'Tất cả') => list.find((x) => x.id === id)?.name ?? all;
   return {
     type: view.type, title: TITLES[view.type],

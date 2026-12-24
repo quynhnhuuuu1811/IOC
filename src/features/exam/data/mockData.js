@@ -44,14 +44,23 @@ export const EXAM_TYPES = Object.entries(VEHICLES).map(([id, x]) => [id, x.exam,
 export const isOneDay = (vehicles) => !vehicles.includes('oto');
 
 export const EXAM_STATUS = { dang_dien_ra: 'Đang diễn ra', cho_thi: 'Chưa diễn ra', hoan_thanh: 'Đã hoàn thành' };
-export const ATTEMPT_STATUS = {
-  tu_dong: 'Xác thực tự động',
-  thu_cong: 'Xác nhận thủ công',
-  cho: 'Chờ nhận diện',
-  hau_kiem: 'Cần hậu kiểm',
-  vang: 'Vắng mặt',
-  sai_nguoi: 'Sai thí sinh',
+/** Trạng thái của một lượt nhận diện, chỉ có 3 mức, dùng chung cho mọi màn */
+export const TURN_STATE = {
+  success: { label: 'Thành công', tone: 'success' },
+  failed: { label: 'Không thành công', tone: 'danger' },
+  wrong_area: { label: 'Sai khu vực', tone: 'warning' },
 };
+export const NOT_YET = { label: 'Chưa nhận diện', tone: 'neutral' };
+export const PASS_SCORE = 80; // từ 0.80 trở lên là nhận diện thành công
+/** Khóa trong TURN_STATE. Lượt còn chờ hoặc vắng mặt thì chưa có lần nhận diện nào nên trả về chuỗi rỗng. */
+export function turnKey({ status, reason, score }) {
+  if (status === 'cho' || status === 'vang') return '';
+  if (status === 'tu_dong' || status === 'thu_cong') return 'success';
+  if (reason === 'sai_khu_vuc') return 'wrong_area';
+  // Thay ảnh rồi nhận diện lại mà đủ điểm thì là thành công, dù hồ sơ còn chờ kết luận
+  return status === 'hau_kiem' && score >= PASS_SCORE ? 'success' : 'failed';
+}
+export const turnState = (turn) => TURN_STATE[turnKey(turn)] ?? NOT_YET;
 export const CASE_STATUS = { cho_xu_ly: 'Chờ xử lý', dang_xu_ly: 'Đang xử lý', da_ket_luan: 'Đã kết luận' };
 export const REASONS = {
   chua_ro: 'Chưa rõ danh tính',
@@ -145,7 +154,7 @@ const cameras = areaSpec.flatMap(([centerId, code, kind, , , , , names]) => name
 /** Loại thiết bị nhận diện. Face Terminal chỉ chụp ảnh khuôn mặt, không ghi video */
 export const DEVICE_TYPES = { camera: 'Camera', face: 'Face Terminal' };
 /** Face Terminal chỉ có một chức năng */
-export const FACE_USES = { nhan_dien: 'Nhận diện thí sinh' };
+export const FACE_USES = { nhan_dien: 'Nhận diện khuôn mặt' };
 export const ON_OFF = { off: 'Tắt', on: 'Bật' };
 /** Cấu hình ban đầu của một Face Terminal. threshold: ngưỡng điểm 0 đến 1; distance: cm; interval: mili giây giữa 2 lần nhận diện */
 export const TERMINAL_DEFAULTS = { threshold: 0.8, distance: 80, interval: 2000, startTimer: 'off', screensaver: 'off', antiSpoof: false, autoStart: false, light: false, logo: null };

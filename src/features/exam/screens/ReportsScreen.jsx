@@ -7,11 +7,11 @@ import { PANEL } from '../components/parts';
 import { ReportPreview } from '../components/ReportPreview';
 import { RangeFilters, SearchForm } from '../components/SearchForm';
 import { useSearchView } from '../components/useSearchView';
-import { EXAM_TYPES, STAGES } from '../data/mockData';
+import { EXAM_TYPES, STAGES, TURN_STATE } from '../data/mockData';
 import { REPORT_TYPES, buildReport, narrow, reportOptions } from '../data/report';
 import { FORMATS, saveReport } from '../data/reportFiles';
 import { logReport, useExamData } from '../data/examStore';
-import { TURN_STATE, emptyView } from '../data/turns';
+import { emptyView } from '../data/turns';
 
 const TABS = [['summary', REPORT_TYPES.summary, Workflow], ['detail', REPORT_TYPES.detail, Users]];
 // shown: đã bấm Xem báo cáo. Mở màn, đổi tab hoặc Làm mới thì chỉ có bộ lọc. Không chọn ngày thì tính mọi ngày.

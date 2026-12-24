@@ -31,7 +31,7 @@ export function useFontSize() {
  * AIOC chỉ tự co giãn các class từ text-[8px] tới text-[15px] viết số nguyên. Các cỡ còn lại đang dùng trong phân hệ được đổi theo cỡ gốc ở đây;
  * ở cỡ mặc định 14px chúng giữ đúng số px như tên class. Biểu tượng cũng có kích thước cố định nên phóng theo.
  */
-const FIXED_SIZES = [9.5, 10.5, 11.5, 12.5, 13.5, 16, 17];
+const FIXED_SIZES = [13.5, 16, 17];
 const scaled = (prefix, px) => `.${prefix}text-\\[${String(px).replace('.', '\\.')}px\\] { font-size: ${(px / FONT_SIZES[DEFAULT_FONT]).toFixed(4)}rem !important; }`;
 
 /**
@@ -41,10 +41,26 @@ const scaled = (prefix, px) => `.${prefix}text-\\[${String(px).replace('.', '\\.
 const roomier = (px, scale) => (px < FONT_SIZES.XL ? '' : `
 @media (max-width: ${1280 * scale}px) {
   main [class*="xl:grid-cols-["]:not([class*="xl:grid-cols-[repeat"]) { grid-template-columns: minmax(0, 1fr) !important; }
-  main [class*="xl:flex-row"] { flex-direction: column !important; }
+  main [class*="xl:flex-row"] { flex-direction: column !important; align-items: stretch !important; }
+  main [class*="sm:flex-nowrap"] { flex-wrap: wrap !important; flex-basis: 100% !important; }
+  dialog [class*="xl:grid-cols-["] { grid-template-columns: minmax(0, 1fr) !important; }
+  dialog [class*="xl:pt-"] { padding-top: 0 !important; }
 }
 @media (max-width: ${1024 * scale}px) {
   main [class*="lg:grid-cols-"], main [class*="xl:grid-cols-[repeat"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  dialog [class*="md:grid-cols-["], dialog [class*="lg:grid-cols-["] { grid-template-columns: minmax(0, 1fr) !important; }
+}
+@media (max-width: ${800 * scale}px) { /* Giám sát trực tiếp: hình camera ở trên, danh sách ở dưới, giống trên màn nhỏ */
+  [data-live] { height: auto !important; max-height: none !important; }
+  [data-live] > div { flex-direction: column !important; }
+  [data-live] aside { order: 1; border-right-width: 0 !important; }
+  [data-live] aside:not([aria-hidden="true"]), [data-live] aside > div { width: 100% !important; min-width: 0 !important; }
+  [data-live] aside .overflow-y-auto { max-height: 27.14rem; }
+  [data-live] section li { aspect-ratio: 16 / 9; }
+  [data-live] section time, [data-live] section li .inset-0 > svg { display: none; }
+}
+@media (max-width: ${768 * scale}px) {
+  dialog [class*="sm:grid-cols-2"] { grid-template-columns: minmax(0, 1fr) !important; }
 }`);
 
 /** Chữ to trên cửa sổ hẹp: ẩn ô thời tiết, biểu tượng trên tab và rút gọn tiêu đề trước, để nút tài khoản (nơi đổi lại cỡ chữ) không bị đẩy ra ngoài màn hình. */
@@ -61,6 +77,6 @@ export const fontCss = (name) => {
   const px = FONT_SIZES[name];
   const scale = px / FONT_SIZES[DEFAULT_FONT];
   return `${FIXED_SIZES.map((size) => scaled('', size)).join('\n')}
-@media (min-width: 640px) { ${scaled('sm\\:', 17)} }
+${scaled('\\!', 13.5)}
 svg.lucide:not([class*=" h-"]) { zoom: ${scale}; }${roomier(px, scale)}${headerFits(px, scale)}`;
 };

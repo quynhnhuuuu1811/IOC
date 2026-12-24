@@ -4,7 +4,8 @@ import clsx from 'clsx';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Dialog, Note, SelectField, TextAreaField } from '../components/Dialog';
 import { Face } from '../components/faces';
-import { Action, CASE_TONE, FOCUS, FieldError, Info, PANEL, Pill, SubmitButton, focusInvalid } from '../components/parts';
+import { Action, CASE_TONE, FieldError, IconButton, Info, PANEL, Pill, SubmitButton, focusInvalid } from '../components/parts';
+import { FileBox, FileInput } from '../components/inputs';
 import { notify, notifyError } from '../components/Toast';
 import { useErrors } from '../components/useErrors';
 import { CASE_STATUS, DECISIONS, STAGES } from '../data/mockData';
@@ -13,7 +14,7 @@ import { MAX_REVIEW_FILE, matchScore, readPhoto } from '../data/photos';
 import { PASS_SCORE, cameraOf, isBlurred, isLowScore, placeOf, scoreText } from '../data/turns';
 
 const FILE_TYPES = ['application/pdf', 'image/png', 'image/jpeg'];
-// Cỡ chữ của màn này theo các màn danh sách: tiêu đề khung text-sm, nội dung text-[13px], dòng phụ text-xs
+// Cỡ chữ của màn này theo các màn danh sách: tiêu đề khung text-sm, nội dung text-[13px], dòng phụ text-xs, chữ trong ô nhập text-xs
 const HEADING = 'text-sm font-bold text-slate-900 dark:text-ioc-text';
 
 /** Màu khối kết luận theo trạng thái của lượt thi sau kết luận */
@@ -25,7 +26,6 @@ const RESULT_BOX = {
 /* ---------- Hai ảnh đối chiếu ---------- */
 
 const SHOT = 'aspect-square w-full !rounded-xl border border-slate-200 dark:border-ioc-border';
-const ON_PHOTO = clsx(FOCUS, 'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-3.5 text-[13px] font-semibold text-slate-800 shadow-xs transition-colors hover:bg-sky-50 hover:text-sky-700');
 // Máy cảm ứng không rê chuột được nên nút luôn hiện, nằm sát đáy ảnh
 const OVERLAY = 'absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-slate-900/50 p-3 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:none)]:justify-end [@media(hover:none)]:bg-transparent [@media(hover:none)]:opacity-100';
 
@@ -37,10 +37,7 @@ function Shot({ caption, hint, onZoom, children, ...face }) {
         <Face {...face} className={SHOT} />
         {children}
         {onZoom && (
-          <button type="button" onClick={onZoom} aria-label={`Phóng to ${caption.toLowerCase()}`} title="Phóng to ảnh"
-            className={clsx(FOCUS, 'absolute right-2 top-2 z-10 grid h-8 w-8 cursor-pointer place-items-center rounded-lg bg-black/60 text-white transition-colors hover:bg-black/80')}>
-            <Maximize2 size={15} aria-hidden />
-          </button>
+          <IconButton icon={Maximize2} label={`Phóng to ${caption.toLowerCase()}`} title="Phóng to ảnh" onClick={onZoom} className="absolute right-2 top-2 z-10" />
         )}
       </div>
       <figcaption className="mt-2.5 text-center text-[13px] font-medium text-slate-700 dark:text-ioc-text">{caption}</figcaption>
@@ -68,9 +65,7 @@ function CaptureShot({ row, locked, onZoom }) {
     return () => { live = false; };
   }, [next, locked]);
   const start = (values) => (person.photo ? setNext(values) : setError('Thí sinh chưa có ảnh đăng ký để đối chiếu.'));
-  const pick = async (e) => {
-    const picked = e.target.files[0];
-    e.target.value = '';
+  const pick = async ([picked]) => {
     if (!picked) return;
     setError('');
     if (!['image/jpeg', 'image/png'].includes(picked.type)) { setError('Chỉ nhận ảnh JPG hoặc PNG.'); return; }
@@ -83,17 +78,17 @@ function CaptureShot({ row, locked, onZoom }) {
       photo={next?.photo ?? turn.capture} blur={!next && isBlurred(row)} alt={turn.capture ? `Ảnh nhận diện của ${person.name}` : caption} variant={next || typeof turn.capture === 'string' ? 'sample' : 'camera'}
       hint={!locked && (
         <>
-          <p className="mt-0.5 text-center text-xs text-slate-500 dark:text-ioc-muted">Rê chuột vào ảnh để thay ảnh mới (JPG, PNG ≤ 5MB)</p>
+          <p className="mt-0.5 text-center text-xs font-medium text-slate-500 dark:text-ioc-muted">Rê chuột vào ảnh để thay ảnh mới (JPG, PNG ≤ 5MB)</p>
           <div role="alert">{error && <FieldError className="justify-center">{error}</FieldError>}</div>
         </>
       )}>
       {next && <span role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-slate-900/60 text-[13px] font-semibold text-white"><LoaderCircle size={28} className="animate-spin motion-reduce:animate-none" aria-hidden />Đang nhận diện lại</span>}
       {!locked && !next && (
         <span className={OVERLAY}>
-          <button type="button" onClick={() => input.current.click()} className={ON_PHOTO}><ImageUp size={15} aria-hidden />Thay ảnh</button>
+          <Action icon={ImageUp} onClick={() => input.current.click()}>Thay ảnh</Action>
         </span>
       )}
-      <input ref={input} type="file" accept=".jpg,.jpeg,.png" onChange={pick} tabIndex={-1} aria-label="Chọn ảnh nhận diện mới" className="sr-only" />
+      <FileInput inputRef={input} accept=".jpg,.jpeg,.png" onFiles={pick} tabIndex={-1} aria-label="Chọn ảnh nhận diện mới" />
     </Shot>
   );
 }
@@ -114,9 +109,7 @@ function DecisionForm({ row, onDone }) {
   const [fileError, setFileError] = useState('');
   const form = useRef(null);
   const { errors, incomplete, clear, check } = useErrors([key, note]);
-  const attach = (e) => {
-    const picked = e.target.files[0];
-    e.target.value = '';
+  const attach = ([picked]) => {
     if (!picked) return;
     if (!FILE_TYPES.includes(picked.type)) { setFileError('Chỉ nhận file PDF, PNG hoặc JPG.'); return; }
     if (picked.size > MAX_REVIEW_FILE) { setFileError('File vượt quá 5 MB.'); return; }
@@ -131,15 +124,11 @@ function DecisionForm({ row, onDone }) {
     onDone(`Đã kết luận hồ sơ ${row.file.id}.`);
   };
   return (
-    <form ref={form} noValidate onSubmit={submit} className="flex flex-col gap-4 [&_.input]:!text-[0.8125rem] [&_button.input]:!h-9">
+    <form ref={form} noValidate onSubmit={submit} className="flex flex-col gap-4 [&_button.input]:!h-9">
       <SelectField label="Kết luận" required error={errors.key} value={key} placeholder="Chọn kết luận" options={Object.entries(DECISIONS).map(([id, d]) => [id, d.label])} onChange={(value) => { setKey(value); clear('key'); }} />
       <TextAreaField label="Lý do" required error={errors.note} value={note} rows={4} maxLength={500} placeholder="Nhập lý do của kết luận" onChange={(e) => { setNote(e.target.value); clear('note'); }} />
       <div>
-        <label className={clsx('flex cursor-pointer items-center gap-2.5 rounded-lg border border-dashed px-3 py-2.5 text-[13px] text-ink transition-colors focus-within:ring-2 focus-within:ring-brand/50 hover:border-brand hover:bg-bg-muted', fileError ? 'border-ioc-danger' : 'border-line-strong')}>
-          <Paperclip size={15} className="shrink-0 text-ink-soft" aria-hidden />
-          <span className="min-w-0 truncate">{file?.name ?? 'Đính kèm biên bản (PDF, PNG, JPG ≤ 5MB)'}</span>
-          <input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={attach} aria-invalid={Boolean(fileError) || undefined} className="sr-only" />
-        </label>
+        <FileBox icon={Paperclip} name={file?.name} placeholder="Đính kèm biên bản (PDF, PNG, JPG ≤ 5MB)" accept=".pdf,.png,.jpg,.jpeg" invalid={Boolean(fileError)} onFiles={attach} />
         {fileError && <FieldError>{fileError}</FieldError>}
       </div>
       <SubmitButton icon={Check} dim={incomplete}>Lưu kết quả</SubmitButton>
@@ -162,9 +151,7 @@ function ReopenDialog({ item, onClose, onDone }) {
 export default function ReviewDetail({ row, backLabel, onBack }) {
   const [dialog, setDialog] = useState(null); // 'reopen' | 'capture' | 'sample' (hai loại sau là phóng to ảnh)
   const backBtn = (
-    <button type="button" onClick={onBack} className={clsx(FOCUS, 'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text dark:hover:text-ioc-accent')}>
-      <ArrowLeft size={14} aria-hidden />{backLabel}
-    </button>
+    <Action icon={ArrowLeft} onClick={onBack}>{backLabel}</Action>
   );
   if (!row) return <><div className="mb-3">{backBtn}</div><section className={PANEL}><EmptyState title="Không tìm thấy hồ sơ" description="Hồ sơ này không còn trên hệ thống." /></section></>;
   const { file, turn, person, reg, exam, planned } = row;
@@ -179,7 +166,7 @@ export default function ReviewDetail({ row, backLabel, onBack }) {
         <h2 className="m-0 min-w-0 text-base font-bold text-slate-900 dark:text-ioc-text">{person.name}</h2>
         <span className="text-xs font-medium text-slate-500 dark:text-ioc-muted">Hồ sơ {file.id}</span>
       </div>
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_27.14rem]">
         <section className={clsx(PANEL, 'min-w-0')} aria-label="Đối chiếu khuôn mặt">
           <header className="flex min-h-[3.25rem] flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-2">
             <h2 className={HEADING}>Đối chiếu khuôn mặt</h2>
@@ -223,7 +210,7 @@ export default function ReviewDetail({ row, backLabel, onBack }) {
                 <li key={file.log.length - i}>
                   <p className="break-words text-ink">{l.text}</p>
                   {l.file && <a href={l.file.url} download={l.file.name} className="mt-1 inline-flex max-w-full items-center gap-1.5 text-brand-primary hover:underline dark:text-ioc-accent"><Paperclip size={14} className="shrink-0" aria-hidden /><span className="truncate">{l.file.name}</span></a>}
-                  <p className="mt-0.5 text-xs text-ink-soft">{l.who}, {l.time}</p>
+                  <p className="mt-0.5 text-xs font-medium text-ink-soft">{l.who}, {l.time}</p>
                 </li>
               ))}
             </ol>

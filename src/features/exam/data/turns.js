@@ -1,30 +1,12 @@
-import { REASONS } from './mockData';
+import { PASS_SCORE, REASONS, turnKey, turnState } from './mockData';
 import { indexBy } from './examStore';
 
 /** Lượt thi kèm thông tin thí sinh, kỳ thi, khu vực, camera, hồ sơ: nguồn chung cho Lịch sử nhận diện, Hậu kiểm và Báo cáo */
 
-const STATE_OF = { tu_dong: 'valid', thu_cong: 'valid', cho: 'waiting', hau_kiem: 'review', vang: 'absent', sai_nguoi: 'wrong' };
-export const TURN_STATE = {
-  valid: { label: 'Hợp lệ', tone: 'success' },
-  waiting: { label: 'Chờ nhận diện', tone: 'warning' },
-  review: { label: 'Cần hậu kiểm', tone: 'danger' },
-  absent: { label: 'Vắng mặt', tone: 'neutral' },
-  wrong: { label: 'Sai thí sinh', tone: 'danger' },
-};
+/** Chỉ giữ các lượt đã nhận diện */
+export const isRecognized = (row) => Boolean(row.stateKey);
 
-/** Loại nhận diện chỉ có 3 mức. Lượt chờ nhận diện hoặc vắng mặt thì chưa có lần nhận diện nào nên để trống. */
-export const PASS_SCORE = 80; // từ 0.80 trở lên là nhận diện thành công
-export const TURN_KINDS = ['Nhận diện thành công', 'Nhận diện không thành công', 'Sai khu vực'];
-export const TURN_TONE = Object.fromEntries(TURN_KINDS.map((kind, i) => [kind, ['success', 'danger', 'warning'][i]]));
-function kindOf(turn, reason) {
-  const [success, failed, wrongArea] = TURN_KINDS;
-  if (turn.status === 'cho' || turn.status === 'vang') return '';
-  if (turn.status === 'tu_dong' || turn.status === 'thu_cong') return success;
-  if (reason === 'sai_khu_vuc') return wrongArea;
-  // Thay ảnh rồi nhận diện lại mà đủ điểm thì là thành công, dù hồ sơ còn chờ kết luận
-  return turn.status === 'hau_kiem' && turn.score >= PASS_SCORE ? success : failed;
-}
-
+export { PASS_SCORE };
 export const isBlurred = ({ turn }) => turn.reason === 'khong_ro' && typeof turn.capture !== 'string'; // ảnh minh họa cho trường hợp không rõ mặt, ảnh cán bộ tải lên thì giữ nguyên
 export const placeOf = ({ area, center }) => (area ? `${area.name}, ${center.name}` : 'Không rõ');
 export const cameraOf = ({ turn, camera }) => (turn.cameraId ? `${turn.cameraId}${camera ? `, ${camera.name.toLowerCase()}` : ''}` : 'Chưa có');
@@ -50,15 +32,15 @@ export function historyOf(db) {
     const day = exam.schedule[turn.stage]; // ngày thi, dùng khi chưa có giờ nhận diện
     const time = turn.at && new Date(turn.at);
     const file = cases[turn.id];
-    const stateKey = STATE_OF[turn.status];
     const reason = turn.reason ?? file?.reason;
+    const stateKey = turnKey({ ...turn, reason });
     return {
-      turn, reg, area, file, exam, day, stateKey, state: TURN_STATE[stateKey],
+      turn, reg, area, file, exam, day, stateKey, state: turnState({ ...turn, reason }),
       person: people[reg.cccd], center: centers[area?.centerId ?? exam.centerId], camera: devices[turn.cameraId],
       device: turn.cameraId ? devices[turn.cameraId]?.device ?? 'camera' : '', // loại thiết bị, trống khi chưa nhận diện
       planned: !turn.actualAreaId || turn.areaId === turn.actualAreaId ? null : areas[turn.areaId],
       when: time ? `${time.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })} ${time.toLocaleTimeString('vi-VN', { hour12: false })}` : day.split('-').reverse().join('/'),
-      kind: kindOf(turn, reason), reason: reason === 'sai_khu_vuc' ? undefined : REASONS[reason], // sai khu vực thì loại nhận diện đã nói đủ
+      reason: reason === 'sai_khu_vuc' ? undefined : REASONS[reason], // sai khu vực thì trạng thái đã nói đủ
     };
   });
 }

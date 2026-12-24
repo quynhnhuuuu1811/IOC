@@ -27,8 +27,8 @@ export function CameraDonut({ counts, percent }) {
           : <Pie {...ring} data={parts.map(([key, n]) => ({ key, n }))} cornerRadius={5} paddingAngle={3}>{parts.map(([key]) => <Cell key={key} fill={CAMERA_COLOR[key]} />)}</Pie>}
       </PieChart></ResponsiveContainer>
       <p className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-mono text-lg font-bold leading-none tracking-tight text-slate-900 dark:text-ioc-text">{percent}%</span>
-        <span className="mt-1 text-[0.625rem] font-bold uppercase tracking-wider leading-none text-slate-600 dark:text-ioc-muted">Hoạt động</span>
+        <span className="font-mono text-xl font-bold leading-none tracking-tight tabular-nums text-slate-900 dark:text-ioc-text">{percent}%</span>
+        <span className="mt-1 text-[11px] font-bold uppercase tracking-wider leading-none text-slate-600 dark:text-ioc-muted">Hoạt động</span>
       </p>
     </div>
   );

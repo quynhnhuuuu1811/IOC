@@ -67,18 +67,18 @@ export function VideoDialog({ src, title = 'Xem video', description, startAt, on
       <header className="flex items-center gap-3 border-b border-line px-5 py-3.5">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-blue-200 bg-blue-50 text-blue-600 dark:border-blue-800 dark:bg-blue-900/40 dark:text-blue-300"><Video size={22} aria-hidden /></span>
         <div className="min-w-0 flex-1">
-          <h2 id={titleId} className="text-[17px] font-semibold text-ink">{title}</h2>
-          <p className="truncate text-[13px] text-ink-soft">{description}</p>
+          <h2 id={titleId} className="text-[17px] font-bold text-ink">{title}</h2>
+          <p className="truncate text-xs font-medium text-ink-soft">{description}</p>
         </div>
         <span className="max-sm:hidden"><Pill tone={failed ? 'danger' : playing ? 'success' : 'neutral'}>{failed ? 'Không phát được' : playing ? 'Đang phát' : ended ? 'Đã phát hết' : 'Tạm dừng'}</Pill></span>
-        <button type="button" onClick={onClose} aria-label="Đóng" title="Đóng" className={clsx(FOCUS, 'grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-muted dark:hover:bg-ioc-panel2')}><X size={20} aria-hidden /></button>
+        <button type="button" onClick={onClose} aria-label="Đóng" title="Đóng" className={clsx(FOCUS, 'grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-muted dark:hover:bg-ioc-panel2')}><X size={20} aria-hidden /></button>
       </header>
       <div className="p-3 sm:p-5">
         <div ref={stage} className="relative grid aspect-video w-full place-items-center overflow-hidden rounded-xl bg-black">
           <video ref={video} src={ready || undefined} autoPlay playsInline onClick={toggle} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onError={() => setFailed(true)}
             onLoadedMetadata={(e) => setLength(e.currentTarget.duration)} onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)} className="h-full w-full cursor-pointer object-contain" />
           <time className="pointer-events-none absolute right-[3%] top-[4%] text-[clamp(13px,1.7vw,24px)] tabular-nums text-white [text-shadow:0_0_3px_#000,0_1px_2px_#000]">{stamp(startAt + now * 1000)}</time>
-          {failed && <p role="alert" className="absolute px-6 text-center text-[15px] text-white">Không phát được video này. Đóng popup rồi mở lại.</p>}
+          {failed && <p role="alert" className="absolute px-6 text-center text-[14px] font-medium text-white">Không phát được video này. Đóng popup rồi mở lại.</p>}
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-3 pt-10 sm:px-5">
             <input type="range" aria-label="Vị trí phát" aria-valuetext={`${clock(now)} trên ${clock(length)}`} min="0" max={length || 1} step="0.05" value={now} onChange={(e) => seek(Number(e.target.value))} className={clsx(RANGE, 'block w-full')} style={filled(length ? now / length : 0)} />
             <div className="mt-2.5 flex items-center gap-1 sm:gap-1.5">

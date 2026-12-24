@@ -4,10 +4,11 @@ import clsx from 'clsx';
 
 const GAP = 6;
 const EDGE = 8;
+const ROOM = 120; // thấp hơn mức này thì khó chọn, khi đó cho khung đè lên ô thay vì ép nhỏ thêm
 
 /**
  * Khung nổi gắn với một ô hoặc nút (anchor). Nằm ngoài mọi khung cuộn nên không bao giờ bị cắt:
- * thiếu chỗ phía dưới thì mở lên trên, thiếu cả hai phía thì ép vào trong màn hình.
+ * thiếu chỗ phía dưới thì mở lên trên. Trong hộp thoại hoặc form (data-popover-frame) thì khung luôn nằm gọn bên trong, danh sách dài thì cuộn bên trong.
  * wide: rộng tối thiểu bằng anchor. onOpen: chạy khi khung đã vào chỗ.
  */
 export function Popover({ anchor, align = 'left', wide, onClose, onOpen, className, children, ...props }) {
@@ -18,19 +19,33 @@ export function Popover({ anchor, align = 'left', wide, onClose, onOpen, classNa
   useEffect(() => { close.current = onClose; });
 
   useLayoutEffect(() => {
-    const place = () => {
+    const place = (e) => {
+      const el = box.current;
+      if (e?.type === 'scroll' && el.contains(e.target)) return; // đang cuộn chính danh sách này
       const a = anchor.current.getBoundingClientRect();
-      if (wide) box.current.style.minWidth = `${a.width}px`;
-      const { offsetWidth: width, offsetHeight: height } = box.current;
-      const below = a.bottom + GAP;
-      const above = a.top - GAP - height;
-      const fitsBelow = below + height <= window.innerHeight - EDGE;
-      const top = fitsBelow ? below : above >= EDGE ? above : Math.max(EDGE, window.innerHeight - EDGE - height);
-      const left = Math.max(EDGE, Math.min(align === 'right' ? a.right - width : a.left, document.documentElement.clientWidth - EDGE - width));
+      const holder = anchor.current.closest('dialog, [data-popover-frame]')?.getBoundingClientRect();
+      const frame = {
+        top: Math.max(0, holder?.top ?? 0), left: Math.max(0, holder?.left ?? 0),
+        bottom: Math.min(window.innerHeight, holder?.bottom ?? Infinity), right: Math.min(document.documentElement.clientWidth, holder?.right ?? Infinity),
+      };
+      if (wide) el.style.minWidth = `${a.width}px`;
+      const { scrollTop } = el;
+      el.style.removeProperty('max-height'); // đo chiều cao tự nhiên trước khi giới hạn
+      const { offsetWidth: width, offsetHeight: natural } = el;
+      const under = frame.bottom - EDGE - a.bottom - GAP;
+      const over = a.top - GAP - frame.top - EDGE;
+      const down = natural <= under || (natural > over && under >= over);
+      const room = down ? under : over;
+      const cover = natural > room && room < ROOM;
+      const height = Math.min(natural, cover ? frame.bottom - frame.top - 2 * EDGE : room);
+      if (height < natural) el.style.setProperty('max-height', `${height}px`, 'important');
+      el.scrollTop = scrollTop;
+      const top = cover ? Math.max(frame.top + EDGE, Math.min(a.bottom + GAP, frame.bottom - EDGE - height)) : down ? a.bottom + GAP : a.top - GAP - height;
+      const left = Math.max(frame.left + EDGE, Math.min(align === 'right' ? a.right - width : a.left, frame.right - EDGE - width));
       setSpot((s) => (s?.top === top && s.left === left ? s : { top, left }));
     };
     place();
-    const watcher = new window.ResizeObserver(place);
+    const watcher = new window.ResizeObserver(() => place());
     watcher.observe(box.current);
     window.addEventListener('resize', place);
     window.addEventListener('scroll', place, true);

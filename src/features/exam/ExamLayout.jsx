@@ -8,12 +8,13 @@ import { Toaster } from "./components/Toast";
 import { HeaderTools } from "./components/HeaderTools";
 import { fontCss, useFontSize } from "./components/useFontSize";
 import { pendingCases, useExamData } from "./data/examStore";
+import logo from "./assets/logo-atin.png";
 
 const COLLAPSE_KEY = "aioc.exam.sidebar";
 const HEADER_BUTTON = '[data-testid="header-menu-toggle-btn"]';
 
 const SIDEBAR = { wide: 16.86, narrow: 4 }; // rem, khớp với lớp lg:w- của aside
-const CONTENT = { wide: 19, narrow: 6 }; // rem, mép trái của nội dung
+const CONTENT = { wide: 17.86, narrow: 5 }; // rem, mép trái của nội dung: cách sidebar 1rem, bằng lề trên và lề phải
 
 /**
  * Chia header chung làm hai phần theo sidebar: nút thu gọn nằm trên sidebar và cùng nền với sidebar, tên danh mục bắt đầu từ mép nội dung.
@@ -32,7 +33,7 @@ function HeaderSplit({ collapsed }) {
     <>
       <style>{`@media (min-width: 1024px) {
         header:has(> div > ${HEADER_BUTTON}) {
-          --side: #f0f9ff; --side-line: #e0f2fe;
+          --side: #ffffff; --side-line: #e2e8f0;
           background-image: linear-gradient(var(--side-line), var(--side-line)), linear-gradient(var(--side), var(--side));
           background-repeat: no-repeat; background-size: 1px 100%, ${width}rem 100%; background-position: calc(${width}rem - 1px) 0, 0 0;
         }
@@ -54,13 +55,22 @@ function HeaderSplit({ collapsed }) {
   );
 }
 
-// Sidebar nền xanh rất nhạt (sky-50), mục đang chọn nền xanh dịu, chữ và biểu tượng xanh đậm.
+/** Logo công ty. Nền tối thì đặt trên miếng trắng để chữ xanh đậm vẫn đọc được. */
+const Logo = ({ className }) => (
+  <img
+    src={logo}
+    alt="ATIN"
+    className={clsx("w-auto dark:rounded-md dark:bg-white dark:px-1.5 dark:py-1", className)}
+  />
+);
+
+// Sidebar nền trắng, mục đang chọn nền xanh dịu, chữ và biểu tượng xanh đậm.
 // Độ đậm chữ và lề không đổi theo trạng thái nên chọn mục khác không bị xê dịch.
 const linkCls =
   (collapsed) =>
   ({ isActive }) =>
     clsx(
-      "relative flex min-h-[44px] items-center gap-2.5 rounded-lg px-3 py-1.5 no-underline transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 motion-reduce:transition-none lg:min-h-[36px] dark:focus-visible:ring-ioc-accent",
+      "relative flex min-h-[3.14rem] items-center gap-2.5 rounded-lg px-3 py-1.5 no-underline transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 motion-reduce:transition-none lg:min-h-[2.57rem] dark:focus-visible:ring-ioc-accent",
       collapsed && "lg:justify-center lg:px-0",
       isActive
         ? "bg-sky-200/70 text-sky-800 dark:bg-ioc-accent-bg dark:text-ioc-accent"
@@ -105,13 +115,19 @@ export function ExamLayout({ children }) {
     <div
       className={clsx(
         "min-w-0 transition-[padding] duration-200 motion-reduce:transition-none",
-        collapsed ? "lg:!pl-20" : "lg:!pl-[18rem]",
+        collapsed ? "lg:!pl-16" : "lg:!pl-[16.86rem]",
       )}
     >
       <style>{fontCss(font)}</style>
       <HeaderSplit collapsed={collapsed} />
       <HeaderTools font={font} onFont={setFont} />
       <Toaster />
+      {/* Góc trên sidebar thuộc header chung nên logo nằm đè lên đó; thu gọn thì chỗ này chỉ vừa nút mở rộng */}
+      {!collapsed && (
+        <div className="pointer-events-none fixed left-0 top-0 z-[151] hidden h-16 items-center pl-4 lg:flex">
+          <Logo className="h-[3.14rem]" />
+        </div>
+      )}
       {open && (
         <div
           className="fixed inset-0 z-[155] bg-black/60 lg:hidden"
@@ -122,14 +138,14 @@ export function ExamLayout({ children }) {
 
       <aside
         className={clsx(
-          "fixed bottom-0 left-0 top-0 z-[156] flex w-[20rem] max-w-[85vw] flex-col border-r border-sky-100 bg-sky-50 text-slate-800 transition-[width,transform] duration-200 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text motion-reduce:transition-none",
+          "fixed bottom-0 left-0 top-0 z-[156] flex w-[20rem] max-w-[85vw] flex-col border-r border-slate-200 bg-white text-slate-800 transition-[width,transform] duration-200 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text motion-reduce:transition-none",
           "lg:visible lg:top-16 lg:z-[140] lg:translate-x-0",
           collapsed ? "lg:w-16" : "lg:w-[16.86rem]",
           open ? "translate-x-0" : "invisible -translate-x-full",
         )}
       >
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-sky-100 px-4 dark:border-ioc-border lg:hidden">
-          <span className="text-sm font-bold text-slate-900 dark:text-ioc-text">Quản lý sát hạch</span>
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 px-4 dark:border-ioc-border lg:hidden">
+          <Logo className="h-11" />
           <button
             type="button"
             onClick={() => setOpen(false)}
@@ -148,11 +164,11 @@ export function ExamLayout({ children }) {
             {EXAM_NAV.map((g, i) => (
               <div key={g.group} className="flex flex-col gap-0.5">
                 {collapsed && i > 0 && (
-                  <div className="mx-3 mb-1.5 hidden border-t border-sky-200/70 dark:border-ioc-border lg:block" />
+                  <div className="mx-3 mb-1.5 hidden border-t border-slate-200 dark:border-ioc-border lg:block" />
                 )}
                 <div
                   className={clsx(
-                    "select-none px-3 pb-0.5 pt-2 text-[9.5px] font-bold uppercase tracking-widest text-slate-600 dark:text-ioc-muted",
+                    "select-none px-3 pb-0.5 pt-2 text-[11px] font-bold uppercase tracking-widest text-slate-600 dark:text-ioc-muted",
                     hideText,
                   )}
                 >
@@ -197,7 +213,7 @@ export function ExamLayout({ children }) {
                               {count > 0 && (
                                 <span
                                   className={clsx(
-                                    "ml-auto flex h-[1.29rem] min-w-[1.29rem] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold tabular-nums text-white",
+                                    "ml-auto flex h-[1.29rem] min-w-[1.29rem] items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-bold tabular-nums text-white",
                                     collapsed &&
                                       "lg:absolute lg:-right-0.5 lg:-top-1",
                                   )}
@@ -217,8 +233,8 @@ export function ExamLayout({ children }) {
           </div>
         </nav>
 
-        <div className={clsx("border-t border-sky-100 px-3 py-2.5 dark:border-ioc-border", hideText)}>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-sky-100 bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-slate-500 select-none dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted">
+        <div className={clsx("border-t border-slate-200 px-3 py-2.5 dark:border-ioc-border", hideText)}>
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium tabular-nums text-slate-500 select-none dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted">
             <GitBranch size={12} className="shrink-0 opacity-70" aria-hidden />
             <span className="truncate">v2.0.8</span>
           </span>

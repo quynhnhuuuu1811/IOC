@@ -1,6 +1,8 @@
 /** Đọc ảnh nhận diện người dùng tải lên: kiểm tra, thu nhỏ rồi trả về data URL để giữ trong kho dữ liệu. */
 export const PHOTO_ACCEPT = 'image/jpeg,image/png,image/webp';
 const MAX_SIDE = 640;
+/** Dung lượng tối đa của ảnh và biên bản ở màn Hậu kiểm: 5 MB */
+export const MAX_REVIEW_FILE = 5 * 1024 * 1024;
 
 export async function readPhoto(file) {
   if (!PHOTO_ACCEPT.split(',').includes(file.type)) throw new Error('Chỉ nhận ảnh JPG, PNG hoặc WebP.');
@@ -16,6 +18,17 @@ export async function readPhoto(file) {
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   return canvas.toDataURL('image/jpeg', 0.85);
+}
+
+/**
+ * Điểm tương đồng (thang 100) giữa ảnh tải lên và ảnh đăng ký. Đang mô phỏng: điểm suy ra từ nội dung ảnh nên cùng một ảnh luôn ra cùng một điểm.
+ * Khi nối máy nhận diện thì gửi hai ảnh lên máy chủ ở đây.
+ */
+export async function matchScore(photo, sample) {
+  await new Promise((resolve) => { window.setTimeout(resolve, 1200); });
+  let hash = 0;
+  for (const char of `${sample}|${photo}`) hash = (hash * 31 + char.charCodeAt(0)) % 1_000_003;
+  return 58 + (hash % 41);
 }
 
 /** Tên file là SBD hoặc CCCD, phía sau có thể kèm chữ khác: 1207.jpg, 1207_Ngo Duc Huy.jpg */

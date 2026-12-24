@@ -9,7 +9,7 @@ import { PeriodBar } from '../components/PeriodBar';
 import { SearchForm } from '../components/SearchForm';
 import { InfoCards } from '../components/StatCards';
 import { useSearchView } from '../components/useSearchView';
-import { ACTION_CELL, ACTION_HEAD, FOCUS, IconButton, Info, PANEL, Pill, TABLE_HEAD } from '../components/parts';
+import { ACTION_CELL, ACTION_HEAD, ExportButton, FOCUS, IconButton, Info, PANEL, Pill, TABLE_HEAD } from '../components/parts';
 import { notify } from '../components/Toast';
 import { logExport, useExamData } from '../data/examStore';
 import { periodAt, periodRange } from '../data/period';
@@ -38,7 +38,7 @@ function Session({ session, open, onToggle, onDetail }) {
   const { account, logs } = session;
   const id = `phien-${session.id}`;
   return (
-    <li className={clsx(PANEL, 'overflow-hidden')}>
+    <li>
       <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle} className={clsx(FOCUS, 'flex w-full flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4 text-left transition-colors hover:bg-bg-muted focus-visible:ring-inset')}>
         <ChevronDown size={18} className={clsx('shrink-0 text-ink-soft transition-transform motion-reduce:transition-none', !open && '-rotate-90')} aria-hidden />
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-sky-200/80 bg-sky-50 text-[15px] font-bold text-sky-700 dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-ioc-accent" aria-hidden>{account.name.split(' ').at(-1)[0]}</span>
@@ -140,24 +140,27 @@ export default function AuditLogScreen({ page }) {
     logExport({ name: page.label }, logs.length, 'thao tác');
     notify(`Đã xuất ${logs.length} thao tác ra Excel.`);
   };
-  const pager = <Pager noun={bySession ? 'phiên làm việc' : 'thao tác'} page={now} total={rows.length} onChange={form.goTo} />;
 
   return (
     <>
-      <SearchForm form={form} onExport={download} canExport={logs.length > 0} top={<PeriodBar value={view.period} today={db.date} onChange={(period) => form.pick({ period, ...periodRange(period) })} />}>
-        <SearchFilter label="Tìm kiếm" value={draft.query} onChange={(query) => edit({ query })} placeholder="Tài khoản, IP, nội dung" />
-        <SelectFilter label="Người dùng" value={draft.username} onChange={(username) => edit({ username })} options={db.accounts.map((a) => [a.username, a.name])} />
-        <SelectFilter label="Loại dữ liệu" value={draft.object} onChange={(object) => edit({ object })} options={LOG_OBJECTS.map((x) => [x, x])} />
-        <SelectFilter label="Phiên" value={draft.live} onChange={(value) => edit({ live: value })} options={LIVE} />
-      </SearchForm>
-      <InfoCards items={[
-        { label: 'Phiên làm việc', Icon: Layers, tone: 'sky', value: sessions.length },
-        { label: 'Đang hoạt động', Icon: Activity, tone: 'emerald', value: live, note: `${sessions.length - live} đã đăng xuất` },
-        { label: 'Thao tác', Icon: List, tone: 'slate', value: logs.length },
-        { label: 'Người dùng', Icon: Users, tone: 'slate', value: unique((s) => s.username), note: `${unique((s) => s.ip)} địa chỉ IP` },
-      ]} />
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Nhóm thao tác" className="flex flex-wrap gap-2">
+      <section className={clsx(PANEL, 'min-w-0 overflow-hidden')} aria-label={page.label}>
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-ioc-border">
+          <Segments label="Cách xem" value={view.mode} options={MODES} onChange={(mode) => form.pick({ mode })} />
+          <ExportButton empty={logs.length ? null : 'Chưa có thao tác để xuất.'} onClick={download} />
+        </header>
+        <SearchForm form={form} top={<PeriodBar value={view.period} today={db.date} onChange={(period) => form.pick({ period, ...periodRange(period) })} />}>
+          <SearchFilter label="Tìm kiếm" value={draft.query} onChange={(query) => edit({ query })} placeholder="Tài khoản, IP, nội dung" />
+          <SelectFilter label="Người dùng" value={draft.username} onChange={(username) => edit({ username })} options={db.accounts.map((a) => [a.username, a.name])} />
+          <SelectFilter label="Loại dữ liệu" value={draft.object} onChange={(object) => edit({ object })} options={LOG_OBJECTS.map((x) => [x, x])} />
+          <SelectFilter label="Phiên" value={draft.live} onChange={(value) => edit({ live: value })} options={LIVE} />
+        </SearchForm>
+        <InfoCards items={[
+          { label: 'Phiên làm việc', Icon: Layers, tone: 'sky', value: sessions.length },
+          { label: 'Đang hoạt động', Icon: Activity, tone: 'emerald', value: live, note: `${sessions.length - live} đã đăng xuất` },
+          { label: 'Thao tác', Icon: List, tone: 'slate', value: logs.length },
+          { label: 'Người dùng', Icon: Users, tone: 'slate', value: unique((s) => s.username), note: `${unique((s) => s.ip)} địa chỉ IP` },
+        ]} />
+        <div role="group" aria-label="Nhóm thao tác" className="flex flex-wrap gap-2 border-b border-slate-200 px-4 py-3 dark:border-ioc-border">
           {[['', 'Tất cả'], ...Object.entries(LOG_GROUPS).map(([key, g]) => [key, g.label])].map(([key, label]) => {
             const on = view.group === key;
             return (
@@ -167,15 +170,15 @@ export default function AuditLogScreen({ page }) {
             );
           })}
         </div>
-        <Segments label="Cách xem" value={view.mode} options={MODES} onChange={(mode) => form.pick({ mode })} />
-      </div>
-      {!rows.length ? <section className={PANEL}><EmptyState icon={FileText} title="Không có nhật ký nào" description="Mở rộng khoảng thời gian, bỏ bớt bộ lọc hoặc chọn nhóm khác." /></section>
-        : bySession ? (
+        {!rows.length ? <EmptyState icon={FileText} title="Không có nhật ký nào" description="Mở rộng khoảng thời gian, bỏ bớt bộ lọc hoặc chọn nhóm khác." /> : (
           <>
-            <ul className="flex flex-col gap-3" aria-label="Phiên làm việc">{shown.map((s, i) => <Session key={s.id} session={s} open={isOpen(s, i)} onToggle={() => setToggled({ ...toggled, [s.id]: !isOpen(s, i) })} onDetail={setDetail} />)}</ul>
-            <div className={clsx(PANEL, 'mt-3 overflow-hidden [&>footer]:border-t-0')}>{pager}</div>
+            {bySession
+              ? <ul className="divide-y divide-slate-200/80 dark:divide-ioc-border" aria-label="Phiên làm việc">{shown.map((s, i) => <Session key={s.id} session={s} open={isOpen(s, i)} onToggle={() => setToggled({ ...toggled, [s.id]: !isOpen(s, i) })} onDetail={setDetail} />)}</ul>
+              : <LogTable logs={shown} first={first} onDetail={setDetail} />}
+            <Pager noun={bySession ? 'phiên làm việc' : 'thao tác'} page={now} total={rows.length} onChange={form.goTo} />
           </>
-        ) : <section className={clsx(PANEL, 'min-w-0 overflow-hidden')} aria-label="Tất cả thao tác"><LogTable logs={shown} first={first} onDetail={setDetail} />{pager}</section>}
+        )}
+      </section>
       {detail && <LogDialog log={detail} onClose={() => setDetail(null)} />}
     </>
   );

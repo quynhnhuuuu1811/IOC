@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { CalendarDays, FileDown, FileUp, Lock, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { CalendarDays, FileDown, FileUp, Lock, Pencil, Plus, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Face } from '../components/faces';
 import { OrgTree } from '../components/OrgTree';
-import { Pager } from '../components/Pager';
+import { PER_PAGE, Pager } from '../components/Pager';
 import { Dialog, Note, SelectField, TextAreaField, TextField } from '../components/Dialog';
-import { Action, ATTEMPT_TONE, EXAM_TONE, PANEL, Pill, STAGE_ICON, STAGE_TONE, TABLE_HEAD } from '../components/parts';
+import { Action, ATTEMPT_TONE, EXAM_TONE, FieldError, PANEL, Pill, SPLIT, SPLIT_SIDE, SPLIT_TOP, STAGE_ICON, STAGE_TONE, TABLE_HEAD } from '../components/parts';
 import { notify } from '../components/Toast';
 import { useErrors } from '../components/useErrors';
 import { PeriodChip } from '../components/PeriodBar';
@@ -21,8 +21,8 @@ import CandidateForm from './CandidateForm';
 import ImportCandidates from './ImportCandidates';
 
 const fmtDate = (d) => d.split('-').reverse().join('/');
-/** Xe máy: đúng ngày thi. Ô tô: từ ngày bắt đầu, có thể chưa biết ngày kết thúc. */
-const examDate = (exam) => (isOneDay(exam.vehicles) ? fmtDate(exam.from) : exam.to ? `${fmtDate(exam.from)} - ${fmtDate(exam.to)}` : `từ ${fmtDate(exam.from)}`);
+/** Dòng phụ của kỳ thi trên cây và ở khung chi tiết: cơ sở và ngày bắt đầu */
+const placeAndDate = (db, exam) => `${db.centers.find((c) => c.id === exam.centerId).name} · ${fmtDate(exam.from)}`;
 
 function ExamForm({ exam, onClose, onSaved }) {
   const db = useExamData();
@@ -41,6 +41,13 @@ function ExamForm({ exam, onClose, onSaved }) {
   const fixed = locked || enrolled.length > 0; // đã xếp thí sinh thì phòng đã gắn với cơ sở
   const missing = center ? stagesOf({ vehicles }).filter((s) => !db.areas.some((a) => a.centerId === center.id && a.active && a.stage === s)) : [];
   const field = (key) => ({ value: v[key], error: errors[key], onChange: (e) => edit({ [key]: e.target.value }) });
+  // Tự sinh tên cần cơ sở và ngày; bấm khi còn thiếu thì nhắc dưới nút, chọn đủ thì lời nhắc tự mất
+  const [asked, setAsked] = useState(false);
+  const lacking = [!center && 'Cơ sở', !v.from && (oneDay ? 'Ngày thi' : 'Từ ngày')].filter(Boolean).join(' và ');
+  const makeName = () => {
+    setAsked(Boolean(lacking));
+    if (!lacking) edit({ name: `Sát hạch ${VEHICLES[v.type].name.toLowerCase()} - ${center.name} - ${fmtDate(v.from)}` });
+  };
   const submit = () => {
     const name = v.name.trim();
     const to = oneDay ? '' : v.to;
@@ -60,7 +67,16 @@ function ExamForm({ exam, onClose, onSaved }) {
   };
   return (
     <Dialog icon={CalendarDays} title={exam ? 'Sửa kỳ thi' : 'Tạo kỳ thi'} description={exam ? exam.name : 'Tạo xong, bạn nhập danh sách thí sinh từ Excel.'} onClose={onClose} onSubmit={submit} submitLabel={exam ? 'Lưu thay đổi' : 'Tạo kỳ thi'} incomplete={incomplete}>
-      <TextField label="Tên kỳ thi" required {...field('name')} maxLength={80} placeholder={`Ví dụ: Sát hạch ${v.type === 'moto' ? 'xe máy đợt 25' : 'ô tô đợt 14'}`} />
+      <div className={clsx(!exam && 'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2')}>
+        <TextField label="Tên kỳ thi" required {...field('name')} maxLength={80} placeholder={`Ví dụ: Sát hạch ${v.type === 'moto' ? 'xe máy đợt 25' : 'ô tô đợt 14'}`} />
+        {!exam && (
+          <>
+            {/* Lề trên bằng chiều cao nhãn để nút thẳng hàng với ô nhập */}
+            <Action icon={Sparkles} iconClassName="text-[#0284c7] dark:text-ioc-accent" aria-describedby={asked && lacking ? 'auto-name-note' : undefined} className="mt-[1.375rem] !h-10" onClick={makeName}>Tự sinh tên</Action>
+            <span role="status" className="col-span-full">{asked && lacking && <FieldError id="auto-name-note" className="justify-end">Chọn {lacking} trước khi sinh tên.</FieldError>}</span>
+          </>
+        )}
+      </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <SelectField label="Loại kỳ thi" required error={errors.type} value={v.type} disabled={fixed} onChange={(value) => edit({ type: value })} options={EXAM_TYPES} hint={VEHICLES[v.type].classes} />
         <SelectField label="Cơ sở" required error={errors.centerId} value={v.centerId} disabled={fixed} onChange={(value) => edit({ centerId: value })} placeholder={exam ? undefined : 'Chọn cơ sở'} options={db.centers.filter((c) => c.active || c.id === v.centerId).map((c) => [c.id, c.name])} />
@@ -146,11 +162,9 @@ function useRoster(db, exam, stage) {
   }, [db, exam, stage]);
 }
 
-/** Số dòng mỗi trang, dùng cho cả cây kỳ thi và bảng thí sinh */
-const PAGE_SIZE = 10;
 /** Từ 1280 đến 1399px cây và bảng nằm cạnh nhau nên bảng hẹp, ẩn Ngày sinh để không phải cuộn ngang */
 const NARROW_HIDE = 'min-[1280px]:max-[1399px]:hidden';
-const COLUMNS = ['SBD', 'Ảnh', 'Họ tên', 'Ngày sinh', 'CCCD', 'Phòng/Khu vực', 'Trạng thái xác thực'];
+const COLUMNS = ['STT', 'SBD', 'Ảnh', 'Họ tên', 'Ngày sinh', 'CCCD', 'Phòng/Khu vực', 'Trạng thái xác thực'];
 
 /** actions: các nút thêm thí sinh, hiện ở giữa khung khi danh sách còn trống */
 function Roster({ rows, actions }) {
@@ -163,16 +177,17 @@ function Roster({ rows, actions }) {
       </div>
     );
   }
-  const now = Math.min(page, Math.ceil(rows.length / PAGE_SIZE));
-  const start = (now - 1) * PAGE_SIZE;
+  const now = Math.min(page, Math.ceil(rows.length / PER_PAGE));
+  const start = (now - 1) * PER_PAGE;
   return (
     <>
       <div className="overflow-x-auto border-t border-slate-200 dark:border-ioc-border">
         <table className="w-full text-left text-[13px]">
           <thead className={TABLE_HEAD}><tr>{COLUMNS.map((h) => <th key={h} scope="col" className={clsx('whitespace-nowrap px-3 py-2.5 first:pl-4 last:pr-4', h === 'Ngày sinh' && NARROW_HIDE)}>{h}</th>)}</tr></thead>
           <tbody className="divide-y divide-slate-200/80 dark:divide-ioc-border">
-            {rows.slice(start, start + PAGE_SIZE).map(({ reg, person, area, state }) => (
+            {rows.slice(start, start + PER_PAGE).map(({ reg, person, area, state }, i) => (
               <tr key={reg.id} className="transition-colors hover:bg-slate-50/90 dark:hover:bg-ioc-panel2 [&>*]:px-3 [&>*]:py-2.5 [&>*:first-child]:pl-4 [&>*:last-child]:pr-4">
+                <td className="tabular-nums text-slate-500 dark:text-ioc-muted">{start + i + 1}</td>
                 <td className="font-mono font-semibold tabular-nums text-slate-700 dark:text-ioc-text">{reg.sbd}</td>
                 <td><Face photo={person.photo} alt={`Ảnh ${person.name}`} className="h-9 w-9" /></td>
                 <td className="min-w-[120px] font-semibold text-slate-900 dark:text-ioc-text">{person.name}</td>
@@ -185,16 +200,16 @@ function Roster({ rows, actions }) {
           </tbody>
         </table>
       </div>
-      <Pager noun="thí sinh" page={now} total={rows.length} perPage={PAGE_SIZE} onChange={setPage} />
+      <div className="mt-auto"><Pager noun="thí sinh" page={now} total={rows.length} onChange={setPage} /></div>
     </>
   );
 }
 
 function ExamDetail({ db, exam, stage, open }) {
   const rows = useRoster(db, exam, stage);
-  if (!exam) return <section className={PANEL}><EmptyState icon={CalendarDays} title="Chưa chọn kỳ thi" description="Chọn một kỳ thi hoặc phần thi trên cây để xem danh sách thí sinh." /></section>;
+  if (!exam) return <section><EmptyState icon={CalendarDays} title="Chưa chọn kỳ thi" description="Chọn một kỳ thi hoặc phần thi trên cây để xem danh sách thí sinh." /></section>;
   const done = db.attempts.filter((a) => a.examId === exam.id && (!stage || a.stage === stage) && isVerified(a)).length;
-  const center = db.centers.find((c) => c.id === exam.centerId);
+  const title = `${exam.name}${stage ? `: ${STAGES[stage].name.toLowerCase()}` : ''}`;
   const closed = exam.status === 'hoan_thanh' ? 'Kỳ thi đã hoàn thành nên không nhập thêm thí sinh.' : null;
   const addActions = (
     <>
@@ -208,11 +223,12 @@ function ExamDetail({ db, exam, stage, open }) {
     notify(`Đã xuất ${count} thí sinh ra Excel.`);
   };
   return (
-    <section className={clsx(PANEL, 'min-w-0 overflow-hidden')} aria-label="Danh sách thí sinh">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-slate-100 px-4 py-3 dark:border-ioc-border sm:px-5">
-        <div className="min-w-0">
-          <h2 className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-base font-bold text-slate-900 dark:text-ioc-text">{exam.name}{stage && `: ${STAGES[stage].name.toLowerCase()}`} <Pill tone={EXAM_TONE[exam.status]}>{EXAM_STATUS[exam.status]}</Pill></h2>
-          <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-ioc-muted">{[examType(exam), center.name, !stage && examDate(exam), exam.description?.replace(/\.$/, '')].filter(Boolean).join(' · ')}</p>
+    <section className="flex min-w-0 flex-col" aria-label="Danh sách thí sinh">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-slate-100 px-4 py-2.5 dark:border-ioc-border">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 sm:flex-1 sm:flex-nowrap">
+          <h2 title={title} className="truncate text-base font-bold text-slate-900 dark:text-ioc-text">{title}</h2>
+          <Pill tone={EXAM_TONE[exam.status]}>{EXAM_STATUS[exam.status]}</Pill>
+          <span className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-slate-500 dark:text-ioc-muted">{placeAndDate(db, exam)}</span>
         </div>
         {stage ? <StageDate key={`${exam.id}/${stage}`} db={db} exam={exam} stage={stage} /> : (
           <div className="flex gap-2">
@@ -221,9 +237,8 @@ function ExamDetail({ db, exam, stage, open }) {
           </div>
         )}
       </header>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5 text-[13px] text-slate-600 dark:text-ioc-muted sm:px-5">
-        <span><b className="font-mono font-bold tabular-nums text-slate-900 dark:text-ioc-text">{rows.length}</b> thí sinh</span>
-        <span><b className="font-mono font-bold tabular-nums text-slate-900 dark:text-ioc-text">{done}</b> lượt đã xác thực</span>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5 text-[13px] text-slate-600 dark:text-ioc-muted">
+        <span><b className="font-mono font-bold tabular-nums text-slate-900 dark:text-ioc-text">{rows.length}</b> thí sinh<span className="mx-1.5" aria-hidden>·</span><b className="font-mono font-bold tabular-nums text-slate-900 dark:text-ioc-text">{done}</b> lượt đã xác thực</span>
         {rows.length > 0 && (
           <div className="flex flex-wrap gap-2 sm:ml-auto">
             {addActions}
@@ -249,7 +264,7 @@ export default function ExamsScreen({ page }) {
   const [dialog, setDialog] = useState(null);
 
   const nodes = useMemo(() => db.exams.filter(inFilter).map((e) => ({
-    id: e.id, label: e.name, type: examType(e), sub: `${db.centers.find((c) => c.id === e.centerId).name}, ${examDate(e)}`, icon: CalendarDays, tone: 'sky',
+    id: e.id, label: e.name, type: examType(e), sub: placeAndDate(db, e), icon: CalendarDays, tone: 'sky',
     status: e.status, badge: { label: EXAM_STATUS[e.status], tone: EXAM_TONE[e.status] },
     children: stagesOf(e).map((s) => ({
       id: `${e.id}/${s}`, label: STAGES[s].name, sub: e.schedule[s] ? fmtDate(e.schedule[s]) : 'Chưa chọn ngày', icon: STAGE_ICON[s], tone: STAGE_TONE[s],
@@ -277,19 +292,21 @@ export default function ExamsScreen({ page }) {
 
   return (
     <>
-      <section className={clsx(PANEL, 'mb-4 grid grid-cols-1 items-end gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]')} aria-label="Bộ lọc kỳ thi">
-        <SelectFilter label="Trạng thái" value={status} onChange={setStatus} options={Object.entries(EXAM_STATUS)} />
-        <SelectFilter label="Loại kỳ thi" value={type} onChange={setType} options={EXAM_TYPES} />
-        <SelectFilter label="Cơ sở" value={centerId} onChange={setCenterId} options={db.centers.map((c) => [c.id, c.name])} />
-        <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-          {period && <PeriodChip period={period} onClear={() => setPeriod(null)} />}
-          {(status || type || centerId || period) && <Action icon={RotateCcw} onClick={clearFilter}>Bỏ lọc</Action>}
-          <Action icon={Plus} tone="primary" onClick={() => setDialog('create')}>Tạo kỳ thi</Action>
+      <div className={clsx(PANEL, 'overflow-hidden')}>
+        <section className={clsx(SPLIT_TOP, 'grid grid-cols-1 items-end gap-3 px-4 py-3.5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]')} aria-label="Bộ lọc kỳ thi">
+          <SelectFilter label="Trạng thái" value={status} onChange={setStatus} options={Object.entries(EXAM_STATUS)} />
+          <SelectFilter label="Loại kỳ thi" value={type} onChange={setType} options={EXAM_TYPES} />
+          <SelectFilter label="Cơ sở" value={centerId} onChange={setCenterId} options={db.centers.map((c) => [c.id, c.name])} />
+          <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+            {period && <PeriodChip period={period} onClear={() => setPeriod(null)} />}
+            {(status || type || centerId || period) && <Action icon={RotateCcw} onClick={clearFilter}>Bỏ lọc</Action>}
+            <Action icon={Plus} tone="primary" onClick={() => setDialog('create')}>Tạo kỳ thi</Action>
+          </div>
+        </section>
+        <div className={SPLIT}>
+          <OrgTree className={SPLIT_SIDE} title="Cây kỳ thi" nodes={nodes} selected={selected} onSelect={setSelected} searchPlaceholder="Tìm kỳ thi, cơ sở" status={status} initialOpen={[selected]} noun="kỳ thi" />
+          <ExamDetail db={db} exam={exam} stage={stage} open={setDialog} />
         </div>
-      </section>
-      <div className="grid items-start gap-4 xl:grid-cols-[340px_minmax(0,1fr)]">
-        <OrgTree title="Cây kỳ thi" nodes={nodes} selected={selected} onSelect={setSelected} searchPlaceholder="Tìm kỳ thi, cơ sở" status={status} initialOpen={[selected]} perPage={PAGE_SIZE} noun="kỳ thi" />
-        <ExamDetail db={db} exam={exam} stage={stage} open={setDialog} />
       </div>
       {dialog === 'delete' && <ConfirmDelete title={`Xóa ${exam.name}?`} onClose={close} onConfirm={remove} label="Xóa kỳ thi" text={enrolled ? `${enrolled} thí sinh đã đăng ký sẽ bị gỡ khỏi kỳ thi, hồ sơ cá nhân vẫn được giữ.` : 'Kỳ thi chưa có thí sinh nào.'} />}
       {(dialog === 'create' || dialog === 'edit') && <ExamForm exam={dialog === 'edit' ? exam : null} onClose={close} onSaved={saved} />}

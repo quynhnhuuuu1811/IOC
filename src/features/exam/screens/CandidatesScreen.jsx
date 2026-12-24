@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Eye, FileDown, FileUp, Images, Pencil, Plus, Trash2, Users } from 'lucide-react';
+import { Eye, FileUp, Images, Pencil, Plus, Trash2, Users } from 'lucide-react';
 import clsx from 'clsx';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SearchInput } from '@/components/ui/Field';
 import { Face } from '../components/faces';
 import { PER_PAGE, Pager } from '../components/Pager';
-import { ACTION_CELL, ACTION_HEAD, Action, FOCUS, IconButton, PANEL, Pill, SELECT, TABLE_HEAD } from '../components/parts';
+import { ACTION_CELL, ACTION_HEAD, Action, ExportButton, FOCUS, IconButton, ListHeader, PANEL, Pill, SELECT, TABLE_HEAD } from '../components/parts';
 import { notify } from '../components/Toast';
 import { PeriodChip } from '../components/PeriodBar';
 import { Select } from '../components/Select';
@@ -137,18 +137,12 @@ function List({ page, regs }) {
   return (
     <>
       <section className={clsx(PANEL, 'min-w-0 overflow-hidden')} aria-label="Danh sách thí sinh">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-ioc-border sm:px-5">
-          <h2 className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-ioc-text">
-            <Users size={16} className="text-[#0284c7] dark:text-ioc-accent" aria-hidden />
-            <span>Danh sách thí sinh ({rows.length})</span>
-          </h2>
-          <div className="flex flex-wrap items-center gap-2">
-            <Action icon={FileUp} iconClassName="text-slate-500 dark:text-ioc-muted" reason={noOpen} onClick={() => setDialog({ type: 'import' })}>Import Excel</Action>
-            <Action icon={FileDown} iconClassName="text-[#0284c7] dark:text-ioc-accent" reason={rows.length ? null : 'Chưa có thí sinh để xuất.'} onClick={download}>Xuất Excel</Action>
-            <Action icon={Images} iconClassName="text-slate-500 dark:text-ioc-muted" reason={db.exams.length ? null : 'Chưa có kỳ thi nào.'} onClick={() => setDialog({ type: 'photos' })}>Import ảnh hàng loạt</Action>
-            <Action icon={Plus} tone="primary" reason={noOpen} onClick={() => setDialog({ type: 'add' })}>Thêm thí sinh</Action>
-          </div>
-        </header>
+        <ListHeader icon={Users} title={`Danh sách thí sinh (${rows.length})`}>
+          <Action icon={FileUp} iconClassName="text-slate-500 dark:text-ioc-muted" reason={noOpen} onClick={() => setDialog({ type: 'import' })}>Import Excel</Action>
+          <ExportButton empty={rows.length ? null : 'Chưa có thí sinh để xuất.'} onClick={download} />
+          <Action icon={Images} iconClassName="text-slate-500 dark:text-ioc-muted" reason={db.exams.length ? null : 'Chưa có kỳ thi nào.'} onClick={() => setDialog({ type: 'photos' })}>Import ảnh hàng loạt</Action>
+          <Action icon={Plus} tone="primary" reason={noOpen} onClick={() => setDialog({ type: 'add' })}>Thêm thí sinh</Action>
+        </ListHeader>
         <div className="flex flex-wrap items-center gap-2.5 p-4">
           <Select aria-label="Trạng thái kỳ thi" value={view.status} onChange={(status) => update({ status, examId: '' })} options={STATUSES} dot={view.status === RUNNING && 'bg-emerald-500'} className={clsx(SELECT, view.status === RUNNING && ON)} />
           <Select aria-label="Kỳ thi" value={examId} onChange={(id) => update({ examId: id })} placeholder={byExam ? `Tất cả kỳ ${EXAM_STATUS[view.status].toLowerCase()}` : 'Chọn kỳ thi'} options={exams.map((e) => [e.id, e.name])} className={SELECT} />

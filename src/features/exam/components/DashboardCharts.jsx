@@ -15,17 +15,17 @@ export function Sparkline({ values }) {
   );
 }
 
-/** Vòng tròn camera theo trạng thái đồng bộ kích thước HealthDonut (112px) của AIOC */
+/** Vòng tròn camera theo trạng thái đồng bộ kích thước HealthDonut (112px) của AIOC, phóng theo Cỡ chữ */
 export function CameraDonut({ counts, percent }) {
   const parts = Object.entries(counts).filter(([, n]) => n > 0);
-  const ring = { dataKey: 'n', innerRadius: 42, outerRadius: 53, startAngle: 90, endAngle: -270, stroke: 'none', isAnimationActive: false };
+  const ring = { dataKey: 'n', innerRadius: '75%', outerRadius: '95%', startAngle: 90, endAngle: -270, stroke: 'none', isAnimationActive: false };
   return (
-    <div className="relative mx-auto mb-2.5 mt-3 h-[112px] w-[112px] shrink-0">
-      <PieChart width={112} height={112} aria-hidden>
+    <div className="relative mx-auto mb-2.5 mt-3 h-32 w-32 shrink-0">
+      <ResponsiveContainer width="100%" height="100%"><PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }} aria-hidden>
         {parts.length < 2
           ? <Pie {...ring} data={[{ n: 1 }]} fill={parts.length ? CAMERA_COLOR[parts[0][0]] : 'rgb(var(--line))'} />
           : <Pie {...ring} data={parts.map(([key, n]) => ({ key, n }))} cornerRadius={5} paddingAngle={3}>{parts.map(([key]) => <Cell key={key} fill={CAMERA_COLOR[key]} />)}</Pie>}
-      </PieChart>
+      </PieChart></ResponsiveContainer>
       <p className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="font-mono text-lg font-bold leading-none tracking-tight text-slate-900 dark:text-ioc-text">{percent}%</span>
         <span className="mt-1 text-[0.625rem] font-bold uppercase tracking-wider leading-none text-slate-600 dark:text-ioc-muted">Hoạt động</span>

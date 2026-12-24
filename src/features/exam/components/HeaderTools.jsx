@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   CloudSun,
   LogOut,
+  Monitor,
   Moon,
   Sun,
   UserX,
@@ -20,8 +21,10 @@ import { useTheme } from "@/lib/theme";
 import { examPath } from "../examNavigation";
 import { pendingCases, readNotices, useExamData } from "../data/examStore";
 import { FOCUS } from "./parts";
+import { DEFAULT_FONT, FONT_SIZES } from "./useFontSize";
 
-export function HeaderTools() {
+/** font, onFont: cỡ chữ đang dùng và hàm đổi, lấy từ useFontSize */
+export function HeaderTools({ font, onFont }) {
   const [host, setHost] = useState(null);
   useLayoutEffect(() => {
     const original = document
@@ -44,7 +47,7 @@ export function HeaderTools() {
       <>
         <Weather />
         <Notifications />
-        <Account />
+        <Account font={font} onFont={onFont} />
       </>,
       host,
     )
@@ -289,7 +292,7 @@ function Notifications() {
 export const userName = (user) =>
   user?.display_name || user?.full_name || user?.keycloak_username || "";
 
-function Account() {
+function Account({ font, onFont }) {
   const { user, logout } = useAuth();
   const { dark, toggle } = useTheme();
   const name = userName(user) || "Tài khoản";
@@ -297,7 +300,7 @@ function Account() {
     <Popover
       label={`Tài khoản ${name}`}
       className="gap-2 !px-2"
-      panelClass="w-64 p-2"
+      panelClass="max-h-[calc(100dvh-5rem)] w-[min(18rem,calc(100vw-24px))] !overflow-y-auto p-2"
       button={(open) => (
         <>
           <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-sky-200 bg-sky-100 text-xs font-bold text-sky-700 dark:border-ioc-accent dark:bg-ioc-accent-bg dark:text-ioc-accent">
@@ -354,6 +357,44 @@ function Account() {
                   </button>
                 );
               })}
+            </div>
+          </div>
+          <div className="mb-1.5 border-y border-slate-100 px-2.5 py-2.5 dark:border-ioc-border">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-ioc-text">
+              <Monitor size={14} className="shrink-0 text-slate-500 dark:text-ioc-muted" aria-hidden />
+              <span id="font-size-label">Cỡ chữ</span>
+              {font === DEFAULT_FONT && (
+                <span className="rounded-full border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[11px] leading-none text-sky-700 dark:border-ioc-accent dark:bg-ioc-accent-bg dark:text-ioc-accent">
+                  Mặc định
+                </span>
+              )}
+              <span className="ml-auto tabular-nums text-slate-600 dark:text-ioc-muted">
+                {FONT_SIZES[font]}px
+              </span>
+            </div>
+            <div
+              role="group"
+              aria-labelledby="font-size-label"
+              className="mt-2 grid grid-cols-7 gap-1"
+            >
+              {Object.entries(FONT_SIZES).map(([key, size]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={key === font}
+                  title={`${size}px`}
+                  onClick={() => onFont(key)}
+                  className={clsx(
+                    FOCUS,
+                    "h-8 cursor-pointer rounded-md border text-[11px] font-semibold transition-colors",
+                    key === font
+                      ? "border-[#0284c7] bg-[#0284c7] text-white"
+                      : "border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-300 hover:text-sky-700 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted dark:hover:text-ioc-text",
+                  )}
+                >
+                  {key}
+                </button>
+              ))}
             </div>
           </div>
           <button

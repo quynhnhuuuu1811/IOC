@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
-import { Building2, CalendarDays, ChevronDown, Download, Layers, MapPin, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { Building2, CalendarDays, ChevronDown, Layers, MapPin, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import clsx from 'clsx';
 import { DateTimeField } from './DateTimeField';
 import { SelectFilter } from './filters';
-import { FOCUS, PANEL } from './parts';
+import { FOCUS } from './parts';
 import { STAGES } from '../data/mockData';
 import { useExamData } from '../data/examStore';
 
@@ -11,19 +11,20 @@ const SEC_BTN = clsx(FOCUS, 'inline-flex h-9 cursor-pointer items-center justify
 const PRI_BTN = clsx(FOCUS, 'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-transparent bg-[#0284c7] px-4 text-[13px] font-semibold text-white shadow-xs transition-all enabled:hover:bg-[#0369a1] disabled:cursor-not-allowed disabled:opacity-45');
 
 /**
- * Khung tìm kiếm chung: toàn bộ các ô lọc nằm liền nhau ở phía trên, đường kẻ chia nằm dưới tất cả bộ lọc,
- * phía dưới cùng là thanh nút thao tác (Lọc thêm bên trái; Làm mới, Xuất Excel, Tìm kiếm bên phải).
+ * Bộ lọc chung, KHÔNG có khung riêng: đặt trong PANEL của danh sách, giữa hàng tiêu đề và bảng. Toàn bộ các ô lọc nằm liền nhau ở phía trên, đường kẻ chia nằm dưới tất cả bộ lọc,
+ * phía dưới cùng là thanh nút thao tác (Lọc thêm bên trái; Làm mới, Tìm kiếm bên phải).
+ * moreCols: số cột của phần Lọc thêm. submit: chữ và biểu tượng của nút chính. wideFirst: trên màn nhỏ ô đầu tiên chiếm cả hàng.
  */
-export function SearchForm({ form, onExport, canExport, top, children, more, moreKeys = [] }) {
+export function SearchForm({ form, top, children, more, moreKeys = [], moreCols = 'lg:grid-cols-3 xl:grid-cols-6', submit: [submitText, SubmitIcon] = ['Tìm kiếm', Search], wideFirst = true, hidden }) {
   const { wrongRange, draft } = form;
   const active = moreKeys.filter((key) => draft[key]).length;
   const [open, setOpen] = useState(active > 0); // mở từ Dashboard với bộ lọc gắn sẵn thì cho thấy ngay
   const id = useId();
   return (
-    <form className={clsx(PANEL, 'mb-4 px-4 py-3.5')} aria-label="Bộ lọc" onSubmit={(e) => { e.preventDefault(); if (!wrongRange) form.search(); }}>
+    <form hidden={hidden} className="border-b border-slate-200 px-4 py-3.5 last:border-b-0 dark:border-ioc-border" aria-label="Bộ lọc" onSubmit={(e) => { e.preventDefault(); if (!wrongRange) form.search(); }}>
       {top && <div className="mb-3">{top}</div>}
-      <div className="grid min-w-0 grid-cols-2 items-start gap-3 lg:grid-cols-4 xl:grid-cols-[repeat(auto-fit,minmax(140px,1fr))] max-lg:[&>:first-child]:col-span-2">{children}</div>
-      {more && open && <div id={id} className="mt-3 grid grid-cols-2 items-start gap-3 lg:grid-cols-3 xl:grid-cols-6">{more}</div>}
+      <div className={clsx('grid min-w-0 grid-cols-2 items-start gap-3 lg:grid-cols-4 xl:grid-cols-[repeat(auto-fit,minmax(140px,1fr))]', wideFirst && 'max-lg:[&>:first-child]:col-span-2')}>{children}</div>
+      {more && open && <div id={id} className={clsx('mt-3 grid grid-cols-2 items-start gap-3', moreCols)}>{more}</div>}
       <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-ioc-border">
         <div>
           {more && (
@@ -38,8 +39,7 @@ export function SearchForm({ form, onExport, canExport, top, children, more, mor
         </div>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           <button type="button" onClick={form.reset} className={SEC_BTN}><RotateCcw size={14} className="text-slate-500 dark:text-ioc-muted" aria-hidden />Làm mới</button>
-          {onExport && <button type="button" disabled={!canExport} onClick={onExport} className={SEC_BTN}><Download size={14} className="text-[#0284c7] dark:text-ioc-accent" aria-hidden />Xuất Excel</button>}
-          <button type="submit" disabled={wrongRange} className={PRI_BTN}><Search size={14} aria-hidden />Tìm kiếm</button>
+          <button type="submit" disabled={wrongRange} className={PRI_BTN}><SubmitIcon size={14} aria-hidden />{submitText}</button>
         </div>
       </div>
     </form>

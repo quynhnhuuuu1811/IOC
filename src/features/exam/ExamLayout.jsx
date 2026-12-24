@@ -1,14 +1,58 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { NavLink } from "react-router-dom";
 import clsx from "clsx";
-import { GitBranch, X } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, GitBranch, X } from "lucide-react";
 import { EXAM_NAV, examPath } from "./examNavigation";
 import { Toaster } from "./components/Toast";
 import { HeaderTools } from "./components/HeaderTools";
+import { fontCss, useFontSize } from "./components/useFontSize";
 import { pendingCases, useExamData } from "./data/examStore";
 
 const COLLAPSE_KEY = "aioc.exam.sidebar";
 const HEADER_BUTTON = '[data-testid="header-menu-toggle-btn"]';
+
+const SIDEBAR = { wide: 16.86, narrow: 4 }; // rem, khớp với lớp lg:w- của aside
+const CONTENT = { wide: 19, narrow: 6 }; // rem, mép trái của nội dung
+
+/**
+ * Chia header chung làm hai phần theo sidebar: nút thu gọn nằm trên sidebar và cùng nền với sidebar, tên danh mục bắt đầu từ mép nội dung.
+ * Nút và header là của khung chung nên chỉ dời chỗ, thay biểu tượng khi đang ở phân hệ này. Màn hình nhỏ giữ nguyên nút menu.
+ */
+function HeaderSplit({ collapsed }) {
+  const [button, setButton] = useState(null);
+  useLayoutEffect(() => setButton(document.querySelector(HEADER_BUTTON)), []);
+  const key = collapsed ? "narrow" : "wide";
+  const width = SIDEBAR[key];
+  // Header có lề trái 1rem, nút rộng 2.25rem: thu gọn thì nút ở giữa sidebar, mở rộng thì cách mép phải sidebar 0.75rem
+  const left = (collapsed ? (width - 2.25) / 2 : width - 3) - 1;
+  const gap = CONTENT[key] - (1 + left + 2.25) - 0.75; // 0.75rem là khoảng cách sẵn có giữa nút và tiêu đề
+  const Icon = collapsed ? ChevronsRight : ChevronsLeft;
+  return (
+    <>
+      <style>{`@media (min-width: 1024px) {
+        header:has(> div > ${HEADER_BUTTON}) {
+          --side: #f0f9ff; --side-line: #e0f2fe;
+          background-image: linear-gradient(var(--side-line), var(--side-line)), linear-gradient(var(--side), var(--side));
+          background-repeat: no-repeat; background-size: 1px 100%, ${width}rem 100%; background-position: calc(${width}rem - 1px) 0, 0 0;
+        }
+        .dark header:has(> div > ${HEADER_BUTTON}) { --side: #0f1626; --side-line: #1b2740; }
+        ${HEADER_BUTTON} { margin-left: ${left}rem; margin-right: ${gap}rem; }
+        ${HEADER_BUTTON} > svg:not([data-exam-toggle]) { display: none; }
+      }`}</style>
+      {button &&
+        createPortal(
+          <Icon
+            size={18}
+            className="hidden lg:block"
+            data-exam-toggle
+            aria-hidden
+          />,
+          button,
+        )}
+    </>
+  );
+}
 
 // Sidebar nền xanh rất nhạt (sky-50), mục đang chọn nền xanh dịu, chữ và biểu tượng xanh đậm.
 // Độ đậm chữ và lề không đổi theo trạng thái nên chọn mục khác không bị xê dịch.
@@ -30,6 +74,7 @@ export function ExamLayout({ children }) {
   const [collapsed, setCollapsed] = useState(
     () => localStorage.getItem(COLLAPSE_KEY) === "1",
   );
+  const [font, setFont] = useFontSize();
   const [open, setOpen] = useState(false); // ngăn kéo trên màn hình nhỏ
 
   useEffect(() => {
@@ -60,10 +105,12 @@ export function ExamLayout({ children }) {
     <div
       className={clsx(
         "min-w-0 transition-[padding] duration-200 motion-reduce:transition-none",
-        collapsed ? "lg:!pl-20" : "lg:!pl-[252px]",
+        collapsed ? "lg:!pl-20" : "lg:!pl-[18rem]",
       )}
     >
-      <HeaderTools />
+      <style>{fontCss(font)}</style>
+      <HeaderSplit collapsed={collapsed} />
+      <HeaderTools font={font} onFont={setFont} />
       <Toaster />
       {open && (
         <div
@@ -75,9 +122,9 @@ export function ExamLayout({ children }) {
 
       <aside
         className={clsx(
-          "fixed bottom-0 left-0 top-0 z-[156] flex w-[280px] flex-col border-r border-sky-100 bg-sky-50 text-slate-800 transition-[width,transform] duration-200 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text motion-reduce:transition-none",
+          "fixed bottom-0 left-0 top-0 z-[156] flex w-[20rem] max-w-[85vw] flex-col border-r border-sky-100 bg-sky-50 text-slate-800 transition-[width,transform] duration-200 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text motion-reduce:transition-none",
           "lg:visible lg:top-16 lg:z-[140] lg:translate-x-0",
-          collapsed ? "lg:w-16" : "lg:w-[236px]",
+          collapsed ? "lg:w-16" : "lg:w-[16.86rem]",
           open ? "translate-x-0" : "invisible -translate-x-full",
         )}
       >
@@ -150,7 +197,7 @@ export function ExamLayout({ children }) {
                               {count > 0 && (
                                 <span
                                   className={clsx(
-                                    "ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold tabular-nums text-white",
+                                    "ml-auto flex h-[1.29rem] min-w-[1.29rem] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold tabular-nums text-white",
                                     collapsed &&
                                       "lg:absolute lg:-right-0.5 lg:-top-1",
                                   )}

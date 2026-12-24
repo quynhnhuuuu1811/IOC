@@ -3,8 +3,9 @@ import { useLocation } from 'react-router-dom';
 import { Building2, Camera, FileDown, FileUp, Landmark, Lock, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import { OrgTree } from '../components/OrgTree';
+import { PER_PAGE, Pager } from '../components/Pager';
 import { Dialog, Note, SelectField, SwitchField, TextField } from '../components/Dialog';
-import { ACTION_CELL, ACTION_HEAD, Action, CAMERA_TONE, FOCUS, ICON_TONE, IconButton, KIND_ICON, KIND_TONE, PANEL, Pill, TABLE_HEAD } from '../components/parts';
+import { ACTION_CELL, ACTION_HEAD, Action, CAMERA_TONE, FOCUS, ICON_TONE, IconButton, KIND_ICON, KIND_TONE, PANEL, Pill, SPLIT, SPLIT_SIDE, SPLIT_TOP, TABLE_HEAD } from '../components/parts';
 import { notify } from '../components/Toast';
 import { useErrors } from '../components/useErrors';
 import { AREA_KINDS, CAMERA_STATUS, CAMERA_USES, STAGES, STAGE_ORDER, VEHICLES, stageOf } from '../data/mockData';
@@ -135,45 +136,59 @@ function DeleteBlocked({ item, reason, onClose, onStop }) {
 const Info = ({ label, children }) => <div><dt className="text-[12.5px] text-ink-soft">{label}</dt><dd className="mt-0.5 text-[14px] font-medium text-ink">{children}</dd></div>;
 
 function CameraTable({ cameras, areaName, showArea }) {
-  if (!cameras.length) return <p className="px-5 py-6 text-[13px] text-slate-500 dark:text-ioc-muted">{showArea ? 'Chưa gắn camera nào. Chọn một phòng, sân hoặc xe trên cây để gán camera.' : 'Chưa gắn camera nào. Bấm Gán camera để thêm.'}</p>;
+  const [page, setPage] = useState(1);
+  if (!cameras.length) return <p className="px-4 pb-6 pt-1 text-[13px] text-slate-500 dark:text-ioc-muted">{showArea ? 'Chưa gắn camera nào. Chọn một phòng, sân hoặc xe trên cây để gán camera.' : 'Chưa gắn camera nào. Bấm Gán camera để thêm.'}</p>;
+  const now = Math.min(page, Math.ceil(cameras.length / PER_PAGE));
+  const start = (now - 1) * PER_PAGE;
   return (
-    <div className="overflow-x-auto border-t border-slate-200 dark:border-ioc-border">
-      <table className="w-full text-left text-[13px]">
-        <thead className={TABLE_HEAD}><tr>{['Mã camera', ...(showArea ? ['Khu vực'] : []), 'Tên camera', 'Chức năng', 'Trạng thái'].map((h) => <th key={h} scope="col" className="whitespace-nowrap">{h}</th>)}</tr></thead>
-        <tbody className="divide-y divide-slate-200/80 dark:divide-ioc-border">
-          {cameras.map((c) => (
-            <tr key={c.id} className="transition-colors hover:bg-slate-50/90 dark:hover:bg-ioc-panel2 [&>*]:px-3 [&>*]:py-2.5 [&>*:first-child]:pl-4 [&>*:last-child]:pr-4">
-              <td className="whitespace-nowrap"><code className="inline-block rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">{c.id}</code></td>
-              {showArea && <td className="font-semibold text-slate-900 dark:text-ioc-text">{areaName(c.areaId)}</td>}
-              <td className="text-slate-700 dark:text-ioc-muted">{c.name}</td>
-              <td className="text-slate-600 dark:text-ioc-muted">{CAMERA_USES[c.use]}</td>
-              <td><Pill tone={CAMERA_TONE[c.status]}>{CAMERA_STATUS[c.status]}</Pill></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <div className="overflow-x-auto border-t border-slate-200 dark:border-ioc-border">
+        <table className="w-full text-left text-[13px]">
+          <thead className={TABLE_HEAD}><tr>{['STT', 'Mã camera', ...(showArea ? ['Khu vực'] : []), 'Tên camera', 'Chức năng', 'Trạng thái'].map((h) => <th key={h} scope="col" className="whitespace-nowrap">{h}</th>)}</tr></thead>
+          <tbody className="divide-y divide-slate-200/80 dark:divide-ioc-border">
+            {cameras.slice(start, start + PER_PAGE).map((c, i) => (
+              <tr key={c.id} className="transition-colors hover:bg-slate-50/90 dark:hover:bg-ioc-panel2 [&>*]:px-3 [&>*]:py-2.5 [&>*:first-child]:pl-4 [&>*:last-child]:pr-4">
+                <td className="tabular-nums text-slate-500 dark:text-ioc-muted">{start + i + 1}</td>
+                <td className="whitespace-nowrap"><code className="inline-block rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">{c.id}</code></td>
+                {showArea && <td className="font-semibold text-slate-900 dark:text-ioc-text">{areaName(c.areaId)}</td>}
+                <td className="text-slate-700 dark:text-ioc-muted">{c.name}</td>
+                <td className="text-slate-600 dark:text-ioc-muted">{CAMERA_USES[c.use]}</td>
+                <td><Pill tone={CAMERA_TONE[c.status]}>{CAMERA_STATUS[c.status]}</Pill></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="mt-auto"><Pager noun="camera" page={now} total={cameras.length} onChange={setPage} /></div>
+    </>
   );
 }
 
+/** Từ 1280 đến 1399px bảng nằm cạnh cây nên hẹp, ẩn Loại xe (đã có trên cây) để không phải cuộn ngang */
+const narrowHide = (column) => column === 'Loại xe' && 'min-[1280px]:max-[1399px]:hidden';
+
 /** Danh sách cơ sở ở cấp gốc. rows: [{ item, icon, tone, cells }] */
-function ChildTable({ title, columns, rows, empty, onOpen, onEdit, onDelete }) {
+function ChildTable({ title, noun, columns, rows, empty, onOpen, onEdit, onDelete }) {
+  const [page, setPage] = useState(1);
+  const now = Math.min(page, Math.max(1, Math.ceil(rows.length / PER_PAGE)));
+  const start = (now - 1) * PER_PAGE;
   return (
-    <div className="border-t border-slate-200 dark:border-ioc-border">
-      <h3 className="px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-ioc-muted">{title} ({rows.length})</h3>
-      {!rows.length ? <p className="px-5 pb-6 pt-2 text-[13px] text-slate-500 dark:text-ioc-muted">{empty}</p> : (
+    <div className="flex flex-1 flex-col border-t border-slate-200 dark:border-ioc-border">
+      <h3 className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-ioc-muted">{title} ({rows.length})</h3>
+      {!rows.length ? <p className="px-4 pb-6 pt-1 text-[13px] text-slate-500 dark:text-ioc-muted">{empty}</p> : (
         <div className="overflow-x-auto border-t border-slate-200 dark:border-ioc-border">
           <table className="w-full text-left text-[13px]">
-            <thead className={TABLE_HEAD}><tr>{[...columns, 'Trạng thái', 'Thao tác'].map((h) => <th key={h} scope="col" className={clsx('whitespace-nowrap', h === 'Thao tác' && ACTION_HEAD)}>{h}</th>)}</tr></thead>
+            <thead className={TABLE_HEAD}><tr>{['STT', ...columns, 'Trạng thái', 'Thao tác'].map((h) => <th key={h} scope="col" className={clsx('whitespace-nowrap', narrowHide(h), h === 'Thao tác' && ACTION_HEAD)}>{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-slate-200/80 dark:divide-ioc-border">
-              {rows.map(({ item, icon: Icon, tone, cells }) => (
+              {rows.slice(start, start + PER_PAGE).map(({ item, icon: Icon, tone, cells }, n) => (
                 <tr key={item.id} className="group transition-colors hover:bg-slate-50/90 dark:hover:bg-ioc-panel2 [&>*]:px-3 [&>*]:py-2.5 [&>*:first-child]:pl-4 [&>*:last-child]:pr-4">
-                  <td className="min-w-[190px] font-semibold">
+                  <td className="tabular-nums text-slate-500 dark:text-ioc-muted">{start + n + 1}</td>
+                  <td className="min-w-[120px] font-semibold">
                     <button type="button" onClick={() => onOpen(item.id)} className={clsx(FOCUS, 'flex cursor-pointer items-center gap-2.5 rounded text-left text-slate-900 hover:text-sky-700 dark:text-ioc-text dark:hover:text-ioc-accent')}>
                       <span className={clsx('grid h-8 w-8 shrink-0 place-items-center rounded-lg', ICON_TONE[tone])}><Icon size={16} aria-hidden /></span>{item.name}
                     </button>
                   </td>
-                  {cells.map((text, i) => <td key={columns[i + 1]} className="whitespace-nowrap tabular-nums text-slate-600 dark:text-ioc-muted">{text}</td>)}
+                  {cells.map((text, i) => <td key={columns[i + 1]} className={clsx('whitespace-nowrap tabular-nums text-slate-600 dark:text-ioc-muted', narrowHide(columns[i + 1]))}>{text}</td>)}
                   <td><Pill tone={statusOf(item).badge.tone}>{statusOf(item).badge.label}</Pill></td>
                   <td className={ACTION_CELL}>
                     <span className="flex gap-1.5">
@@ -187,6 +202,7 @@ function ChildTable({ title, columns, rows, empty, onOpen, onEdit, onDelete }) {
           </table>
         </div>
       )}
+      {rows.length > 0 && <div className="mt-auto"><Pager noun={noun} page={now} total={rows.length} onChange={setPage} /></div>}
     </div>
   );
 }
@@ -203,8 +219,8 @@ function Detail({ db, center, area, onSelect, open }) {
   const camerasOf = (...areaIds) => online(cameras.filter((c) => areaIds.includes(c.areaId)));
 
   return (
-    <section className={clsx(PANEL, 'min-w-0')} aria-label="Chi tiết khu vực">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-3.5">
+    <section className="flex min-w-0 flex-col" aria-label="Chi tiết khu vực">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-sky-200/80 bg-sky-50 text-[#0284c7] dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-ioc-accent"><Icon size={20} aria-hidden /></span>
           <div className="min-w-0">
@@ -224,7 +240,7 @@ function Detail({ db, center, area, onSelect, open }) {
         )}
       </header>
 
-      <dl className="grid grid-cols-2 gap-x-5 gap-y-3 border-t border-line px-5 py-3 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-x-5 gap-y-3 border-t border-slate-200 px-4 py-3 dark:border-ioc-border lg:grid-cols-4">
         {area ? (
           <>
             <Info label="Loại khu vực">{AREA_KINDS[area.kind]}</Info>
@@ -244,14 +260,14 @@ function Detail({ db, center, area, onSelect, open }) {
       </dl>
 
       {isRoot && (
-        <ChildTable title="Danh sách cơ sở" columns={['Tên cơ sở', 'Loại xe', 'Phòng, sân, xe', 'Camera trực tuyến']} empty="Chưa có cơ sở nào. Bấm Thêm cơ sở để bắt đầu."
+        <ChildTable title="Danh sách cơ sở" noun="cơ sở" columns={['Tên cơ sở', 'Loại xe', 'Phòng, sân, xe', 'Camera trực tuyến']} empty="Chưa có cơ sở nào. Bấm Thêm cơ sở để bắt đầu."
           rows={db.centers.map((c) => { const inside = db.areas.filter((a) => a.centerId === c.id).map((a) => a.id); return { item: c, icon: Building2, tone: 'sky', cells: [vehicleText(c.vehicles), inside.length, camerasOf(...inside)] }; })}
           onOpen={onSelect} onEdit={(c) => open({ type: 'center', item: c })} onDelete={(c) => open({ type: 'delete', item: c })} />
       )}
       {item && (
-        <div className="border-t border-line">
-          <h3 className="px-5 pb-1 pt-4 text-[15px] font-semibold text-ink">Camera đang gắn ({cameras.length})</h3>
-          <CameraTable cameras={cameras} showArea={!area} areaName={(id) => areas.find((a) => a.id === id).name} />
+        <div className="flex flex-1 flex-col border-t border-slate-200 dark:border-ioc-border">
+          <h3 className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-ioc-muted">Camera đang gắn ({cameras.length})</h3>
+          <CameraTable key={item.id} cameras={cameras} showArea={!area} areaName={(id) => areas.find((a) => a.id === id).name} />
         </div>
       )}
     </section>
@@ -307,29 +323,31 @@ export default function AreasScreen({ page }) {
 
   return (
     <>
-      <section className={clsx(PANEL, 'mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3')} aria-label="Thao tác khu vực">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-text">
-            <Building2 size={13} className="text-[#0284c7] dark:text-ioc-accent" aria-hidden />{db.centers.length} cơ sở
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-text">
-            <MapPin size={13} className="text-[#0284c7] dark:text-ioc-accent" aria-hidden />{db.areas.length} phòng, sân, xe
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-text">
-            <Camera size={13} className="text-[#0284c7] dark:text-ioc-accent" aria-hidden />{db.cameras.length} camera
-          </span>
+      <div className={clsx(PANEL, 'overflow-hidden')}>
+        <section className={clsx(SPLIT_TOP, 'flex flex-wrap items-center justify-between gap-3 px-4 py-3')} aria-label="Thao tác khu vực">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-text">
+              <Building2 size={13} className="text-[#0284c7] dark:text-ioc-accent" aria-hidden />{db.centers.length} cơ sở
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-text">
+              <MapPin size={13} className="text-[#0284c7] dark:text-ioc-accent" aria-hidden />{db.areas.length} phòng, sân, xe
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-text">
+              <Camera size={13} className="text-[#0284c7] dark:text-ioc-accent" aria-hidden />{db.cameras.length} camera
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Action icon={FileUp} iconClassName="text-slate-500 dark:text-ioc-muted" reason={noCenter} onClick={() => setDialog({ type: 'import' })}>Import Excel</Action>
+            <Action icon={FileDown} iconClassName="text-[#0284c7] dark:text-ioc-accent" reason={db.areas.length ? null : 'Chưa có khu vực để xuất.'} onClick={download}>Xuất Excel</Action>
+            <Action icon={Building2} onClick={() => setDialog({ type: 'center' })}>Thêm cơ sở</Action>
+            <Action icon={Plus} tone="primary" reason={noCenter} onClick={() => setDialog({ type: 'area' })}>Thêm khu vực</Action>
+          </div>
+        </section>
+        <div className={SPLIT}>
+          <OrgTree className={SPLIT_SIDE} title="Cây sơ đồ khu vực" nodes={nodes} selected={selected} onSelect={setSelected} searchPlaceholder="Tìm cơ sở, phòng, sân, xe"
+            status={status} onStatus={setStatus} statusOptions={[['active', ACTIVE.label], ['stopped', STOPPED.label]]} initialOpen={[ROOT, center?.id]} noun="cơ sở" underRoot />
+          <Detail db={db} center={center} area={area} onSelect={setSelected} open={setDialog} />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Action icon={FileUp} iconClassName="text-slate-500 dark:text-ioc-muted" reason={noCenter} onClick={() => setDialog({ type: 'import' })}>Import Excel</Action>
-          <Action icon={FileDown} iconClassName="text-[#0284c7] dark:text-ioc-accent" reason={db.areas.length ? null : 'Chưa có khu vực để xuất.'} onClick={download}>Xuất Excel</Action>
-          <Action icon={Building2} onClick={() => setDialog({ type: 'center' })}>Thêm cơ sở</Action>
-          <Action icon={Plus} tone="primary" reason={noCenter} onClick={() => setDialog({ type: 'area' })}>Thêm khu vực</Action>
-        </div>
-      </section>
-      <div className="grid items-start gap-4 xl:grid-cols-[340px_minmax(0,1fr)]">
-        <OrgTree title="Cây sơ đồ khu vực" nodes={nodes} selected={selected} onSelect={setSelected} searchPlaceholder="Tìm cơ sở, phòng, sân, xe"
-          status={status} onStatus={setStatus} statusOptions={[['active', ACTIVE.label], ['stopped', STOPPED.label]]} initialOpen={[ROOT, center?.id]} />
-        <Detail db={db} center={center} area={area} onSelect={setSelected} open={setDialog} />
       </div>
       {dialog?.type === 'import' && <ImportAreas onClose={close} onDone={(count) => { setSelected(ROOT); done(`Đã thêm ${count} khu vực từ Excel.`); }} />}
       {dialog?.type === 'camera' && <CameraForm area={item} onClose={close} onSaved={() => done(`Đã lưu camera của ${item.name}.`)} />}

@@ -33,6 +33,7 @@ const ACTIONS = {
   'Xuất báo cáo': ['sheet', 'Danh sách xuất'],
   'Import khu vực': ['sheet', 'Khu vực'],
   'Import camera': ['sheet', 'Camera'],
+  'Import Face Terminal': ['sheet', 'Face Terminal'],
   'Thêm cơ sở': ['config', 'Khu vực'],
   'Sửa cơ sở': ['config', 'Khu vực'],
   'Xóa cơ sở': ['config', 'Khu vực'],
@@ -43,6 +44,9 @@ const ACTIONS = {
   'Thêm camera': ['config', 'Camera'],
   'Sửa camera': ['config', 'Camera'],
   'Xóa camera': ['config', 'Camera'],
+  'Thêm Face Terminal': ['config', 'Face Terminal'],
+  'Sửa Face Terminal': ['config', 'Face Terminal'],
+  'Xóa Face Terminal': ['config', 'Face Terminal'],
 };
 export const LOG_OBJECTS = [...new Set(Object.values(ACTIONS).map(([, object]) => object))];
 

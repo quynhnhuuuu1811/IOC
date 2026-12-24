@@ -80,11 +80,12 @@ export const SelectField = ({ label, hint, error, required, className, options, 
   <Field {...{ label, hint, error, required, className }}>{(link) => <Select {...props} {...link} {...{ options, placeholder }} />}</Field>
 );
 
-export const SwitchField = ({ label, note, checked, onChange }) => (
-  <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-line px-4 py-3 hover:bg-bg-muted">
-    <span><span className="block text-[14px] font-medium text-ink">{label}</span><span className="block text-[13px] text-ink-soft">{note}</span></span>
-    <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
-    <span aria-hidden className={clsx('relative h-6 w-11 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brand/50', checked ? 'bg-[#0284c7]' : 'bg-line-strong')}>
+/** compact: cỡ chữ và chiều cao bằng ô nhập ở form thiết bị */
+export const SwitchField = ({ label, note, checked, onChange, compact, disabled }) => (
+  <label className={clsx('flex items-center justify-between gap-4 border border-line', compact ? 'min-h-9 rounded-lg px-3 py-1' : 'rounded-xl px-4 py-3', disabled ? 'bg-bg-muted' : 'cursor-pointer hover:bg-bg-muted')}>
+    <span><span className={clsx('block font-medium text-ink', compact ? 'text-[13px]' : 'text-[14px]')}>{label}</span>{note && <span className="block text-[13px] text-ink-soft">{note}</span>}</span>
+    <input type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
+    <span aria-hidden className={clsx('relative h-6 w-11 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brand/50', checked ? 'bg-[#0284c7]' : 'bg-line-strong', disabled && 'opacity-60')}>
       <span className={clsx('absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform motion-reduce:transition-none', checked && 'translate-x-5')} />
     </span>
   </label>

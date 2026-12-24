@@ -32,7 +32,7 @@ function toCsv(report) {
 const SHEET = { width: 16838, height: 11906, margin: 720 };
 const INNER = SHEET.width - SHEET.margin * 2;
 const shares = (widths) => widths.map((w) => Math.round((INNER * w) / 100));
-const pairs = (list) => list.reduce((out, x, i) => (i % 2 ? out : [...out, [x, list[i + 1]]]), []);
+const pairs = (list) => list.reduce((out, x, i) => (i % 2 ? out : [...out, list.slice(i, i + 2)]), []);
 
 function toWord(report) {
   const { columns, rows, widths, left, strong } = tableOf(report);

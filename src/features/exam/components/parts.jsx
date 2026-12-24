@@ -1,11 +1,27 @@
 import clsx from 'clsx';
-import { BookOpen, Car, CircleAlert, DoorOpen, Flag, Motorbike, Route } from 'lucide-react';
+import { BookOpen, Car, CircleAlert, DoorOpen, FileDown, Flag, Motorbike, Route } from 'lucide-react';
 
 export const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50';
 export const PANEL = 'rounded-2xl border border-slate-200/90 bg-white shadow-xs dark:border-ioc-border dark:bg-ioc-panel';
+/** Màn có cây: thanh lọc ở trên, cây bên trái, chi tiết bên phải nằm chung một PANEL, chia vùng bằng đường kẻ mảnh */
+export const SPLIT_TOP = 'border-b border-slate-200 dark:border-ioc-border';
+export const SPLIT = 'grid xl:grid-cols-[340px_minmax(0,1fr)]';
+export const SPLIT_SIDE = 'min-w-0 border-b border-slate-200 dark:border-ioc-border xl:border-b-0 xl:border-r';
+/** Màn danh sách: tiêu đề, bộ lọc và bảng nằm chung một PANEL. Đây là hàng tiêu đề, children là các nút bên phải. */
+export const ListHeader = ({ icon: Icon, title, children }) => (
+  <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-ioc-border sm:px-5">
+    <h2 className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-ioc-text">
+      <Icon size={16} className="text-[#0284c7] dark:text-ioc-accent" aria-hidden />
+      <span>{title}</span>
+    </h2>
+    {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+  </header>
+);
 export const TABLE_HEAD = 'border-b border-slate-200 bg-[#f4f7fc] text-slate-600 [&_th]:!px-3 [&_th]:!py-2.5 [&_th]:text-left [&_th:first-child]:!pl-4 [&_th:last-child]:!pr-4 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted dark:[&_th]:!border-ioc-border dark:[&_th]:!text-ioc-muted';
 /** Cột Thao tác: luôn là cột cuối, dính mép phải khi bảng phải cuộn ngang. Hàng cần có class group. */
 export const ACTION_HEAD = 'sticky right-0 z-10 !bg-[#f4f7fc] !text-right dark:!bg-ioc-panel2';
+/** Ảnh nhận diện trong bảng: ngang 4:3, 64×48px ở cỡ chữ mặc định, căn giữa ô */
+export const ROW_FACE = 'mx-auto h-[3.43rem] w-[4.57rem] border border-slate-200 dark:border-ioc-border';
 export const ACTION_CELL = 'sticky right-0 w-px bg-white transition-colors group-hover:bg-slate-50/90 dark:bg-ioc-panel dark:group-hover:bg-ioc-panel2 [&>*]:justify-end';
 export const SELECT = 'h-9 !w-auto max-w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-800 shadow-2xs transition-colors hover:border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text dark:hover:border-ioc-border2';
 
@@ -24,10 +40,10 @@ export const Pill = ({ tone = 'neutral', className, children }) => (
   </span>
 );
 
-export const EXAM_TONE = { dang_dien_ra: 'success', cho_thi: 'warning', hoan_thanh: 'neutral' };
+export const EXAM_TONE = { dang_dien_ra: 'success', cho_thi: 'warning', hoan_thanh: 'brand' };
 export const CAMERA_TONE = { online: 'success', offline: 'danger' };
 export const CASE_TONE = { cho_xu_ly: 'warning', dang_xu_ly: 'brand', da_ket_luan: 'success' };
-export const ATTEMPT_TONE = { tu_dong: 'success', thu_cong: 'brand', cho: 'warning', hau_kiem: 'danger', vang: 'neutral', chua_du: 'warning' };
+export const ATTEMPT_TONE = { tu_dong: 'success', thu_cong: 'brand', cho: 'warning', hau_kiem: 'danger', vang: 'neutral', sai_nguoi: 'danger' };
 
 export function Bar({ done, total, className }) {
   return (
@@ -67,6 +83,8 @@ export const SubmitButton = ({ icon: Icon, dim, danger, disabled, children }) =>
 );
 
 /** Nút chỉ có biểu tượng dạng ô vuông có viền giống bảng Thiết bị của AIOC */
+/** Nút Xuất Excel ở hàng tiêu đề của các danh sách */
+export const ExportButton = ({ empty, onClick }) => <Action icon={FileDown} iconClassName="text-[#0284c7] dark:text-ioc-accent" reason={empty} onClick={onClick}>Xuất Excel</Action>;
 export const IconButton = ({ icon: Icon, label, reason, danger, className, ...props }) => (
   <button type="button" {...props} disabled={Boolean(reason)} aria-label={label} title={reason || label}
     className={clsx(FOCUS, 'grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border border-slate-200 bg-white transition-all shadow-2xs disabled:cursor-not-allowed disabled:opacity-35 dark:border-ioc-border dark:bg-ioc-panel',
@@ -89,11 +107,12 @@ export const focusInvalid = (root) => window.requestAnimationFrame(() => root?.q
 /** Dấu * đỏ sau nhãn của ô bắt buộc */
 export const REQUIRED = "after:ml-1 after:text-ioc-danger after:content-['*']";
 
-/** Dòng thông tin chỉ xem: nhãn bên trái, giá trị trong ô nền xám, giống form ở màn chi tiết thí sinh. Đặt trong thẻ dl. */
-export const Info = ({ label, bad, children }) => (
-  <div className="grid items-start gap-x-4 gap-y-1.5 xl:grid-cols-[124px_minmax(0,1fr)]">
-    <dt className="text-[13px] font-medium text-slate-500 dark:text-ioc-muted xl:pt-2.5">{label}</dt>
-    <dd className={clsx('flex min-h-[40px] min-w-0 items-center rounded-lg border border-slate-200/90 bg-slate-50/90 px-3 py-2 text-[13.5px] font-medium dark:border-ioc-border dark:bg-ioc-panel2', bad ? 'border-rose-200 bg-rose-50/60 text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300' : 'text-slate-900 dark:text-ioc-text')}>{children}</dd>
+/** Dòng thông tin chỉ xem: nhãn bên trái, giá trị trong ô nền xám, giống form ở màn chi tiết thí sinh. Đặt trong thẻ dl.
+ * compact: cỡ chữ bằng bảng, giá trị luôn nằm trên một dòng, dài quá thì rút gọn. */
+export const Info = ({ label, bad, compact, children }) => (
+  <div className={clsx('grid gap-x-4 gap-y-1.5', compact ? 'items-center xl:grid-cols-[6rem_minmax(0,1fr)]' : 'items-start xl:grid-cols-[124px_minmax(0,1fr)]')}>
+    <dt className={clsx('text-[13px] font-medium text-slate-500 dark:text-ioc-muted', !compact && 'xl:pt-2.5')}>{label}</dt>
+    <dd className={clsx('flex min-w-0 items-center rounded-lg border border-slate-200/90 bg-slate-50/90 px-3 font-medium dark:border-ioc-border dark:bg-ioc-panel2', compact ? 'h-9 text-[13px]' : 'min-h-[40px] py-2 text-[13.5px]', bad ? 'border-rose-200 bg-rose-50/60 text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300' : 'text-slate-900 dark:text-ioc-text')}>{compact ? <span className="truncate tabular-nums" title={children}>{children}</span> : children}</dd>
   </div>
 );
 

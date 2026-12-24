@@ -22,7 +22,7 @@ const FIELDS = [
 export const exportCameras = (rows) => downloadWorkbook(fileName('Danh sach camera'), [{
   name: 'Camera',
   columns: [...FIELDS.map((f) => f.title), 'Trạng thái'],
-  rows: rows.map(({ camera: c, area, center, server }) => [center?.name ?? '', area?.name ?? '', CAMERA_USES[c.use], c.id, c.name, CAMERA_TYPES[c.type], hideLogin(c.stream), hideLogin(c.url), server?.name ?? '', c.license, CAMERA_STATUS[c.status]]),
+  rows: rows.map(({ device: c, area, center, server }) => [center?.name ?? '', area?.name ?? '', CAMERA_USES[c.use], c.id, c.name, CAMERA_TYPES[c.type], hideLogin(c.stream), hideLogin(c.url), server ?? '', c.license, CAMERA_STATUS[c.status]]),
 }]);
 
 export const downloadCameraTemplate = (db) => {

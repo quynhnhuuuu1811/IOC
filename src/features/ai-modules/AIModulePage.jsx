@@ -2,10 +2,12 @@
 // FACE và PLATE do màn riêng tự vẽ tab; các module còn lại vẽ tab theo ?tab= như bản gốc.
 import { lazy, Suspense, useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import clsx from 'clsx';
-import { History, PieChart, BarChart3, Settings, SearchX, Loader2 } from 'lucide-react';
+import { PageHeaderTabs } from '@/components/layout/PageHeaderTabs';
+import { History, PieChart, BarChart3, Settings, Loader2 } from 'lucide-react';
 import { useApi, unwrap } from '@/lib/api';
-import { Panel, EmptyBlock, LoadingBlock, ErrorBlock } from './components/kit';
+import { normalizeAiCode } from '@/app/navigation';
+import { Panel, LoadingBlock, ErrorBlock } from './components/kit';
+import EventsContent from './components/EventsContent';
 
 const FacePage = lazy(() => import('./face/FacePage'));
 const PlatePage = lazy(() => import('./plate/PlatePage'));
@@ -47,35 +49,18 @@ const TAB_ALIAS = { SPEECH_TO_TEXT: { history: 'stt_history', manage: 'stt_manag
 
 const Fallback = () => <div className="flex items-center justify-center p-8"><Loader2 className="animate-spin text-brand" size={28} /></div>;
 
-/** Nhóm tab dạng viên (bản gốc đặt trên thanh đầu trang). */
-function ModuleTabs({ tabs, value, onChange }) {
-  return (
-    <nav role="tablist" className="mb-4 inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-slate-700/80 dark:bg-slate-800/80">
-      {tabs.map((t) => {
-        const on = t.id === value;
-        return (
-          <button key={t.id} type="button" role="tab" aria-selected={on} onClick={() => onChange(t.id)}
-            className={clsx('flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm transition-all',
-              on ? 'border-brand bg-sky-50 font-semibold text-brand shadow-sm dark:bg-sky-500/10' : 'border-transparent font-medium text-slate-500 hover:bg-slate-200/50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700/50 dark:hover:text-slate-100')}>
-            <t.icon size={15} className={on ? 'text-brand' : 'text-slate-400'} />{t.label}
-          </button>
-        );
-      })}
-    </nav>
-  );
-}
-
 export default function AIModulePage() {
   const { code: raw = '' } = useParams();
   const code = decodeURIComponent(raw).trim().toLowerCase();
   const q = useApi(code ? `/ai-modules/by-code/${encodeURIComponent(code)}` : null, undefined, { retry: false });
   const mod = unwrap(q.data);
   const valid = mod && typeof mod === 'object' && !Array.isArray(mod) && mod.code;
-  const CODE = valid ? String(mod.code).toUpperCase() : code.toUpperCase();
+  // Như bản gốc: màn hiển thị theo mã trên đường dẫn (đã chuẩn hóa), kể cả khi không tải được thông tin module.
+  const CODE = valid ? String(mod.code).toUpperCase() : normalizeAiCode(code);
   const [sp, setSp] = useSearchParams();
 
   const custom = CODE === 'FACE' || CODE === 'FACE_V2' || CODE === 'PLATE';
-  const tabs = valid && !custom ? tabsFor(CODE) : [];
+  const tabs = !custom ? tabsFor(CODE) : [];
   const raw_tab = sp.get('tab');
   const wanted = TAB_ALIAS[CODE]?.[raw_tab] ?? raw_tab;
   const active = tabs.find((t) => t.id === wanted) ?? tabs[0];
@@ -88,26 +73,14 @@ export default function AIModulePage() {
 
   if (q.isLoading) return <LoadingBlock label="Đang tải..." />;
   if (q.error && q.error.status !== 404) return <Panel><ErrorBlock message={q.error.message} onRetry={() => q.refetch()} /></Panel>;
-  if (!valid) {
-    return (
-      <Panel className="min-h-[50vh] items-center justify-center">
-        <EmptyBlock icon={SearchX} title="Không tìm thấy module" description={`Module ${code.toUpperCase()} không tồn tại hoặc hệ thống chưa kích hoạt nghiệp vụ này.`} />
-      </Panel>
-    );
-  }
-  if (CODE === 'FACE' || CODE === 'FACE_V2') return <Suspense fallback={<Fallback />}><FacePage module={mod} /></Suspense>;
-  if (CODE === 'PLATE') return <Suspense fallback={<Fallback />}><PlatePage module={mod} /></Suspense>;
-  if (!tabs.length) {
-    return (
-      <Panel className="min-h-[50vh] items-center justify-center">
-        <EmptyBlock icon={SearchX} title={mod.name || CODE} description="Dịch vụ AI này chưa có màn hình trong bản React." />
-      </Panel>
-    );
-  }
+  if ((CODE === 'FACE' || CODE === 'FACE_V2') && valid) return <Suspense fallback={<Fallback />}><FacePage module={mod} /></Suspense>;
+  if (CODE === 'PLATE') return <Suspense fallback={<Fallback />}><PlatePage /></Suspense>;
+  // Mã lạ / module chưa có màn riêng: bản gốc hiển thị lịch sử nhận diện chung (EventsContent).
+  if (!tabs.length || (CODE === 'FACE' || CODE === 'FACE_V2')) return <EventsContent code={CODE} moduleId={valid ? mod.id : undefined} />;
   return (
     <div className="flex w-full min-w-0 flex-col">
-      <h1 className="sr-only">{mod.name}</h1>
-      {tabs.length > 1 && <ModuleTabs tabs={tabs} value={active.id} onChange={(id) => setSp((prev) => { const n = new URLSearchParams(prev); n.set('tab', id); return n; }, { replace: true })} />}
+      <h1 className="sr-only">{valid ? mod.name : CODE}</h1>
+      {tabs.length > 1 && <PageHeaderTabs label="Dịch vụ AI" tabs={tabs} value={active.id} onChange={(id) => setSp((prev) => { const n = new URLSearchParams(prev); n.set('tab', id); return n; }, { replace: true })} />}
       <Suspense fallback={<Fallback />}><div key={`${CODE}-${active.id}`}>{active.el}</div></Suspense>
     </div>
   );

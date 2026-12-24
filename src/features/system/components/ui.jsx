@@ -175,7 +175,8 @@ export function StatusBadge({ status }) {
   const on = s === 'active' || s === 'online' || status === 1 || status === true;
   return (
     <span className={clsx('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold',
-      on ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-rose-300')}>
+      // Bản gốc: lớp bg-*/15 & border-*/30 không có trong CSS đã build → viền xám #dde5f1, nền trong suốt.
+      on ? 'border-[#dde5f1] bg-transparent text-[#0c7237] dark:border-slate-700 dark:text-emerald-300' : 'border-[#dde5f1] bg-transparent text-rose-700 dark:border-slate-700 dark:text-rose-300')}>
       <span className={clsx('h-1.5 w-1.5 rounded-full', on ? 'animate-pulse bg-emerald-600 dark:bg-emerald-400' : 'bg-rose-600 dark:bg-rose-400')} />
       {on ? 'Đang hoạt động' : 'Ngừng hoạt động'}
     </span>

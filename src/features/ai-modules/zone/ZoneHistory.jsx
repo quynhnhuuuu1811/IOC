@@ -1,6 +1,6 @@
 // Lịch Sử Giám Sát Vùng Cấm (bản gốc: ZoneHistory)
 import { useState } from 'react';
-import { History, Search, Camera, ShieldAlert, Eye, Clock, MapPin, User, Fingerprint } from 'lucide-react';
+import { History, Search, Camera, Shield, ShieldAlert, Eye, Clock, MapPin, User, Fingerprint } from 'lucide-react';
 import { Panel, PanelTitle, Field, TextInput, SelectBox, TableWrap, THead, Th, TBody, Tr, Td, EmptyRow, LoadingBlock, ErrorBlock, Pagination, RowIconButton } from '../components/kit';
 import { SnapshotThumb, EventDetailModal, snapshotOf } from '../components/overlays';
 import { useTimeRange, TimeBar, useHistory, useCameraOptions, dDate, dTime, exportCsv } from '../components/history';
@@ -65,7 +65,7 @@ export default function ZoneHistory({ moduleCode = 'ZONE' }) {
             <Th align="center" className="w-[88px]">Thao tác</Th>
           </THead>
           <TBody>
-            {h.rows.length === 0 ? <EmptyRow colSpan={9} icon={ShieldAlert} title="Chưa có sự kiện vùng cấm nào" /> : h.rows.map((t, n) => (
+            {h.rows.length === 0 ? <EmptyRow colSpan={9} icon={Shield} title="Chưa có sự kiện vùng cấm nào" /> : h.rows.map((t, n) => (
               <Tr key={`${t.id}-${n}`}>
                 <Td align="center" className="font-mono text-xs text-slate-500 dark:text-slate-400">{h.page.offset + n + 1}</Td>
                 <Td className="font-mono text-xs font-medium text-slate-800 dark:text-slate-100">{dDate(t.event_time)}</Td>

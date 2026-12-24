@@ -26,11 +26,8 @@ export function presetRange(id) {
 /** Giá trị gửi API: thêm giây và múi giờ +07:00. */
 const toApi = (v, end) => (v ? `${v.length === 10 ? `${v}T${end ? '23:59' : '00:00'}` : v}:${end ? '59' : '00'}+07:00` : undefined);
 
-/**
- * Trạng thái khung thời gian. Mặc định "Khoảng thời gian" để trống = toàn bộ dữ liệu
- * (dữ liệu ghi sẵn nằm ở các ngày trước nên chọn "Ngày" sẽ trống).
- */
-export function useTimeRange(initial = 'custom') {
+/** Trạng thái khung thời gian. Mặc định "Ngày" như bản gốc; "Khoảng thời gian" để trống = toàn bộ dữ liệu. */
+export function useTimeRange(initial = 'today') {
   const [preset, setPreset] = useState(initial);
   const [range, setRange] = useState(() => presetRange(initial) ?? { from: '', to: '' });
   const choose = (id) => { setPreset(id); const r = presetRange(id); if (r) setRange(r); };
@@ -46,16 +43,17 @@ export function useTimeRange(initial = 'custom') {
 }
 
 /** Nhóm nút Ngày / Tuần / Tháng / Khoảng thời gian (+ ô Từ/Đến khi chọn khoảng). */
-export function RangeTabs({ tr, className }) {
+/** hideActive: không tô nút đang chọn (màn Thống kê đếm lưu lượng của bản gốc truyền sai prop nên không có nút nào được tô). */
+export function RangeTabs({ tr, className, hideActive }) {
   const { preset, choose, range, setRange } = tr;
   const invalid = range.from && range.to && range.from > range.to;
   return (
     <div className={clsx('flex flex-wrap items-center gap-2.5', className)}>
       <div role="tablist" className={clsx('inline-flex h-9 max-w-full shrink-0 items-center gap-0.5 overflow-x-auto rounded-xl border border-slate-200/80 bg-slate-100 p-0.5 dark:border-slate-700/80 dark:bg-slate-800', SHADOW_2XS)}>
         {PRESETS.map((p) => (
-          <button key={p.id} type="button" role="tab" aria-selected={preset === p.id} onClick={() => choose(p.id)}
+          <button key={p.id} type="button" role="tab" aria-selected={preset === p.id && !hideActive} onClick={() => choose(p.id)}
             className={clsx('inline-flex h-[30px] min-w-[64px] cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border-0 px-3 text-xs font-bold transition-all duration-150',
-              preset === p.id ? '!bg-brand !text-white hover:opacity-90 hover:shadow-sm' : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white')}>{p.label}</button>
+              preset === p.id && !hideActive ? '!bg-brand !text-white hover:opacity-90 hover:shadow-sm' : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white')}>{p.label}</button>
         ))}
       </div>
       {preset === 'custom' && (

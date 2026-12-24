@@ -96,8 +96,8 @@ export default function FaceHistory() {
 
   return (
     <Panel>
-      <div className="flex flex-col gap-4 border-b border-line pb-3">
-        <PanelTitle icon={History} title="Lịch sử nhận diện" />
+      <div className="flex flex-col gap-3.5 border-b border-line pb-4">
+        <PanelTitle icon={History} title="Lịch sử nhận diện" iconClass="text-[#0284c7] dark:text-sky-400" />
         <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
           <FilterField icon={Search} label="Tìm kiếm"><KInput value={q} onChange={set(setQ)} placeholder="Nhập mã / tên nhân viên" /></FilterField>
           <FilterField icon={Building2} label="Phòng ban">

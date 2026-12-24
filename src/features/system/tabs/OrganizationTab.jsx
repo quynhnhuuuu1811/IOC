@@ -46,7 +46,7 @@ export default function OrganizationTab() {
               className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-900 shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-slate-700 dark:bg-[#0f172a] dark:text-slate-100">
               <option value="all">Tất cả trạng thái</option>
               <option value="active">🟢 Đang hoạt động</option>
-              <option value="inactive">🔴 Dừng hoạt động</option>
+              <option value="inactive">🔴 Ngừng hoạt động</option>
             </select>
           </div>
         </div>

@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { History, Upload, Download, RefreshCw, Plus, RotateCcw, Radio, Pencil, Trash2, AlertTriangle, MapPin, Building2, Thermometer, Droplets, Activity } from 'lucide-react';
+import { History, Upload, FileCheck2, Download, RefreshCw, Plus, RotateCcw, Radio, Pencil, Trash2, AlertTriangle, MapPin, Building2, Thermometer, Droplets, Activity } from 'lucide-react';
 import { useApi, listOf, api } from '@/lib/api';
 import { fmtDateTime } from '@/lib/format';
 import { Btn, Sel, SearchBox, TableWrap, THead, TBody, TR, TD, TMessage, Dialog } from './components/ui';
 import { DeviceFormDialog } from './components/DeviceFormDialog';
-import { DEVICE_TYPES, devicePayload, flattenHierarchy, isCameraType, metricOf, normalizeDevice, thresholdText, timeAgo, typeLabel } from './iotMeta';
+import { DEVICE_TYPES, devicePayload, parseDeviceCsv, flattenHierarchy, isCameraType, metricOf, normalizeDevice, thresholdText, timeAgo, typeLabel } from './iotMeta';
 
 const COLUMNS = [
   { key: 'device_name', label: 'Tên & Mã thiết bị', sortable: true, className: 'min-w-[240px]' },
@@ -67,6 +67,9 @@ export default function IotDevicesPage() {
   const [form, setForm] = useState({ open: false, device: null, error: null });
   const [saving, setSaving] = useState(false);
   const [confirm, setConfirm] = useState(null);
+  const fileRef = useRef(null);
+  const [importing, setImporting] = useState(false);
+  const [importResult, setImportResult] = useState(null);
 
   const all = useMemo(() => {
     const seen = new Set();
@@ -110,6 +113,24 @@ export default function IotDevicesPage() {
   const remove = async () => {
     try { await api.del(`/devices/${confirm.id}`); } finally { setConfirm(null); invalidate(); }
   };
+  const importCsv = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/\.csv$/i.test(file.name)) { setImportResult({ created: 0, skipped: 0, errors: ['Chỉ hỗ trợ file .csv (mở file Excel rồi "Lưu thành" CSV UTF-8).'] }); return; }
+    setImporting(true);
+    try {
+      const { items, errors } = parseDeviceCsv(await file.text());
+      const existing = new Set(all.map((d) => String(d.device_code).toLowerCase()));
+      let created = 0; let skipped = 0;
+      for (const { line, form: f } of items) {
+        if (existing.has(f.device_code.toLowerCase())) { skipped += 1; continue; }
+        try { await api.post('/devices', devicePayload(f)); existing.add(f.device_code.toLowerCase()); created += 1; } catch (err) { errors.push(`Dòng ${line}: ${err?.message || 'không tạo được thiết bị'}`); }
+      }
+      setImportResult({ created, skipped, errors });
+      if (created) invalidate();
+    } finally { setImporting(false); }
+  };
   const exportCsv = () => {
     const head = ['Mã thiết bị', 'Tên thiết bị', 'Loại thiết bị', 'Trạng thái', 'Địa chỉ IP', 'Địa chỉ MAC', 'Vị trí lắp đặt', 'Phản hồi gần nhất'];
     const lines = rows.map((d) => [d.device_code, d.device_name, typeLabel(d.device_type), d.status, d.ip_address, d.mac_address, locationOf(d), d.last_seen_at ? fmtDateTime(d.last_seen_at) : '']);
@@ -133,7 +154,8 @@ export default function IotDevicesPage() {
         </div>
         <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
           <Btn variant="secondary" onClick={() => navigate('/iot-history')} className="gap-2 text-slate-700 dark:text-slate-200" title="Lịch sử thiết bị IoT"><History size={16} className="text-blue-500" /><span>Lịch sử thiết bị IoT</span></Btn>
-          <Btn variant="secondary" disabled className="gap-2 text-slate-700 dark:text-slate-200" title="Nhập danh sách thiết bị IoT từ Excel/CSV (chưa hỗ trợ trong bản mirror)"><Upload size={16} className="text-emerald-600 dark:text-emerald-400" /><span>Nhập Excel</span></Btn>
+          <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={importCsv} />
+          <Btn variant="secondary" onClick={() => fileRef.current?.click()} disabled={importing} className="gap-2 text-slate-700 dark:text-slate-200" title="Nhập danh sách thiết bị IoT từ file CSV (cùng cột với file Xuất Excel)"><Upload size={16} className={importing ? 'animate-pulse text-emerald-600' : 'text-emerald-600 dark:text-emerald-400'} /><span>{importing ? 'Đang nhập...' : 'Nhập Excel'}</span></Btn>
           <Btn variant="secondary" onClick={exportCsv} disabled={!rows.length} className="gap-2 text-slate-700 dark:text-slate-200" title="Xuất Excel"><Download size={16} className="text-blue-600 dark:text-blue-400" /><span>Xuất Excel</span></Btn>
           <Btn variant="secondary" onClick={refresh} className="!px-3 text-slate-700 dark:text-slate-200" title="Làm mới" aria-label="Làm mới"><RefreshCw size={16} className={loading ? 'animate-spin' : ''} /></Btn>
           <Btn variant="brand" onClick={() => setForm({ open: true, device: null, error: null })} className="gap-2"><Plus size={16} /><span>Thêm thiết bị IoT</span></Btn>
@@ -196,6 +218,20 @@ export default function IotDevicesPage() {
         icon={<div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400"><Trash2 size={18} /></div>}
         footer={<><Btn variant="secondary" onClick={() => setConfirm(null)}>Hủy</Btn><Btn variant="danger" onClick={remove}>Xóa</Btn></>}>
         <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">Bạn có chắc chắn muốn xóa thiết bị IoT này không?{confirm && <><br /><b>{confirm.device_name}</b> ({confirm.device_code})</>}</p>
+      </Dialog>
+      <Dialog open={!!importResult} onClose={() => setImportResult(null)} size="sm" title="Kết quả nhập thiết bị IoT"
+        icon={<div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"><FileCheck2 size={18} /></div>}
+        footer={<Btn variant="brand" onClick={() => setImportResult(null)}>Đóng</Btn>}>
+        {importResult && (
+          <div className="space-y-3 text-sm text-slate-600 dark:text-slate-300">
+            <p>Đã thêm <b className="text-emerald-600 dark:text-emerald-400">{importResult.created}</b> thiết bị{importResult.skipped > 0 && <>, bỏ qua <b>{importResult.skipped}</b> thiết bị đã có mã trùng</>}.</p>
+            {importResult.errors.length > 0 && (
+              <ul className="max-h-48 list-disc space-y-1 overflow-y-auto rounded-lg border border-red-200 bg-red-50 py-2 pl-6 pr-3 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
+                {importResult.errors.map((m) => <li key={m}>{m}</li>)}
+              </ul>
+            )}
+          </div>
+        )}
       </Dialog>
     </div>
   );

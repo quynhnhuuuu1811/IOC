@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Camera, RefreshCw, History, Maximize2, Minimize2, X } from 'lucide-react';
 import { PtzPad } from './PtzPad';
 import { SpeakerButton } from './SpeakerButton';
+import { assetUrl } from '@/lib/api';
 
 const HEAD_BTN = 'flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-slate-200/80 bg-slate-100 text-slate-600 transition-all duration-150 hover:bg-slate-200 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-transparent dark:bg-white/10 dark:text-white/80 dark:hover:bg-white/20 dark:hover:text-white';
 const STATUS = {
@@ -43,7 +44,7 @@ export function LiveViewModal({ camera, speakers, onClose }) {
           <div className="flex gap-1.5">
             <SpeakerButton camera={camera} options={speakers} />
             <button type="button" onClick={() => setNonce((n) => n + 1)} title="Làm mới" className={HEAD_BTN}><RefreshCw size={16} /></button>
-            <a href={`/api/v1/cameras/${camera.id}/snapshot`} download={`${camera.code}.svg`} title="Chụp ảnh" className={HEAD_BTN}><Camera size={16} /></a>
+            <a href={assetUrl(`/api/v1/cameras/${camera.id}/snapshot`)} download={`${camera.code}.svg`} title="Chụp ảnh" className={HEAD_BTN}><Camera size={16} /></a>
             <button type="button" onClick={() => navigate(`/playback?camera=${encodeURIComponent(camera.code)}`)} title="Phát lại" className={HEAD_BTN}><History size={16} /></button>
             <button type="button" onClick={() => setFull((f) => !f)} title={full ? 'Thoát toàn màn hình' : 'Toàn màn hình'} className={HEAD_BTN}>{full ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
             <button type="button" onClick={onClose} title="Đóng" className={clsx(HEAD_BTN, 'hover:bg-rose-50 hover:text-rose-600')}><X size={16} /></button>
@@ -51,7 +52,7 @@ export function LiveViewModal({ camera, speakers, onClose }) {
         </div>
         <div className={clsx('relative flex flex-1 items-center justify-center bg-black', full ? 'min-h-0' : 'min-h-[400px]')}>
           {online ? (
-            <img key={nonce} src={`/api/v1/cameras/${camera.id}/snapshot?t=${nonce}`} alt={camera.name || camera.code} className="absolute inset-0 h-full w-full object-contain" />
+            <img key={nonce} src={camera.snapshot_url || assetUrl(`/api/v1/cameras/${camera.id}/snapshot?t=${nonce}`)} alt={camera.name || camera.code} className="absolute inset-0 h-full w-full object-contain" />
           ) : (
             <div className="flex flex-col items-center justify-center gap-3 p-10 text-white/60">
               <Camera size={40} /><span className="text-center text-sm">Không có tín hiệu camera (Mất kết nối hoặc thiết bị ngoại tuyến)</span>

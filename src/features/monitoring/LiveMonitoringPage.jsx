@@ -1,7 +1,8 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useSearchParams } from 'react-router-dom';
 import clsx from 'clsx';
-import { PanelLeft, ChevronLeft, ChevronRight, Save, RefreshCw, Rows3, Maximize, Minimize, X } from 'lucide-react';
+import { PanelLeft, ChevronLeft, ChevronRight, Save, RefreshCw, StretchHorizontal, Maximize2, Minimize2, X } from 'lucide-react';
 import { useApi, useApiMutation, listOf, unwrap } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { CameraTree } from './components/CameraTree';
@@ -27,12 +28,14 @@ export default function LiveMonitoringPage() {
     || new Date(b.updated_at || b.created_at || 0) - new Date(a.updated_at || a.created_at || 0)), [layoutsQ.data]);
   const byId = useMemo(() => new Map(cameras.map((c) => [String(c.id), c])), [cameras]);
 
+  const [searchParams] = useSearchParams();
   const [collapsed, setCollapsed] = useState(false);
-  const [site, setSite] = useState('all');
-  const [area, setArea] = useState('all');
+  const [site, setSite] = useState(() => searchParams.get('site') || 'all');
+  const [area, setArea] = useState(() => searchParams.get('area') || 'all');
   const [zone, setZone] = useState('all');
   const [gridSize, setGridSize] = useState(4);
   const [slots, setSlots] = useState(() => resize([], 4));
+  const autoFilledRef = useRef(false);
   const [layoutId, setLayoutId] = useState(null);
   const [fit, setFit] = useState('contain');
   const [nonce, setNonce] = useState(0);
@@ -42,10 +45,38 @@ export default function LiveMonitoringPage() {
   const [saveOpen, setSaveOpen] = useState(false);
   const rootRef = useRef(null);
 
+  // Như bản gốc: khi trang ở chế độ toàn màn hình thì ẩn thanh công cụ và cột camera.
+  useEffect(() => {
+    const onChange = () => setFull(!!document.fullscreenElement && document.fullscreenElement === rootRef.current);
+    document.addEventListener('fullscreenchange', onChange);
+    document.addEventListener('webkitfullscreenchange', onChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onChange);
+      document.removeEventListener('webkitfullscreenchange', onChange);
+    };
+  }, []);
+  // Dự phòng khi trình duyệt không hỗ trợ Fullscreen API: Esc để thoát.
+  useEffect(() => {
+    if (!full || document.fullscreenElement) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setFull(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [full]);
+
   const opts = useMemo(() => hierarchyOptions(tree, site, area), [tree, site, area]);
   const filtered = useMemo(() => cameras.filter((c) => (site === 'all' || String(c.site_id) === site)
     && (area === 'all' || String(c.area_id) === area) && (zone === 'all' || String(c.zone_id) === zone)), [cameras, site, area, zone]);
   const isFiltering = site !== 'all' || area !== 'all' || zone !== 'all';
+
+  // Nếu mở từ Dashboard sát hạch với ?site / ?area, tự động nạp sẵn các camera vào lưới.
+  useEffect(() => {
+    if (autoFilledRef.current || !filtered.length) return;
+    if (!searchParams.get('site') && !searchParams.get('area')) return;
+    if (slots.some(Boolean)) return;
+    autoFilledRef.current = true;
+    const initIds = filtered.slice(0, gridSize).map((c) => String(c.id));
+    setSlots(resize(initIds, gridSize));
+  }, [filtered, gridSize, searchParams, slots]);
 
   const selectedIds = useMemo(() => new Set(slots.filter(Boolean).map(String)), [slots]);
   const setGrid = (n) => { setGridSize(n); setSlots((s) => resize(s.filter(Boolean), n)); };
@@ -106,16 +137,17 @@ export default function LiveMonitoringPage() {
   const refresh = () => { camQ.refetch(); layoutsQ.refetch(); setNonce((n) => n + 1); };
 
   return (
-    <div ref={rootRef} className={clsx('relative flex h-full max-h-full min-h-[560px] flex-1 flex-col overflow-hidden rounded-xl border border-line bg-bg',
-      full && 'fixed inset-0 z-[9999] h-screen rounded-none')}>
-      <div className="relative z-[100] mb-0 mt-0 shrink-0 overflow-x-auto border-b border-line bg-bg-card p-1.5 px-2 sm:px-4">
+    // Bản gốc: <main> cao đúng 100dvh, trang lấp đầy phần còn lại dưới header (h-14 / sm:h-16) trừ đệm p-4 (max-md:p-2).
+    <div ref={rootRef} className={clsx('live-monitoring-page relative m-0 flex min-h-0 w-full max-w-full flex-none flex-col overflow-hidden bg-bg p-0 text-[1rem] leading-[1.6] text-ink',
+      full ? 'fixed inset-0 z-[9999] h-screen' : 'h-[calc(100dvh-3.5rem-1rem)] max-h-[calc(100dvh-3.5rem-1rem)] sm:h-[calc(100dvh-4rem-1rem)] sm:max-h-[calc(100dvh-4rem-1rem)] md:h-[calc(100dvh-4rem-2rem)] md:max-h-[calc(100dvh-4rem-2rem)]')}>
+      <div className={clsx('relative z-[100] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden mb-0 mt-0 shrink-0 overflow-x-auto border-b border-t border-line bg-bg-card p-1.5 px-2 sm:px-4', full && 'hidden')}>
         <div className="flex w-full min-w-0 items-center justify-between gap-2 sm:gap-2.5">
           <div className="flex min-w-max shrink-0 items-center justify-start gap-2 whitespace-nowrap sm:gap-3">
-            <button type="button" aria-expanded={!collapsed} onClick={() => setCollapsed((c) => !c)} title={collapsed ? 'Mở danh sách camera' : 'Ẩn danh sách camera'}
-              className={clsx('inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-all active:scale-95',
-                collapsed ? 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300'
+            <button type="button" data-testid="monitoring-sidebar-toggle-btn" aria-expanded={!collapsed} onClick={() => setCollapsed((c) => !c)} title={collapsed ? 'Mở danh sách camera' : 'Ẩn danh sách camera'}
+              className={clsx('inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-95',
+                collapsed ? 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800'
                   : 'border-blue-200 bg-blue-50 text-blue-600 shadow-sm dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-400')}>
-              <PanelLeft size={16} />
+              <PanelLeft size={16} className={clsx('transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]', collapsed ? 'scale-95 opacity-80' : 'scale-100 opacity-100')} />
             </button>
             <div className="hidden items-center sm:flex"><StatusCounts cameras={cameras} /></div>
             {opts.sites.length > 0 && <FilterSelect label="Địa điểm" value={site} onChange={(v) => { setSite(v); setArea('all'); setZone('all'); }} allLabel="Tất cả địa điểm" options={opts.sites} />}
@@ -131,12 +163,12 @@ export default function LiveMonitoringPage() {
               onSelectAll={(ids) => setGroup(ids, true)} onClearAll={() => setSlots(resize([], gridSize))} />
             <div className="flex min-h-9 items-center gap-0 rounded-lg border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800">
               <button type="button" onClick={() => goPage((page ?? 1) - 1)} disabled={!page || page <= 1} title="Trang trước" aria-label="Trang trước"
-                className="flex h-[34px] w-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-ink-mute hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"><ChevronLeft size={16} /></button>
+                className="flex h-[2.125rem] w-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-ink-mute hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"><ChevronLeft size={16} /></button>
               <span className="flex min-w-14 items-baseline justify-center gap-0.5 px-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
                 <span className="text-blue-600">{page || '–'}</span><span className="font-normal text-ink-soft">/</span><span className="font-normal text-ink-soft">{totalPages}</span>
               </span>
               <button type="button" onClick={() => goPage((page ?? 0) + 1)} disabled={page != null && page >= totalPages} title="Trang sau" aria-label="Trang sau"
-                className="flex h-[34px] w-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-ink-mute hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"><ChevronRight size={16} /></button>
+                className="flex h-[2.125rem] w-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-ink-mute hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"><ChevronRight size={16} /></button>
             </div>
           </div>
           <div className="flex shrink-0 items-center justify-end gap-3">
@@ -148,19 +180,19 @@ export default function LiveMonitoringPage() {
             <div className="flex shrink-0 items-center gap-1.5">
               <button type="button" onClick={refresh} disabled={camQ.isFetching} title="Làm mới" aria-label="Làm mới" className={TOOL_BTN}><RefreshCw size={16} className={camQ.isFetching ? 'animate-spin' : ''} /></button>
               <button type="button" onClick={() => setFit((f) => (f === 'fill' ? 'contain' : 'fill'))} title={fit === 'fill' ? 'Tỉ lệ chuẩn video (Contain)' : 'Dãn đầy khung video (Fill)'}
-                aria-label="Chế độ hiển thị" className={clsx(TOOL_BTN, fit === 'fill' && '!border-blue-500 !bg-blue-600 !text-white hover:!bg-blue-500')}><Rows3 size={16} /></button>
-              <button type="button" onClick={toggleFullscreen} title="Toàn màn hình" aria-label="Toàn màn hình" className={TOOL_BTN}>{full ? <Minimize size={16} /> : <Maximize size={16} />}</button>
+                aria-label="Chế độ hiển thị" className={clsx(TOOL_BTN, fit === 'fill' && '!border-blue-500 !bg-blue-600 !text-white hover:!bg-blue-500')}><StretchHorizontal size={16} /></button>
+              <button type="button" onClick={toggleFullscreen} data-testid="monitoring-fullscreen-btn" title="Toàn màn hình" aria-label="Toàn màn hình" className={TOOL_BTN}>{full ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
             </div>
           </div>
         </div>
       </div>
 
       <div className="relative flex h-0 max-h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden">
-        <CameraTree collapsed={collapsed} cameras={filtered} hierarchy={tree} selectedIds={selectedIds}
-          onToggle={toggleCamera} onToggleGroup={setGroup} onOpen={setViewing} />
-        <div className={clsx('relative grid h-full min-h-0 min-w-0 flex-1 gap-0.5 bg-black p-0.5 max-lg:overflow-y-auto lg:overflow-hidden', GRID_CLASS[gridSize] ?? GRID_CLASS[4])}>
+        {!full && <CameraTree collapsed={collapsed} cameras={filtered} hierarchy={tree} selectedIds={selectedIds}
+          onToggle={toggleCamera} onToggleGroup={setGroup} onOpen={setViewing} />}
+        <div className={clsx(`live-video-grid grid-size-${gridSize} relative z-0 grid h-full min-h-0 min-w-0 flex-1 gap-0.5 bg-black p-0.5 max-lg:overflow-y-auto lg:overflow-hidden`, GRID_CLASS[gridSize] ?? GRID_CLASS[4])}>
           {slots.map((id, i) => (
-            <GridCell key={i} camera={id ? byId.get(id) : null} gridSize={gridSize} fit={fit} nonce={nonce} active={pickSlot === i}
+            <GridCell key={i} index={i} camera={id ? byId.get(id) : null} gridSize={gridSize} fit={fit} nonce={nonce} active={pickSlot === i}
               onPick={() => setPickSlot(i)} onOpen={setViewing} onRemove={() => setSlots((s) => s.map((x, k) => (k === i ? null : x)))}
               onDropCamera={(cid) => putInSlot(i, cid)} />
           ))}

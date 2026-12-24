@@ -79,7 +79,7 @@ export default function FootfallStatistics() {
     <div className="space-y-4">
       <div className={clsx(CARD, 'space-y-3')}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <RangeTabs tr={tr} />
+          <RangeTabs tr={tr} hideActive />
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <div className="w-44"><SelectBox size="sm" value={area} onChange={setArea} options={[{ value: 'all', label: 'Tất cả khu vực' }, ...areas]} /></div>
             <div className="w-48"><SelectBox size="sm" value={cam} onChange={setCam} options={[{ value: 'all', label: 'Tất cả camera' }, ...camOpts]} /></div>

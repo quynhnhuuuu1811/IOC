@@ -1,0 +1,27 @@
+/* Tiện ích của bản gốc (index.css) dùng trong PublicSecurityDashboard / LiveCamWidget. */
+.text-micro { font-size: .6875rem; line-height: 1rem; letter-spacing: .01em; }
+.text-nano { font-size: .625rem; line-height: .875rem; }
+.rounded-ioc-0 { border-radius: var(--ioc-r0, 3px); }
+.rounded-ioc-1 { border-radius: var(--ioc-r1, 6px); }
+.rounded-ioc-3 { border-radius: var(--ioc-r3, 10px); }
+.kcn-cq-root { container-type: inline-size; }
+.kcn-cq-cam-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (min-width: 500px) { .kcn-cq-cam-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 880px) { .kcn-cq-cam-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* Thẻ tab trên header (.header-tab.ioc-tab của bản gốc) */
+.ps-header-tab { display: inline-flex; align-items: center; gap: 6px; padding: .5rem 10px; min-height: 30px; border-radius: 8px; border: 1px solid transparent; background: transparent; font-size: 12.5px !important; transition: all .15s ease-out; cursor: pointer; white-space: nowrap; user-select: none; }
+html:not(.dark) .ps-header-tab { color: #64748b; }
+html:not(.dark) .ps-header-tab:hover { color: #0f172a !important; background-color: #fff !important; box-shadow: 0 1px 2px #0000000f, 0 1px 1px #0000000a !important; border-color: #e2e8f0e6 !important; }
+.ps-header-tab[aria-pressed=true] { background: var(--ioc-accent-bg, rgba(56, 189, 248, .12)) !important; color: var(--ioc-accent, #38bdf8) !important; border-color: var(--ioc-accent, #38bdf8) !important; }
+html:not(.dark) .ps-header-tab[aria-pressed=true] { color: #2563eb !important; }
+/* Điểm giám sát trên bản đồ của trang demo theo lĩnh vực */
+.dash-point { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px 4px 10px; border: 1px solid var(--ioc-border2); border-radius: 16px; background: var(--ioc-panel); color: var(--ioc-text); font: 600 13px/1.3 var(--ioc-font-family); white-space: nowrap; cursor: pointer; }
+.dash-point::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ioc-ok); }
+.dash-point:hover, .dash-point.is-selected { border-color: var(--ioc-accent); z-index: 2; }
+.dash-point.is-selected { box-shadow: 0 0 0 1px var(--ioc-accent); }
+.dash-point.is-open::before { background: var(--ioc-warn); }
+.dash-point.is-critical { border-color: var(--ioc-danger); color: var(--ioc-danger); z-index: 3; }
+.dash-point.is-critical::before { background: var(--ioc-danger); }
+.dash-point:focus-visible { outline: 2px solid var(--ioc-accent); outline-offset: 2px; }
+.dash-point.is-cam-offline::before { background: var(--ioc-danger); }
+.dash-point.is-cam-off::before { background: var(--ioc-off); }

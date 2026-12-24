@@ -1,4 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { readSector } from '@/features/dashboard/sectorChoice';
+
+const activeSectorKey = () => {
+  if (typeof window !== 'undefined') {
+    const lv = new URLSearchParams(window.location.search).get('linhvuc');
+    if (lv) return lv;
+  }
+  return readSector() || 'default';
+};
 
 export class ApiError extends Error {
   constructor(status, body) { super(body?.message || `HTTP ${status}`); this.status = status; this.body = body; }
@@ -12,17 +21,46 @@ const qs = (params) => {
   return s ? `?${s}` : '';
 };
 
+export const BASE = import.meta.env?.BASE_URL || '/';
+export const assetUrl = (p) => `${BASE}${String(p || '').replace(/^\/+/, '')}`;
+
+const MOCKS_ENABLED = import.meta.env?.VITE_ENABLE_MOCKS !== 'false';
+let mockResolverP = null;
+const getMockResolver = () => (mockResolverP ||= import('@/mocks/handlers').then((m) => m.resolveMockApi));
+
 export async function request(method, path, { params, body } = {}) {
-  const res = await fetch(`/api/v1${path}${qs(params)}`, {
+  // Khi bật chế độ mock (mặc định bản demo/mirror), gọi thẳng bộ mock nội bộ để không bao giờ bị lỗi
+  // "API chưa sẵn sàng (nhận phản hồi HTML)" do Service Worker ngủ, reload cứng (Cmd+Shift+R) hay mất scope.
+  if (MOCKS_ENABLED) {
+    const resolveMockApi = await getMockResolver();
+    const [rawPath, embeddedQs = ''] = String(path || '').split('?');
+    const sp = new URLSearchParams(embeddedQs);
+    if (params) {
+      for (const [k, v] of Object.entries(params)) {
+        if (v !== undefined && v !== null && v !== '') sp.set(k, String(v));
+      }
+    }
+    const pathname = `/api/v1${rawPath.startsWith('/') ? rawPath : `/${rawPath}`}`;
+    const res = resolveMockApi(method, pathname, sp, body ?? {});
+    if (res.status >= 400) {
+      if (res.status === 401 && typeof window !== 'undefined') window.dispatchEvent(new Event('auth:unauthorized'));
+      throw new ApiError(res.status, res.body);
+    }
+    return res.svg ?? res.body;
+  }
+
+  const res = await fetch(`${BASE}api/v1${path}${qs(params)}`, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
-  const data = res.headers.get('content-type')?.includes('json') ? await res.json() : await res.text();
+  const ct = res.headers.get('content-type') || '';
+  const data = ct.includes('json') ? await res.json() : await res.text();
   if (!res.ok) {
     if (res.status === 401) window.dispatchEvent(new Event('auth:unauthorized'));
     throw new ApiError(res.status, data);
   }
+  if (ct.includes('text/html')) throw new ApiError(503, { message: 'API chưa sẵn sàng (nhận phản hồi HTML)' });
   return data;
 }
 
@@ -45,9 +83,10 @@ export const listOf = (b) => {
 };
 export const totalOf = (b) => b?.total ?? b?.data?.total ?? b?.pagination?.total ?? listOf(b).length;
 
-/** GET có cache theo TanStack Query. key = [path, params] */
+/** GET có cache theo TanStack Query. key = [path, params, sector] */
 export function useApi(path, params, options = {}) {
-  return useQuery({ queryKey: [path, params ?? {}], queryFn: () => api.get(path, params), enabled: !!path, ...options });
+  const sector = activeSectorKey();
+  return useQuery({ queryKey: [path, params ?? {}, sector], queryFn: () => api.get(path, params), enabled: !!path, ...options });
 }
 
 /** Ghi dữ liệu rồi làm mới các truy vấn có tiền tố `invalidate` */

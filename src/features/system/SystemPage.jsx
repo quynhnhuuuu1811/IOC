@@ -1,179 +1,94 @@
-// /system — Quản Trị Hệ Thống (bản gốc: System): 7 tab Me, Doanh nghiệp, Phòng ban, Người dùng, Vai trò, Bản quyền, Cảnh báo.
-import { useState } from 'react';
+// /system — Quản Trị Hệ Thống (bản gốc: System). Tab nằm trên header (?tab=), mặc định "Tài khoản hiện tại".
 import { useSearchParams } from 'react-router-dom';
-import clsx from 'clsx';
-import { UserCircle, Building2, Layers, Users, Shield, KeyRound, Bell, Save, Volume2, CheckCircle2 } from 'lucide-react';
-import { api, useApi, listOf, unwrap } from '@/lib/api';
+import { User, Mail, Clock, Building2, Layers, Users, Shield, Cpu, Bell } from 'lucide-react';
+import { KeyIcon } from './tabs/license/icons';
 import { useAuth } from '@/lib/auth';
-import { fmtDate } from '@/lib/format';
-import { Button, Panel, PanelHeader, Table, THead, Th, TBody, Tr, Td, TableMessage, toast } from './components/ui';
-import { useOrgId, useRoles } from './data';
+import { PageHeaderTabs } from '@/components/layout/PageHeaderTabs';
+import { StatusBadge } from './components/ui';
+import { useOrgs, useDepartments } from './data';
 import OrganizationTab from './tabs/OrganizationTab';
 import DepartmentsTab from './tabs/DepartmentsTab';
 import UsersTab from './tabs/UsersTab';
+import RolesTab from './tabs/RolesTab';
+import LicenseTab from './tabs/LicenseTab';
+import IntegrationTab from './tabs/IntegrationTab';
+import AlertsTab from './tabs/alerts/AlertsTab';
 
 const TABS = [
-  { id: 'me', label: 'Tài khoản cá nhân', icon: UserCircle },
-  { id: 'organization', label: 'Doanh nghiệp', icon: Building2 },
-  { id: 'departments', label: 'Phòng ban', icon: Layers },
-  { id: 'users', label: 'Người dùng', icon: Users },
+  { id: 'me', label: 'Tài khoản hiện tại', icon: User },
+  { id: 'organization', label: 'Quản lý Tổ chức', icon: Building2 },
+  { id: 'departments', label: 'Quản lý Phòng ban', icon: Building2 },
+  { id: 'users', label: 'Quản lý Người dùng', icon: Users },
   { id: 'roles', label: 'Vai trò & Phân quyền', icon: Shield },
-  { id: 'license', label: 'Bản quyền & Giấy phép', icon: KeyRound },
+  { id: 'license', label: 'Bản quyền & Giấy phép', icon: KeyIcon },
+  { id: 'integration', label: 'Tích hợp & API', icon: Cpu },
   { id: 'alerts', label: 'Cấu hình Cảnh báo', icon: Bell },
 ];
+const ALIAS = { companies: 'organization', organizations: 'organization' };
+
+const fmtDateTime = (v) => (v ? new Date(v).toLocaleString('vi-VN') : '—');
+
+function InfoItem({ icon: Icon, label, value }) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900/50">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-blue-500 dark:border-slate-800 dark:bg-[#0f172a]"><Icon size={18} /></div>
+      <div className="flex min-w-0 flex-col">
+        <span className="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">{label}</span>
+        <span className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">{value}</span>
+      </div>
+    </div>
+  );
+}
 
 function MeTab() {
-  const { user } = useAuth();
+  const { user: me, isLoading, organizationId } = useAuth();
+  const orgs = useOrgs();
+  const depts = useDepartments(organizationId);
+  const orgId = me?.organization_id;
+  const deptId = me?.department_id;
   return (
-    <Panel>
-      <PanelHeader icon={UserCircle} title="Thông tin tài khoản cá nhân" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {[
-          ['Tên đăng nhập', user?.keycloak_username || user?.username],
-          ['Họ và tên', user?.full_name || user?.display_name],
-          ['Email', user?.keycloak_email || user?.email],
-          ['Vai trò', user?.role_name || user?.role_code],
-          ['Mã tổ chức', user?.organization_id ? `#${user.organization_id}` : '—'],
-          ['Phạm vi', user?.scope?.unrestricted ? 'Toàn hệ thống' : 'Trong tổ chức'],
-        ].map(([k, v]) => (
-          <div key={k} className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 dark:border-slate-800 dark:bg-slate-900/50">
-            <div className="text-xs font-semibold text-slate-500">{k}</div>
-            <div className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{v || '—'}</div>
-          </div>
-        ))}
+    <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#0f172a]">
+      <div className="border-b border-slate-200 pb-3 dark:border-slate-800">
+        <h2 className="m-0 flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100"><User className="text-blue-600" size={22} />Tài khoản hiện tại</h2>
       </div>
-    </Panel>
-  );
-}
-
-function RolesTab() {
-  const orgId = useOrgId();
-  const roles = useRoles(orgId);
-  return (
-    <Panel>
-      <PanelHeader icon={Shield} title="Vai trò & Phân quyền" />
-      <Table>
-        <THead><Th>Mã vai trò</Th><Th>Tên vai trò</Th><Th>Mô tả</Th><Th align="center">Loại</Th></THead>
-        <TBody>
-          {roles.isLoading ? <TableMessage colSpan={4}>Đang tải danh sách vai trò...</TableMessage>
-            : roles.items.length === 0 ? <TableMessage colSpan={4}>Chưa có vai trò nào trong tổ chức.</TableMessage>
-              : roles.items.map((r) => (
-                <Tr key={r.id}>
-                  <Td className="font-mono text-xs font-bold text-brand">{r.code || `ROLE_${r.id}`}</Td>
-                  <Td className="font-semibold">{r.name}</Td>
-                  <Td className="max-w-md truncate text-xs text-slate-500">{r.description || '—'}</Td>
-                  <Td align="center"><span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">{r.is_system ? 'Hệ thống' : 'Tổ chức'}</span></Td>
-                </Tr>
-              ))}
-        </TBody>
-      </Table>
-    </Panel>
-  );
-}
-
-function LicenseTab() {
-  const entQ = useApi('/licenses/my-entitlements');
-  const items = listOf(entQ.data);
-  return (
-    <Panel>
-      <PanelHeader icon={KeyRound} title="Bản quyền & Giấy phép đang áp dụng" />
-      <Table>
-        <THead><Th>Gói bản quyền</Th><Th>Trạng thái</Th><Th align="center">Camera sử dụng</Th><Th>Hiệu lực</Th><Th>Mã giấy phép</Th></THead>
-        <TBody>
-          {entQ.isLoading ? <TableMessage colSpan={5}>Đang tải thông tin bản quyền...</TableMessage>
-            : items.length === 0 ? <TableMessage colSpan={5}>Chưa có giấy phép nào được gán cho tổ chức.</TableMessage>
-              : items.map((l) => (
-                <Tr key={l.id || l.license_id}>
-                  <Td className="font-bold">{l.subject_display || l.plan_code || 'Gói tiêu chuẩn'}</Td>
-                  <Td><span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"><CheckCircle2 size={12} />{l.assignment_status || l.status || 'ACTIVE'}</span></Td>
-                  <Td align="center" className="font-mono text-xs font-bold">{l.used_cameras ?? 0} / {l.max_cameras ?? l.limits?.max_cameras ?? '∞'}</Td>
-                  <Td className="font-mono text-xs">{l.is_permanent || !l.valid_to ? 'Vĩnh viễn' : fmtDate(l.valid_to)}</Td>
-                  <Td className="max-w-[200px] truncate font-mono text-xs text-slate-500">{l.license_key || l.license_id || '—'}</Td>
-                </Tr>
-              ))}
-        </TBody>
-      </Table>
-    </Panel>
-  );
-}
-
-function AlertsTab() {
-  const orgId = useOrgId();
-  const prefQ = useApi('/alerts/preferences', { org_id: orgId });
-  const soundsQ = useApi('/alerts/sound/list', { organization_id: orgId });
-  const pref = unwrap(prefQ.data) ?? {};
-  const sounds = listOf(soundsQ.data);
-  const [soundEnabled, setSoundEnabled] = useState(pref.sound_enabled ?? true);
-  const [telegramEnabled, setTelegramEnabled] = useState(pref.telegram_enabled ?? false);
-  const [zaloEnabled, setZaloEnabled] = useState(pref.zalo_enabled ?? false);
-  const [saving, setSaving] = useState(false);
-
-  const save = async () => {
-    setSaving(true);
-    try {
-      await api.patch('/alerts/preferences', { org_id: orgId, sound_enabled: soundEnabled, telegram_enabled: telegramEnabled, zalo_enabled: zaloEnabled });
-      toast('Đã lưu cấu hình cảnh báo');
-    } catch { toast('Không thể lưu cấu hình cảnh báo', 'error'); } finally { setSaving(false); }
-  };
-
-  return (
-    <Panel>
-      <PanelHeader icon={Bell} title="Cấu hình Cảnh báo & Âm thanh" actions={<Button loading={saving} onClick={save}><Save size={15} /><span>Lưu cấu hình</span></Button>} />
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        {[
-          ['Âm thanh cảnh báo trình duyệt', 'Phát còi/chuông khi có sự kiện khẩn cấp', soundEnabled, setSoundEnabled],
-          ['Cảnh báo qua Telegram Bot', 'Gửi thông báo tức thời tới nhóm Telegram trực ban', telegramEnabled, setTelegramEnabled],
-          ['Cảnh báo qua Zalo OA', 'Gửi tin nhắn cảnh báo qua Zalo Bot doanh nghiệp', zaloEnabled, setZaloEnabled],
-        ].map(([title, desc, val, setVal]) => (
-          <label key={title} className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-900/50">
-            <div><div className="text-sm font-bold text-slate-900 dark:text-white">{title}</div><div className="mt-1 text-xs text-slate-500">{desc}</div></div>
-            <input type="checkbox" checked={val} onChange={(e) => setVal(e.target.checked)} className="mt-1 h-4 w-4 accent-blue-600" />
-          </label>
-        ))}
-      </div>
-      {sounds.length > 0 && (
-        <div className="mt-2 space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500"><Volume2 size={14} />Danh sách âm thanh ({sounds.length})</div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {sounds.map((s, i) => (
-              <div key={s.id || i} className="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-800">
-                <span className="truncate font-semibold">{s.name || s.label || s.file_name}</span>
-                <span className="font-mono text-slate-400">{s.code || s.type || 'mp3'}</span>
+      {isLoading && <div className="flex items-center justify-center gap-2 py-8 text-sm text-slate-500">Đang tải thông tin...</div>}
+      {me && !isLoading && (
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-[#f4f7fc] p-4 dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0284c7] text-xl font-bold text-white shadow-sm"><User size={28} /></div>
+              <div className="flex flex-col">
+                <h3 className="m-0 text-base font-bold text-slate-900 dark:text-slate-100">{me.full_name || me.keycloak_username}</h3>
+                <span className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><Mail size={13} className="text-blue-500" /> {me.keycloak_email || 'Chưa có email'}</span>
               </div>
-            ))}
+            </div>
+            <StatusBadge status={me.status ?? 'active'} />
+          </div>
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <InfoItem icon={User} label="Tên đăng nhập" value={me.keycloak_username} />
+            <InfoItem icon={Clock} label="Đăng nhập gần nhất" value={fmtDateTime(me.last_login_at)} />
+            <InfoItem icon={Building2} label="Đơn vị" value={orgId != null ? orgs.items.find((o) => o.id === orgId)?.name || orgId : '—'} />
+            <InfoItem icon={Layers} label="Phòng ban" value={deptId != null ? depts.items.find((d) => d.id === deptId)?.name || deptId : '—'} />
           </div>
         </div>
       )}
-    </Panel>
+    </div>
   );
 }
 
+const PANELS = { me: MeTab, organization: OrganizationTab, departments: DepartmentsTab, users: UsersTab, roles: RolesTab, license: LicenseTab, integration: IntegrationTab, alerts: AlertsTab };
+
 export default function SystemPage() {
   const [sp, setSp] = useSearchParams();
-  const active = TABS.some((t) => t.id === sp.get('tab')) ? sp.get('tab') : 'organization';
-  const setTab = (id) => setSp({ tab: id }, { replace: true });
+  const raw = sp.get('tab') || 'me';
+  const tab = ALIAS[raw] || raw;
+  const active = PANELS[tab] ? tab : 'me';
+  const Panel = PANELS[active];
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-4">
-      <nav role="tablist" className="inline-flex w-fit max-w-full flex-wrap items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-slate-700/80 dark:bg-slate-800/80">
-        {TABS.map((t) => {
-          const on = active === t.id;
-          return (
-            <button key={t.id} type="button" role="tab" aria-selected={on} onClick={() => setTab(t.id)}
-              className={clsx('flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm transition-all',
-                on ? 'border-brand bg-sky-50 font-semibold text-brand shadow-sm dark:bg-sky-500/10' : 'border-transparent font-medium text-slate-500 hover:bg-slate-200/50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700/50 dark:hover:text-slate-100')}>
-              <t.icon size={15} className={on ? 'text-brand' : 'text-slate-400'} />{t.label}
-            </button>
-          );
-        })}
-      </nav>
-      {active === 'me' && <MeTab />}
-      {active === 'organization' && <OrganizationTab />}
-      {active === 'departments' && <DepartmentsTab />}
-      {active === 'users' && <UsersTab />}
-      {active === 'roles' && <RolesTab />}
-      {active === 'license' && <LicenseTab />}
-      {active === 'alerts' && <AlertsTab />}
+    <div className="box-border flex w-full min-w-0 min-h-0 flex-col gap-4 bg-[#eef2f8] pb-20 dark:bg-transparent sm:pb-24">
+      <PageHeaderTabs label="Quản Trị Hệ Thống" tabs={TABS} value={active} onChange={(id) => setSp({ tab: id })} />
+      <div className="min-w-0 flex-1"><Panel /></div>
     </div>
   );
 }

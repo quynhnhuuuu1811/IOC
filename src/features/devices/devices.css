@@ -1,0 +1,31 @@
+/* Biến màu --color-* của bản gốc (index.css gốc), chỉ áp dụng trong phạm vi màn Quản lý camera.
+   Ánh xạ sang --ioc-* nên tự đổi theo giao diện sáng/tối. */
+.devices-scope {
+  --color-primary: var(--ioc-brand-1, #0284c7);
+  --color-primary-light: var(--ioc-accent-bg, rgba(2, 132, 199, .1));
+  --color-accent: var(--ioc-accent, #0284c7);
+  --color-bg-primary: var(--ioc-bg, #f1f5f9);
+  --color-bg-secondary: var(--ioc-panel, #ffffff);
+  --color-bg-tertiary: var(--ioc-panel2, #f8fafc);
+  --color-bg-card: var(--ioc-panel, #ffffff);
+  --color-bg-card-hover: var(--ioc-panel2, #f8fafc);
+  --color-bg-input: var(--ioc-panel, #ffffff);
+  --color-border: var(--ioc-border, #e2e8f0);
+  --color-border-light: var(--ioc-border2, #cbd5e1);
+  --color-text-primary: var(--ioc-text, #0f172a);
+  --color-text-secondary: var(--ioc-muted, #475569);
+  --color-text-muted: var(--ioc-dim, #64748b);
+}
+
+@keyframes devDropdownSlide {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes devFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes devSlideUp {
+  from { opacity: 0; transform: translateY(12px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.devices-scope .dev-dropdown-menu { animation: devDropdownSlide .2s ease forwards; }
+.devices-scope.dev-backdrop { animation: devFadeIn .2s ease-out; }
+.devices-scope .dev-dialog { animation: devSlideUp .25s ease-out; }

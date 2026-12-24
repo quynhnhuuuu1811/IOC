@@ -1,19 +1,31 @@
 // Hàm tiện ích cho màn Giám sát trực tiếp (chuyển từ LiveMonitoring / PtzPad của bản gốc).
 
-export const GRID_SIZES = [1, 4, 9, 16, 25];
+export const GRID_SIZES = [1, 4, 6, 8, 9, 16, 25, 36, 49, 64, 81, 100];
 
-export const gridLabel = (n) => ({ 1: '1 x 1', 4: '2 x 2', 9: '3 x 3', 16: '4 x 4', 25: '5 x 5' }[n] ?? `${n} ô`);
+const GRID_LABELS = { 1: '1 x 1', 4: '2 x 2', 6: '1 + 5', 8: '1 + 7', 9: '3 x 3', 16: '4 x 4', 25: '5 x 5', 36: '6 x 6', 49: '7 x 7', 64: '8 x 8', 81: '9 x 9', 100: '10 x 10' };
+export const gridLabel = (n) => GRID_LABELS[n] ?? `${n} ô`;
 
+// Lớp lưới theo bản gốc (6 → 3x3 với ô đầu 2x2, 8 → 4x4 với ô đầu 3x3).
 export const GRID_CLASS = {
   1: 'grid-cols-1 grid-rows-1',
   4: 'grid-cols-2 grid-rows-2',
+  6: 'grid-cols-3 grid-rows-3',
+  8: 'grid-cols-4 grid-rows-4',
   9: 'grid-cols-3 grid-rows-3',
   16: 'grid-cols-4 grid-rows-4',
   25: 'grid-cols-5 grid-rows-5',
+  36: 'grid-cols-6 grid-rows-6',
+  49: 'grid-cols-7 grid-rows-[repeat(7,minmax(0,1fr))]',
+  64: 'grid-cols-8 grid-rows-[repeat(8,minmax(0,1fr))]',
+  81: 'grid-cols-9 grid-rows-[repeat(9,minmax(0,1fr))]',
+  100: 'grid-cols-10 grid-rows-[repeat(10,minmax(0,1fr))]',
 };
 
+/** Ô đầu tiên của bố cục 6 / 8 ô chiếm khối lớn */
+export const cellSpan = (gridSize, i) => (i === 0 && gridSize === 6 ? 'col-span-2 row-span-2' : i === 0 && gridSize === 8 ? 'col-span-3 row-span-3' : '');
+
 /** Ô lưới nhỏ nhất đủ chứa n camera */
-export const gridFor = (n) => GRID_SIZES.find((g) => g >= n) ?? 25;
+export const gridFor = (n) => GRID_SIZES.find((g) => g >= n) ?? 100;
 
 export const isOnline = (c) => String(c?.status ?? '').toUpperCase() === 'ONLINE';
 

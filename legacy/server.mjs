@@ -49,7 +49,10 @@ const wrap = (d, extra = {}) => (envelope.data ? { ...(envelope.success ? { succ
 const emptyList = () => wrap([], { total: 0, items: [] });
 
 function score(q, want) { let s = 0; for (const [k, v] of want) if (q.get(k) === v) s += 2; else if (q.has(k)) s += 1; return s; }
+// Bản gốc gọi /…/me cho cấu hình tổ chức; bản ghi chỉ có /…/112 (tổ chức ATIN_HCM).
+const ME_ALIAS = { '/api/v1/organization-business/me': '/api/v1/organization-business/112', '/api/v1/organization-features/me': '/api/v1/organization-features/112' };
 function lookup(pathname, params) {
+  if (ME_ALIAS[pathname]) pathname = ME_ALIAS[pathname];
   let cands = store.get(pathname);
   if (!cands) { const ps = byPattern.get(pattern(pathname)); if (ps) cands = ps.flatMap((p) => store.get(p)); }
   if (!cands || !cands.length) return null;

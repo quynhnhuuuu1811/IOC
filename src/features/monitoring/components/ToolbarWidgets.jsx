@@ -10,25 +10,49 @@ export const TOOL_BTN = 'inline-flex h-9 w-9 shrink-0 cursor-pointer items-cente
 /** Số camera trực tuyến / ngoại tuyến / tổng */
 export function StatusCounts({ cameras }) {
   const on = cameras.filter(isOnline).length;
+  const BADGE = 'inline-flex items-center justify-center min-w-[24px] h-[22px] px-1.5 rounded font-semibold text-[11px] leading-none whitespace-nowrap shrink-0 box-border';
   return (
-    <div className="flex items-center gap-1.5 text-xs font-semibold tabular-nums" title={`${on} trực tuyến · ${cameras.length - on} ngoại tuyến`}>
-      <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-emerald-200 bg-emerald-50 px-1.5 font-bold text-emerald-600 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400">{on}</span>
-      <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-1.5 font-bold text-rose-600 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-400">{cameras.length - on}</span>
-      <span className="text-slate-500 dark:text-slate-400">/ {cameras.length}</span>
-    </div>
+    <span data-testid="camera-stats" className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs">
+      <span title="Trực tuyến" className={clsx(BADGE, 'border border-emerald-200/80 bg-emerald-100 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/70 dark:text-emerald-300')}>{on}</span>
+      <span title="Ngoại tuyến" className={clsx(BADGE, 'border border-rose-200/80 bg-rose-100 text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/70 dark:text-rose-300')}>{cameras.length - on}</span>
+      <span className="inline-flex h-[22px] shrink-0 items-center gap-1 whitespace-nowrap text-xs text-ink-soft">
+        <span>/</span>
+        <span title="Tổng số camera" className="font-semibold text-slate-700 dark:text-slate-200">{cameras.length}</span>
+      </span>
+    </span>
   );
 }
 
-/** Ô chọn Địa điểm / Khu vực / Phân khu */
+/** Ô chọn Địa điểm / Khu vực / Phân khu — bản gốc: Select (size sm, menu qua portal) */
 export function FilterSelect({ value, onChange, allLabel, options, label }) {
+  const pop = usePopover(200);
+  const items = [{ value: 'all', label: allLabel }, ...options];
+  const current = items.find((o) => String(o.value) === String(value)) ?? items[0];
   return (
-    <div className="relative flex min-w-[130px] max-w-[190px] items-center">
-      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}
-        className="h-9 w-full cursor-pointer appearance-none truncate rounded-lg border border-slate-200 bg-white pl-3 pr-8 text-xs font-semibold text-slate-700 outline-none transition-colors hover:border-slate-300 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
-        <option value="all">{allLabel}</option>
-        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
-      <ChevronDown size={14} className="pointer-events-none absolute right-2.5 text-slate-500" />
+    <div className="flex min-w-[130px] max-w-[190px] items-center">
+      <div className="relative w-full min-w-0">
+        <button ref={pop.triggerRef} type="button" aria-haspopup="listbox" aria-expanded={pop.open} aria-label={label} onClick={() => pop.setOpen((o) => !o)}
+          style={pop.open ? { borderColor: '#0284c7', boxShadow: '0 0 0 3px rgba(2,132,199,0.15)' } : undefined}
+          className="flex h-8 w-full !min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 text-left text-xs shadow-sm transition-all duration-200 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800/80">
+          <span className="block min-w-0 flex-1 truncate font-semibold text-slate-800 dark:text-slate-100">{current.label}</span>
+          <ChevronDown size={14} className={clsx('shrink-0 transition-transform duration-200', pop.open ? 'rotate-180 text-blue-600' : 'text-slate-400')} />
+        </button>
+      </div>
+      <PopoverPanel pop={pop} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/60">
+        <div role="listbox" className="max-h-[280px] overflow-y-auto p-1.5">
+          {items.map((o) => {
+            const on = String(o.value) === String(current.value);
+            return (
+              <button key={o.value} type="button" role="option" aria-selected={on} onClick={() => { onChange(String(o.value)); pop.setOpen(false); }}
+                style={on ? { backgroundColor: 'rgba(2,132,199,0.12)' } : undefined}
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg border-none bg-transparent px-2.5 py-2 text-left text-xs text-slate-800 transition-all duration-150 hover:bg-slate-100 sm:text-sm dark:text-slate-100 dark:hover:bg-slate-800">
+                <span className={clsx('flex-1 text-sm', on ? 'font-semibold text-blue-600' : 'font-medium text-slate-800 dark:text-slate-100')}>{o.label}</span>
+                {on && <Check size={16} className="shrink-0 text-blue-600" />}
+              </button>
+            );
+          })}
+        </div>
+      </PopoverPanel>
     </div>
   );
 }
@@ -101,24 +125,15 @@ export function CameraSelector({ cameras, selectedIds, gridSize, onToggle, onSel
   );
 }
 
-/** Chọn số ô lưới ("4 ô") */
+/** Chọn số ô lưới ("4 ô") — bản gốc: GridLayoutSelector (select gốc) */
 export function GridSizeSelect({ value, onChange }) {
-  const pop = usePopover(150);
   return (
-    <div className="relative">
-      <button ref={pop.triggerRef} type="button" onClick={() => pop.setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={pop.open}
-        className="inline-flex h-9 min-w-[72px] cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 transition-colors hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100">
-        <span>{value} ô</span><ChevronDown size={14} className={clsx('text-slate-500 transition-transform', pop.open && 'rotate-180')} />
-      </button>
-      <PopoverPanel pop={pop} className={clsx(POPUP, 'p-1')}>
-        {GRID_SIZES.map((n) => (
-          <button key={n} type="button" onClick={() => { onChange(n); pop.setOpen(false); }}
-            className={clsx('flex items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors',
-              n === value ? 'bg-blue-50 font-semibold text-blue-600 dark:bg-blue-950/60 dark:text-blue-400' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800')}>
-            <span>{n} ô</span><span className="text-[10px] text-slate-400">{gridLabel(n)}</span>
-          </button>
-        ))}
-      </PopoverPanel>
+    <div className="relative flex items-center">
+      <select data-testid="grid-layout-selector" value={value} title="Chọn số ô" onChange={(e) => e.target.value && onChange(Number(e.target.value))}
+        className="h-9 max-lg:h-8 cursor-pointer appearance-none rounded-lg border border-slate-200 bg-white pl-3 pr-8 text-xs font-medium text-slate-800 outline-none transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 max-lg:pl-2 max-lg:pr-6 lg:text-sm dark:border-slate-600 dark:bg-bg-card dark:text-ink">
+        {GRID_SIZES.map((n) => <option key={n} value={n} className="bg-white text-slate-800 dark:bg-bg-card dark:text-ink">{n} ô</option>)}
+      </select>
+      <ChevronDown size={14} className="pointer-events-none absolute right-2.5 text-ink-mute" />
     </div>
   );
 }

@@ -3,7 +3,6 @@ import { Brain, Lock, Pencil, Plus, Shield, Trash2, User } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { fmtDateTime } from '@/lib/format';
 import { Button, ConfirmDialog, Panel, PanelHeader, ResetFilterButton, SearchInput, Select, StatusBadge, Table, TableMessage, TablePagination, TBody, Td, Th, THead, toast, Tr } from '../components/ui';
 import { P, errMsg, useOrgId, useRoles, useUsers } from '../data';
 import { includesText, STATUS_OPTIONS } from '../lib';
@@ -11,7 +10,7 @@ import { UserModal } from './UserModal';
 import { AssignRolesModal, ResetPasswordModal, UserAiModulesModal } from './UserExtraModals';
 
 const STATUS_FILTER = [{ value: 'all', label: 'Tất cả trạng thái' }, ...STATUS_OPTIONS];
-const timeFmt = (v) => { const s = fmtDateTime(v); return s === '—' ? s : s.replace(/^(\S+) (\S+)$/, '$2 $1'); };
+const timeFmt = (v) => { if (!v) return '—'; const d = new Date(v); return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }); };
 
 /** Tên vai trò của người dùng (roles[] trong bản ghi; người mới tạo dùng role_id) */
 export const userRoleNames = (u, roles) => {
@@ -103,7 +102,7 @@ export default function UsersTab() {
               })}
         </TBody>
       </Table>
-      {!users.isLoading && <TablePagination page={cur} limit={limit} total={rows.length} onPageChange={setPage} onLimitChange={(n) => { setLimit(n); setPage(1); }} unit="người dùng" />}
+      {!users.isLoading && rows.length > limit && <TablePagination page={cur} limit={limit} total={rows.length} onPageChange={setPage} onLimitChange={(n) => { setLimit(n); setPage(1); }} unit="người dùng" />}
 
       <UserModal open={modal?.kind === 'edit'} user={modal?.user} roles={roles.items} orgId={orgId} onClose={close} onSaved={() => { close(); refresh(); }} />
       <ResetPasswordModal open={modal?.kind === 'reset'} user={modal?.user} onClose={close} />

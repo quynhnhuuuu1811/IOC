@@ -34,7 +34,33 @@
   /* bản gốc: html[data-font-scale=sm] → 14px (effective_font_scale của tài khoản Demo) */
   html { font-size: 14px; }
   html, body, #root { height: 100%; }
-  body { @apply bg-bg text-ink font-sans text-sm antialiased; }
+  /* bản gốc: viền mặc định theo biến --color-border (sáng #dde5f1 / tối #1b2740) */
+  :root { --color-border: var(--ioc-border, #dde5f1); --color-border-light: #b7c6de; }
+  html.dark { --color-border-light: #2b3c63; }
+  *, ::before, ::after { border-color: var(--color-border, var(--ioc-border, #1b2740)); }
+  body { @apply bg-bg text-ink font-sans text-base leading-[1.6] antialiased; }
+  /* bản gốc: font-mono/code dùng chung font Inter, chỉ khác ở số cùng độ rộng */
+  code, kbd, samp, pre { font-family: theme('fontFamily.sans'); font-variant-numeric: tabular-nums; }
+  /* bản gốc: luật toàn cục cho tiêu đề bảng (index.css gốc, có !important) */
+  th {
+    white-space: nowrap !important; font-size: .75rem !important; font-weight: 600 !important;
+    text-transform: uppercase !important; letter-spacing: .05em !important; color: #334155 !important;
+    border-bottom: 1px solid #e2e8f0 !important; padding: 10px 16px !important;
+  }
+  html.dark th { color: #94a3b8; font-weight: 600; }
+}
+/* bản gốc: cỡ chữ px cố định đổi theo cỡ chữ gốc (html[data-font-scale]) */
+html[data-font-scale] .text-\[8px\] { font-size: 0.5rem !important; }
+html[data-font-scale] .text-\[9px\] { font-size: 0.5625rem !important; }
+html[data-font-scale] .text-\[10px\] { font-size: 0.625rem !important; }
+html[data-font-scale] .text-\[11px\] { font-size: 0.6875rem !important; }
+html[data-font-scale] .text-\[12px\] { font-size: 0.75rem !important; }
+html[data-font-scale] .text-\[13px\] { font-size: 0.8125rem !important; }
+html[data-font-scale] .text-\[14px\] { font-size: 0.875rem !important; }
+html[data-font-scale] .text-\[15px\] { font-size: 0.9375rem !important; }
+
+@layer utilities {
+  .font-mono { font-variant-numeric: tabular-nums; }
 }
 
 @layer components {
@@ -291,4 +317,21 @@
 
 @layer components {
   .ioc-hbtn { @apply inline-flex items-center gap-1.5 px-[0.8rem] py-[0.45rem] rounded-lg text-sm font-semibold leading-tight border border-ioc-border2 bg-ioc-panel2 text-ioc-muted transition-all duration-150 ease-out cursor-pointer whitespace-nowrap select-none hover:text-ioc-accent hover:border-ioc-accent active:scale-[.98]; }
+}
+
+@keyframes atin-snackbar-in {
+  from { opacity: 0; transform: translateX(calc(100% + 24px)); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes atin-snackbar-bar {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.atin-snackbar {
+  animation: atin-snackbar-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.atin-snackbar-bar {
+  animation-name: atin-snackbar-bar;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
 }

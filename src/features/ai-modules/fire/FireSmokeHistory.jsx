@@ -1,6 +1,6 @@
 // Lịch Sử Cảnh Báo Cháy & Khói (bản gốc: FireSmokeHistory) + cấu hình "Giảm cảnh báo sai".
 import { useEffect, useState } from 'react';
-import { Flame, Search, Camera, ShieldAlert, Eye, Clock, SlidersHorizontal, MapPin, Hash, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Flame, Search, Camera, ShieldAlert, Eye, Clock, SlidersVertical, MapPin, Hash, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { api, useApi, listOf, unwrap } from '@/lib/api';
 import { Panel, PanelTitle, Field, TextInput, SelectBox, TableWrap, THead, Th, TBody, Tr, Td, EmptyRow, LoadingBlock, ErrorBlock, Pagination, RowIconButton, Btn } from '../components/kit';
 import { SnapshotThumb, EventDetailModal, snapshotOf } from '../components/overlays';
@@ -75,7 +75,7 @@ export default function FireSmokeHistory({ moduleCode = 'FIRE' }) {
     <Panel>
       <div className="flex flex-col gap-4 border-b border-line pb-3">
         <PanelTitle icon={Flame} iconClass="text-rose-500" title="Lịch Sử Cảnh Báo Cháy & Khói"
-          actions={<Btn variant="secondary" size="sm" onClick={() => setShowCfg((v) => !v)}><SlidersHorizontal size={14} /><span>Giảm cảnh báo sai</span></Btn>} />
+          actions={<Btn variant="secondary" size="sm" onClick={() => setShowCfg((v) => !v)}><SlidersVertical size={14} /><span>Giảm cảnh báo sai</span></Btn>} />
         {showCfg && <FalseAlarmConfig code={moduleCode} />}
         <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           <Field icon={Search} label="Tìm kiếm">

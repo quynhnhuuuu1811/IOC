@@ -163,7 +163,7 @@ export const ErrorBlock = ({ message, onRetry }) => (
 
 /* ---------- Phân trang (TablePagination) ---------- */
 const PG_BTN = `w-8 h-8 flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer ${SHADOW_2XS}`;
-export function Pagination({ offset, limit, total, count, onOffset, onLimit }) {
+export function Pagination({ offset, limit, total, count, onOffset, onLimit, unit = 'bản ghi', limitLabel = 'Số dòng:' }) {
   const t = Math.max(0, Number(total) || 0) || offset + count;
   if (!t && !count) return null;
   const pages = Math.max(1, Math.ceil(t / limit));
@@ -176,10 +176,10 @@ export function Pagination({ offset, limit, total, count, onOffset, onLimit }) {
   return (
     <div className="flex select-none flex-col items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:flex-row">
       <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-700 dark:text-slate-100">
-        <span>Hiển thị {fmtNumber(from)} – {fmtNumber(to)} trên tổng số {fmtNumber(t)} bản ghi</span>
+        <span>Hiển thị {fmtNumber(from)} – {fmtNumber(to)} trên tổng số {fmtNumber(t)} {unit}</span>
         {onLimit && (
           <div className="ml-1 flex items-center gap-1.5 sm:ml-2">
-            <span className="text-slate-600 dark:text-slate-400">Số dòng:</span>
+            <span className="text-slate-600 dark:text-slate-400">{limitLabel}</span>
             <select value={limit} onChange={(e) => onLimit(Number(e.target.value))} aria-label="Số dòng trên trang"
               className="cursor-pointer rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-brand dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
               {[10, 20, 50, 100].map((n) => <option key={n} value={n}>{n} / trang</option>)}

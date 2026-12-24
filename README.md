@@ -13,7 +13,7 @@ Yêu cầu Node.js 22.12 trở lên.
 
 Mở `/login` rồi chọn vai trò:
 - **Superadmin**: trang quản trị nền tảng (`/admin/overview`)
-- **Demo**: bảng điều hành ATIN HCM (`/dashboard`)
+- **Demo**: bảng điều hành ATIN HCM (`/dashboard`), giao diện theo https://aioc-stg.atin.vn
 
 ## Docker
 

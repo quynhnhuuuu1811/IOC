@@ -64,6 +64,8 @@ export function itemFromList(pathname) {
 }
 
 export const recorded = (pathname) => store.get(pathname)?.[0]?.body;
+/** Mọi phản hồi đã ghi cho một đường dẫn (để sửa trực tiếp, vd. cây tổ chức). */
+export const recordedAll = (pathname) => (store.get(pathname) ?? []).map((e) => e.body);
 
 let nextId = 900000;
 const now = () => new Date().toISOString();

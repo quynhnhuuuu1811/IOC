@@ -2,7 +2,6 @@ import { DEVICE_TYPES, STAGES } from './mockData';
 import { fileName } from './sheetTable';
 import { downloadWorkbook } from './xlsx';
 
-/** Xuất đúng những lần nhận diện đang hiện sau khi lọc */
 export function exportHistory(rows) {
   downloadWorkbook(fileName('Lich su nhan dien'), [{
     name: 'Lịch sử nhận diện',
@@ -11,5 +10,4 @@ export function exportHistory(rows) {
   }]);
 }
 
-/** columns: tiêu đề cột; rows: các dòng số liệu theo khu vực đang hiện trên màn Báo cáo */
 export const exportReport = (columns, rows) => downloadWorkbook(fileName('Bao cao nhan dien'), [{ name: 'Theo khu vực', columns, rows }]);

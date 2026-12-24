@@ -6,12 +6,8 @@ import { TextInput } from './inputs';
 import { Select } from './Select';
 import { CAMERA_STATUS } from '../data/mockData';
 
-/** Phần chung của form Camera và Face Terminal. Nhãn, ô nhập, chân form giống hộp thoại thêm mới của các màn khác. */
-
-/** Lưới ô của form: tối đa 2 cột, tự về 1 cột khi mỗi cột hẹp hơn 20rem (kể cả khi tăng Cỡ chữ) */
 export const FORM_GRID = 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(20rem,40%)),1fr))] gap-x-5 gap-y-4';
 
-/** Danh sách chọn; khi đang xem thì là ô chữ. onChange nhận thẳng giá trị */
 export const SelectRow = ({ label, error, required, editing, value, options, onChange, placeholder = `Chọn ${label.toLowerCase()}`, disabled }) => (
   <Field label={label} required={required && editing} error={error}>
     {(link) => (editing
@@ -20,7 +16,6 @@ export const SelectRow = ({ label, error, required, editing, value, options, onC
   </Field>
 );
 
-/** Khung trang chi tiết: nút quay lại, tên, nút Chỉnh sửa, trạng thái. device bỏ trống và không phải thêm mới là không tìm thấy. */
 export function DevicePage({ noun, title, device, adding, editing, onBack, onEdit, children }) {
   const missing = !device && !adding;
   return (
@@ -47,7 +42,6 @@ export function DevicePage({ noun, title, device, adding, editing, onBack, onEdi
   );
 }
 
-/** Form nằm trong khung trang: thân có lề như hộp thoại, chân cố định kiểu hộp thoại với nút lưu bên phải. */
 export const DeviceBody = ({ formRef, onSubmit, editing, adding, dim, children }) => (
   <form ref={formRef} data-popover-frame noValidate onSubmit={onSubmit}>
     <div className="flex flex-col gap-4 px-5 py-5">{children}</div>

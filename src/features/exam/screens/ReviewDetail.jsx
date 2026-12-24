@@ -10,26 +10,21 @@ import { notify, notifyError } from '../components/Toast';
 import { useErrors } from '../components/useErrors';
 import { CASE_STATUS, DECISIONS, STAGES } from '../data/mockData';
 import { decideCase, recognizeAgain, reopenCase } from '../data/examStore';
-import { MAX_REVIEW_FILE, matchScore, readPhoto } from '../data/photos';
+import { MAX_REVIEW_FILE, hasRealType, matchScore, readPhoto } from '../data/photos';
+import { LIMIT, needText } from '../data/rules';
 import { PASS_SCORE, cameraOf, isBlurred, isLowScore, placeOf, scoreText } from '../data/turns';
 
 const FILE_TYPES = ['application/pdf', 'image/png', 'image/jpeg'];
-// Cỡ chữ của màn này theo các màn danh sách: tiêu đề khung text-sm, nội dung text-[13px], dòng phụ text-xs, chữ trong ô nhập text-xs
 const HEADING = 'text-sm font-bold text-slate-900 dark:text-ioc-text';
 
-/** Màu khối kết luận theo trạng thái của lượt thi sau kết luận */
 const RESULT_BOX = {
   thu_cong: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300',
   sai_nguoi: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300',
 };
 
-/* ---------- Hai ảnh đối chiếu ---------- */
-
 const SHOT = 'aspect-square w-full !rounded-xl border border-slate-200 dark:border-ioc-border';
-// Máy cảm ứng không rê chuột được nên nút luôn hiện, nằm sát đáy ảnh
 const OVERLAY = 'absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-slate-900/50 p-3 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:none)]:justify-end [@media(hover:none)]:bg-transparent [@media(hover:none)]:opacity-100';
 
-/** Khung ảnh có nút phóng to ở góc trên bên phải. children: lớp phủ trên ảnh; hint: dòng mô tả nhỏ dưới nhãn */
 function Shot({ caption, hint, onZoom, children, ...face }) {
   return (
     <figure className="min-w-0 max-w-[20rem] flex-1">
@@ -46,14 +41,13 @@ function Shot({ caption, hint, onZoom, children, ...face }) {
   );
 }
 
-/** Ảnh nhận diện: rê chuột để thay bằng ảnh trong máy, hệ thống nhận diện lại ngay. locked: hồ sơ đã kết luận thì chỉ xem. */
 function CaptureShot({ row, locked, onZoom }) {
   const { turn, person, file } = row;
-  const [next, setNext] = useState(null); // { photo, name } ảnh đang chờ nhận diện
+  const [next, setNext] = useState(null);
   const [error, setError] = useState('');
   const input = useRef(null);
   useEffect(() => {
-    if (!next || locked) return undefined; // kết luận xong giữa chừng thì không ghi đè nữa
+    if (!next || locked) return undefined;
     let live = true;
     matchScore(next.photo, person.photo).then((score) => {
       if (!live) return;
@@ -68,8 +62,6 @@ function CaptureShot({ row, locked, onZoom }) {
   const pick = async ([picked]) => {
     if (!picked) return;
     setError('');
-    if (!['image/jpeg', 'image/png'].includes(picked.type)) { setError('Chỉ nhận ảnh JPG hoặc PNG.'); return; }
-    if (picked.size > MAX_REVIEW_FILE) { setError('Ảnh vượt quá 5 MB.'); return; }
     try { start({ photo: await readPhoto(picked), name: picked.name }); } catch (x) { setError(x.message); }
   };
   const caption = turn.capture ? 'Ảnh nhận diện' : 'Chưa có ảnh nhận diện';
@@ -93,40 +85,38 @@ function CaptureShot({ row, locked, onZoom }) {
   );
 }
 
-/** Xem một ảnh phóng to, giữ nguyên tỉ lệ ảnh gốc */
 const ZoomDialog = ({ title, description, onClose, ...face }) => (
   <Dialog size="xl" icon={Maximize2} title={title} description={description} onClose={onClose}>
     <Face {...face} className="h-[68vh] w-full grid-rows-1 !rounded-xl [&_img]:!object-contain" />
   </Dialog>
 );
 
-/* ---------- Kết luận ---------- */
-
 function DecisionForm({ row, onDone }) {
   const [key, setKey] = useState('');
   const [note, setNote] = useState('');
-  const [file, setFile] = useState(null); // { name, url }
+  const [file, setFile] = useState(null);
   const [fileError, setFileError] = useState('');
   const form = useRef(null);
   const { errors, incomplete, clear, check } = useErrors([key, note]);
-  const attach = ([picked]) => {
+  const attach = async ([picked]) => {
     if (!picked) return;
     if (!FILE_TYPES.includes(picked.type)) { setFileError('Chỉ nhận file PDF, PNG hoặc JPG.'); return; }
     if (picked.size > MAX_REVIEW_FILE) { setFileError('File vượt quá 5 MB.'); return; }
+    if (!(await hasRealType(picked))) { setFileError('Nội dung file không phải PDF, PNG hoặc JPG.'); return; }
     const reader = new FileReader();
     reader.onload = () => { setFile({ name: picked.name, url: reader.result }); setFileError(''); };
     reader.readAsDataURL(picked);
   };
   const submit = (e) => {
     e.preventDefault();
-    if (!check({ key: !key && 'Vui lòng chọn kết luận.', note: !note.trim() && 'Vui lòng nhập lý do.' })) { focusInvalid(form.current); return; }
+    if (!check({ key: !key && 'Vui lòng chọn kết luận.', note: needText(note, LIMIT.reason, 'Lý do', 'Vui lòng nhập lý do.') })) { focusInvalid(form.current); return; }
     decideCase(row.file, key, note.trim(), file);
     onDone(`Đã kết luận hồ sơ ${row.file.id}.`);
   };
   return (
     <form ref={form} noValidate onSubmit={submit} className="flex flex-col gap-4 [&_button.input]:!h-9">
       <SelectField label="Kết luận" required error={errors.key} value={key} placeholder="Chọn kết luận" options={Object.entries(DECISIONS).map(([id, d]) => [id, d.label])} onChange={(value) => { setKey(value); clear('key'); }} />
-      <TextAreaField label="Lý do" required error={errors.note} value={note} rows={4} maxLength={500} placeholder="Nhập lý do của kết luận" onChange={(e) => { setNote(e.target.value); clear('note'); }} />
+      <TextAreaField label="Lý do" required error={errors.note} value={note} rows={4} maxLength={LIMIT.reason[1]} placeholder="Nhập lý do của kết luận" onChange={(e) => { setNote(e.target.value); clear('note'); }} />
       <div>
         <FileBox icon={Paperclip} name={file?.name} placeholder="Đính kèm biên bản (PDF, PNG, JPG ≤ 5MB)" accept=".pdf,.png,.jpg,.jpeg" invalid={Boolean(fileError)} onFiles={attach} />
         {fileError && <FieldError>{fileError}</FieldError>}
@@ -141,15 +131,14 @@ function ReopenDialog({ item, onClose, onDone }) {
   const { errors, incomplete, clear, check } = useErrors([reason]);
   return (
     <Dialog icon={RotateCcw} title="Mở lại hồ sơ" description={`Hồ sơ ${item.id}`} submitLabel="Mở lại hồ sơ" incomplete={incomplete} onClose={onClose}
-      onSubmit={() => { if (!check({ reason: !reason.trim() && 'Vui lòng ghi lý do mở lại.' })) return; reopenCase(item, reason.trim()); onDone(); }}>
-      <TextAreaField label="Lý do mở lại" required error={errors.reason} value={reason} maxLength={500} onChange={(e) => { setReason(e.target.value); clear('reason'); }} />
+      onSubmit={() => { if (!check({ reason: needText(reason, LIMIT.reason, 'Lý do', 'Vui lòng nhập lý do mở lại.') })) return; reopenCase(item, reason.trim()); onDone(); }}>
+      <TextAreaField label="Lý do mở lại" required error={errors.reason} value={reason} maxLength={LIMIT.reason[1]} onChange={(e) => { setReason(e.target.value); clear('reason'); }} />
     </Dialog>
   );
 }
 
-/** Màn xử lý một hồ sơ: đối chiếu ảnh và thông tin lượt thi ở bên trái, kết luận và lịch sử xử lý ở bên phải */
 export default function ReviewDetail({ row, backLabel, onBack }) {
-  const [dialog, setDialog] = useState(null); // 'reopen' | 'capture' | 'sample' (hai loại sau là phóng to ảnh)
+  const [dialog, setDialog] = useState(null);
   const backBtn = (
     <Action icon={ArrowLeft} onClick={onBack}>{backLabel}</Action>
   );

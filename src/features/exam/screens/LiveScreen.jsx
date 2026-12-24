@@ -10,26 +10,25 @@ import { SIZES, clear, drop, fill, isSaved, place, readLayout, resize, saveLayou
 import { pad } from '../data/mockData';
 import { indexBy, useExamData } from '../data/examStore';
 
-let kept = null; // giữ bố cục chưa lưu khi sang màn khác rồi quay lại
+let kept = null;
 
 const clockText = () => { const d = new Date(); return `${pad(d.getDate(), 2)}/${pad(d.getMonth() + 1, 2)}/${d.getFullYear()} ${[d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => pad(n, 2)).join(':')}`; };
 
 const STAT_BADGE = 'inline-flex h-[1.57rem] min-w-[1.71rem] shrink-0 items-center justify-center whitespace-nowrap rounded-md px-1.5 text-[11px] font-semibold leading-none tabular-nums';
 
-/** Xem nhiều camera cùng lúc: khung đồng bộ 1:1 với trang Giám sát trực tiếp của Demo ATIN HCM */
 export default function LiveScreen() {
   const db = useExamData();
   const rootRef = useRef(null);
   const [layout, setLayout] = useState(() => kept ?? readLayout(db));
-  const [target, setTarget] = useState(null); // ô sẽ nhận camera được chọn tiếp theo
-  const [zoom, setZoom] = useState(null); // ô đang phóng to
+  const [target, setTarget] = useState(null);
+  const [zoom, setZoom] = useState(null);
   const [listed, setListed] = useState(true);
   const [fit, setFit] = useState('cover');
   const [centerId, setCenterId] = useState('');
   const [areaId, setAreaId] = useState('');
   const [full, setFull] = useState(false);
   const [message, setMessage] = useState('');
-  const [waiting, setWaiting] = useState([]); // camera vừa chọn nhưng chưa có ô trống
+  const [waiting, setWaiting] = useState([]);
   const [time, setTime] = useState(clockText);
   const [, refresh] = useState(0);
 
@@ -102,7 +101,6 @@ export default function LiveScreen() {
         ? 'fixed inset-0 z-[9999] h-screen rounded-none border-0'
         : 'rounded-2xl border border-slate-200/80 shadow-xs dark:border-ioc-border xl:h-[calc(100dvh-4rem-2rem)] xl:max-h-[calc(100dvh-4rem-2rem)] xl:min-h-[38.57rem]')}>
 
-      {/* Thanh công cụ trên cùng — gọn sát 1 hàng như /monitoring của Demo ATIN HCM */}
       <header className={clsx('relative z-20 shrink-0 border-b border-slate-200/80 bg-white px-2.5 py-1.5 dark:border-ioc-border dark:bg-ioc-panel', full && 'hidden')}>
         <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2 whitespace-nowrap">
@@ -139,7 +137,6 @@ export default function LiveScreen() {
         </div>
       </header>
 
-      {/* Thân trang: cột cây camera bên trái + lưới video nền đen bên phải */}
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden xl:[flex-direction:row]">
         {!full && (
           <CameraPicker collapsed={!listed} rows={listedRows} scope={centerId + areaId} shown={shown} message={message}

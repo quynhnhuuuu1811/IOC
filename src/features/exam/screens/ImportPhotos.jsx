@@ -11,11 +11,10 @@ import { PHOTO_ACCEPT, matchPhoto, readPhoto } from '../data/photos';
 
 const MAX_FILES = 200;
 
-/** Tải nhiều ảnh nhận diện cùng lúc, ghép với thí sinh theo tên file là SBD hoặc CCCD */
 export default function ImportPhotos({ exam: initial, exams, onClose, onDone }) {
   const db = useExamData();
   const [examId, setExamId] = useState(initial.id);
-  const [files, setFiles] = useState([]); // [{ name, photo, error }]
+  const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [over, setOver] = useState(false);
@@ -56,7 +55,7 @@ export default function ImportPhotos({ exam: initial, exams, onClose, onDone }) 
         {!files.length && <span className="grid h-14 w-14 place-items-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-900/40 dark:text-sky-300"><Images size={28} aria-hidden /></span>}
         <span>
           <span className="block text-[13.5px] font-semibold text-ink">{busy ? 'Đang đọc ảnh...' : files.length ? 'Kéo thêm ảnh hoặc bấm để chọn' : 'Kéo nhiều ảnh vào đây hoặc bấm để chọn'}</span>
-          <span className="mt-0.5 block text-xs font-medium text-ink-soft">JPG, PNG hoặc WebP, tối đa {MAX_FILES} ảnh</span>
+          <span className="mt-0.5 block text-xs font-medium text-ink-soft">JPG hoặc PNG, mỗi ảnh tối đa 5 MB, tối đa {MAX_FILES} ảnh</span>
         </span>
       </label>
       {error && <FieldError className="!mt-0">{error}</FieldError>}

@@ -6,7 +6,6 @@ import { Calendar, MonthCalendar } from './Calendar';
 import { FOCUS, FieldButton, IconButton, Segments, TextButton } from './parts';
 import { Popover } from './Popover';
 
-/** Ô ngày, bấm vào thì mở lịch. children(đóng) là phần lịch. */
 function DateBox({ label, text, onClear, children }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -32,10 +31,8 @@ function MonthPicker({ value, today, onPick }) {
   return <MonthCalendar year={year} onYear={setYear} {...{ value, today, onPick }} />;
 }
 
-/** Thanh lọc ngày dùng chung: xem theo Ngày, Tuần, Tháng hoặc Khoảng thời gian. Chọn xong áp dụng ngay. value: xem data/period.js */
 export function PeriodBar({ value, today, onChange }) {
   const { mode, from, to } = value;
-  // Chọn một đầu vượt qua đầu kia thì đầu kia dời theo, khoảng ngày luôn hợp lệ
   const setFrom = (day) => onChange({ mode, from: day, to: to && day > to ? day : to });
   const setTo = (day) => onChange({ mode, from: from && day && day < from ? day : from, to: day });
   const end = (label, day, set) => (
@@ -66,7 +63,6 @@ export function PeriodBar({ value, today, onChange }) {
   );
 }
 
-/** Nhãn cho biết danh sách đang lọc theo ngày thi chọn ở Dashboard, bấm X để bỏ */
 export const PeriodChip = ({ period, onClear }) => (
   <span className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-brand/40 bg-brand/10 pl-3 pr-1 text-[13px] font-medium text-brand-primary dark:text-ioc-accent">
     <CalendarDays size={15} aria-hidden />Có lịch thi {periodText(period).replace('Tháng', 'tháng')}

@@ -6,7 +6,6 @@ import { Popover } from './Popover';
 
 const same = (a, b) => String(a) === String(b);
 
-/** Danh sách lựa chọn, dùng được bằng phím mũi tên, Home, End, Enter, Esc hoặc gõ chữ đầu để nhảy tới */
 function Options({ id, label, anchor, list, value, onPick, onClose }) {
   const [at, setAt] = useState(() => Math.max(0, list.findIndex(([v]) => same(v, value))));
   const typed = useRef({ text: '', time: 0 });
@@ -43,11 +42,6 @@ function Options({ id, label, anchor, list, value, onPick, onClose }) {
   );
 }
 
-/**
- * Ô chọn xổ xuống dùng chung cho mọi màn, thay cho ô chọn mặc định của trình duyệt.
- * options: [[value, chữ, ghi chú nhỏ bên dưới?]]; placeholder: chữ của lựa chọn rỗng, ô bắt buộc thì chỉ hiện trên ô chứ không nằm trong danh sách; onChange(value).
- * bare: chỉ có phần chữ, dùng khi khung và mũi tên do FilterBox vẽ.
- */
 export function Select({ value, onChange, options, placeholder, bare, disabled, className, id, 'aria-label': label, ...props }) {
   const [open, setOpen] = useState(false);
   const button = useRef(null);
@@ -64,7 +58,6 @@ export function Select({ value, onChange, options, placeholder, bare, disabled, 
       <button {...props} ref={button} id={id} type="button" role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined} aria-label={label} disabled={disabled} value={value}
         onClick={() => (open ? close() : show())} onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); show(); } }}
         className={clsx('flex items-center gap-2 text-left', disabled ? 'cursor-not-allowed' : 'cursor-pointer', bare && 'h-full min-w-0 flex-1 outline-none before:absolute before:inset-0', className)}>
-        {/* Giữ bề rộng theo lựa chọn dài nhất để ô không co giãn khi đổi lựa chọn */}
         <span className="grid min-w-0 flex-1"><span className={clsx('col-start-1 row-start-1 truncate', !bare && value === '' && 'text-ink-soft')}>{text}</span>{!bare && <span className="invisible col-start-1 row-start-1 h-0 truncate" aria-hidden>{widest}</span>}</span>
         {!bare && <ChevronDown size={16} className={clsx('shrink-0 text-ink-soft transition-transform motion-reduce:transition-none', open && 'rotate-180')} aria-hidden />}
       </button>

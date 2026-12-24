@@ -10,7 +10,6 @@ const COLUMNS = [
   { title: 'Chức năng', text: (r) => r.text.use },
 ];
 
-/** Nhập nhiều Face Terminal cùng lúc */
 export default function ImportTerminals({ onClose, onDone }) {
   const db = useExamData();
   return (

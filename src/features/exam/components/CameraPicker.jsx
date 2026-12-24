@@ -14,7 +14,6 @@ const NONE = 'none';
 const VIEWS = [['tree', 'Xem dạng cây', ListTree], ['list', 'Xem dạng danh sách', List]];
 const FILTERS = [['', 'Tất cả', () => true], ['online', 'Trực tuyến', (c) => c.status === 'online'], ['offline', 'Mất kết nối', (c) => c.status !== 'online']];
 
-/** Ô tích, mixed: chỉ một phần của nhóm đang được chọn */
 function Tick({ checked, mixed = false, label, onChange }) {
   const Icon = mixed ? Minus : Check;
   return (
@@ -25,7 +24,6 @@ function Tick({ checked, mixed = false, label, onChange }) {
   );
 }
 
-/** Một camera: đồng bộ mật độ & đường nối cây với CameraTree bên Demo ATIN HCM */
 function CameraRow({ row: { camera, area, center }, shown, detailed, inTree, last, onPick, onCheck }) {
   const online = camera.status === 'online';
   const sub = !online
@@ -53,7 +51,6 @@ function CameraRow({ row: { camera, area, center }, shown, detailed, inTree, las
   );
 }
 
-/** Cơ sở hoặc khu vực: đồng bộ 1:1 kiểu node cây của Demo ATIN HCM */
 function Branch({ icon: Icon, iconClass, label, root, depth = 0, items, shown, full, open, onToggle, onCheck, children }) {
   const ids = items.map((r) => r.camera.id);
   const on = ids.filter((id) => shown.has(id)).length;
@@ -86,7 +83,6 @@ function Branch({ icon: Icon, iconClass, label, root, depth = 0, items, shown, f
   );
 }
 
-/** Danh sách camera cột trái — kích thước & font đồng bộ 1:1 CameraTree của Demo ATIN HCM */
 export function CameraPicker({ collapsed = false, rows, scope, shown, message, grow, full, onPick, onCheck, className }) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');

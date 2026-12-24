@@ -8,7 +8,6 @@ import { Popover } from './Popover';
 
 const FORMAT_ICON = { pdf: FileText, xlsx: FileSpreadsheet, docx: FileType, pptx: Presentation, csv: Sheet, rtf: FileText, tiff: FileImage };
 
-/** Nút công cụ luôn bấm được. Khi không có gì để làm thì bản xem trước tự báo lý do. */
 const Tool = ({ icon: Icon, label, on, children, ...props }) => (
   <button type="button" aria-label={label} title={label} {...props} className={clsx(FOCUS, 'inline-flex h-9 min-w-9 cursor-pointer items-center justify-center gap-1 rounded-lg px-2 transition-colors', on ? 'bg-[#0284c7] text-white hover:bg-[#0369a1]' : 'text-[#0284c7] hover:bg-sky-50 dark:text-ioc-accent dark:hover:bg-ioc-accent-bg')}>
     <Icon size={17} aria-hidden />{children}
@@ -16,13 +15,12 @@ const Tool = ({ icon: Icon, label, on, children, ...props }) => (
 );
 const Group = ({ children }) => <div className="flex items-center gap-0.5 border-line px-2 sm:[&:not(:last-child)]:border-r">{children}</div>;
 
-/** Ô gõ số trang, nhận khi bấm Enter hoặc rời ô */
 function PageInput({ now, total, onPage }) {
   const [text, setText] = useState(String(now));
   const go = () => { const n = Math.min(total, Math.max(1, Number(text) || now)); setText(String(n)); if (n !== now) onPage(n); };
   return (
     <span className="flex items-center gap-1.5 px-1 text-[13px] tabular-nums text-ink">
-      <TextInput compact value={text} inputMode="numeric" aria-label="Số trang" onChange={(e) => setText(e.target.value.replace(/\D/g, ''))} onBlur={go} onKeyDown={(e) => { if (e.key === 'Enter') go(); }} className="!w-11 !px-1 text-center" />
+      <TextInput compact value={text} maxLength={4} inputMode="numeric" aria-label="Số trang" onChange={(e) => setText(e.target.value.replace(/\D/g, ''))} onBlur={go} onKeyDown={(e) => { if (e.key === 'Enter') go(); }} className="!w-11 !px-1 text-center" />
       <span>/ {total}</span>
     </span>
   );
@@ -53,7 +51,6 @@ function ExportMenu({ onExport }) {
   );
 }
 
-/** Thanh công cụ của bản xem trước. Mọi việc do ReportPreview và ReportsScreen xử lý. */
 export function ReportToolbar({ now, total, onPage, scale, onZoom, onFit, full, onFull, finding, onFind, filtering, onFilter, onBack, onForward, onClose, onRefresh, onExport, onPrint, onMail }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-y-1 border-b border-line px-2 py-2" role="toolbar" aria-label="Công cụ báo cáo">

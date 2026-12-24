@@ -8,15 +8,10 @@ const RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring
 const TOOL = 'grid h-7 w-7 cursor-pointer place-items-center rounded-lg bg-black/55 text-white/90 transition-colors hover:bg-[#0284c7] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
 const DOT = { online: 'bg-emerald-500', offline: 'bg-rose-500' };
 
-/** Hình trực tiếp: tự phát, không có tua hay tạm dừng */
 function Stream({ src, fit, onFail }) {
   return <video src={src} autoPlay loop muted playsInline disablePictureInPicture onError={onFail} className={clsx('absolute inset-0 h-full w-full', fit === 'contain' ? 'object-contain' : 'object-cover')} />;
 }
 
-/**
- * Một ô trên màn giám sát — thiết kế đồng bộ với GridCell của Demo ATIN HCM:
- * thanh phủ gradient mảnh ở đầu/cuối, ô trống gọn tối giản, viền sky khi chọn.
- */
 export function LiveCell({ index, row, time, small, fit = 'cover', targeted, zoomed, hidden, onTarget, onZoom, onRemove, onDropCamera }) {
   const [over, setOver] = useState(false);
   const [failed, setFailed] = useState('');

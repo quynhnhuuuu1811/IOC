@@ -1,6 +1,5 @@
 import { REASONS, STAGES, STAGE_ORDER } from './data/mockData.js';
 
-/** Từ vựng và quy tắc hậu kiểm của các màn cũ (screens/ClassicScreens.jsx). Dữ liệu lấy từ data/examStore.js. */
 export const phases = STAGE_ORDER.map((s) => STAGES[s].name);
 export const status = {
   ok: 'Đã xác thực',

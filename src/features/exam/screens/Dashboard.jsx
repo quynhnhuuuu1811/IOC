@@ -16,14 +16,11 @@ import { periodAt, periodRange } from '../data/period';
 import { examPath } from '../examNavigation';
 
 const CARD = PANEL;
-// Hai cột dưới luôn cao bằng nhau: đủ chỗ cho mọi khu vực của cơ sở đang xem (tối đa 10 dòng), dài hơn thì cuộn bên trong.
-// Đổi ra rem (chia 14) để lớn theo Cỡ chữ. Chiều cao = tiêu đề 52px + đầu bảng 28px + mỗi khu vực 50px + viền khung 2px
 const columnHeight = (areas) => `${((82 + 50 * Math.min(10, areas)) / 14).toFixed(2)}rem`;
 const SCROLL = 'min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] [scrollbar-width:thin]';
 const TITLE = 'flex items-center gap-2 truncate text-sm font-bold text-slate-800 dark:text-ioc-text';
 const MICRO = 'text-xs font-medium';
 
-// Đồng bộ 1:1 với TONES trong DashboardWidgets.jsx của Demo ATIN HCM
 const KPI_TONE = {
   blue: { border: 'border-l-[#0284c7] dark:border-l-[#0284c7]', icon: 'bg-sky-50 text-[#0284c7] dark:bg-sky-950/50 dark:text-sky-300' },
   teal: { border: 'border-l-emerald-500 dark:border-l-emerald-500', icon: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300' },
@@ -34,12 +31,10 @@ const KPI_TONE = {
 
 const CAMERA_DOT = { online: 'bg-emerald-500', offline: 'bg-rose-500' };
 
-// Mỗi lý do hậu kiểm một biểu tượng, khóa trùng với REASONS
 const REASON_ICON = { chua_ro: UserSearch, khong_khop: UserX, thieu_ghi_nhan: ClipboardX, sai_khu_vuc: MapPinX, thieu_anh: ImageOff, khong_ro: EyeOff, thay_nguoi: Users, su_co: CameraOff };
 
 const isOnline = (c) => c.status === 'online';
 
-/** Số liệu các bài thi có lịch hôm nay, của một cơ sở hoặc tất cả nếu centerId rỗng */
 function useDashboard(db, centerId) {
   return useMemo(() => {
     const centers = indexBy(db.centers, 'id');
@@ -52,7 +47,6 @@ function useDashboard(db, centerId) {
     const today = (a) => dayOf(a) === db.date;
     const inScope = (areaId) => !centerId || areaById[areaId]?.centerId === centerId;
 
-    // Khu vực của hồ sơ là nơi camera ghi nhận, giống nhau ở thẻ KPI, bảng và danh sách
     const cases = pendingCases(db).map((c) => {
       const attempt = attemptById[c.attemptId];
       const reg = regs[attempt.regId];
@@ -71,7 +65,6 @@ function useDashboard(db, centerId) {
       };
     }).sort((a, b) => a.center.name.localeCompare(b.center.name, 'vi', { numeric: true }) || STAGE_ORDER.indexOf(a.area.stage) - STAGE_ORDER.indexOf(b.area.stage) || a.area.id.localeCompare(b.area.id));
 
-    // Việc cần hoàn thiện: bài thi chưa đặt ngày và thí sinh thiếu ảnh, chỉ xét các kỳ chưa kết thúc
     const open = db.exams.filter((e) => e.status !== 'hoan_thanh' && (!centerId || e.centerId === centerId));
     const undated = open.flatMap((exam) => stagesOf(exam).filter((stage) => !exam.schedule[stage]).map((stage) => ({ exam, stage, center: centers[exam.centerId] })));
     const openIds = new Set(open.map((e) => e.id));
@@ -79,7 +72,7 @@ function useDashboard(db, centerId) {
 
     const cameras = db.cameras.filter((c) => inScope(c.areaId));
     const broken = cameras.filter((c) => !isOnline(c)).map((c) => ({ ...c, area: areaById[c.areaId], center: centers[areaById[c.areaId]?.centerId] }))
-      .sort((a, b) => (b.status === 'offline') - (a.status === 'offline')); // mất kết nối cần xem trước
+      .sort((a, b) => (b.status === 'offline') - (a.status === 'offline'));
     return {
       centers: db.centers, centerName: centers[centerId]?.name, areas, cases, broken, undated, noPhoto,
       people: new Set(attempts.map((a) => regs[a.regId].cccd)).size,
@@ -89,7 +82,6 @@ function useDashboard(db, centerId) {
   }, [db, centerId]);
 }
 
-/** Thẻ KPI đồng bộ 1:1 kích thước & font với KpiCard của Demo ATIN HCM */
 function Kpi({ to, state, icon: Icon, tone, label, value, unit, alert, chart }) {
   const t = KPI_TONE[tone];
   return (
@@ -111,7 +103,6 @@ function Kpi({ to, state, icon: Icon, tone, label, value, unit, alert, chart }) 
 
 const TD = '[tr:last-child>&]:border-b-0 h-[3.57rem] border-b border-slate-100 px-3.5 py-0 text-[13px] tabular-nums text-slate-800 dark:border-ioc-border dark:text-ioc-text';
 
-/** Một khu vực đang thi. Bấm chỗ nào trên dòng cũng mở chi tiết. */
 function AreaRow({ row: { area, center, done, waiting, review, total }, to }) {
   const percent = Math.round((done / total) * 100);
   return (
@@ -142,7 +133,6 @@ function AreaRow({ row: { area, center, done, waiting, review, total }, to }) {
   );
 }
 
-/** Bảng tiến độ từng khu vực, xếp theo cơ sở, có ô lọc theo cơ sở khi trang đang xem tất cả. */
 function AreaProgress({ areas, centerId, centerName, today }) {
   const { from, to } = periodRange(today);
   const history = `${examPath('theo-doi-nhan-dien')}?tu=${from}&den=${to}`;
@@ -181,7 +171,6 @@ function AreaProgress({ areas, centerId, centerName, today }) {
   );
 }
 
-/** Một việc trong danh sách: tên việc, lý do, nút mở đúng màn xử lý */
 function Task({ icon: Icon, tone, title, note, place, to, state, action, label }) {
   return (
     <li className="flex min-h-[3.14rem] items-center gap-2.5 rounded-xl px-2.5 py-1.5 transition-colors hover:bg-slate-50 dark:hover:bg-ioc-panel2">
@@ -197,7 +186,6 @@ function Task({ icon: Icon, tone, title, note, place, to, state, action, label }
 
 const Quiet = ({ icon: Icon = CircleCheck, children }) => <p className="flex h-full flex-col items-center justify-center gap-2 px-5 text-center text-xs font-medium text-slate-500 dark:text-ioc-muted"><Icon size={20} className="text-emerald-600 dark:text-emerald-300" aria-hidden />{children}</p>;
 
-/** Việc cần làm ngay, chia 2 tab. */
 function TaskCard({ cases, undated, noPhoto, place, centerId }) {
   const [tab, setTab] = useState('review');
   const tabs = [['review', `Hậu kiểm (${cases.length})`], ['todo', `Thiếu lịch / ảnh (${undated.length + noPhoto.length})`]];
@@ -242,7 +230,6 @@ function TaskCard({ cases, undated, noPhoto, place, centerId }) {
   );
 }
 
-/** Sức khỏe camera, vòng tròn bên trái, camera cần kiểm tra bên phải. */
 function CameraHealth({ total, broken, offline, percent, place, centerId }) {
   const counts = { online: total - broken.length, offline };
   const pill = total === 0

@@ -4,12 +4,11 @@ import { refreshData } from '../data/examStore';
 import { pad } from '../data/mockData';
 import { IconButton } from './parts';
 
-/** Đồng hồ chạy theo giây và ngày hôm nay đồng bộ HeaderClock của AIOC Dashboard */
 export function NowPill() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     let timer;
-    const tick = () => { setNow(new Date()); timer = window.setTimeout(tick, 1000 - (Date.now() % 1000)); }; // bám đúng lúc sang giây mới
+    const tick = () => { setNow(new Date()); timer = window.setTimeout(tick, 1000 - (Date.now() % 1000)); };
     timer = window.setTimeout(tick, 1000 - (Date.now() % 1000));
     return () => window.clearTimeout(timer);
   }, []);
@@ -33,7 +32,6 @@ export function NowPill() {
   );
 }
 
-/** Nạp lại số liệu của Dashboard, biểu tượng quay một vòng để biết đã bấm */
 export function RefreshButton() {
   const [done, setDone] = useState('');
   const refresh = (e) => {

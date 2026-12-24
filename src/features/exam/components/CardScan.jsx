@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { Action, TextButton } from './parts';
 import { SAMPLE_CARD, listenReader, parseQr } from '../data/cardReader';
 
-const QUIET = 500; // đầu quét không gửi phím Enter thì sau ngần này mili giây không gõ thêm là đã hết chuỗi
+const QUIET = 500;
 
 const BOX = 'flex min-h-[4rem] flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-4 py-2.5';
 const BOX_TONE = {
@@ -13,7 +13,6 @@ const BOX_TONE = {
   danger: 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200',
 };
 
-/** Khung đang chờ thẻ: nhận chuỗi từ đầu quét QR qua ô nhập ẩn, đồng thời nghe máy đọc chip */
 function Waiting({ onCard, onStop }) {
   const [online, setOnline] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -40,7 +39,7 @@ function Waiting({ onCard, onStop }) {
   const typing = () => { setFailed(false); window.clearTimeout(timer.current); timer.current = window.setTimeout(read, QUIET); };
   const endKey = (e) => {
     if (e.key !== 'Enter' && !(e.key === 'Tab' && input.current.value)) return;
-    e.preventDefault(); // phím kết thúc của đầu quét, không phải lệnh lưu form
+    e.preventDefault();
     read();
   };
   const text = failed ? 'Không đọc được thẻ. Đặt lại thẻ hoặc quét lại mã QR.' : focused ? 'Đặt thẻ CCCD lên máy đọc hoặc quét mã QR trên thẻ' : 'Bấm vào khung này trước khi quét mã QR';
@@ -64,10 +63,6 @@ function Waiting({ onCard, onStop }) {
   );
 }
 
-/**
- * Phần Quét CCCD ở đầu form thí sinh. scanning: đang chờ thẻ; card: thẻ vừa đọc được hoặc null; note: việc cán bộ cần biết sau khi đọc.
- * onScan(true | false): bắt đầu hoặc dừng chờ thẻ; onCard: nhận dữ liệu thẻ.
- */
 export function CardScan({ scanning, card, note, onScan, onCard }) {
   if (scanning) return <Waiting onCard={onCard} onStop={() => onScan(false)} />;
   if (!card) return <Action icon={IdCard} tone="softBrand" className="w-full" onClick={() => onScan(true)}>Quét CCCD</Action>;

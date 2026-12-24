@@ -10,7 +10,6 @@ const COLUMNS = [
   { title: 'Chức năng', text: (r) => r.text.use },
 ];
 
-/** Nhập nhiều camera cùng lúc */
 export default function ImportCameras({ onClose, onDone }) {
   const db = useExamData();
   return (

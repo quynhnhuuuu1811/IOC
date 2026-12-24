@@ -11,6 +11,7 @@ import { notify } from '../components/Toast';
 import { useErrors } from '../components/useErrors';
 import { AREA_KINDS, CAMERA_STATUS, CAMERA_USES, STAGES, STAGE_ORDER, VEHICLES, stageOf } from '../data/mockData';
 import { areaLock, areaErrors, assignCameras, centerLock, deleteArea, deleteCenter, logExport, runningExams, saveArea, saveCenter, useExamData } from '../data/examStore';
+import { LIMIT, needText, sameText, tidyText } from '../data/rules';
 import { exportAreas } from '../data/areaSheet';
 import ImportAreas from './ImportAreas';
 
@@ -21,8 +22,6 @@ const statusOf = (x) => ({ status: x.active ? 'active' : 'stopped', badge: x.act
 const vehicleText = (list) => list.map((v) => VEHICLES[v].name).join(' và ');
 const byStage = (a, b) => STAGE_ORDER.indexOf(a.stage) - STAGE_ORDER.indexOf(b.stage) || a.name.localeCompare(b.name, 'vi');
 
-/* ---------- Hộp thoại ---------- */
-
 const VEHICLE_SETS = [['oto'], ['moto'], ['oto', 'moto']].map((ids) => [ids.join(), vehicleText(ids)]);
 const ActiveSwitch = ({ v, set }) => <SwitchField label={v.active ? ACTIVE.label : STOPPED.label} checked={v.active} onChange={(active) => set({ ...v, active })} />;
 
@@ -32,18 +31,18 @@ function CenterForm({ center, onClose, onSaved }) {
   const { errors, incomplete, clear, check } = useErrors([v.name]);
   const edit = (values) => { clear(...Object.keys(values)); set({ ...v, ...values }); };
   const submit = () => {
-    const name = v.name.trim();
+    const name = tidyText(v.name);
     const removed = (center?.vehicles ?? []).filter((k) => !v.vehicles.includes(k));
     const inUse = removed.some((k) => areas.some((a) => a.centerId === center.id && a.vehicle === k) || exams.some((x) => x.centerId === center.id && x.vehicles.includes(k)));
     const ok = check({
-      name: !name ? 'Vui lòng nhập tên cơ sở.' : centers.some((c) => c.id !== center?.id && c.name.toLowerCase() === name.toLowerCase()) && 'Tên cơ sở này đã có.',
+      name: needText(name, LIMIT.name, 'Tên cơ sở', 'Vui lòng nhập tên cơ sở.') || (centers.some((c) => c.id !== center?.id && sameText(c.name, name)) && 'Tên cơ sở này đã có.'),
       vehicles: inUse && 'Loại xe vừa bỏ đang có khu vực hoặc kỳ thi tại cơ sở này.',
     });
     if (ok) onSaved(saveCenter(center?.id, { ...v, name }));
   };
   return (
     <Dialog icon={Building2} title={center ? 'Sửa cơ sở' : 'Thêm cơ sở'} onClose={onClose} onSubmit={submit} submitLabel={center ? 'Lưu thay đổi' : 'Thêm cơ sở'} incomplete={incomplete}>
-      <TextField label="Tên cơ sở" required error={errors.name} value={v.name} onChange={(e) => edit({ name: e.target.value })} maxLength={60} />
+      <TextField label="Tên cơ sở" required error={errors.name} value={v.name} onChange={(e) => edit({ name: e.target.value })} maxLength={LIMIT.name[1]} />
       <SelectField label="Loại xe sát hạch" required error={errors.vehicles} value={v.vehicles.join()} onChange={(value) => edit({ vehicles: value.split(',') })} options={VEHICLE_SETS} />
       <ActiveSwitch v={v} set={set} />
     </Dialog>
@@ -52,7 +51,6 @@ function CenterForm({ center, onClose, onSaved }) {
 
 const KIND_EXAMPLE = { phong: 'Phòng lý thuyết 02', san: 'Sân thi 02', xe: 'Xe sát hạch 03' };
 
-/** area: khu vực đang sửa. Thêm mới thì chọn được cơ sở, centerId là cơ sở điền sẵn. */
 function AreaForm({ area, centerId, onClose, onSaved }) {
   const db = useExamData();
   const locked = Boolean(area && areaLock(db, area.id));
@@ -60,15 +58,13 @@ function AreaForm({ area, centerId, onClose, onSaved }) {
   const { errors, incomplete, clear, check } = useErrors([v.name, v.capacity]);
   const edit = (values) => { clear(...Object.keys(values), ...(values.centerId ? ['name', 'vehicle'] : [])); set({ ...v, ...values }); };
   const center = db.centers.find((c) => c.id === v.centerId);
-  // Cơ sở chỉ có xe máy thì không có xe đường trường
   const kinds = Object.keys(AREA_KINDS).filter((k) => k !== 'xe' || center.vehicles.includes('oto'));
   const kind = kinds.includes(v.kind) ? v.kind : kinds[0];
   const vehicle = kind === 'phong' ? null : kind === 'xe' ? 'oto' : center.vehicles.includes(v.vehicle) ? v.vehicle : center.vehicles[0];
-  // Bài thi của từng loại khu vực; sân tùy theo loại xe cơ sở có
   const stagesAt = (k) => [...new Set((k === 'san' ? center.vehicles : [null]).map((x) => STAGES[stageOf(k, x)].name.toLowerCase()))].join(' hoặc ');
   const twoYards = kind === 'san' && center.vehicles.length > 1;
   const submit = () => {
-    const values = { centerId: center.id, name: v.name.trim(), kind, stage: stageOf(kind, vehicle), vehicle, capacity: Number(v.capacity), active: v.active };
+    const values = { centerId: center.id, name: tidyText(v.name), kind, stage: stageOf(kind, vehicle), vehicle, capacity: Number(v.capacity), active: v.active };
     if (check(areaErrors(db, values, area?.id))) onSaved(saveArea(area?.id, values));
   };
   return (
@@ -83,8 +79,8 @@ function AreaForm({ area, centerId, onClose, onSaved }) {
         )}
       </div>
       <div className="grid gap-x-5 gap-y-4 sm:grid-cols-[2fr_1fr]">
-        <TextField label="Tên khu vực" required error={errors.name} value={v.name} onChange={(e) => edit({ name: e.target.value })} maxLength={60} placeholder={`Ví dụ: ${KIND_EXAMPLE[kind]}`} />
-        <TextField label="Sức chứa (thí sinh)" required error={errors.capacity} type="number" min="1" value={v.capacity} onChange={(e) => edit({ capacity: e.target.value })} />
+        <TextField label="Tên khu vực" required error={errors.name} value={v.name} onChange={(e) => edit({ name: e.target.value })} maxLength={LIMIT.name[1]} placeholder={`Ví dụ: ${KIND_EXAMPLE[kind]}`} />
+        <TextField label="Sức chứa (thí sinh)" required error={errors.capacity} inputMode="numeric" maxLength={4} autoComplete="off" value={v.capacity} onChange={(e) => edit({ capacity: e.target.value.replace(/\D/g, '') })} />
       </div>
       <ActiveSwitch v={v} set={set} />
     </Dialog>
@@ -94,7 +90,6 @@ function AreaForm({ area, centerId, onClose, onSaved }) {
 function CameraForm({ area, onClose, onSaved }) {
   const { cameras, areas } = useExamData();
   const byId = Object.fromEntries(areas.map((a) => [a.id, a]));
-  // Camera chưa gán hoặc đang ở cùng cơ sở
   const list = cameras.filter((c) => !c.areaId || byId[c.areaId].centerId === area.centerId);
   const [ids, set] = useState(() => cameras.filter((c) => c.areaId === area.id).map((c) => c.id));
   return (
@@ -123,7 +118,6 @@ export function ConfirmDelete({ title, text, label, onClose, onConfirm }) {
   );
 }
 
-/** Chưa xóa được thì nói rõ lý do và cho chuyển sang ngừng hoạt động */
 function DeleteBlocked({ item, reason, onClose, onStop }) {
   return (
     <Dialog icon={Lock} size="md" title={`Chưa xóa được ${item.name}`} description={reason} onClose={onClose} onSubmit={item.active ? onStop : onClose} submitLabel={item.active ? 'Ngừng hoạt động' : 'Đã hiểu'} cancelLabel="Đóng">
@@ -131,8 +125,6 @@ function DeleteBlocked({ item, reason, onClose, onStop }) {
     </Dialog>
   );
 }
-
-/* ---------- Chi tiết bên phải ---------- */
 
 const Info = ({ label, children }) => <div><dt className="text-xs font-medium text-ink-soft">{label}</dt><dd className="mt-0.5 text-[13px] text-ink">{children}</dd></div>;
 
@@ -165,10 +157,8 @@ function CameraTable({ cameras, areaName, showArea }) {
   );
 }
 
-/** Từ 1280 đến 1399px bảng nằm cạnh cây nên hẹp, ẩn Loại xe (đã có trên cây) để không phải cuộn ngang */
 const narrowHide = (column) => column === 'Loại xe' && 'min-[1280px]:max-[1399px]:hidden';
 
-/** Danh sách cơ sở ở cấp gốc. rows: [{ item, icon, tone, cells }] */
 function ChildTable({ title, noun, columns, rows, empty, onOpen, onEdit, onDelete }) {
   const [page, setPage] = useState(1);
   const now = Math.min(page, Math.max(1, Math.ceil(rows.length / PER_PAGE)));
@@ -264,14 +254,12 @@ function Detail({ db, center, area, onSelect, open }) {
   );
 }
 
-/* ---------- Trang ---------- */
-
 export default function AreasScreen({ page }) {
   const db = useExamData();
   const { state } = useLocation();
-  const [selected, setSelected] = useState(state?.focus?.areaId ?? 'CS1'); // mở từ thông báo thì chọn sẵn khu vực
+  const [selected, setSelected] = useState(state?.focus?.areaId ?? 'CS1');
   const [status, setStatus] = useState('');
-  const [dialog, setDialog] = useState(null); // { type: 'center' | 'area' | 'camera' | 'delete' | 'import', item? }
+  const [dialog, setDialog] = useState(null);
 
   const nodes = useMemo(() => [{
     id: ROOT, label: 'Đơn vị quản lý', sub: `${db.centers.length} cơ sở`, icon: Landmark, tone: 'root', status: 'active', badge: ACTIVE,

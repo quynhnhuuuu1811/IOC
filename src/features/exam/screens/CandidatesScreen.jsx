@@ -24,14 +24,11 @@ const RUNNING = 'dang_dien_ra';
 const ALL = 'all';
 const STATUSES = [RUNNING, 'cho_thi', 'hoan_thanh'].map((key) => [key, EXAM_STATUS[key]]);
 
-/** Bộ lọc được giữ lại khi mở hồ sơ rồi quay về. Không đưa lên URL vì ô tìm kiếm có thể chứa tên thí sinh. */
 let kept = null;
-/** period: chỉ người có bài thi trong khoảng ngày này, gắn sẵn khi mở từ Dashboard. status là ALL thì mỗi người một dòng qua mọi kỳ, còn lại mỗi lần đăng ký một dòng. */
 const INITIAL = { status: RUNNING, examId: '', centerId: '', photo: '', query: '', period: null, page: 1 };
 
 const fold = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('đ', 'd');
 
-/** Mỗi lần đăng ký kèm đủ thông tin để hiển thị, kỳ thi mới nhất đứng trước */
 function useRegistrations(db) {
   return useMemo(() => {
     const people = indexBy(db.candidates, 'cccd');
@@ -43,7 +40,6 @@ function useRegistrations(db) {
     return db.registrations.map((reg) => {
       const turns = turnsOf[reg.id] ?? [];
       const exam = exams[reg.examId];
-      // Phòng / khu vực của bài đang dở, xong hết thì lấy bài cuối: giống màn Quản lý kỳ thi
       const area = (turns.find((t) => !isVerified(t)) ?? turns.at(-1))?.area;
       return { reg, person: people[reg.cccd], exam, center: centers[exam.centerId], turns, area };
     }).sort((a, b) => b.exam.from.localeCompare(a.exam.from));
@@ -82,21 +78,19 @@ function List({ page, regs }) {
   const db = useExamData();
   const navigate = useNavigate();
   const { state, key } = useLocation();
-  // Mở từ Dashboard thì xem tất cả, mở từ thông báo thì áp bộ lọc của thông báo một lần; quay lại từ trang chi tiết vẫn giữ bộ lọc đang dùng
   const [view, setView] = useState(() => ((state?.all || state?.focus) && kept?.openedBy !== key ? { ...INITIAL, ...(state.all && { status: ALL }), ...state.focus, openedBy: key } : kept ?? INITIAL));
-  const [dialog, setDialog] = useState(null); // { type, row? }
+  const [dialog, setDialog] = useState(null);
   const update = (values) => { kept = { ...view, page: 1, ...values }; setView(kept); };
   const close = () => setDialog(null);
   const done = (text) => { close(); notify(text); };
 
   const byExam = view.status !== ALL;
   const exams = db.exams.filter((e) => (!view.centerId || e.centerId === view.centerId) && (!byExam || e.status === view.status));
-  const examId = exams.some((e) => e.id === view.examId) ? view.examId : ''; // kỳ thi không còn trong danh sách thì xem tất cả
+  const examId = exams.some((e) => e.id === view.examId) ? view.examId : '';
   const openExams = db.exams.filter((e) => e.status !== 'hoan_thanh');
   const target = openExams.find((e) => e.id === examId) ?? openExams[0];
 
   const words = fold(view.query.trim());
-  // Không tìm theo CCCD vì một người thi nhiều kỳ sẽ có nhiều SBD
   const has = (text) => fold(text).includes(words);
   const hit = (person, sbds) => !words || has(person.name) || sbds.some(has);
   const narrowed = Boolean(examId || view.centerId || view.period);
@@ -106,7 +100,6 @@ function List({ page, regs }) {
     ? regs.filter((r) => r.exam.status === view.status && (!view.centerId || r.exam.centerId === view.centerId) && (!examId || r.exam.id === examId) && dateOk(r) && photoOk(r.person) && hit(r.person, [r.reg.sbd]))
       .map((r) => ({ ...r, key: r.reg.id }))
     : db.candidates.map((person) => ({ key: person.id, person, joined: regs.filter((r) => r.person.id === person.id) }))
-      // shown: đăng ký hiện trên dòng, là kỳ có SBD khớp từ khóa, không có thì lấy kỳ gần nhất khớp bộ lọc
       .map((r) => {
         const fits = narrowed ? r.joined.filter((x) => (examId ? x.exam.id === examId : exams.includes(x.exam)) && dateOk(x)) : r.joined;
         return { ...r, fits, shown: (words && fits.find((x) => has(x.reg.sbd))) || fits[0] };
@@ -116,7 +109,6 @@ function List({ page, regs }) {
   const filtered = words || view.photo || narrowed;
 
   const show = (person, of, edit) => navigate(`${examPath('thi-sinh')}/${person.id}${of ? `?ky=${of.id}` : ''}`, { state: { fromList: true, edit } });
-  /** Vừa thêm thí sinh vào kỳ thi nào thì mở đúng danh sách của kỳ đó */
   const goTo = (e) => update({ status: e.status, examId: e.id, centerId: '', photo: '', query: '', period: null });
   const download = () => {
     const name = exam?.name ?? (byExam ? `Thí sinh các kỳ ${EXAM_STATUS[view.status].toLowerCase()}` : 'Thí sinh tất cả các kỳ thi');

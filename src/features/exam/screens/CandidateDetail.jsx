@@ -10,13 +10,12 @@ import { Select } from '../components/Select';
 import { notify } from '../components/Toast';
 import { useErrors } from '../components/useErrors';
 import { EXAM_STATUS, STAGES, turnState } from '../data/mockData';
-import { candidateLock, profileErrors, registrationLock, sbdProblem, updateCandidate, useExamData } from '../data/examStore';
-import { tidyName } from './CandidateForm';
+import { candidateLock, profileAgeProblem, profileErrors, registrationLock, sbdProblem, updateCandidate, useExamData } from '../data/examStore';
+import { LIMIT, MIN_DATE, badDates, tidyText } from '../data/rules';
 
 const fmtDate = (d) => d.split('-').reverse().join('/');
 const TABS = [{ key: 'info', label: 'Thông tin cá nhân' }, { key: 'history', label: 'Lịch sử đăng ký thi' }];
 
-/** Nhãn bên trái, ô bên phải; màn hẹp thì nhãn nằm trên. children(id, các thuộc tính báo lỗi) là ô nhập. */
 function Row({ label, required, note, error, wide, children }) {
   const id = useId();
   return (
@@ -29,11 +28,10 @@ function Row({ label, required, note, error, wide, children }) {
 
 const draftOf = (person, reg) => ({ sbd: reg?.sbd ?? '', name: person.name, cccd: person.cccd, dob: person.dob, gender: person.gender, phone: person.phone, address: person.address, photo: person.photo });
 
-/** Hồ sơ dạng form. Bình thường chỉ xem, bấm Chỉnh sửa thì các ô mở ra để sửa tại chỗ, bấm Lưu mới ghi. */
 function Profile({ person, current, startEditing, hidden }) {
   const db = useExamData();
   const { reg, exam, center, turns } = current ?? {};
-  const [draft, setDraft] = useState(startEditing ? draftOf(person, reg) : null); // null = đang xem
+  const [draft, setDraft] = useState(startEditing ? draftOf(person, reg) : null);
   const form = useRef(null);
   const editing = Boolean(draft);
   const v = draft ?? draftOf(person, reg);
@@ -46,9 +44,9 @@ function Profile({ person, current, startEditing, hidden }) {
 
   const save = (e) => {
     e.preventDefault();
-    const values = { ...v, sbd: v.sbd.trim(), name: tidyName(v.name), phone: v.phone.trim(), address: v.address.trim() };
+    const values = { ...v, sbd: v.sbd.trim(), name: tidyText(v.name), phone: v.phone.trim(), address: tidyText(v.address) };
     const taken = db.candidates.some((c) => c.id !== person.id && c.cccd === values.cccd);
-    if (!check({ sbd: reg && sbdProblem(db, exam, values.sbd, reg.id), ...(taken && { cccd: 'CCCD này là của một thí sinh khác.' }), ...profileErrors(db, values) })) { focusInvalid(form.current); return; }
+    if (!check({ sbd: reg && sbdProblem(db, exam, values.sbd, reg.id), ...(taken && { cccd: 'CCCD này là của một thí sinh khác.' }), dob: profileAgeProblem(db, person, values), ...profileErrors(db, values), ...badDates(form.current) })) { focusInvalid(form.current); return; }
     updateCandidate(person, reg, values);
     setDraft(null);
     notify(`Đã lưu thông tin của ${values.name}.`);
@@ -67,17 +65,17 @@ function Profile({ person, current, startEditing, hidden }) {
         </div>
         <div className="min-w-0">
           <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
-            <Row label="SBD" required={editing} note={sbdLocked && lockNote} error={errors.sbd}>{(id, bad) => <TextInput id={id} maxLength={12} {...field('sbd', sbdLocked || !reg)} {...bad} />}</Row>
+            <Row label="SBD" required={editing} note={sbdLocked && lockNote} error={errors.sbd}>{(id, bad) => <TextInput id={id} maxLength={LIMIT.sbd[1]} {...field('sbd', sbdLocked || !reg)} {...bad} />}</Row>
             <Row label="Số CCCD" required={editing} note={cccdLocked && lockNote} error={errors.cccd}>{(id, bad) => <TextInput id={id} inputMode="numeric" {...field('cccd', cccdLocked, (t) => t.replace(/\D/g, '').slice(0, 12))} {...bad} />}</Row>
-            <Row label="Họ tên" required={editing} error={errors.name}>{(id, bad) => <TextInput id={id} maxLength={70} {...field('name')} {...bad} />}</Row>
-            <Row label="Ngày sinh" error={errors.dob}>{(id, bad) => (editing ? <TextInput id={id} type="date" max={db.date} {...field('dob')} {...bad} /> : <TextInput id={id} readOnly value={person.dob && fmtDate(person.dob)} placeholder="Chưa có" />)}</Row>
+            <Row label="Họ tên" required={editing} error={errors.name}>{(id, bad) => <TextInput id={id} maxLength={LIMIT.person[1]} {...field('name')} {...bad} />}</Row>
+            <Row label="Ngày sinh" error={errors.dob}>{(id, bad) => (editing ? <TextInput id={id} type="date" name="dob" min={MIN_DATE} max={db.date} {...field('dob')} {...bad} /> : <TextInput id={id} readOnly value={person.dob && fmtDate(person.dob)} placeholder="Chưa có" />)}</Row>
             <Row label="Giới tính">{(id) => (editing
               ? <Select id={id} value={v.gender} onChange={(gender) => begin({ gender })} placeholder="Chọn giới tính" options={[['Nam', 'Nam'], ['Nữ', 'Nữ']]} className={fieldClass()} />
               : <TextInput id={id} readOnly value={v.gender} placeholder="Chưa có" />)}</Row>
             <Row label="Điện thoại" error={errors.phone}>{(id, bad) => <TextInput id={id} type="tel" maxLength={20} {...field('phone')} {...bad} />}</Row>
             <Row label="Kỳ thi">{(id) => <TextInput id={id} readOnly value={exam?.name ?? ''} placeholder="Chưa đăng ký" />}</Row>
             <Row label="Cơ sở">{(id) => <TextInput id={id} readOnly value={center?.name ?? ''} placeholder="Chưa có" />}</Row>
-            <Row label="Địa chỉ" wide>{(id) => <TextInput id={id} maxLength={150} {...field('address')} />}</Row>
+            <Row label="Địa chỉ" wide error={errors.address}>{(id, bad) => <TextInput id={id} maxLength={LIMIT.address[1]} {...field('address')} {...bad} />}</Row>
             {turns?.map((t) => <Row key={t.id} label={`Khu vực ${STAGES[t.stage].name.toLowerCase()}`}>{(id) => <TextInput id={id} readOnly value={t.area?.name ?? 'Chưa phân phòng'} />}</Row>)}
           </div>
           {editing && (
@@ -92,7 +90,6 @@ function Profile({ person, current, startEditing, hidden }) {
   );
 }
 
-/** Dòng thời gian các kỳ thi, mới nhất ở trên. Mỗi kỳ là một khối, bên trong mỗi bài thi một cột. */
 function History({ joined }) {
   if (!joined.length) return <section className={PANEL}><EmptyState icon={CalendarDays} title="Chưa đăng ký kỳ thi nào" description="Hồ sơ vẫn được giữ để dùng lại khi thí sinh đăng ký kỳ thi mới." /></section>;
   return (
@@ -139,7 +136,6 @@ function History({ joined }) {
   );
 }
 
-/** Hồ sơ của một thí sinh. joined: các lần đăng ký, mới nhất trước. examId: kỳ thi đang xem ở danh sách. */
 export default function CandidateDetail({ person, joined, examId, startEditing, backLabel = 'Quản lý thí sinh', onBack }) {
   const [tab, setTab] = useState('info');
   const backBtn = (

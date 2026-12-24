@@ -12,7 +12,6 @@ import CamerasScreen from "./screens/CamerasScreen";
 import AuditLogScreen from "./screens/AuditLogScreen";
 import ReportsScreen from "./screens/ReportsScreen";
 
-/** Màn hình theo đoạn đường dẫn sau /sat-hach/. src/app/routes.jsx đã trỏ mọi đường dẫn con về đây. */
 const SCREENS = {
   dashboard: Dashboard,
   "ky-thi": ExamsScreen,

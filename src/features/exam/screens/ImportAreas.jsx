@@ -10,7 +10,6 @@ const COLUMNS = [
   { title: 'Loại xe', text: (r) => r.text.vehicle },
 ];
 
-/** Nhập nhiều phòng, sân, xe cùng lúc vào các cơ sở đã có */
 export default function ImportAreas({ onClose, onDone }) {
   const db = useExamData();
   return (

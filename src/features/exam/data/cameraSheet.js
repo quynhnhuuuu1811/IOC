@@ -3,8 +3,6 @@ import { cameraErrors, hideLogin, onlyErrors } from './examStore';
 import { downloadTemplate, fileName, findRepeats, fold, issuesOf, readTable, tidy } from './sheetTable';
 import { downloadWorkbook } from './xlsx';
 
-/** Danh sách camera dưới dạng Excel. Nhập chỉ thêm camera mới, không sửa camera đã có. */
-
 const FIELDS = [
   { key: 'center', title: 'Cơ sở', names: ['co so', 'ten co so', 'dia diem trien khai'], sample: 'Cơ sở 1', note: 'Trùng tên cơ sở đã có' },
   { key: 'area', title: 'Khu vực', names: ['khu vuc', 'ten khu vuc'], sample: 'Phòng lý thuyết 01', note: 'Trùng tên khu vực đã có trong cơ sở' },
@@ -18,7 +16,6 @@ const FIELDS = [
   { key: 'license', title: 'Giấy phép sản phẩm', names: ['giay phep san pham', 'giay phep'], sample: 'GSSH-2026-0021' },
 ].map((f) => ({ ...f, need: true }));
 
-/** rows: các dòng đang hiện trên màn hình */
 export const exportCameras = (rows) => downloadWorkbook(fileName('Danh sach camera'), [{
   name: 'Camera',
   columns: [...FIELDS.map((f) => f.title), 'Trạng thái'],
@@ -32,7 +29,6 @@ export const downloadCameraTemplate = (db) => {
 };
 
 const keyOf = (names, text) => Object.keys(names).find((k) => fold(names[k]) === fold(text)) ?? '';
-/** Trả về { rows: [{ line, text, camera, issues }], issues } */
 export async function readCameras(file, db) {
   const table = await readTable(file, FIELDS, 'camera');
   const repeated = findRepeats();
@@ -46,7 +42,6 @@ export async function readCameras(file, db) {
         id: text.id.toUpperCase(), name: text.name, areaId: area?.id ?? '', use: keyOf(CAMERA_USES, text.use), type: keyOf(CAMERA_TYPES, text.type),
         stream: text.stream, url: text.url, serverId: db.servers.find((s) => fold(s.name) === fold(text.server))?.id ?? '', license: text.license, status: 'online',
       };
-      // Ô có chữ nhưng không khớp danh mục thì nói rõ là không khớp. Cơ sở đã sai thì chưa xét được khu vực.
       const unknown = {
         center: !center && `Cơ sở "${text.center}" chưa có trên hệ thống.`,
         area: center && !area && `${center.name} chưa có khu vực "${text.area}".`,

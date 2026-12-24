@@ -4,7 +4,6 @@ import {
 
 export const EXAM_BASE = '/sat-hach';
 
-/** Menu riêng của phân hệ sát hạch, chỉ dùng trong ExamLayout. Không liên quan src/app/navigation.js. */
 export const EXAM_NAV = [
   { group: 'Tổng quan', items: [
     { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },

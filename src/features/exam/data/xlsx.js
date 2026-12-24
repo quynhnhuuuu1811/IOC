@@ -1,25 +1,18 @@
-/**
- * Đọc và ghi file .xlsx ngay trên trình duyệt, không cần thêm thư viện vào package.json.
- * Ghi: ô là chữ (giữ số 0 đầu của CCCD, SBD), trừ cột được khai báo là ngày hoặc số. Đọc: lấy trang tính đầu tiên.
- */
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 export const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 
-/* ---------- Ghi ---------- */
-
 const CRC = Uint32Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c; });
 const crc32 = (bytes) => { let c = 0xffffffff; for (const b of bytes) c = CRC[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
 
-/** Đóng gói ZIP không nén. files: [[đường dẫn, chữ hoặc bytes]] */
 export function zip(files) {
   const parts = [];
   const directory = [];
   let offset = 0;
   const header = (size, fields) => { const v = new DataView(new ArrayBuffer(size)); fields.forEach(([pos, bytes, value]) => (bytes === 2 ? v.setUint16(pos, value, true) : v.setUint32(pos, value, true))); return new Uint8Array(v.buffer); };
-  const DATE = 0x21; // 01/01/1980, mốc nhỏ nhất của định dạng ZIP
+  const DATE = 0x21;
   files.forEach(([path, text]) => {
     const name = encoder.encode(path);
     const data = typeof text === 'string' ? encoder.encode(text) : text;
@@ -37,9 +30,7 @@ const letters = (i) => (i >= 26 ? letters(Math.floor(i / 26) - 1) : '') + String
 export const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 
 const STYLE = { text: 1, date: 3, int: 4 };
-/** Số ngày theo cách Excel lưu, tính từ 30/12/1899 */
 const serialOf = (iso) => Math.round((Date.parse(`${iso}T00:00Z`) - Date.UTC(1899, 11, 30)) / 86_400_000);
-/** Quy tắc nhập cho một cột: danh sách chọn, ngày, số nguyên, độ dài; kèm lời nhắc khi bấm vào ô */
 const RULES = {
   list: (c) => ['', `<formula1>${esc(c.range)}</formula1>`],
   date: () => [' operator="between"', '<formula1>1</formula1><formula2>TODAY()</formula2>'],
@@ -60,7 +51,6 @@ function sheetXml({ columns, rows, formats = [], checks, widths }) {
   };
   const head = `<row r="1" ht="24" customHeight="1">${columns.map((t, c) => `<c r="${letters(c)}1" s="2" t="inlineStr"><is><t xml:space="preserve">${esc(t)}</t></is></c>`).join('')}</row>`;
   const body = rows.map((r, i) => `<row r="${i + 2}">${r.map((t, c) => cell(t, `${letters(c)}${i + 2}`, c)).join('')}</row>`).join('');
-  // Bề rộng cột theo nội dung dài nhất
   const cols = widths ?? columns.map((h, i) => Math.min(46, Math.max(10, ...[h, ...rows.map((r) => r[i])].map((t) => String(t ?? '').length + 3))));
   const rules = checks ? `<dataValidations count="${checks.length}">${checks.map(ruleXml).join('')}</dataValidations>` : '';
   return `${XML}<worksheet xmlns="${NS}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" style="${STYLE[formats[i]] ?? STYLE.text}" customWidth="1"/>`).join('')}</cols><sheetData>${head}${body}</sheetData>${rules}</worksheet>`;
@@ -68,10 +58,6 @@ function sheetXml({ columns, rows, formats = [], checks, widths }) {
 
 const STYLES = `${XML}<styleSheet xmlns="${NS}"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0369A1"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf xfId="0"/><xf numFmtId="49" xfId="0" applyNumberFormat="1"/><xf numFmtId="49" fontId="1" fillId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="164" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf><xf numFmtId="1" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
 
-/**
- * sheets: [{ name, columns: [tiêu đề], rows: [[ô]], formats?, checks?, widths? }].
- * formats: định dạng từng cột, 'date' (ô ghi yyyy-mm-dd) hoặc 'int', bỏ trống là chữ. checks: quy tắc nhập từng cột, xem RULES.
- */
 export function makeWorkbook(sheets) {
   const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
   const pkg = 'http://schemas.openxmlformats.org/package/2006';
@@ -95,8 +81,6 @@ export function download(fileName, blob) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-
-/* ---------- Đọc ---------- */
 
 async function unzip(buffer) {
   const view = new DataView(buffer);
@@ -122,10 +106,8 @@ async function unzip(buffer) {
 }
 
 const all = (node, tag) => [...node.getElementsByTagNameNS('*', tag)];
-/** Chữ của một ô, bỏ phần phiên âm (rPh) mà Excel có thể kèm theo */
 const textOf = (node) => all(node, 't').filter((t) => t.parentNode.localName !== 'rPh').map((t) => t.textContent).join('');
 
-/** Trả về các dòng của trang tính đầu: [{ line, cells: [{ text, number }] }]. number = true khi Excel lưu ô dạng số. */
 export async function readWorkbook(file) {
   const open = await unzip(await file.arrayBuffer());
   const sheet = all(await open('xl/workbook.xml'), 'sheet')[0];

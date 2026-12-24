@@ -10,10 +10,6 @@ const COLUMNS = [
   { title: 'CCCD', text: (r) => r.person.cccd },
 ];
 
-/**
- * Nhập thí sinh từ Excel vào một kỳ thi.
- * exams: có thì là màn Quản lý thí sinh, người dùng chọn kỳ thi ngay trong hộp thoại.
- */
 export default function ImportCandidates({ exam: initial, exams, onClose, onDone }) {
   const db = useExamData();
   const [examId, setExamId] = useState(initial?.id ?? '');

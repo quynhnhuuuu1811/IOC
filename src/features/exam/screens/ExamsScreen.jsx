@@ -16,13 +16,13 @@ import { FilterGrid, SelectFilter } from '../components/filters';
 import { inPeriod } from '../data/period';
 import { EXAM_STATUS, EXAM_TYPES, STAGES, VEHICLES, examType, isOneDay, stagesOf, turnState } from '../data/mockData';
 import { exportCandidates } from '../data/candidateSheet';
-import { deleteExam, examLock, hasStarted, indexBy, isVerified, logExport, planExam, saveExam, setStageDate, stageStarted, useExamData, verifyState } from '../data/examStore';
+import { deleteExam, examLock, examAgeProblem, hasStarted, indexBy, isVerified, logExport, planExam, saveExam, setStageDate, stageStarted, useExamData, verifyState } from '../data/examStore';
+import { LIMIT, badDates, lengthProblem, maxDate, needText, sameText, tidyText } from '../data/rules';
 import { ConfirmDelete } from './AreasScreen';
 import CandidateForm from './CandidateForm';
 import ImportCandidates from './ImportCandidates';
 
 const fmtDate = (d) => d.split('-').reverse().join('/');
-/** Dòng phụ của kỳ thi trên cây và ở khung chi tiết: cơ sở và ngày bắt đầu */
 const placeAndDate = (db, exam) => `${db.centers.find((c) => c.id === exam.centerId).name} · ${fmtDate(exam.from)}`;
 
 function ExamForm({ exam, onClose, onSaved }) {
@@ -34,59 +34,60 @@ function ExamForm({ exam, onClose, onSaved }) {
     from: exam?.from ?? '', to: exam?.to ?? '', description: exam?.description ?? '',
   });
   const { errors, incomplete, clear, mark, check } = useErrors([v.name, v.centerId, v.from]);
-  // Loại kỳ thi, Từ ngày và Đến ngày liên quan nhau nên sửa một ô thì xét lại cả ba
   const edit = (values) => { clear(...Object.keys(values), ...(['type', 'from', 'to'].some((k) => k in values) ? ['type', 'from', 'to'] : [])); set({ ...v, ...values }); };
   const center = db.centers.find((c) => c.id === v.centerId);
   const vehicles = [v.type];
   const oneDay = isOneDay(vehicles);
-  const fixed = locked || enrolled.length > 0; // đã xếp thí sinh thì phòng đã gắn với cơ sở
+  const limit = maxDate(db.date);
+  const fixed = locked || enrolled.length > 0;
   const missing = center ? stagesOf({ vehicles }).filter((s) => !db.areas.some((a) => a.centerId === center.id && a.active && a.stage === s)) : [];
-  const field = (key) => ({ value: v[key], error: errors[key], onChange: (e) => edit({ [key]: e.target.value }) });
-  // Tự sinh tên cần cơ sở và ngày; còn thiếu thì báo ngay tại ô thiếu
+  const field = (key) => ({ name: key, value: v[key], error: errors[key], onChange: (e) => edit({ [key]: e.target.value }) });
   const makeName = (e) => {
     if (center && v.from) { edit({ name: `Sát hạch ${VEHICLES[v.type].name.toLowerCase()} - ${center.name} - ${fmtDate(v.from)}` }); return; }
     clear('name');
     mark({ centerId: !center && 'Chọn cơ sở để sinh tên.', from: !v.from && `Chọn ${oneDay ? 'ngày thi' : 'ngày bắt đầu'} để sinh tên.` });
     focusInvalid(e.currentTarget.closest('dialog'));
   };
-  const submit = () => {
-    const name = v.name.trim();
+  const submit = (root) => {
+    const name = tidyText(v.name);
     const to = oneDay ? '' : v.to;
     const { schedule } = planExam(exam, { vehicles, from: v.from });
     const early = v.from && Object.keys(schedule).find((s) => schedule[s] && schedule[s] < v.from);
     const late = to && Object.keys(schedule).find((s) => schedule[s] > to);
     const planned = (s) => `Phần thi ${STAGES[s].name.toLowerCase()} đang có lịch ngày ${fmtDate(schedule[s])}`;
     const ok = check({
-      name: !name ? 'Vui lòng nhập tên kỳ thi.' : db.exams.some((x) => x.id !== exam?.id && x.name.toLowerCase() === name.toLowerCase()) && 'Tên kỳ thi này đã có.',
+      name: needText(name, LIMIT.name, 'Tên kỳ thi', 'Vui lòng nhập tên kỳ thi.') || (db.exams.some((x) => x.id !== exam?.id && sameText(x.name, name)) && 'Tên kỳ thi này đã có.'),
       type: enrolled.some((r) => !vehicles.includes(r.vehicle)) && 'Kỳ thi đã xếp thí sinh nên không đổi được loại.',
       centerId: !center && 'Vui lòng chọn cơ sở.',
       from: !v.from ? (oneDay ? 'Vui lòng chọn ngày thi.' : 'Vui lòng chọn ngày bắt đầu.')
-        : !locked && v.from < db.date ? 'Ngày thi không được ở trong quá khứ.' : early && `${planned(early)}, trước ngày bắt đầu này.`,
-      to: to && v.from && to < v.from ? 'Đến ngày không được trước Từ ngày.' : late && `${planned(late)}, sau Đến ngày này.`,
+        : !locked && v.from < db.date ? 'Ngày thi không được ở trong quá khứ.' : v.from > limit ? `Ngày thi không được sau ${fmtDate(limit)}.` : early ? `${planned(early)}, trước ngày bắt đầu này.` : exam && v.from !== exam.from && examAgeProblem(db, exam.id, v.from),
+      to: to && v.from && to < v.from ? 'Đến ngày không được trước Từ ngày.' : to > limit ? `Đến ngày không được sau ${fmtDate(limit)}.` : late && `${planned(late)}, sau Đến ngày này.`,
+      description: lengthProblem(v.description.trim(), LIMIT.description, 'Mô tả'),
+      ...badDates(root),
     });
     if (ok) onSaved(saveExam(exam?.id, { name, centerId: v.centerId, vehicles, from: v.from, to, description: v.description.trim() }));
   };
   return (
     <Dialog icon={CalendarDays} title={exam ? 'Sửa kỳ thi' : 'Thêm kỳ thi'} onClose={onClose} onSubmit={submit} submitLabel={exam ? 'Lưu thay đổi' : 'Thêm kỳ thi'} incomplete={incomplete}>
-      <TextField label="Tên kỳ thi" required {...field('name')} maxLength={80} placeholder={`Ví dụ: Sát hạch ${v.type === 'moto' ? 'xe máy đợt 25' : 'ô tô đợt 14'}`}
+      <TextField label="Tên kỳ thi" required {...field('name')} maxLength={LIMIT.name[1]} placeholder={`Ví dụ: Sát hạch ${v.type === 'moto' ? 'xe máy đợt 25' : 'ô tô đợt 14'}`}
         action={!exam && <FieldButton icon={Sparkles} label="Tự sinh tên" brand onClick={makeName} />} />
       <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
         <SelectField label="Loại kỳ thi" required error={errors.type} value={v.type} disabled={fixed} onChange={(value) => edit({ type: value })} options={EXAM_TYPES} />
         <SelectField label="Cơ sở" required error={errors.centerId} value={v.centerId} disabled={fixed} onChange={(value) => edit({ centerId: value })} placeholder={exam ? undefined : 'Chọn cơ sở'} options={db.centers.filter((c) => c.active || c.id === v.centerId).map((c) => [c.id, c.name])} />
-        <TextField label={oneDay ? 'Ngày thi' : 'Từ ngày'} required type="date" min={locked ? undefined : db.date} disabled={locked} {...field('from')} />
-        {!oneDay && <TextField label="Đến ngày (không bắt buộc)" type="date" min={v.from || db.date} {...field('to')} />}
+        <TextField label={oneDay ? 'Ngày thi' : 'Từ ngày'} required type="date" min={locked ? undefined : db.date} max={limit} disabled={locked} {...field('from')} />
+        {!oneDay && <TextField label="Đến ngày (không bắt buộc)" type="date" min={v.from || db.date} max={limit} {...field('to')} />}
       </div>
       {fixed && <Note>{locked ? `Kỳ thi đã có lượt thi nên không đổi được loại, cơ sở và ${oneDay ? 'ngày thi' : 'ngày bắt đầu'}.` : 'Kỳ thi đã xếp thí sinh nên không đổi được loại và cơ sở.'}</Note>}
       {missing.length > 0 && <Note tone="warning">{center.name} chưa có khu vực thi {missing.map((s) => STAGES[s].name.toLowerCase()).join(', ')}. Bạn vẫn tạo được kỳ thi, nhưng cần thêm loại xe và khu vực ở màn Quản lý khu vực trước khi nhập thí sinh.</Note>}
-      <TextAreaField label="Mô tả" maxLength={200} placeholder="Ví dụ: Hạng B, C1 (hoặc Hạng A1, A)" {...field('description')} />
+      <TextAreaField label="Mô tả" maxLength={LIMIT.description[1]} placeholder="Ví dụ: Hạng B, C1 (hoặc Hạng A1, A)" {...field('description')} />
     </Dialog>
   );
 }
 
-/** Lý do ngày này không đặt được cho bài thi, hoặc null nếu hợp lệ */
 function dateProblem(db, exam, stage, date) {
   if (date < db.date) return 'Không chọn ngày đã qua';
-  if (isOneDay(exam.vehicles)) return null;
+  if (date > maxDate(db.date)) return `Không chọn ngày sau ${fmtDate(maxDate(db.date))}`;
+  if (isOneDay(exam.vehicles)) return examAgeProblem(db, exam.id, date);
   if (date < exam.from) return `Kỳ thi bắt đầu từ ${fmtDate(exam.from)}`;
   if (exam.to && date > exam.to) return `Kỳ thi kết thúc ngày ${fmtDate(exam.to)}`;
   const order = stagesOf(exam);
@@ -98,7 +99,6 @@ function dateProblem(db, exam, stage, date) {
   return null;
 }
 
-/** Ô ngày thi của một bài, lưu ngay khi chọn. Ngày không hợp lệ thì báo lỗi và giữ ngày cũ. */
 function StageDate({ db, exam, stage }) {
   const saved = exam.schedule[stage];
   const [draft, setDraft] = useState(saved);
@@ -108,15 +108,14 @@ function StageDate({ db, exam, stage }) {
   const change = (date) => {
     setDraft(date);
     setProblem('');
-    if (date === saved || (date && date < '2000')) return; // đang gõ dở phần năm
-    if (!date && oneDay) return; // kỳ xe máy luôn phải có ngày thi
+    if (date === saved || (date && date < '2000')) return;
+    if (!date && oneDay) return;
     const reason = date && dateProblem(db, exam, stage, date);
     if (reason) { setProblem(reason); return; }
     setStageDate(exam, stage, date);
     notify(date ? `Đã đặt ngày thi ${STAGES[stage].name.toLowerCase()} là ${fmtDate(date)}.` : `Đã bỏ ngày thi ${STAGES[stage].name.toLowerCase()}.`);
   };
   const message = problem || (draft ? '' : 'Chưa chọn ngày');
-  // Không đổi được nữa thì chỉ hiện ngày, khỏi cần ô nhập và dòng giải thích
   if (locked) {
     return (
       <p title="Đã có lượt thi, không đổi được ngày" className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-3 text-[13px] text-slate-600 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted">
@@ -128,7 +127,7 @@ function StageDate({ db, exam, stage }) {
     <div>
       <label className="flex items-center gap-2.5 text-[13px] font-medium text-ink">
         <span className="whitespace-nowrap">Ngày thi</span>
-        <TextInput compact type="date" value={draft} min={!oneDay && exam.from > db.date ? exam.from : db.date} max={exam.to || undefined} onChange={(e) => change(e.target.value)} onBlur={() => setDraft(saved)}
+        <TextInput compact type="date" value={draft} min={!oneDay && exam.from > db.date ? exam.from : db.date} max={exam.to || maxDate(db.date)} onChange={(e) => change(e.target.value)} onBlur={() => setDraft(saved)}
           aria-invalid={Boolean(message)} aria-describedby={message ? 'stage-date-note' : undefined}
           className="!w-[11.5rem]" />
       </label>
@@ -137,7 +136,6 @@ function StageDate({ db, exam, stage }) {
   );
 }
 
-/** Danh sách thí sinh của cả kỳ thi (stage rỗng) hoặc của một bài thi */
 function useRoster(db, exam, stage) {
   return useMemo(() => {
     if (!exam) return [];
@@ -146,7 +144,6 @@ function useRoster(db, exam, stage) {
     const own = db.attempts.filter((a) => a.examId === exam.id);
     return db.registrations.filter((r) => r.examId === exam.id).flatMap((reg) => {
       const turns = own.filter((a) => a.regId === reg.id);
-      // Xem cả kỳ thi: lấy bài đang dở, nếu xong hết thì lấy bài cuối
       const turn = stage ? turns.find((a) => a.stage === stage) : turns.find((a) => !isVerified(a)) ?? turns.at(-1);
       if (!turn) return [];
       return [{ reg, person: people[reg.cccd], area: areas[turn.areaId], state: stage ? turnState(turn) : verifyState(turns) }];
@@ -154,11 +151,9 @@ function useRoster(db, exam, stage) {
   }, [db, exam, stage]);
 }
 
-/** Từ 1280 đến 1399px cây và bảng nằm cạnh nhau nên bảng hẹp, ẩn Ngày sinh để không phải cuộn ngang */
 const NARROW_HIDE = 'min-[1280px]:max-[1399px]:hidden';
 const COLUMNS = ['STT', 'SBD', 'Ảnh', 'Họ tên', 'Ngày sinh', 'CCCD', 'Phòng/Khu vực', 'Trạng thái xác thực'];
 
-/** actions: các nút thêm thí sinh, hiện ở giữa khung khi danh sách còn trống */
 function Roster({ rows, actions }) {
   const [page, setPage] = useState(1);
   if (!rows.length) {
@@ -222,11 +217,11 @@ function ExamDetail({ db, exam, stage, rows, closed, open }) {
 
 export default function ExamsScreen({ page }) {
   const db = useExamData();
-  const { focus } = useLocation().state ?? {}; // bộ lọc gắn sẵn khi mở từ Dashboard
-  const [status, setStatus] = useState(focus ? focus.status ?? '' : 'dang_dien_ra'); // vào thẳng trang thì xem kỳ đang diễn ra
+  const { focus } = useLocation().state ?? {};
+  const [status, setStatus] = useState(focus ? focus.status ?? '' : 'dang_dien_ra');
   const [type, setType] = useState('');
   const [centerId, setCenterId] = useState(focus?.centerId ?? '');
-  const [period, setPeriod] = useState(focus?.period ?? null); // chỉ kỳ có bài thi trong khoảng ngày này
+  const [period, setPeriod] = useState(focus?.period ?? null);
   const inFilter = (e) => (!type || e.vehicles.includes(type)) && (!centerId || e.centerId === centerId) && (!status || e.status === status) && (!period || Object.values(e.schedule).some((day) => inPeriod(period, day)));
   const clearFilter = () => { setStatus(''); setType(''); setCenterId(''); setPeriod(null); };
   const [selected, setSelected] = useState(() => db.exams.find(inFilter)?.id ?? '');
@@ -242,7 +237,6 @@ export default function ExamsScreen({ page }) {
   })), [db.exams, db.centers, db.attempts, type, centerId, status, period]);
 
   const [examId, stage] = selected.split('/');
-  // Bộ lọc giấu kỳ thi đang chọn thì bên phải cũng không hiện nữa
   const exam = db.exams.find((e) => e.id === examId && inFilter(e));
   const rows = useRoster(db, exam, stage);
   const closed = !exam ? 'Chọn một kỳ thi trước.' : exam.status === 'hoan_thanh' ? 'Kỳ thi đã hoàn thành nên không nhập thêm thí sinh.' : null;
@@ -257,7 +251,6 @@ export default function ExamsScreen({ page }) {
     if (dialog === 'create') { setSelected(id); clearFilter(); }
     close();
   };
-  // Trong popup có thể đổi sang kỳ thi khác, khi đó mở luôn kỳ thi vừa thêm
   const added = (target, person, updated) => {
     if (target.id !== exam.id) { setSelected(target.id); clearFilter(); }
     notify(updated ? `Đã cập nhật hồ sơ của ${person.name}.` : `Đã thêm ${person.name} vào ${target.name}.`);

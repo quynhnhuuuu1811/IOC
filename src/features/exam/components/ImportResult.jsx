@@ -9,10 +9,6 @@ const TONE = {
 };
 const MAX_ROWS = 200;
 
-/**
- * Kết quả kiểm tra một lần nhập: câu tóm tắt, các con số, rồi bảng những dòng bị lỗi.
- * stats: [[nhãn, số]]; columns: tên cột của bảng lỗi; issues: [[ô]]; children: phần xem trước các dòng hợp lệ.
- */
 export function ImportResult({ tone, title, text, stats, columns, issues, issueTitle, children }) {
   const [box, Icon] = TONE[tone];
   return (
@@ -51,7 +47,6 @@ export function ImportResult({ tone, title, text, stats, columns, issues, issueT
   );
 }
 
-/** Phần xem trước các dòng hợp lệ, thu gọn sẵn khi đang có lỗi cần đọc trước */
 export const ValidRows = ({ title, open, children }) => (
   <details open={open} className="group">
     <summary className="w-fit cursor-pointer rounded-md text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50">{title}</summary>

@@ -1,19 +1,14 @@
 import { STAGES, TURN_STATE, VEHICLES, stagesOf } from './mockData';
 import { historyOf, isRecognized, turnFilter } from './turns';
 
-/** Số liệu, phân trang và bảng xuất file của màn Báo cáo thống kê */
-
 export const REPORT_TYPES = { summary: 'Theo quy trình', detail: 'Theo thí sinh' };
 const TITLES = { summary: 'Báo cáo kết quả xác thực sát hạch', detail: 'Báo cáo chi tiết thí sinh sát hạch' };
 export const REPORT_COLUMNS = {
   summary: ['STT', 'Khu vực / Phần thi', 'Cơ sở', 'Tổng lượt', 'Thành công', 'Sai khu vực', 'Không thành công', 'Tỷ lệ đạt'],
   detail: ['STT', 'SBD', 'Họ tên', 'Kỳ thi', 'Khu vực', 'Trạng thái', 'Cập nhật gần nhất'],
 };
-// Bề rộng cột trên giấy, tính theo phần trăm
 const WIDTHS = { summary: [5, 31, 12, 10, 10, 10, 12, 10], detail: [5, 7, 18, 24, 22, 10, 14] };
 const FLOW = ['LT', 'SH', 'DT', 'TH'];
-
-/* ---------- Bộ lọc phụ thuộc: cơ sở, loại kỳ thi → kỳ thi → bước → khu vực ---------- */
 
 export function reportOptions(db, { centerId, vehicle, examId, stage }) {
   const exam = db.exams.find((e) => e.id === examId);
@@ -27,7 +22,6 @@ export function reportOptions(db, { centerId, vehicle, examId, stage }) {
   };
 }
 
-/** Đổi một ô lọc thì bỏ những ô phía sau không còn phù hợp */
 export function narrow(db, view, values) {
   const next = { ...view, ...values };
   if (values.examId) next.centerId = db.exams.find((e) => e.id === values.examId).centerId;
@@ -37,9 +31,6 @@ export function narrow(db, view, values) {
   return next;
 }
 
-/* ---------- Số liệu ---------- */
-
-/** Mọi lượt trong báo cáo đều đã nhận diện, nên Thành công + Sai khu vực + Không thành công luôn bằng Tổng lượt */
 function tally(turns) {
   const count = (key) => turns.filter((r) => r.stateKey === key).length;
   const total = turns.length;
@@ -49,7 +40,6 @@ function tally(turns) {
 
 const NO_AREA = 'Chưa phân khu vực';
 
-/** Mỗi dòng là một phần thi ở một khu vực, xếp theo thứ tự quy trình thi */
 function summaryLines(rows) {
   const groups = new Map();
   rows.forEach((r) => {
@@ -61,7 +51,6 @@ function summaryLines(rows) {
 
 const lastTouch = ({ turn }) => turn.at ?? 0;
 
-/** Mỗi dòng là một thí sinh trong một kỳ thi, lấy theo lượt mới nhất khớp bộ lọc */
 function detailLines(rows) {
   const latest = new Map();
   rows.forEach((r) => {
@@ -80,9 +69,8 @@ function rangeText({ from, to }) {
   return from ? `Từ ${timeText(from)}` : to ? `Đến ${timeText(to)}` : 'Tất cả';
 }
 
-/** Báo cáo ứng với bộ lọc đang áp dụng. Khu vực là nơi thí sinh được xếp, không phải nơi camera ghi nhận. */
 export function buildReport(db, view) {
-  const query = view.type === 'detail' ? view.query.trim() : ''; // ô tìm thí sinh chỉ có ở tab Theo thí sinh
+  const query = view.type === 'detail' ? view.query.trim() : '';
   const fits = turnFilter({ ...view, query });
   const rows = historyOf(db).filter(isRecognized).map((r) => ({ ...r, area: r.planned ?? r.area })).filter((r) => fits(r) && (!view.vehicle || r.exam.vehicles.includes(view.vehicle)) && (!view.status || r.stateKey === view.status));
   const nameIn = (list, id, all = 'Tất cả') => list.find((x) => x.id === id)?.name ?? all;
@@ -99,13 +87,9 @@ export function buildReport(db, view) {
   };
 }
 
-/* ---------- Chia trang và bảng để in, xuất file ---------- */
-
-// Số dòng vừa một trang A4 ngang. Trang đầu ít hơn vì có tiêu đề và điều kiện lọc.
 const FIRST = 20;
 const NEXT = 26;
 
-/** Vị trí [đầu, cuối) của các dòng trên từng trang giấy */
 export function paginate(count) {
   const pages = [];
   let start = 0;
@@ -117,7 +101,6 @@ export function paginate(count) {
   return pages;
 }
 
-/** Bảng phẳng dùng cho trang giấy và mọi loại file. left: cột canh trái. strong: dòng tổng cộng. */
 export function tableOf({ type, lines, total }) {
   const rows = type === 'detail' ? lines.map((x) => [x.no, x.sbd, x.name, x.exam, `${x.area}, ${x.center}`, x.state.label, x.at])
     : lines.map((x) => [x.no, `${x.area}, ${x.stage.toLowerCase()}`, x.center, ...x.counts, x.rate]);

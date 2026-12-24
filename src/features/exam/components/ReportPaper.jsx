@@ -2,8 +2,7 @@ import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import { paginate, tableOf } from '../data/report';
 
-const PAPER = { width: 1123, height: 794, fontSize: '12.25px', lineHeight: '17.5px' }; // A4 ngang ở 96 điểm mỗi inch
-// Mọi trang giấy được dàn sẵn ở ngoài màn hình để in và để vẽ thành file. Khi in chỉ còn các trang này, phần còn lại của ứng dụng ẩn đi.
+const PAPER = { width: 1123, height: 794, fontSize: '12.25px', lineHeight: '17.5px' };
 const PRINT_CSS = `
 .exam-report-print { position: fixed; top: 0; left: -20000px; visibility: hidden; pointer-events: none; }
 @media print {
@@ -15,10 +14,7 @@ const PRINT_CSS = `
   .exam-report-print > :last-child { break-after: auto; }
 }`;
 
-/* Trang giấy luôn nền trắng chữ đen, kể cả khi ứng dụng ở chế độ tối. Khổ A4 cố định nên mọi kích thước tính bằng px, không đổi theo mục Cỡ chữ;
-   dấu ! ở cỡ chữ để thắng luật chung của AIOC. */
 const CELL = 'h-[24.5px] truncate border border-slate-300 px-[7px] !text-[10.5px]';
-// CSS chung ép th viết hoa, không xuống dòng, lề rộng; ở tờ giấy cột hẹp nên phải cho xuống dòng
 const HEAD = 'border border-slate-300 bg-slate-100 !whitespace-normal !px-[3.5px] !py-[3.5px] !text-center !text-[10.5px] font-semibold !normal-case leading-tight !tracking-normal';
 
 function Page({ report, table, range: [start, end], number, total }) {
@@ -50,7 +46,6 @@ function Page({ report, table, range: [start, end], number, total }) {
   );
 }
 
-/** Các trang giấy A4 của báo cáo, luôn ẩn trên màn hình. box: ref để lấy các trang khi tạo file. */
 export function ReportPaper({ report, box }) {
   const table = tableOf(report);
   const pages = paginate(table.rows.length);

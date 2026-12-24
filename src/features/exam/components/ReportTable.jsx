@@ -6,7 +6,6 @@ import { examPath } from '../examNavigation';
 const SOFT = 'text-slate-500 dark:text-ioc-muted';
 const STRONG = 'font-medium text-slate-900 dark:text-ioc-text';
 const SUB = 'block text-xs font-medium text-slate-500 dark:text-ioc-muted';
-// Màu của ba cột kết quả, chỉ tô khi có lượt
 const COUNT_COLOR = [null, 'text-emerald-700 dark:text-emerald-400', 'text-amber-700 dark:text-amber-400', 'text-rose-700 dark:text-rose-400'];
 const NUMERIC = new Set(['Tổng lượt', 'Thành công', 'Sai khu vực', 'Không thành công', 'Tỷ lệ đạt']);
 
@@ -33,7 +32,6 @@ const DetailCells = ({ line: x, backLabel }) => {
   );
 };
 
-/** Bảng của trang đang xem. marks: các dòng khớp ô Tìm trong báo cáo. */
 export function ReportTable({ type, lines, marks, backLabel }) {
   const Cells = type === 'summary' ? SummaryCells : DetailCells;
   return (

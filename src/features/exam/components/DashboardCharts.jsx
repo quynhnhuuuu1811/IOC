@@ -2,7 +2,6 @@ import { Area, AreaChart, Cell, Pie, PieChart, ResponsiveContainer } from 'recha
 
 const CAMERA_COLOR = { online: '#10b981', offline: '#f43f5e' };
 
-/** Đường cong nhỏ trong thẻ số liệu */
 export function Sparkline({ values }) {
   if (values.length < 2 || !values.at(-1)) return null;
   return (
@@ -15,7 +14,6 @@ export function Sparkline({ values }) {
   );
 }
 
-/** Vòng tròn camera theo trạng thái đồng bộ kích thước HealthDonut (112px) của AIOC, phóng theo Cỡ chữ */
 export function CameraDonut({ counts, percent }) {
   const parts = Object.entries(counts).filter(([, n]) => n > 0);
   const ring = { dataKey: 'n', innerRadius: '75%', outerRadius: '95%', startAngle: 90, endAngle: -270, stroke: 'none', isAnimationActive: false };

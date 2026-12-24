@@ -2,12 +2,6 @@ import { useState } from 'react';
 import { onlyErrors } from '../data/examStore';
 import { notifyError } from './Toast';
 
-/**
- * Lỗi theo từng ô của một form. required: giá trị hiện tại của các ô bắt buộc.
- * check(lỗi) trả về true khi không có lỗi; clear(...ô) gọi khi người dùng sửa ô đó.
- * mark(lỗi) chỉ báo lỗi tại ô, dùng cho việc phụ trong form (như tự sinh tên) còn thiếu dữ liệu.
- * incomplete: còn ô bắt buộc để trống hoặc còn lỗi chưa sửa, dùng để làm mờ nút lưu.
- */
 export function useErrors(required = []) {
   const [errors, setErrors] = useState({});
   return {

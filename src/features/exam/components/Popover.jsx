@@ -4,13 +4,8 @@ import clsx from 'clsx';
 
 const GAP = 6;
 const EDGE = 8;
-const ROOM = 120; // thấp hơn mức này thì khó chọn, khi đó cho khung đè lên ô thay vì ép nhỏ thêm
+const ROOM = 120;
 
-/**
- * Khung nổi gắn với một ô hoặc nút (anchor). Nằm ngoài mọi khung cuộn nên không bao giờ bị cắt:
- * thiếu chỗ phía dưới thì mở lên trên. Trong hộp thoại hoặc form (data-popover-frame) thì khung luôn nằm gọn bên trong, danh sách dài thì cuộn bên trong.
- * wide: rộng tối thiểu bằng anchor. onOpen: chạy khi khung đã vào chỗ.
- */
 export function Popover({ anchor, align = 'left', wide, onClose, onOpen, className, children, ...props }) {
   const box = useRef(null);
   const close = useRef(onClose);
@@ -21,7 +16,7 @@ export function Popover({ anchor, align = 'left', wide, onClose, onOpen, classNa
   useLayoutEffect(() => {
     const place = (e) => {
       const el = box.current;
-      if (e?.type === 'scroll' && el.contains(e.target)) return; // đang cuộn chính danh sách này
+      if (e?.type === 'scroll' && el.contains(e.target)) return;
       const a = anchor.current.getBoundingClientRect();
       const holder = anchor.current.closest('dialog, [data-popover-frame]')?.getBoundingClientRect();
       const frame = {
@@ -30,7 +25,7 @@ export function Popover({ anchor, align = 'left', wide, onClose, onOpen, classNa
       };
       if (wide) el.style.minWidth = `${a.width}px`;
       const { scrollTop } = el;
-      el.style.removeProperty('max-height'); // đo chiều cao tự nhiên trước khi giới hạn
+      el.style.removeProperty('max-height');
       const { offsetWidth: width, offsetHeight: natural } = el;
       const under = frame.bottom - EDGE - a.bottom - GAP;
       const over = a.top - GAP - frame.top - EDGE;
@@ -52,14 +47,14 @@ export function Popover({ anchor, align = 'left', wide, onClose, onOpen, classNa
     return () => { watcher.disconnect(); window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); };
   }, [anchor, align, wide]);
 
-  const placed = Boolean(spot); // chưa có chỗ thì khung còn ẩn, chưa nhận tiêu điểm được
+  const placed = Boolean(spot);
   useEffect(() => { if (placed) { box.current.focus({ preventScroll: true }); opened.current?.(); } }, [placed]);
 
   useEffect(() => {
     const onDown = (e) => { if (!box.current?.contains(e.target) && !anchor.current?.contains(e.target)) close.current(); };
     const onKey = (e) => { 
-      if (e.key !== 'Escape' || box.current.querySelector('[data-popover]')) return; // còn khung con đang mở thì đóng khung con trước
-      e.preventDefault(); // không đóng luôn hộp thoại chứa ô này
+      if (e.key !== 'Escape' || box.current.querySelector('[data-popover]')) return;
+      e.preventDefault();
       close.current();
       (anchor.current.matches('[aria-expanded]') ? anchor.current : anchor.current.querySelector('[aria-expanded]'))?.focus();
     };
@@ -70,7 +65,6 @@ export function Popover({ anchor, align = 'left', wide, onClose, onOpen, classNa
 
   return createPortal(
     <div ref={box} data-popover tabIndex={-1} {...props} style={spot ?? { top: 0, left: 0, visibility: 'hidden' }} className={clsx('fixed z-[170] max-h-[calc(100vh-16px)] max-w-[calc(100vw-16px)] overflow-y-auto rounded-xl border border-line bg-bg-card shadow-xl outline-none', className)}>{children}</div>,
-    // Trong hộp thoại, khung nổi khác hoặc lúc toàn màn hình thì phải nằm bên trong đó mới nhìn thấy và bấm được
     anchor.current.closest('[data-popover], dialog') ?? document.fullscreenElement ?? document.body,
   );
 }

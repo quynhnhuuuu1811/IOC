@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-/** Webcam của máy. Gắn video vào thẻ video khi stream có giá trị; tự tắt khi chụp xong, bấm tắt hoặc rời khỏi màn. */
 export function useWebcam(onError) {
   const [stream, setStream] = useState(null);
   const video = useRef(null);
@@ -22,7 +21,6 @@ export function useWebcam(onError) {
     }
   };
   const close = () => setStream(null);
-  /** Chụp phần giữa khung hình theo đúng tỷ lệ đang nhìn thấy rồi tắt webcam. Trả về data URL, hoặc null nếu webcam chưa có hình. */
   const capture = (width, height) => {
     const { videoWidth: w, videoHeight: h } = video.current;
     if (!w) return null;

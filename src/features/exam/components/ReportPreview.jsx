@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChartColumn, ChevronDown, ChevronUp } from 'lucide-react';
 import clsx from 'clsx';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LIMIT } from '../data/rules';
 import { fold } from '../data/sheetTable';
 import { PER_PAGE, Pager } from './Pager';
 import { IconButton } from './parts';
@@ -13,11 +14,10 @@ import { ReportToolbar } from './ReportToolbar';
 const ZOOM = { min: 0.5, max: 1.5, step: 0.1 };
 const NOUN = { summary: 'khu vực', detail: 'thí sinh' };
 
-/** Hàng tìm chữ trong báo cáo. Enter là kết quả kế, Shift + Enter là kết quả trước. */
 function FindBar({ text, onText, at, count, onStep, onClose }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-2 border-b border-line bg-bg-muted px-4 py-2" role="search">
-      <TextInput compact autoFocus type="search" value={text} aria-label="Tìm trong báo cáo" placeholder="Khu vực, SBD, họ tên" onChange={(e) => onText(e.target.value)}
+      <TextInput compact autoFocus type="search" value={text} maxLength={LIMIT.search[1]} aria-label="Tìm trong báo cáo" placeholder="Khu vực, SBD, họ tên" onChange={(e) => onText(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') onStep(e.shiftKey ? -1 : 1); if (e.key === 'Escape') onClose(); }} className="!w-[20rem] max-w-full" />
       <span role="status" className="min-w-[6.86rem] text-center text-[13px] tabular-nums text-ink-soft">{text.trim() ? (count ? `${at + 1}/${count} kết quả` : 'Không tìm thấy') : ''}</span>
       <IconButton icon={ChevronUp} label="Kết quả trước" onClick={() => onStep(-1)} />
@@ -28,19 +28,15 @@ function FindBar({ text, onText, at, count, onStep, onClose }) {
 
 const textOf = (x) => fold([x.sbd, x.name, x.exam, x.area, x.stage, x.center, x.state?.label].filter(Boolean).join(' '));
 
-/**
- * Nội dung báo cáo: thanh công cụ, bảng có phân trang. File PDF, bản in lấy từ các trang giấy ẩn (ReportPaper).
- * onExport(loại, các trang giấy) và onMail(các trang giấy) chạy xong thì trả về câu báo kết quả; onBack, onForward, onRefresh cũng vậy.
- */
 export function ReportPreview({ report, page, onPage, onExport, onMail, onBack, onForward, onRefresh, onClose, filtering, onFilter, backLabel }) {
   const frame = useRef(null);
   const desk = useRef(null);
   const printed = useRef(null);
   const [zoom, setZoom] = useState(1);
-  const [fitting, setFitting] = useState(false); // vừa bấm Vừa bề ngang, chờ đo bảng ở cỡ 100%
+  const [fitting, setFitting] = useState(false);
   const [full, setFull] = useState(false);
-  const [hint, setHint] = useState(null); // { text } câu báo ngắn, tự tắt
-  const [find, setFind] = useState(null); // { text, at } khi đang mở ô tìm
+  const [hint, setHint] = useState(null);
+  const [find, setFind] = useState(null);
   useEffect(() => {
     const onFull = () => setFull(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onFull);
@@ -51,7 +47,6 @@ export function ReportPreview({ report, page, onPage, onExport, onMail, onBack, 
     const timer = window.setTimeout(() => setHint(null), 3500);
     return () => window.clearTimeout(timer);
   }, [hint]);
-  // Bảng rộng hơn khung thì thu nhỏ cho vừa, còn lại giữ 100%
   useLayoutEffect(() => {
     if (!fitting) return;
     const { clientWidth, scrollWidth } = desk.current;
@@ -71,7 +66,6 @@ export function ReportPreview({ report, page, onPage, onExport, onMail, onBack, 
   const marks = current && { current: current.key, keys: new Set(hits.map((h) => h.key)) };
   const currentKey = current?.key;
   const currentPage = current?.page;
-  // Tới kết quả đang chọn: mở đúng trang rồi cuộn dòng đó vào tầm mắt
   useEffect(() => { if (currentKey && currentPage !== now) onPage(currentPage); }, [currentKey, currentPage]);
   useEffect(() => { if (currentKey) desk.current.querySelector(`[data-line="${window.CSS.escape(currentKey)}"]`)?.scrollIntoView({ block: 'nearest' }); }, [currentKey, now]);
 

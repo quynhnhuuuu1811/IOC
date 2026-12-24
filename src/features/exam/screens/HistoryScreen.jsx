@@ -19,7 +19,6 @@ import { cameraOf, emptyView, historyOf, isBlurred, isLowScore, isRecognized, pl
 import { examPath } from '../examNavigation';
 import sampleVideo from '../assets/video-minh-hoa.mp4';
 
-/** Màn dưới 1400px: thu lề giữa các cột để 10 cột vừa khung ở màn 1280 */
 const TIGHT = 'max-[1399px]:[&_td:not(:first-child):not(:last-child)]:!px-1 max-[1399px]:[&_th:not(:first-child):not(:last-child)]:!px-1';
 
 const initialView = (db) => ({ ...emptyView(db), device: '', cameraId: '', state: '' });
@@ -29,13 +28,13 @@ export default function HistoryScreen({ page }) {
   const db = useExamData();
   const [params] = useSearchParams();
   const start = () => {
-    const area = db.areas.find((a) => a.id === params.get('khu-vuc')); // mở từ Dashboard
+    const area = db.areas.find((a) => a.id === params.get('khu-vuc'));
     const view = initialView(db);
     return params.has('tu') && { ...view, from: params.get('tu'), to: params.get('den') ?? view.to, centerId: area?.centerId ?? params.get('co-so') ?? '', areaId: area?.id ?? '' };
   };
   const form = useSearchView('history', initialView(db), start());
   const { view, draft, edit } = form;
-  const [dialog, setDialog] = useState(null); // { type: 'detail' | 'video', row }
+  const [dialog, setDialog] = useState(null);
 
   const all = useMemo(() => historyOf(db).filter(isRecognized), [db]);
   const rows = useMemo(() => {
@@ -113,9 +112,6 @@ export default function HistoryScreen({ page }) {
   );
 }
 
-/* ---------- Hộp thoại ---------- */
-
-/** Chi tiết một lần nhận diện: ảnh camera chụp ở bên trái, thông tin ở bên phải */
 function RecordDialog({ row, onClose }) {
   const { turn, reg, person, exam, planned, file } = row;
   const openCase = file && file.status !== 'da_ket_luan';
@@ -148,7 +144,6 @@ function RecordDialog({ row, onClose }) {
   );
 }
 
-/** Chưa nối kho ghi hình nên mọi lượt dùng chung một đoạn video, nhận diện ở giây thứ 4. */
 const RecordVideo = ({ row, onClose }) => (
   <VideoDialog src={sampleVideo} startAt={row.turn.at - 4000} onClose={onClose} description={`${row.person.name}, SBD ${row.reg.sbd}, ${row.turn.cameraId ?? 'không rõ camera'}, ${placeOf(row)}`} />
 );

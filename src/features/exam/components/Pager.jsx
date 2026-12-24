@@ -6,10 +6,6 @@ export const PER_PAGE = 15;
 
 const PG_BTN = clsx(FOCUS, 'flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 shadow-2xs transition-colors hover:border-slate-300 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-text dark:hover:bg-slate-800');
 
-/**
- * Chân bảng đồng bộ phân trang của AIOC (/devices): tổng số bên trái, nút số trang bên phải.
- * compact: chỉ hiện "trang / số trang" giữa hai nút, dùng cho khung hẹp như cây kỳ thi.
- */
 export function Pager({ page, total, noun, onChange, perPage = PER_PAGE, compact = false }) {
   const pages = Math.max(1, Math.ceil(total / perPage));
   const start = (page - 1) * perPage;

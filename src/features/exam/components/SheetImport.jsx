@@ -6,22 +6,16 @@ import { ImportResult, ValidRows } from './ImportResult';
 import { FOCUS, TABLE, TABLE_BODY, TABLE_CELLS, TABLE_HEAD } from './parts';
 import { FileInput } from './inputs';
 
-/**
- * Hộp thoại nhập Excel dùng chung: chọn file, xem kết quả kiểm tra và bảng dòng lỗi, rồi mới thêm.
- * read(file) trả về { rows: [{ line, issues, ... }], issues }: issues của file là lỗi chung như thiếu cột, mỗi lỗi là { line, id, column, text }.
- * columns: [{ title, text(row), strong? }]. readKey đổi thì file được kiểm tra lại. stats(dòng hợp lệ) trả về [[nhãn, số]].
- */
 export function SheetImport({ title, description, noun, idTitle, required, read, readKey, columns, okText, stats = (good) => [['Thêm mới', good.length]], onTemplate, onSubmit, onClose, children }) {
-  const [file, setFile] = useState(null); // { source, rows, issues }
+  const [file, setFile] = useState(null);
   const [over, setOver] = useState(false);
   const load = async (source) => { if (source) setFile({ source, ...(await read(source)) }); };
-  // Chỉ kiểm tra lại khi readKey đổi
   useEffect(() => { load(file?.source); }, [readKey]);
 
   const good = file?.rows.filter((r) => !r.issues.length) ?? [];
   const bad = file ? file.rows.length - good.length : 0;
   const issues = file ? [...file.issues, ...file.rows.flatMap((r) => r.issues)] : [];
-  const broken = file?.issues.length > 0; // lỗi chung của file nên chưa đọc được dòng nào
+  const broken = file?.issues.length > 0;
   const template = <button type="button" onClick={onTemplate} className={clsx(FOCUS, 'inline-flex items-center gap-2 rounded-md text-[13px] font-semibold text-brand-primary hover:underline dark:text-ioc-accent')}><Download size={17} aria-hidden />Tải file mẫu</button>;
 
   return (

@@ -6,7 +6,6 @@ import { DEVICE_TYPES } from '../data/mockData';
 
 const TABS = [['camera', DEVICE_TYPES.camera, Camera], ['face', DEVICE_TYPES.face, ScanFace]];
 
-/** Kiểu tab theo thanh tab trên header của AIOC (module Nhận diện khuôn mặt). tabs: [[key, tên, Icon]] */
 const TabBar = ({ label, tabs, value, onChange, className }) => (
   <nav aria-label={label} className={clsx('flex min-h-[2.57rem] w-max items-center gap-1 rounded-xl border border-slate-200/50 bg-slate-100/60 p-[2px] dark:border-ioc-border dark:bg-ioc-panel2', className)}>
     {tabs.map(([key, text, Icon]) => {
@@ -24,7 +23,6 @@ const TabBar = ({ label, tabs, value, onChange, className }) => (
   </nav>
 );
 
-/** Các tab của một màn, nằm trên header. Header chung ẩn chỗ đặt tab trên màn nhỏ nên ở đó tab nằm đầu trang. */
 export const PageTabs = (props) => (
   <>
     <HeaderTabs><TabBar {...props} className="-ml-1" /></HeaderTabs>

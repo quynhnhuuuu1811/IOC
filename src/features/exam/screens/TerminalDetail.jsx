@@ -8,20 +8,20 @@ import { FileBox, TextInput } from '../components/inputs';
 import { useErrors } from '../components/useErrors';
 import { FACE_USES, ON_OFF, TERMINAL_DEFAULTS } from '../data/mockData';
 import { macOf, saveTerminal, terminalErrors, useExamData } from '../data/examStore';
-import { MAX_REVIEW_FILE, readPhoto } from '../data/photos';
+import { LIMIT, tidyText } from '../data/rules';
+import { readPhoto } from '../data/photos';
 
-const TEXT = { name: 100, note: 500, imei: 15, mac: 17, host: 200 }; // các ô gõ tay và độ dài tối đa
-const NUMBERS = ['threshold', 'distance', 'interval']; // bỏ trống thì dùng giá trị mặc định
+const TEXT = { name: LIMIT.name[1], note: LIMIT.note[1], imei: 15, mac: 17, host: LIMIT.host[1] };
+const digits = (text) => text.replace(/\D/g, '');
+const CLEAN = { imei: digits, distance: digits, interval: digits, threshold: (text) => text.replace(/[^\d.,]/g, ''), mac: (text) => text.replace(/[^0-9a-f:. -]/gi, '') };
+const NUMBERS = ['threshold', 'distance', 'interval'];
 const SWITCHES = [['antiSpoof', 'Kiểm tra giả mạo'], ['autoStart', 'Tự động bật chương trình'], ['light', 'Sử dụng đèn']];
 const EMPTY = { centerId: '', areaId: '', use: 'nhan_dien', name: '', note: '', imei: '', mac: '', host: '', ...TERMINAL_DEFAULTS };
 const REQUIRED_KEYS = ['centerId', 'areaId', 'use', ...Object.keys(TEXT), 'startTimer', 'screensaver'];
 
-/** Ô chọn logo hiện trên màn hình thiết bị. logo: { name, url } hoặc null */
 function LogoRow({ logo, editing, error, onChange, onError }) {
   const pick = async ([file]) => {
     if (!file) return;
-    if (!['image/jpeg', 'image/png'].includes(file.type)) { onError('Chỉ nhận ảnh JPG hoặc PNG.'); return; }
-    if (file.size > MAX_REVIEW_FILE) { onError('Ảnh vượt quá 5 MB.'); return; }
     try { onChange({ name: file.name, url: await readPhoto(file) }); } catch (x) { onError(x.message); }
   };
   const preview = logo && <img src={logo.url} alt="Logo của thiết bị" className="h-6 w-10 shrink-0 rounded-md border border-line bg-white object-contain" />;
@@ -38,7 +38,6 @@ function LogoRow({ logo, editing, error, onChange, onError }) {
   );
 }
 
-/** Màn thêm mới, xem và sửa một Face Terminal. device bỏ trống là thêm mới. onDone(thông báo) được gọi sau khi lưu. */
 export default function TerminalDetail({ device, adding, startEditing, onBack, onDone }) {
   const db = useExamData();
   const form = useRef(null);
@@ -46,7 +45,7 @@ export default function TerminalDetail({ device, adding, startEditing, onBack, o
     const all = { ...EMPTY, ...t, areaId: t?.areaId ?? '', centerId: db.areas.find((a) => a.id === t?.areaId)?.centerId ?? '' };
     return { ...all, ...Object.fromEntries(NUMBERS.map((key) => [key, String(all[key])])) };
   };
-  const [draft, setDraft] = useState(() => (adding || startEditing ? valuesOf(device) : null)); // null = đang xem
+  const [draft, setDraft] = useState(() => (adding || startEditing ? valuesOf(device) : null));
   const [logoError, setLogoError] = useState('');
   const v = draft ?? valuesOf(device);
   const { errors, incomplete, clear, check } = useErrors(REQUIRED_KEYS.map((key) => v[key]));
@@ -54,18 +53,17 @@ export default function TerminalDetail({ device, adding, startEditing, onBack, o
   const change = (values) => { clear(...Object.keys(values)); setDraft((old) => ({ ...old, ...values })); };
   const submit = (e) => {
     e.preventDefault();
-    const text = Object.fromEntries(Object.keys(TEXT).map((key) => [key, v[key].replace(/\s+/g, ' ').trim()]));
+    const text = Object.fromEntries(Object.keys(TEXT).map((key) => [key, tidyText(v[key])]));
     const numbers = Object.fromEntries(NUMBERS.map((key) => [key, v[key].trim() ? Number(v[key].trim().replace(',', '.')) : TERMINAL_DEFAULTS[key]]));
     const { centerId, ...values } = { ...v, ...text, ...numbers, mac: macOf(text.mac) };
     if (!check(terminalErrors(db, { ...values, centerId }, device?.id))) { focusInvalid(form.current); return; }
-    // Khi nối thật, hệ thống tự kiểm tra kết nối; tạm coi như thiết bị mới là kết nối được
     const id = saveTerminal(device?.id, { ...values, status: values.status ?? 'online' });
     onDone(adding ? `Đã thêm ${id}.` : `Đã lưu ${id}.`);
   };
 
   const text = (key, label, { placeholder, ...props } = {}) => (
     <Field label={label} required={editing && key in TEXT} error={errors[key]}>
-      {(link) => <TextInput {...link} {...props} name={key} value={v[key]} readOnly={!editing} maxLength={TEXT[key] ?? 8} placeholder={editing ? placeholder : undefined} autoComplete="off" spellCheck={false} onChange={(e) => change({ [key]: e.target.value })} />}
+      {(link) => <TextInput {...link} {...props} name={key} value={v[key]} readOnly={!editing} maxLength={TEXT[key] ?? 8} placeholder={editing ? placeholder : undefined} autoComplete="off" spellCheck={false} onChange={(e) => change({ [key]: CLEAN[key]?.(e.target.value) ?? e.target.value })} />}
     </Field>
   );
   const select = (key, label, options, props) => (

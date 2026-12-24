@@ -3,10 +3,8 @@ import { CircleAlert, CircleCheck, X } from 'lucide-react';
 import clsx from 'clsx';
 import { FOCUS } from './parts';
 
-/** Thông báo dùng chung cho mọi màn: notify('Đã thêm ...') khi làm xong, notifyError('...') khi chưa làm được. */
-
 const SHOW_FOR = 4000;
-let toast = null; // { id, text, tone }, mỗi lúc một thông báo, cái mới thay cái cũ
+let toast = null;
 let next = 1;
 const listeners = new Set();
 const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
@@ -22,7 +20,6 @@ const TONE = {
 };
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Trượt vào từ mép phải, biểu tượng nảy nhẹ. Vạch dưới đáy chạy hết thì tự ẩn, rê chuột vào thì vạch dừng để đọc. */
 function Toast({ id, text, tone }) {
   const box = useRef(null);
   const badge = useRef(null);
@@ -57,13 +54,12 @@ function Toast({ id, text, tone }) {
   );
 }
 
-/** Góc trên bên phải, dưới hàng nút đầu màn để không che các nút đó. Là popover để vẫn nằm trên hộp thoại đang mở. */
 export function Toaster() {
   const ref = useRef(null);
   const item = useSyncExternalStore(subscribe, () => toast);
   useEffect(() => {
     if (!ref.current.showPopover) return;
-    if (ref.current.matches(':popover-open')) ref.current.hidePopover(); // mở lại để lên trên hộp thoại vừa mở
+    if (ref.current.matches(':popover-open')) ref.current.hidePopover();
     ref.current.showPopover();
   }, [item?.id]);
   return <div ref={ref} popover="manual" role="status" aria-label="Thông báo" className="pointer-events-none fixed inset-auto right-4 top-[110px] z-[200] m-0 w-max max-w-[min(460px,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0">{item && <Toast key={item.id} {...item} />}</div>;

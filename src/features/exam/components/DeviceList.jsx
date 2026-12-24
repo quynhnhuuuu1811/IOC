@@ -9,10 +9,6 @@ const SOFT = 'text-slate-500 dark:text-ioc-muted';
 const PLAIN = 'text-slate-700 dark:text-ioc-muted';
 const STRONG = 'font-medium text-slate-800 dark:text-ioc-text';
 
-/**
- * Bảng thiết bị dùng chung cho tab Camera và Face Terminal: hai tab cùng cột, chỉ khác tên gọi.
- * rows: [{ device, area, center, use, server }]. noun: tên gọi giữa câu; names: tiêu đề các cột riêng. lockOf trả về lý do không xóa được. children: bộ lọc, nằm giữa tiêu đề và bảng.
- */
 export function DeviceList({ icon: Icon, noun, names, rows, page, onPage, lockOf, onOpen, onDelete, onAdd, onImport, onExport, children }) {
   const now = Math.min(page, Math.max(1, Math.ceil(rows.length / PER_PAGE)));
   const first = (now - 1) * PER_PAGE;

@@ -6,7 +6,6 @@ const PLANNED = {
   'nhat-ky-he-thong': 'Lịch sử đăng nhập và thao tác: thời gian, tài khoản, IP, hành động, đối tượng.',
 };
 
-/** Trang khung cho màn hình chưa làm chi tiết */
 export default function Placeholder({ page }) {
   return (
     <>

@@ -23,7 +23,6 @@ const CardBody = ({ label, Icon, tone, value, note, alert }) => {
   );
 };
 
-/** Dãy số liệu chỉ để xem, nằm trong PANEL của danh sách, ngăn nhau bằng kẻ mảnh */
 export const InfoCards = ({ items }) => (
   <div className={clsx('grid grid-cols-2 border-b border-slate-200 dark:border-ioc-border', COLUMNS[items.length])} role="group" aria-label="Thống kê">
     {items.map((x) => <div key={x.label} className="flex min-w-0 items-center gap-3 border-slate-100 px-4 py-3 dark:border-ioc-border max-lg:odd:border-r max-lg:[&:nth-child(n+3)]:border-t lg:[&:not(:last-child)]:border-r"><CardBody {...x} /></div>)}

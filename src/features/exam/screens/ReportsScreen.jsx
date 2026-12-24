@@ -14,7 +14,6 @@ import { logReport, useExamData } from '../data/examStore';
 import { emptyView } from '../data/turns';
 
 const TABS = [['summary', REPORT_TYPES.summary, Workflow], ['detail', REPORT_TYPES.detail, Users]];
-// shown: đã bấm Xem báo cáo. Mở màn, đổi tab hoặc Làm mới thì chỉ có bộ lọc. Không chọn ngày thì tính mọi ngày.
 const initialView = (db) => ({ ...emptyView(db), from: '', type: 'summary', shown: false, vehicle: '', status: '' });
 const FILTERS = ['type', 'query', 'centerId', 'vehicle', 'examId', 'stage', 'areaId', 'status', 'from', 'to'];
 const same = (a, b) => FILTERS.every((key) => a[key] === b[key]);
@@ -25,7 +24,7 @@ export default function ReportsScreen({ page }) {
   const { view, draft, edit, wrongRange } = form;
   const options = reportOptions(db, draft);
   const [filtering, setFiltering] = useState(true);
-  const [trail, setTrail] = useState({ list: view.shown ? [view] : [], at: view.shown ? 0 : -1 }); // các báo cáo đã xem, để lùi và tiến
+  const [trail, setTrail] = useState({ list: view.shown ? [view] : [], at: view.shown ? 0 : -1 });
   const report = useMemo(() => (view.shown ? buildReport(db, view) : null), [db, view]);
   const run = () => {
     const next = { ...draft, shown: true };
@@ -52,7 +51,6 @@ export default function ReportsScreen({ page }) {
     logReport(`Báo cáo ${REPORT_TYPES[report.type].toLowerCase()}`, FORMATS[format], report.lines.length, report.type === 'summary' ? 'khu vực' : 'thí sinh');
     return `Đã tải ${name}.`;
   };
-  // Trình duyệt không được tự đính kèm file vào thư, nên tải PDF về rồi mở thư soạn sẵn
   const mail = async (sheets) => {
     await save('pdf', sheets);
     const body = report.conditions.map(([label, value]) => `${label}: ${value}`).join('\r\n');

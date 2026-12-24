@@ -3,10 +3,6 @@ import { fileName } from './sheetTable';
 import { SHARPNESS, paintPage, toJpeg } from './paperImage';
 import { REL, XML, download, esc, makeWorkbook, zip } from './xlsx';
 
-/**
- * Xuất báo cáo ra file ngay trên trình duyệt. Excel, Word, CSV, RTF là bảng chữ sửa được;
- * PDF, PowerPoint, TIFF là hình của từng trang giấy, giống hệt bản xem trước.
- */
 export const FORMATS = { pdf: 'PDF', xlsx: 'Excel', docx: 'Word', pptx: 'PowerPoint', csv: 'CSV', rtf: 'Rich Text', tiff: 'Ảnh TIFF' };
 
 const encoder = new TextEncoder();
@@ -22,12 +18,9 @@ function toExcel(report) {
 
 function toCsv(report) {
   const { columns, rows } = tableOf(report);
-  // Ô bắt đầu bằng = + - @ thì thêm dấu nháy để Excel không hiểu là công thức
   const cell = (value) => `"${String(value).replace(/^[=+\-@]/, "'$&").replaceAll('"', '""')}"`;
   return new Blob(['\ufeff', [columns, ...rows].map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
 }
-
-/* ---------- Word và RTF: A4 ngang, đơn vị 1/1440 inch ---------- */
 
 const SHEET = { width: 16838, height: 11906, margin: 720 };
 const INNER = SHEET.width - SHEET.margin * 2;
@@ -55,7 +48,6 @@ function toWord(report) {
 
 function toRtf(report) {
   const { columns, rows, widths, left, strong } = tableOf(report);
-  // RTF chỉ chứa ASCII, chữ có dấu ghi bằng mã \u (số 16 bit có dấu)
   const plain = (t) => String(t).replace(/[\\{}]/g, '\\$&').replace(/[^\x20-\x7e]/g, (c) => `\\u${(c.charCodeAt(0) << 16) >> 16}?`);
   let edge = 0;
   const edges = shares(widths).map((w) => { edge += w; return edge; });
@@ -64,8 +56,6 @@ function toRtf(report) {
   const lines = pairs(report.conditions).map((pair) => `\\pard\\tx${Math.round(INNER / 2)}\\fs20 ${pair.map(([label, value]) => plain(`${label}: ${value}`)).join('\\tab ')}\\par\n`).join('');
   return new Blob([`{\\rtf1\\ansi\\ansicpg1252\\deff0{\\fonttbl{\\f0\\fswiss Arial;}}\\paperw${SHEET.width}\\paperh${SHEET.height}\\landscape\\margl${SHEET.margin}\\margr${SHEET.margin}\\margt${SHEET.margin}\\margb${SHEET.margin}\n\\pard\\qc\\b\\fs32 ${plain(report.title.toUpperCase())}\\b0\\par\\par\n${lines}\\par\\fs18\n${row(columns, true, true)}${rows.map((r, n) => row(r, strong[n])).join('')}${rows.length ? '' : `\\pard\\qc ${plain('Không có dữ liệu khớp điều kiện lọc.')}\\par`}}`], { type: 'application/rtf' });
 }
-
-/* ---------- PDF, PowerPoint, TIFF: mỗi trang giấy là một hình ---------- */
 
 async function toPdf(sheets) {
   const parts = [];
@@ -91,7 +81,7 @@ async function toPdf(sheets) {
   return new Blob(parts, { type: 'application/pdf' });
 }
 
-const EMU = { width: 10692000, height: 7560000 }; // A4 ngang
+const EMU = { width: 10692000, height: 7560000 };
 const PML = `xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="${REL}" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"`;
 const GROUP = '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>';
 const COLORS = { dk1: '000000', lt1: 'FFFFFF', dk2: '1E293B', lt2: 'F1F5F9', accent1: '0369A1', accent2: '0D9488', accent3: 'D97706', accent4: 'DC2626', accent5: '7C3AED', accent6: '475569', hlink: '0369A1', folHlink: '7C3AED' };
@@ -123,7 +113,6 @@ async function toSlides(report, sheets) {
   ]), { type: `${DOC}.presentationml.presentation` });
 }
 
-/** Nén PackBits của TIFF: đoạn lặp ghi (1 - số lần, giá trị), đoạn khác nhau ghi (số byte - 1, các byte) */
 function packBits(row, out) {
   let i = 0;
   while (i < row.length) {
@@ -141,7 +130,7 @@ function packBits(row, out) {
 async function toTiff(sheets) {
   const parts = [Uint8Array.of(0x49, 0x49, 42, 0, 0, 0, 0, 0)];
   let size = 8;
-  let link = new DataView(parts[0].buffer, 4); // chỗ ghi vị trí của trang kế
+  let link = new DataView(parts[0].buffer, 4);
   for (const sheet of sheets) {
     const canvas = await paintPage(sheet);
     const { width, height } = canvas;
@@ -154,7 +143,7 @@ async function toTiff(sheets) {
     }
     if (packed.length % 2) packed.push(0);
     const pixels = Uint8Array.from(packed);
-    const at = size + pixels.length; // bảng thông tin của trang, theo sau là số bit mỗi màu và độ phân giải
+    const at = size + pixels.length;
     const tags = [[256, 4, 1, width], [257, 4, 1, height], [258, 3, 3, 0], [259, 3, 1, 32773], [262, 3, 1, 2], [273, 4, 1, size], [277, 3, 1, 3], [278, 4, 1, height], [279, 4, 1, pixels.length], [282, 5, 1, 0], [283, 5, 1, 0], [296, 3, 1, 2]];
     const after = at + 2 + tags.length * 12 + 4;
     tags[2][3] = after;
@@ -176,7 +165,6 @@ async function toTiff(sheets) {
 
 const MAKE = { xlsx: toExcel, csv: toCsv, docx: toWord, rtf: toRtf, pdf: (_, sheets) => toPdf(sheets), pptx: toSlides, tiff: (_, sheets) => toTiff(sheets) };
 
-/** Tạo và tải file về máy, trả về tên file. sheets: các trang giấy đang được dàn trên trang (xem ReportPreview). */
 export async function saveReport(format, report, sheets) {
   const name = fileName(report.title).replace(/xlsx$/, format);
   download(name, await MAKE[format](report, sheets));

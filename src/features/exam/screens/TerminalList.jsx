@@ -16,12 +16,11 @@ const NOUN = 'Face Terminal';
 const UNASSIGNED = 'none';
 const initialView = { centerId: '', areaId: '', status: '', query: '', page: 1 };
 
-/** Tab Face Terminal của màn Quản lý thiết bị */
 export default function TerminalList({ page, onOpen, onAdd }) {
   const db = useExamData();
   const form = useSearchView('terminals', initialView);
   const { view, draft, edit } = form;
-  const [dialog, setDialog] = useState(null); // { type: 'delete' | 'import', row? }
+  const [dialog, setDialog] = useState(null);
   const rows = useMemo(() => {
     const areas = indexBy(db.areas, 'id');
     const centers = indexBy(db.centers, 'id');

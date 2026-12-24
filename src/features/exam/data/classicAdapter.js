@@ -2,10 +2,6 @@ import { STAGES, pad } from './mockData';
 import { commit, indexBy, runningExams, todayAttempts } from './examStore';
 import { reasonKeys } from '../model';
 
-/**
- * Cầu nối tạm cho các màn chưa làm lại (screens/ClassicScreens.jsx): chuyển kho dữ liệu chung sang
- * dạng bảng cũ (1 dòng = 1 lượt thi hôm nay) và ghi thay đổi ngược về kho. Bỏ đi khi các màn đó đã làm lại.
- */
 const TO_CLASSIC = { tu_dong: 'ok', thu_cong: 'ok', cho: 'wait', hau_kiem: 'check', vang: 'absent', chua_du: 'unresolved' };
 const caseStatus = (stage) => (stage === 0 ? 'cho_xu_ly' : stage === 4 ? 'da_ket_luan' : 'dang_xu_ly');
 

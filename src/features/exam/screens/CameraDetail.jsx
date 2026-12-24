@@ -8,11 +8,11 @@ import { codeFromName } from '@/features/system/lib';
 import { useErrors } from '../components/useErrors';
 import { CAMERA_TYPES, CAMERA_USES } from '../data/mockData';
 import { cameraErrors, hideLogin, saveCamera, useExamData } from '../data/examStore';
+import { LIMIT, tidyText } from '../data/rules';
 
 const EMPTY = { centerId: '', areaId: '', use: '', id: '', name: '', type: '', stream: '', url: '', serverId: '', license: '' };
-const TEXT = { id: 30, name: 60, stream: 300, url: 300, license: 60 }; // các ô gõ tay và độ dài tối đa
+const TEXT = { id: LIMIT.cameraId[1], name: LIMIT.name[1], stream: LIMIT.link[1], url: LIMIT.link[1], license: LIMIT.license[1] };
 
-/** Mã tạo từ tên, thêm số ở cuối nếu mã đó đã có: "Cửa vào" → CUA-VAO, rồi CUA-VAO-2 */
 function freeCode(name, taken) {
   const base = codeFromName(name, TEXT.id);
   let code = base;
@@ -20,12 +20,11 @@ function freeCode(name, taken) {
   return code;
 }
 
-/** Màn thêm mới, xem và sửa một camera. device bỏ trống là thêm mới. onDone(thông báo) được gọi sau khi lưu. */
 export default function CameraDetail({ device: camera, adding, startEditing, onBack, onDone }) {
   const db = useExamData();
   const form = useRef(null);
   const valuesOf = (c) => (c ? { ...EMPTY, ...c, areaId: c.areaId ?? '', centerId: db.areas.find((a) => a.id === c.areaId)?.centerId ?? '' } : EMPTY);
-  const [draft, setDraft] = useState(() => (adding || startEditing ? valuesOf(camera) : null)); // null = đang xem
+  const [draft, setDraft] = useState(() => (adding || startEditing ? valuesOf(camera) : null));
   const v = draft ?? valuesOf(camera);
   const { errors, incomplete, clear, mark, check } = useErrors(Object.keys(EMPTY).map((key) => v[key]));
   const editing = Boolean(draft);
@@ -33,9 +32,8 @@ export default function CameraDetail({ device: camera, adding, startEditing, onB
   const pickCenter = (centerId) => change({ centerId, areaId: '', serverId: db.servers.find((s) => s.centerId === centerId)?.id ?? v.serverId });
   const submit = (e) => {
     e.preventDefault();
-    const { centerId, ...rest } = { ...v, ...Object.fromEntries(Object.keys(TEXT).map((key) => [key, v[key].replace(/\s+/g, ' ').trim()])), id: v.id.trim().toUpperCase() };
+    const { centerId, ...rest } = { ...v, ...Object.fromEntries(Object.keys(TEXT).map((key) => [key, tidyText(v[key])])), id: tidyText(v.id).toUpperCase() };
     if (!check(cameraErrors(db, { ...rest, centerId }, camera?.id))) { focusInvalid(form.current); return; }
-    // Khi nối thật, hệ thống tự kiểm tra kết nối; tạm coi như camera mới là kết nối được
     saveCamera(camera?.id, { ...rest, status: rest.status ?? 'online' });
     onDone(adding ? `Đã thêm ${rest.id}.` : `Đã lưu ${rest.id}.`);
   };

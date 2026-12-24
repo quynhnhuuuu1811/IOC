@@ -5,7 +5,7 @@ import clsx from 'clsx';
 import { FOCUS, Pill } from './parts';
 
 const SPEEDS = [1, 1.5, 2, 0.5];
-const STEP = 2; // số giây mỗi lần tua
+const STEP = 2;
 const two = (n) => String(Math.floor(n)).padStart(2, '0');
 const clock = (s) => `${two(s / 60)}:${two(s % 60)}`;
 const stamp = (ms) => { const d = new Date(ms); return `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`; };
@@ -13,7 +13,6 @@ const BUTTON = 'grid h-10 w-10 shrink-0 place-items-center rounded-lg text-white
 const RANGE = 'h-1 cursor-pointer appearance-none rounded-full [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
 const filled = (ratio) => ({ background: `linear-gradient(to right, #0284c7 ${ratio * 100}%, rgba(255,255,255,.45) ${ratio * 100}%)` });
 
-/** Popup phát lại video sự kiện. startAt: thời điểm thực (ms) của khung hình đầu tiên, để hiện giờ camera trên hình. */
 export function VideoDialog({ src, title = 'Xem video', description, startAt, onClose }) {
   const dialog = useRef(null);
   const stage = useRef(null);
@@ -35,7 +34,6 @@ export function VideoDialog({ src, title = 'Xem video', description, startAt, on
     document.addEventListener('fullscreenchange', onFull);
     return () => { document.removeEventListener('fullscreenchange', onFull); d.close(); };
   }, []);
-  // Đoạn ghi hình chỉ dài vài giây nên tải trọn rồi mới phát, nhờ vậy tua được cả khi máy chủ không hỗ trợ tải từng phần
   useEffect(() => {
     let url;
     let gone = false;
@@ -44,7 +42,6 @@ export function VideoDialog({ src, title = 'Xem video', description, startAt, on
     }).catch(() => { if (!gone) setReady(src); });
     return () => { gone = true; if (url) URL.revokeObjectURL(url); };
   }, [src]);
-  // Thanh thời gian chạy mượt theo từng khung hình
   useEffect(() => {
     if (!playing) return undefined;
     let frame;

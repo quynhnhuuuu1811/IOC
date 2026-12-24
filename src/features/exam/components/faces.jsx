@@ -2,10 +2,8 @@ import clsx from 'clsx';
 import { UserRound } from 'lucide-react';
 import { assetUrl } from '@/lib/api';
 
-/** photo là số thứ tự ảnh minh họa, hoặc chuỗi data URL khi ảnh được tải lên */
 const src = (photo) => (typeof photo === 'string' ? photo : assetUrl(`/exam/avatars/${photo}.svg`));
 
-/** Ảnh khuôn mặt. variant="camera": ảnh chụp từ camera; blur: ảnh không rõ. */
 export function Face({ photo, alt, variant = 'sample', blur, className }) {
   return (
     <span className={clsx('grid shrink-0 place-items-center overflow-hidden rounded-md',
@@ -17,7 +15,6 @@ export function Face({ photo, alt, variant = 'sample', blur, className }) {
   );
 }
 
-/** Cặp ảnh đối chiếu: ảnh mẫu (từ CCCD) cạnh ảnh camera */
 export function FacePair({ sample, capture, name, blur, bad, size = 'h-14 w-12' }) {
   return (
     <span className={clsx('flex shrink-0 gap-0.5 rounded-lg p-0.5 ring-1', bad ? 'ring-2 ring-rose-500' : 'ring-line')}>

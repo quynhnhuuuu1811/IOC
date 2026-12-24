@@ -13,21 +13,16 @@ import logo from "./assets/logo-atin.png";
 const COLLAPSE_KEY = "aioc.exam.sidebar";
 const HEADER_BUTTON = '[data-testid="header-menu-toggle-btn"]';
 
-const SIDEBAR = { wide: 16.86, narrow: 4 }; // rem, khớp với lớp lg:w- của aside
-const CONTENT = { wide: 17.86, narrow: 5 }; // rem, mép trái của nội dung: cách sidebar 1rem, bằng lề trên và lề phải
+const SIDEBAR = { wide: 16.86, narrow: 4 };
+const CONTENT = { wide: 17.86, narrow: 5 };
 
-/**
- * Chia header chung làm hai phần theo sidebar: nút thu gọn nằm trên sidebar và cùng nền với sidebar, tên danh mục bắt đầu từ mép nội dung.
- * Nút và header là của khung chung nên chỉ dời chỗ, thay biểu tượng khi đang ở phân hệ này. Màn hình nhỏ giữ nguyên nút menu.
- */
 function HeaderSplit({ collapsed }) {
   const [button, setButton] = useState(null);
   useLayoutEffect(() => setButton(document.querySelector(HEADER_BUTTON)), []);
   const key = collapsed ? "narrow" : "wide";
   const width = SIDEBAR[key];
-  // Header có lề trái 1rem, nút rộng 2.25rem: thu gọn thì nút ở giữa sidebar, mở rộng thì cách mép phải sidebar 0.75rem
   const left = (collapsed ? (width - 2.25) / 2 : width - 3) - 1;
-  const gap = CONTENT[key] - (1 + left + 2.25) - 0.75; // 0.75rem là khoảng cách sẵn có giữa nút và tiêu đề
+  const gap = CONTENT[key] - (1 + left + 2.25) - 0.75;
   const Icon = collapsed ? ChevronsRight : ChevronsLeft;
   return (
     <>
@@ -55,7 +50,6 @@ function HeaderSplit({ collapsed }) {
   );
 }
 
-/** Logo công ty. Nền tối thì đặt trên miếng trắng để chữ xanh đậm vẫn đọc được. */
 const Logo = ({ className }) => (
   <img
     src={logo}
@@ -64,8 +58,6 @@ const Logo = ({ className }) => (
   />
 );
 
-// Sidebar nền trắng, mục đang chọn nền xanh dịu, chữ và biểu tượng xanh đậm.
-// Độ đậm chữ và lề không đổi theo trạng thái nên chọn mục khác không bị xê dịch.
 const linkCls =
   (collapsed) =>
   ({ isActive }) =>
@@ -77,7 +69,6 @@ const linkCls =
         : "text-slate-700 hover:bg-sky-100 hover:text-slate-900 active:bg-sky-200/50 dark:text-ioc-muted dark:hover:bg-ioc-panel2 dark:hover:text-ioc-text",
     );
 
-/** Khung riêng của phân hệ */
 export function ExamLayout({ children }) {
   const db = useExamData();
   const badges = { pendingCases: pendingCases(db).length };
@@ -85,7 +76,7 @@ export function ExamLayout({ children }) {
     () => localStorage.getItem(COLLAPSE_KEY) === "1",
   );
   const [font, setFont] = useFontSize();
-  const [open, setOpen] = useState(false); // ngăn kéo trên màn hình nhỏ
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const onClick = (e) => {
@@ -122,7 +113,6 @@ export function ExamLayout({ children }) {
       <HeaderSplit collapsed={collapsed} />
       <HeaderTools font={font} onFont={setFont} />
       <Toaster />
-      {/* Góc trên sidebar thuộc header chung nên logo nằm đè lên đó; thu gọn thì chỗ này chỉ vừa nút mở rộng */}
       {!collapsed && (
         <div className="pointer-events-none fixed left-0 top-0 z-[151] hidden h-16 items-center pl-4 lg:flex">
           <Logo className="h-[3.14rem]" />

@@ -6,12 +6,6 @@ import { Action, FOCUS, FieldError, REQUIRED, SubmitButton, focusInvalid } from 
 import { TextInput, fieldClass } from './inputs';
 import { Select } from './Select';
 
-/**
- * Hộp thoại dùng chung cho mọi màn của phân hệ: đầu trang có biểu tượng và mô tả, thân cuộn riêng, chân cố định.
- * Có onSubmit thì là biểu mẫu: bấm ra ngoài không đóng, tránh mất dữ liệu đang nhập. Lỗi được báo ngay tại từng ô.
- * incomplete: còn thiếu thông tin nên nút lưu mờ đi; submitDisabled: khóa hẳn nút.
- * onCancel: việc của nút bên trái ở chân, mặc định là đóng.
- */
 const WIDTH = { md: 'max-w-[42.86rem]', lg: 'max-w-[54.29rem]', xl: 'max-w-[68.57rem]', '2xl': 'max-w-[85.71rem]' };
 
 export function Dialog({ icon: Icon, title, description, tone = 'brand', size = 'lg', onClose, onSubmit, submitLabel, submitDisabled, incomplete, cancelLabel = 'Hủy', onCancel = onClose, children }) {
@@ -31,7 +25,7 @@ export function Dialog({ icon: Icon, title, description, tone = 'brand', size = 
       onCancel={(e) => { if (e.target === ref.current) onClose(); }}
       onClick={(e) => { if (!onSubmit && e.target === ref.current) onClose(); }}
       className={clsx('m-auto w-[calc(100%-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/65 backdrop:backdrop-blur-[4px] dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text', WIDTH[size])}>
-      <Shell {...(onSubmit && { noValidate: true, onSubmit: (e) => { e.preventDefault(); onSubmit(); focusInvalid(ref.current); } })} className="flex max-h-[88vh] flex-col">
+      <Shell {...(onSubmit && { noValidate: true, onSubmit: (e) => { e.preventDefault(); onSubmit(e.currentTarget); focusInvalid(ref.current); } })} className="flex max-h-[88vh] flex-col">
         <header className="flex items-center gap-3 border-b border-slate-200 bg-slate-50/70 px-5 py-4 dark:border-ioc-border dark:bg-ioc-panel2">
           <span className={clsx('grid h-10 w-10 shrink-0 place-items-center rounded-xl border', danger ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-400' : 'border-sky-200 bg-sky-50 text-[#0284c7] dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-ioc-accent')}><Icon size={20} aria-hidden /></span>
           <div className="min-w-0 flex-1">
@@ -53,12 +47,9 @@ export function Dialog({ icon: Icon, title, description, tone = 'brand', size = 
   );
 }
 
-/* ---------- Ô nhập trong hộp thoại ---------- */
-
 export const LABEL = 'block text-[13px] font-bold !leading-4 text-slate-700 dark:text-ioc-text';
 const Hint = ({ id, children }) => (children ? <span id={id} className="mt-1.5 block text-xs font-medium text-ink-soft">{children}</span> : null);
 
-/** Nhãn ở trên, ô ở dưới, lỗi ngay dưới ô; các phần được nối với nhau cho trình đọc màn hình. Dùng cho mọi form, trong hộp thoại lẫn trong trang. */
 export function Field({ label, hint, error, required, className, children }) {
   const id = useId();
   return (
@@ -75,12 +66,10 @@ export const TextField = ({ label, hint, error, required, className, ...props })
 export const TextAreaField = ({ label, hint, error, required, className, ...props }) => (
   <Field {...{ label, hint, error, required, className }}>{(link) => <textarea rows={3} {...props} {...link} className={clsx(link.className, '!h-auto resize-y !py-2.5 leading-relaxed')} />}</Field>
 );
-/** onChange nhận thẳng giá trị được chọn */
 export const SelectField = ({ label, hint, error, required, className, options, placeholder, ...props }) => (
   <Field {...{ label, hint, error, required, className }}>{(link) => <Select {...props} {...link} {...{ options, placeholder }} />}</Field>
 );
 
-/** Công tắc, cao bằng ô nhập */
 export const SwitchField = ({ label, checked, onChange, disabled }) => (
   <label className={clsx('flex min-h-10 items-center justify-between gap-4 rounded-lg border border-line px-3 py-1', disabled ? 'bg-bg-muted' : 'cursor-pointer hover:bg-bg-muted')}>
     <span className="text-[13px] text-ink">{label}</span>
@@ -91,7 +80,6 @@ export const SwitchField = ({ label, checked, onChange, disabled }) => (
   </label>
 );
 
-/** Dòng lưu ý trong hộp thoại */
 export const Note = ({ tone = 'brand', children }) => (
   <p className={clsx('rounded-lg px-4 py-3 text-[14px] leading-relaxed', tone === 'warning' ? 'bg-amber-50 text-amber-900 dark:bg-amber-900/30 dark:text-amber-200' : 'bg-sky-50 text-sky-900 dark:bg-sky-900/30 dark:text-sky-200')}>{children}</p>
 );

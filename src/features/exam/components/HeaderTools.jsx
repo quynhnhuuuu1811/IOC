@@ -23,14 +23,13 @@ import { pendingCases, readNotices, useExamData } from "../data/examStore";
 import { FOCUS } from "./parts";
 import { DEFAULT_FONT, FONT_SIZES } from "./useFontSize";
 
-/** font, onFont: cỡ chữ đang dùng và hàm đổi, lấy từ useFontSize */
 export function HeaderTools({ font, onFont }) {
   const [host, setHost] = useState(null);
   useLayoutEffect(() => {
     const original = document
       .querySelector('[data-testid="user-menu-btn"]')
       ?.closest("header > div");
-    if (!original) return undefined; // header đổi cấu trúc thì giữ nguyên cụm gốc
+    if (!original) return undefined;
     const box = document.createElement("div");
     box.className = "flex shrink-0 items-center gap-1.5";
     original.style.display = "none";
@@ -54,7 +53,6 @@ export function HeaderTools({ font, onFont }) {
   );
 }
 
-/** Nút mở bảng thả xuống đồng bộ style .ioc-hbtn của AIOC */
 function Popover({ label, button, className, panelClass, children }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -107,9 +105,6 @@ function Popover({ label, button, className, panelClass, children }) {
   );
 }
 
-/* ---------- Thời tiết ---------- */
-
-// Cùng tham số với header chung để dùng lại dữ liệu đã tải
 const WEATHER = {
   lat: 20.91,
   lon: 106.7,
@@ -142,9 +137,6 @@ function Weather() {
   );
 }
 
-/* ---------- Thông báo ---------- */
-
-/** Thông báo mẫu, lấy số từ dữ liệu của phân hệ nên khớp với các màn */
 function noticesOf(db) {
   const camera = db.cameras.find((c) => c.status === "offline" && c.areaId);
   const area = db.areas.find((a) => a.id === camera?.areaId);
@@ -286,9 +278,6 @@ function Notifications() {
   );
 }
 
-/* ---------- Tài khoản ---------- */
-
-/** Tên hiển thị của người đang đăng nhập, dùng chung cho header và câu chào ở Dashboard */
 export const userName = (user) =>
   user?.display_name || user?.full_name || user?.keycloak_username || "";
 

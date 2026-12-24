@@ -17,9 +17,7 @@ import ReviewDetail from './ReviewDetail';
 
 const COLUMNS = ['STT', 'Mã hồ sơ', 'SBD', 'Thí sinh', 'Khu vực', 'Ngày giờ', 'Lý do', 'Trạng thái', 'Ảnh nhận diện', 'Thao tác'];
 const CENTERED = ['STT', 'Ảnh nhận diện'];
-/** Màn dưới 1400px: thu lề giữa các cột để 10 cột vừa khung ở màn 1280 */
 const TIGHT = 'max-[1399px]:[&_td:not(:first-child):not(:last-child)]:!px-1.5 max-[1399px]:[&_th:not(:first-child):not(:last-child)]:!px-1.5';
-/** Kết luận ghi gọn dưới trạng thái: Đúng thí sinh, Sai thí sinh */
 const shortOf = (result) => Object.values(DECISIONS).find((d) => d.label === result)?.short ?? result;
 const initialView = (db) => ({ ...emptyView(db), status: '' });
 
@@ -27,7 +25,6 @@ function List({ page, all }) {
   const db = useExamData();
   const navigate = useNavigate();
   const { state, key } = useLocation();
-  // Từ Dashboard: all xem tất cả hồ sơ, không giới hạn ngày; focus gắn sẵn bộ lọc của thẻ vừa bấm
   const form = useSearchView('review', initialView(db), (state?.all || state?.focus) && { ...initialView(db), from: '', ...state.focus, openedBy: key });
   const { view, draft, edit } = form;
 
@@ -61,7 +58,7 @@ function List({ page, all }) {
                 {rows.slice(first, first + PER_PAGE).map((row, i) => {
                   const { file, person, reg, turn } = row;
                   const closed = file.status === 'da_ket_luan';
-                  const reason = file.status === 'cho_xu_ly' ? undefined : file.note || undefined; // lý do cán bộ ghi khi xử lý, chưa xử lý thì chưa có
+                  const reason = file.status === 'cho_xu_ly' ? undefined : file.note || undefined;
                   return (
                     <tr key={file.id} className={TABLE_ROW}>
                       <td className="text-center tabular-nums text-slate-500 dark:text-ioc-muted">{first + i + 1}</td>

@@ -7,20 +7,15 @@ import { useErrors } from "../components/useErrors";
 import {
   addCandidate,
   candidateErrors,
+  profileAgeProblem,
   profileErrors,
   updateCandidate,
   useExamData,
 } from "../data/examStore";
-
-export const tidyName = (name) => name.trim().replace(/\s+/g, " ").normalize();
+import { LIMIT, MIN_DATE, badDates, tidyText } from "../data/rules";
 
 const EMPTY = { name: "", dob: "", gender: "", address: "", photo: null };
 
-/**
- * Thêm thí sinh bằng cách quét CCCD, thẻ không đọc được thì nhập tay. Mở ra là chờ thẻ ngay. exams: các kỳ thi còn nhận thí sinh.
- * followCard: quét thẻ của người đã đăng ký thì chuyển sang đúng kỳ thi của người đó.
- * Quét thẻ của người đã có trong kỳ thi thì form chuyển thành cập nhật hồ sơ. onSaved(kỳ thi, thông tin, có phải cập nhật).
- */
 export default function CandidateForm({
   exams,
   defaultExam,
@@ -36,7 +31,7 @@ export default function CandidateForm({
     examId: defaultExam ?? "",
   });
   const [scanning, setScanning] = useState(true);
-  const [card, setCard] = useState(null); // thẻ vừa quét, null khi đang nhập tay
+  const [card, setCard] = useState(null);
   const fields = useRef(null);
   const known = db.candidates.find((c) => c.cccd === v.cccd);
   const exam = exams.find((e) => e.id === v.examId);
@@ -54,12 +49,10 @@ export default function CandidateForm({
     v.cccd,
     v.examId,
   ]);
-  // Đổi kỳ thi thì SBD và CCCD phải xét lại theo kỳ mới
   const edit = (values) => {
     clear(...Object.keys(values), ...(values.examId ? ["sbd", "cccd"] : []));
     set((old) => ({ ...old, ...values }));
   };
-  // Đọc xong thẻ thì chỉ còn SBD là phải gõ
   useEffect(() => {
     if (card) fields.current.querySelector("[name=sbd]").focus();
   }, [card]);
@@ -98,20 +91,25 @@ export default function CandidateForm({
         address: match.address,
         photo: match.photo ?? v.photo,
       });
-    return edit(known || card ? { ...EMPTY, cccd } : { cccd }); // rời khỏi hồ sơ cũ thì bỏ phần đã tự điền
+    return edit(known || card ? { ...EMPTY, cccd } : { cccd });
   };
-  const submit = () => {
+  const submit = (root) => {
     const values = {
       sbd: sbd.trim(),
-      name: tidyName(v.name),
+      name: tidyText(v.name),
       cccd: v.cccd,
       dob: v.dob,
       gender: v.gender,
-      address: v.address.trim(),
+      address: tidyText(v.address),
       photo: v.photo,
     };
     if (updating) {
-      if (!check(profileErrors(db, values))) return;
+      const found = {
+        dob: profileAgeProblem(db, known, values),
+        ...profileErrors(db, values),
+        ...badDates(root),
+      };
+      if (!check(found)) return;
       updateCandidate(known, reg, values);
       onSaved(exam, values, true);
       return;
@@ -119,14 +117,14 @@ export default function CandidateForm({
     const found = exam
       ? candidateErrors(db, exam, {
           ...values,
-          name: card && known && values.name ? known.name : values.name, // tên trên thẻ là tên đúng, sẽ ghi đè tên cũ
+          name: card && known && values.name ? known.name : values.name,
         })
       : {
           ...profileErrors(db, values),
           sbd: !values.sbd && "Vui lòng nhập số báo danh.",
           examId: "Vui lòng chọn kỳ thi.",
         };
-    if (!check(found)) return;
+    if (!check({ ...found, ...badDates(root) })) return;
     addCandidate(exam, { ...values, update: true });
     onSaved(exam, values);
   };
@@ -172,7 +170,7 @@ export default function CandidateForm({
             error={errors.sbd}
             value={sbd}
             readOnly={updating}
-            maxLength={12}
+            maxLength={LIMIT.sbd[1]}
             autoComplete="off"
             placeholder={`Ví dụ: ${exam?.no ?? "12"}16`}
             onChange={(e) => edit({ sbd: e.target.value })}
@@ -197,13 +195,15 @@ export default function CandidateForm({
             value={v.name}
             readOnly={Boolean(known) && !card}
             className="sm:col-span-2"
-            maxLength={70}
+            maxLength={LIMIT.person[1]}
             autoComplete="off"
             placeholder="Ví dụ: Nguyễn Văn A"
             onChange={(e) => edit({ name: e.target.value })}
           />
           <TextField
             label="Ngày sinh"
+            name="dob"
+            min={MIN_DATE}
             type="date"
             error={errors.dob}
             value={v.dob}
@@ -220,8 +220,9 @@ export default function CandidateForm({
           />
           <TextField
             label="Địa chỉ"
+            error={errors.address}
             value={v.address}
-            maxLength={150}
+            maxLength={LIMIT.address[1]}
             autoComplete="off"
             placeholder="Ví dụ: Phường Thuận Hóa, TP Huế"
             onChange={(e) => edit({ address: e.target.value })}

@@ -11,10 +11,6 @@ const two = (n) => String(n).padStart(2, '0');
 const show = (value) => { const [d, t] = value.split('T'); return `${d.split('-').reverse().join('/')} ${t}`; };
 const numbers = (count) => Array.from({ length: count }, (_, i) => two(i));
 
-/**
- * Ô chọn ngày và giờ, value dạng yyyy-mm-ddThh:mm hoặc ''. Dùng lịch riêng vì ô có sẵn của trình duyệt
- * hiện theo ngôn ngữ máy (tháng trước ngày, giờ AM/PM). defaultTime: giờ điền sẵn khi mới chọn ngày. invalid: viền đỏ; error: câu báo lỗi dưới ô.
- */
 export function DateTimeField({ label, value, onChange, invalid, error, today, defaultTime = '00:00' }) {
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState('');

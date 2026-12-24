@@ -3,13 +3,11 @@ import { areaErrors } from './examStore';
 import { downloadTemplate, fileName, findRepeats, fold, issuesOf, readTable, tidy } from './sheetTable';
 import { downloadWorkbook } from './xlsx';
 
-/** Danh sách phòng, sân, xe dưới dạng Excel. Nhập chỉ thêm khu vực mới, không sửa khu vực đã có. */
-
 const FIELDS = [
   { key: 'center', title: 'Cơ sở', names: ['co so', 'ten co so'], need: true, sample: 'Cơ sở 1', note: 'Trùng tên cơ sở đã có trên hệ thống' },
   { key: 'kind', title: 'Loại khu vực', names: ['loai khu vuc', 'loai'], need: true, sample: 'Phòng', note: 'Phòng, Sân hoặc Xe' },
   { key: 'name', title: 'Tên khu vực', names: ['ten khu vuc', 'khu vuc'], need: true, sample: 'Phòng lý thuyết 03', note: 'Không trùng trong cùng cơ sở' },
-  { key: 'capacity', title: 'Sức chứa', names: ['suc chua', 'suc chua thi sinh'], need: true, sample: '20', note: 'Số thí sinh, lớn hơn 0', format: 'int' },
+  { key: 'capacity', title: 'Sức chứa', names: ['suc chua', 'suc chua thi sinh'], need: true, sample: '20', note: 'Số thí sinh, từ 1 đến 1000', format: 'int' },
   { key: 'vehicle', title: 'Loại xe', names: ['loai xe'], sample: 'Ô tô', note: 'Chỉ cần cho sân ở cơ sở có cả ô tô và xe máy' },
 ];
 
@@ -28,7 +26,6 @@ export function exportAreas(db) {
 
 export const downloadAreaTemplate = (db) => downloadTemplate(fileName('Mau nhap khu vuc'), 'Khu vực', FIELDS.map((f) => ({ ...f, list: { center: db.centers.map((c) => c.name), kind: Object.values(AREA_KINDS), vehicle: Object.values(VEHICLE_NAMES) }[f.key] })));
 
-/** Trả về { rows: [{ line, text, area, issues }], issues }: text là nội dung trong file để hiện lại, area là khu vực sẽ được thêm */
 export async function readAreas(file, db) {
   const table = await readTable(file, FIELDS, 'khu vực');
   const repeated = findRepeats();

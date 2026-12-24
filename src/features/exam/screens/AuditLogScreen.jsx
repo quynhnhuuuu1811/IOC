@@ -108,7 +108,7 @@ export default function AuditLogScreen({ page }) {
   const db = useExamData();
   const form = useSearchView('audit', initialView(db));
   const { view, draft, edit } = form;
-  const [toggled, setToggled] = useState({}); // { [mã phiên]: đang mở hay không }, chưa bấm thì chỉ phiên đầu tiên mở
+  const [toggled, setToggled] = useState({});
   const [detail, setDetail] = useState(null);
 
   const all = useMemo(() => logsOf(db), [db]);

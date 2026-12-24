@@ -7,7 +7,6 @@ import { Action, FieldError } from './parts';
 import { FileInput } from './inputs';
 import { PHOTO_ACCEPT, readPhoto } from '../data/photos';
 
-/** Khung ảnh nhận diện: tải ảnh từ máy hoặc kéo thả vào khung. Chọn xong hiện ảnh ngay trong khung. */
 export function PhotoField({ label, photo, name, onChange, className }) {
   const [error, setError] = useState('');
   const [over, setOver] = useState(false);

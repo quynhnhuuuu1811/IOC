@@ -7,16 +7,10 @@ import { Action } from './parts';
 import { STAGES } from '../data/mockData';
 import { useExamData } from '../data/examStore';
 
-/**
- * Bộ lọc chung, KHÔNG có khung riêng: đặt trong PANEL của danh sách, giữa hàng tiêu đề và bảng. Toàn bộ các ô lọc nằm liền nhau ở phía trên, đường kẻ chia nằm dưới tất cả bộ lọc,
- * phía dưới cùng là thanh nút thao tác (Lọc thêm bên trái; Làm mới, Tìm kiếm bên phải).
- * actions: nút thêm (vd Xuất Excel), đứng sau nút chính.
- * moreCols: số cột của phần Lọc thêm. submit: chữ và biểu tượng của nút chính. wideFirst: trên màn nhỏ ô đầu tiên chiếm cả hàng.
- */
 export function SearchForm({ form, children, more, moreKeys = [], moreCols = 'lg:grid-cols-3 xl:grid-cols-6', submit: [submitText, SubmitIcon] = ['Tìm kiếm', Search], wideFirst = true, actions, hidden }) {
   const { wrongRange, draft } = form;
   const active = moreKeys.filter((key) => draft[key]).length;
-  const [open, setOpen] = useState(active > 0); // mở từ Dashboard với bộ lọc gắn sẵn thì cho thấy ngay
+  const [open, setOpen] = useState(active > 0);
   const id = useId();
   return (
     <form hidden={hidden} className="border-b border-slate-200 px-4 py-3.5 last:border-b-0 dark:border-ioc-border" aria-label="Bộ lọc" onSubmit={(e) => { e.preventDefault(); if (!wrongRange) form.search(); }}>
@@ -42,8 +36,6 @@ export function SearchForm({ form, children, more, moreKeys = [], moreCols = 'lg
   );
 }
 
-/* ---------- Các ô lọc dùng ở nhiều màn ---------- */
-
 export function CenterFilter({ form: { draft, edit } }) {
   const db = useExamData();
   return <SelectFilter label="Cơ sở" labelIcon={Building2} value={draft.centerId} onChange={(centerId) => edit({ centerId, areaId: '', cameraId: '' })} options={db.centers.map((c) => [c.id, c.name])} />;
@@ -55,7 +47,6 @@ export function ExamFilter({ form: { draft, edit } }) {
 export const StageFilter = ({ form: { draft, edit } }) => (
   <SelectFilter label="Phần thi" labelIcon={Layers} value={draft.stage} onChange={(stage) => edit({ stage })} options={Object.entries(STAGES).map(([k, s]) => [k, s.name])} />
 );
-/** extra: lựa chọn thêm ở đầu danh sách, dạng [[value, text]] */
 export function AreaFilter({ form: { draft, edit }, extra = [] }) {
   const db = useExamData();
   const areas = db.areas.filter((a) => !draft.centerId || a.centerId === draft.centerId);
@@ -64,7 +55,6 @@ export function AreaFilter({ form: { draft, edit }, extra = [] }) {
       options={[...extra, ...areas.map((a) => [a.id, draft.centerId ? a.name : `${db.centers.find((c) => c.id === a.centerId).name}, ${a.name.toLowerCase()}`])]} />
   );
 }
-/** Từ ngày và Đến ngày, xóa trống ô nào thì không giới hạn phía đó */
 export function RangeFilters({ form: { draft, edit, wrongRange } }) {
   const { date } = useExamData();
   return (

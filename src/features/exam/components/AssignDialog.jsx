@@ -4,7 +4,6 @@ import { Dialog, SelectField } from './Dialog';
 import { useErrors } from './useErrors';
 import { assignCases, useExamData } from '../data/examStore';
 
-/** Chọn cán bộ phụ trách cho một hoặc nhiều hồ sơ hậu kiểm. ids: mã hồ sơ */
 export function AssignDialog({ ids, onClose, onDone }) {
   const { accounts } = useExamData();
   const [owner, setOwner] = useState('');

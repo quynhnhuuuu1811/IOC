@@ -189,10 +189,10 @@ export const RANGE_OPTIONS = [
 export function RangeTabs({ value, onChange, from, to, onFrom, onTo }) {
   return (
     <div className="flex flex-wrap items-center gap-2.5">
-      <div className="inline-flex h-9 max-w-full shrink-0 items-center gap-0.5 overflow-x-auto rounded-xl border border-slate-200/80 bg-slate-100 p-0.5 shadow-sm dark:border-slate-700/80 dark:bg-slate-800 max-md:w-full">
+      <div className="inline-flex h-9 max-w-full shrink-0 items-center gap-0.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-xl border border-slate-200/80 bg-slate-100 p-0.5 shadow-sm dark:border-slate-700/80 dark:bg-slate-800 max-md:w-full">
         {RANGE_OPTIONS.map((o) => (
           <button key={o.value} type="button" onClick={() => onChange(o.value)}
-            className={clsx('inline-flex h-[30px] min-w-[64px] cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border-0 px-3 text-xs font-bold transition-all duration-150 max-md:flex-1',
+            className={clsx('inline-flex h-full min-w-[64px] cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border-0 px-3 text-xs font-bold transition-all duration-150 max-md:flex-1',
               value === o.value ? 'bg-brand !text-white hover:opacity-90 hover:shadow-sm' : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white')}>
             {o.label}
           </button>

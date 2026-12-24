@@ -87,7 +87,7 @@ export default function FaceHistory() {
   }), [list.data, q, personType, dept, source, device, minScore]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const showDept = personType === 'EMPLOYEE' || personType === 'all';
-  const cols = showDept ? 10 : 9;
+  const cols = showDept ? 9 : 8;
 
   const exportCsv = () => downloadCsv(`lich-su-nhan-dien-${Date.now()}.csv`,
     ['STT', 'Ngày', 'Giờ', 'Nguồn nhận diện', 'Thiết bị nhận diện', 'Mã', 'Họ tên', 'Phòng ban', 'Độ tương đồng'],
@@ -122,27 +122,56 @@ export default function FaceHistory() {
 
       <TableWrap>
         <thead><tr>
-          <Th align="center" className="w-14">STT</Th><Th className="w-[105px]">Ngày</Th><Th className="w-[105px]">Thời gian</Th>
-          <Th>Thiết bị nhận diện</Th><Th className="w-[110px]">Mã NV</Th><Th>Họ tên</Th>{showDept && <Th>Phòng ban</Th>}
-          <Th align="center" title="Mức độ tương đồng với ảnh tìm kiếm">Độ tương đồng</Th><Th align="center">Hình ảnh</Th><Th align="center">Hành động</Th>
+          <Th align="center" className="w-11">STT</Th>
+          <Th className="w-[100px]">Thời gian</Th>
+          <Th>Thiết bị nhận diện</Th>
+          <Th className="w-[84px]">Mã NV</Th>
+          <Th>Họ tên</Th>
+          {showDept && <Th>Phòng ban</Th>}
+          <Th align="center" className="w-[96px]" title="Mức độ tương đồng với ảnh tìm kiếm">Tương đồng</Th>
+          <Th align="center" className="w-[74px]">Hình ảnh</Th>
+          <Th align="center" className="w-[68px]">Thao tác</Th>
         </tr></thead>
         <tbody>
           {list.isLoading ? <LoadingRow colSpan={cols} /> : rows.length === 0 ? (
             <EmptyRow colSpan={cols} icon={ScanFace} title={q ? 'Không tìm thấy sự kiện khuôn mặt phù hợp' : 'Chưa có sự kiện nhận diện nào'} />
           ) : rows.map((e, i) => (
             <Tr key={e.id ?? i}>
-              <Td align="center" className="text-xs">{(page - 1) * pageSize + i + 1}</Td>
-              <Td className="font-mono text-xs text-slate-700 dark:text-slate-300">{fmtDate(e.access_time)}</Td>
-              <Td className="font-mono text-xs text-slate-700 dark:text-slate-300">{fmtHms(e.access_time)}</Td>
-              <Td><div className="flex items-center gap-1.5"><SourceTag event={e} /><span className="truncate text-xs font-semibold">{e.device_label || e.camera_name || e.device_name || '—'}</span></div></Td>
-              <Td className="font-mono text-xs font-medium">{e.user_code || '—'}</Td>
-              <Td className="text-xs font-semibold text-slate-900 dark:text-slate-100">{e.user_name || '—'}</Td>
-              {showDept && <Td className="text-xs">{e.department_name || e.dep_name || '—'}</Td>}
-              <Td align="center"><span className={`font-mono text-xs font-bold ${isMatched(e) ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>{fmtScore(e) || '—'}</span></Td>
-              <Td align="center"><PhotoThumb src={e.image} alt={e.user_name || 'Ảnh chụp'} title="Ảnh chụp" className="mx-auto h-11 w-16 rounded-md" /></Td>
+              <Td align="center" className="font-mono tabular-nums text-slate-400 dark:text-slate-500">{(page - 1) * pageSize + i + 1}</Td>
+              <Td>
+                <div className="flex flex-col leading-tight whitespace-nowrap">
+                  <span className="font-mono font-semibold text-slate-800 dark:text-slate-100">{fmtHms(e.access_time)}</span>
+                  <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500">{fmtDate(e.access_time)}</span>
+                </div>
+              </Td>
+              <Td>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <SourceTag event={e} />
+                  <span className="truncate font-semibold text-slate-800 dark:text-slate-100" title={e.device_label || e.camera_name || e.device_name || ''}>
+                    {e.device_label || e.camera_name || e.device_name || '—'}
+                  </span>
+                </div>
+              </Td>
+              <Td className="font-mono font-semibold text-[#0284c7] dark:text-sky-400 whitespace-nowrap">{e.user_code || '—'}</Td>
+              <Td className="font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">{e.user_name || '—'}</Td>
+              {showDept && (
+                <Td className="text-slate-600 dark:text-slate-300">
+                  <span className="block truncate" title={e.department_name || e.dep_name || ''}>
+                    {e.department_name || e.dep_name || '—'}
+                  </span>
+                </Td>
+              )}
+              <Td align="center">
+                <span className={`font-mono font-bold tabular-nums ${isMatched(e) ? 'text-[#0c7237] dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                  {fmtScore(e) || '—'}
+                </span>
+              </Td>
+              <Td align="center">
+                <PhotoThumb src={e.image} alt={e.user_name || 'Ảnh chụp'} title="Ảnh chụp" className="mx-auto h-9 w-12 rounded-md" />
+              </Td>
               <Td align="center">
                 <button type="button" onClick={() => setDetail(e)} title="Xem chi tiết" aria-label="Xem chi tiết"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-white hover:text-blue-600 dark:border-line dark:bg-bg-muted dark:text-ink-soft"><Eye size={14} /></button>
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200/80 bg-slate-50 text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 transition-colors cursor-pointer"><Eye size={14} /></button>
               </Td>
             </Tr>
           ))}

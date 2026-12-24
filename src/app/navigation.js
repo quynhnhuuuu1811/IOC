@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useApi, listOf, unwrap } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { prefixSectorPath } from '@/features/dashboard/sectorChoice';
 
 /** Thứ tự + nhãn dự phòng + biểu tượng các dịch vụ AI (bản gốc: constants `ae` + modules.<CODE>.label). */
 export const AI_MENU = [
@@ -282,17 +283,20 @@ export function useOrgMenu(biz) {
  * trong `ai`, bỏ các đường dẫn trong `hide`. Lĩnh vực không khai báo menu thì giữ nguyên.
  */
 export function menuForSector(menu, sector) {
-  const cfg = sector?.menu;
-  if (!cfg) return menu;
-  const ai = cfg.ai && new Set(cfg.ai);
-  const hide = new Set(cfg.hide ?? []);
+  if (!sector) return menu;
+  const cfg = sector.menu;
+  const ai = cfg?.ai && new Set(cfg.ai);
+  const hide = new Set(cfg?.hide ?? []);
   const keep = (it) => {
     if (hide.has(it.path)) return false;
     const m = it.path.match(/^\/ai-modules\/([^/?]+)/);
     return !m || !ai || ai.has(normalizeAiCode(m[1]));
   };
+  const mapItem = (it) => ({ ...it, path: prefixSectorPath(sector.id, it.path) });
   return {
-    groups: menu.groups.map((g) => ({ ...g, items: g.items.filter(keep) })).filter((g) => g.items.length),
-    footer: menu.footer.filter(keep),
+    groups: menu.groups
+      .map((g) => ({ ...g, items: g.items.filter(keep).map(mapItem) }))
+      .filter((g) => g.items.length),
+    footer: menu.footer.filter(keep).map(mapItem),
   };
 }

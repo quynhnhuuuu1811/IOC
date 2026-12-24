@@ -18,18 +18,27 @@ const toLocal = (iso) => iso?.replace(/([+-]\d\d:\d\d|Z)$/, '');
 
 function Kpi({ icon: Icon, label, value, unit, tone }) {
   const green = tone === 'green';
+  const indigo = tone === 'indigo';
+  const border = green ? 'border-l-[#0f8540]' : indigo ? 'border-l-indigo-500' : 'border-l-blue-500';
+  const box = green
+    ? 'bg-emerald-50 dark:bg-emerald-900/30 text-[#0f8540] dark:text-emerald-400'
+    : indigo
+      ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
+      : 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400';
   return (
-    <div className={clsx('flex items-center gap-4 rounded-xl border p-4 shadow-sm', green ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-line bg-bg-card')}>
-      <div className={clsx('relative flex h-12 w-12 items-center justify-center rounded-xl', green ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : tone === 'indigo' ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400' : 'bg-blue-500/10 text-blue-600 dark:text-blue-400')}>
-        <Icon size={24} aria-hidden />
-        {green && <span className="absolute right-2 top-2 flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" /></span>}
+    <div className={clsx('flex items-center gap-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 border-l-4 bg-white dark:bg-slate-900 p-3.5 shadow-xs transition-all duration-200 hover:shadow-md hover:-translate-y-0.5', border)}>
+      <div className={clsx('relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.75rem]', box)}>
+        <Icon size={18} aria-hidden />
       </div>
       <div className="flex min-w-0 flex-col">
-        <span className={clsx('text-xs', green ? 'font-semibold text-emerald-700 dark:text-emerald-300' : 'font-medium text-ink-soft')}>{label}</span>
-        <div className="mt-0.5 flex items-baseline gap-2">
-          <span className={clsx('text-2xl tracking-tight', green ? 'font-black text-emerald-600 dark:text-emerald-400' : 'font-bold text-ink')}>{value ?? 0}</span>
-          <span className={clsx('text-[11px]', green ? 'font-medium text-emerald-600/80 dark:text-emerald-400/80' : 'text-ink-mute')}>{unit}</span>
+        <div className="flex items-baseline gap-1.5">
+          <span className={clsx('text-xl font-bold font-mono tabular-nums leading-none', green ? 'text-[#0c7237] dark:text-emerald-400' : 'text-slate-900 dark:text-white')}>{value ?? 0}</span>
+          {unit && <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">{unit}</span>}
         </div>
+        <span className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">
+          {green && <span className="h-1.5 w-1.5 rounded-full bg-[#0f8540] animate-pulse shrink-0" aria-hidden />}
+          <span className="truncate">{label}</span>
+        </span>
       </div>
     </div>
   );

@@ -7,10 +7,10 @@ import { useAuth } from '@/lib/auth';
 import { buildDemoCameras, buildDemoEvents } from '@/features/dashboard/demoMockData';
 import { CATEGORY_SHORT, areaHealth, computeMetrics, executiveSummary, normalizeEvent } from '@/features/dashboard/psUtils';
 import { EXAM_MODULES, HOURS, SECTORS } from '@/features/dashboard/sectors';
-import { readSector } from '@/features/dashboard/sectorChoice';
+import { activeSectorFromLocation } from '@/features/dashboard/sectorChoice';
 import { useDemoState } from '@/features/dashboard/demoState';
 import { useCameras } from '@/features/dashboard/CameraStatus';
-import { buildCenters, countCenters, countStatus, groupRegions } from '@/features/dashboard/exam/centers';
+import { buildCenters, countCenters, countStatus, groupRegions } from '@/features/sectors/sat-hach/centers';
 
 const QUICK_PROMPTS = [
   'Tổng hợp số liệu hoạt động hôm nay?',
@@ -244,10 +244,10 @@ export function ChatbotWidget() {
   const examCams = useCameras(demoState, EXAM_ONLY);
   const orgName = user?.organizations?.find((o) => Number(o.id) === Number(organizationId))?.name || 'ATIN_HCM';
 
-  const isExam = useMemo(() => {
-    const lv = new URLSearchParams(location.search).get('linhvuc');
-    return lv ? lv === 'sat-hach' : readSector() === 'sat-hach';
-  }, [location.search]);
+  const isExam = useMemo(
+    () => activeSectorFromLocation(location.pathname, location.search) === 'sat-hach',
+    [location.pathname, location.search],
+  );
 
   const snap = useLiveSnapshot();
   const examSnap = useMemo(() => {

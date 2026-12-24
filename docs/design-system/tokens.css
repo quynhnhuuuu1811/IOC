@@ -1,0 +1,228 @@
+/* ==========================================================================
+ * ATIN AIOC Design System — Standalone CSS Tokens & Base Rules (v1.0.0)
+ * Drop into any React + Vite + Tailwind CSS project (`@import './tokens.css';`)
+ * Supports Light Mode (:root) and Dark Mode (.dark)
+ * ========================================================================== */
+
+:root {
+  /* Core RGB channels (compatible with Tailwind `rgb(var(--...) / <alpha-value>)`) */
+  --brand: 2 132 199;        /* #0284c7 */
+  --brand-hover: 2 116 179;  /* #0274b3 */
+  --bg: 241 245 249;         /* #f1f5f9 */
+  --card: 255 255 255;       /* #ffffff */
+  --card-muted: 248 250 252; /* #f8fafc */
+  --line: 226 232 240;       /* #e2e8f0 */
+  --line-strong: 203 213 225;/* #cbd5e1 */
+  --ink: 15 23 42;           /* #0f172a */
+  --ink-soft: 71 85 105;     /* #475569 */
+  --ink-mute: 100 116 139;   /* #64748b */
+  color-scheme: light;
+
+  /* IOC Extended Design Tokens */
+  --ioc-font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ioc-r0: 3px;
+  --ioc-r1: 6px;
+  --ioc-r2: 8px;
+  --ioc-r3: 10px;
+  --ioc-r4: 14px;
+
+  --ioc-bg: #eef2f8;
+  --ioc-panel: #ffffff;
+  --ioc-panel2: #f4f7fc;
+  --ioc-border: #dde5f1;
+  --ioc-border2: #b7c6de;
+  --ioc-text: #17233c;
+  --ioc-muted: #4a5d80;
+  --ioc-dim: #5b6d90;
+
+  --ioc-brand-1: #0369a1;
+  --ioc-brand-hover: #0274b3;
+  --ioc-brand-2: #1d4ed8;
+  --ioc-accent: #0270ad;
+  --ioc-accent-bg: rgba(2, 112, 173, 0.1);
+  --ioc-accent-ink: #ffffff;
+
+  --ioc-ok: #0f8540;
+  --ioc-ok-bg: rgba(15, 133, 64, 0.16);
+  --ioc-warn: #b45309;
+  --ioc-warn-bg: rgba(217, 119, 6, 0.1);
+  --ioc-danger: #c81e1e;
+  --ioc-danger-bg: rgba(220, 38, 38, 0.09);
+  --ioc-off: #64748b;
+
+  --ioc-cat-traffic: #0d94d3;
+  --ioc-cat-environment: #1a9e8c;
+  --ioc-cat-security: #9977e9;
+  --ioc-cat-fire: #df6b0c;
+
+  --ioc-chart-hair: var(--ioc-panel2);
+  --ioc-chart-tick: #5b6d90;
+  --ioc-chart-grid: #e3eaf5;
+  --ioc-chart-avg: #7c8aa5;
+
+  --color-border: var(--ioc-border, #dde5f1);
+  --color-border-light: #b7c6de;
+}
+
+.dark {
+  --brand: 56 189 248;       /* #38bdf8 */
+  --brand-hover: 14 165 233; /* #0ea5e9 */
+  --bg: 10 15 29;            /* #0a0f1d */
+  --card: 15 23 42;          /* #0f172a */
+  --card-muted: 30 41 59;    /* #1e293b */
+  --line: 30 41 59;          /* #1e293b */
+  --line-strong: 51 65 85;   /* #334155 */
+  --ink: 248 250 252;        /* #f8fafc */
+  --ink-soft: 148 163 184;   /* #94a3b8 */
+  --ink-mute: 100 116 139;   /* #64748b */
+  color-scheme: dark;
+
+  --ioc-bg: #0a0f1a;
+  --ioc-panel: #0f1626;
+  --ioc-panel2: #0c1220;
+  --ioc-border: #1b2740;
+  --ioc-border2: #2b3c63;
+  --ioc-text: #e8eefb;
+  --ioc-muted: #93a7cc;
+  --ioc-dim: #7e90b4;
+
+  --ioc-accent: #38bdf8;
+  --ioc-accent-bg: rgba(56, 189, 248, 0.12);
+  --ioc-accent-ink: #04202f;
+
+  --ioc-ok: #0f8540;
+  --ioc-ok-bg: rgba(15, 133, 64, 0.16);
+  --ioc-warn: #f5a524;
+  --ioc-warn-bg: rgba(245, 165, 36, 0.12);
+  --ioc-danger: #ff4d4f;
+  --ioc-danger-bg: rgba(255, 77, 79, 0.12);
+  --ioc-off: #8d9cbd;
+
+  --ioc-cat-traffic: #38bdf8;
+  --ioc-cat-environment: #2dd4bf;
+  --ioc-cat-security: #a78bfa;
+  --ioc-cat-fire: #fb923c;
+
+  --ioc-chart-tick: #7e90b4;
+  --ioc-chart-grid: #16223c;
+  --ioc-chart-avg: #8494b8;
+
+  --color-border: var(--ioc-border, #1b2740);
+  --color-border-light: #2b3c63;
+}
+
+/* Base typography & unified table header (intentionally without !important) */
+html {
+  font-size: 14px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+*,
+::before,
+::after {
+  border-color: var(--color-border, #dde5f1);
+}
+
+body {
+  font-family: var(--ioc-font-family);
+  background-color: rgb(var(--bg));
+  color: rgb(var(--ink));
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code,
+kbd,
+samp,
+pre,
+.font-mono {
+  font-family: var(--ioc-font-family);
+  font-variant-numeric: tabular-nums;
+}
+
+th {
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 10px 12px;
+}
+
+html.dark th {
+  color: #94a3b8;
+  border-bottom-color: #1e293b;
+}
+
+/* Utility: typography micro scales & IOC radii */
+.text-micro {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.01em;
+}
+.text-submicro {
+  font-size: 10.5px;
+  line-height: 0.9375rem;
+  letter-spacing: 0.01em;
+}
+.text-nano {
+  font-size: 0.625rem;
+  line-height: 0.875rem;
+}
+.rounded-ioc-0 {
+  border-radius: var(--ioc-r0, 3px);
+}
+.rounded-ioc-1 {
+  border-radius: var(--ioc-r1, 6px);
+}
+.rounded-ioc-3 {
+  border-radius: var(--ioc-r3, 10px);
+}
+
+/* Utility: hide scrollbar cleanly on segmented controls */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Snackbar animations (slide in from top-right + 3s countdown bar) */
+@keyframes atin-snackbar-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(100% + 24px));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes atin-snackbar-bar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.atin-snackbar {
+  animation: atin-snackbar-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.atin-snackbar-bar {
+  animation-name: atin-snackbar-bar;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}

@@ -1,8 +1,9 @@
 // Biểu đồ màn Quản lý lưu trữ — đồng nhất design system với Dashboard (màu thương hiệu, tabular-nums, legend rõ ràng).
-import { memo, useMemo, useState } from 'react';
+import { memo, useMemo } from 'react';
 import {
-  Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
+import { DonutChart } from '@/components/ui/DonutChart';
 
 const TOOLTIP = {
   contentStyle: {
@@ -31,87 +32,20 @@ export function fmtCapacity(gb) {
   return `${Number(n.toFixed(1))} GB`;
 }
 
+const SHORT_LABEL = {
+  'Bản ghi Camera': 'BẢN GHI',
+  'Cơ sở dữ liệu VMS': 'CSDL VMS',
+  'Hệ điều hành & Khác': 'HỆ THỐNG',
+  'Dung lượng trống': 'CÒN TRỐNG',
+};
+
 export const AllocationDonut = memo(function AllocationDonut({ data }) {
-  const [hoverIdx, setHoverIdx] = useState(null);
   const rows = data?.breakdown?.length ? data.breakdown : DEFAULT_BREAKDOWN;
-  const total = data?.total_gb || rows.reduce((s, r) => s + (Number(r.size_gb) || 0), 0);
-  const active = hoverIdx != null ? rows[hoverIdx] : null;
-  const activePct = active && total > 0 ? Math.round((active.size_gb / total) * 100) : null;
-
-  return (
-    <div className="w-full flex flex-col items-center gap-2.5">
-      <div className="w-full h-[184px] relative flex items-center justify-center">
-        <ResponsiveContainer width="100%" height={184}>
-          <PieChart>
-            <Pie
-              data={rows}
-              cx="50%"
-              cy="50%"
-              innerRadius={56}
-              outerRadius={78}
-              paddingAngle={3}
-              cornerRadius={4}
-              dataKey="size_gb"
-              isAnimationActive={false}
-              onMouseEnter={(_, idx) => setHoverIdx(idx)}
-              onMouseLeave={() => setHoverIdx(null)}
-            >
-              {rows.map((r, i) => (
-                <Cell
-                  key={`cell-${i}`}
-                  fill={r.color}
-                  stroke="none"
-                  opacity={hoverIdx == null || hoverIdx === i ? 1 : 0.45}
-                />
-              ))}
-            </Pie>
-            <Tooltip
-              isAnimationActive={false}
-              contentStyle={TOOLTIP.contentStyle}
-              itemStyle={TOOLTIP.itemStyle}
-              formatter={(v, name) => [`${fmtCapacity(v)} (${total > 0 ? ((v / total) * 100).toFixed(1) : 0}%)`, name]}
-            />
-          </PieChart>
-        </ResponsiveContainer>
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-4 text-center">
-          <span className="text-lg font-bold font-mono tabular-nums tracking-tight text-slate-900 dark:text-white leading-none">
-            {active ? `${activePct}%` : fmtCapacity(total)}
-          </span>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mt-1 truncate max-w-[100px]">
-            {active ? active.name : 'Tổng ổ đĩa'}
-          </span>
-        </div>
-      </div>
-
-      {/* Legend đồng nhất với donut Sức khỏe hệ thống */}
-      <div className="grid grid-cols-2 gap-1.5 w-full pt-1">
-        {rows.map((r, i) => {
-          const pct = total > 0 ? ((r.size_gb / total) * 100).toFixed(1) : '0.0';
-          return (
-            <button
-              key={r.name}
-              type="button"
-              onMouseEnter={() => setHoverIdx(i)}
-              onMouseLeave={() => setHoverIdx(null)}
-              className={`flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg border text-left transition-colors cursor-pointer ${
-                hoverIdx === i
-                  ? 'bg-slate-100/90 dark:bg-slate-800 border-slate-300/80 dark:border-slate-700'
-                  : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200/60 dark:border-slate-800 hover:bg-slate-100/70 dark:hover:bg-slate-800/70'
-              }`}
-            >
-              <span className="inline-flex items-center gap-1.5 min-w-0">
-                <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: r.color }} aria-hidden />
-                <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate">{r.name}</span>
-              </span>
-              <span className="text-[11px] font-mono tabular-nums font-bold text-slate-800 dark:text-slate-100 shrink-0">
-                {pct}%
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
+  const items = useMemo(
+    () => rows.map((r) => ({ key: r.name, name: r.name, short: SHORT_LABEL[r.name] || r.name, value: r.size_gb, color: r.color })),
+    [rows],
   );
+  return <DonutChart items={items} formatValue={fmtCapacity} size={132} layout="column" />;
 });
 
 function toHourly(list) {

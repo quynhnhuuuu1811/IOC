@@ -6,17 +6,21 @@ import { fmtNumber } from '@/lib/format';
 
 export const SHADOW_2XS = 'shadow-[0_1px_rgb(0_0_0/0.05)]';
 
-/** Khung trắng bo góc bao toàn bộ màn lịch sử. */
+/** Khung trắng bo góc bao toàn bộ màn lịch sử (đồng nhất Dashboard). */
 export const Panel = ({ className, children }) => (
-  <div className={clsx('box-border flex w-full flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-line dark:bg-bg-card sm:p-5', className)}>{children}</div>
+  <div className={clsx('box-border flex w-full flex-col gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs sm:px-4 sm:py-4 dark:border-slate-800 dark:bg-slate-900', className)}>{children}</div>
 );
 
-/** Tiêu đề màn: icon + h2, thao tác bên phải. */
-export const PanelTitle = ({ icon: Icon, title, actions, iconClass = 'text-brand' }) => (
-  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line/50 pb-3">
-    <div className="flex items-center gap-2.5">
-      {Icon && <Icon size={22} className={clsx('shrink-0', iconClass)} />}
-      <h2 className="m-0 text-xl font-bold text-slate-800 dark:text-slate-100">{title}</h2>
+/** Tiêu đề màn đồng nhất Dashboard: icon badge + h2, thao tác bên phải. */
+export const PanelTitle = ({ icon: Icon, title, actions, iconClass = 'text-[#0284c7] dark:text-sky-400' }) => (
+  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+    <div className="flex items-center gap-2.5 min-w-0">
+      {Icon && (
+        <span className={clsx('inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.625rem] bg-blue-50 dark:bg-blue-950/60 border border-blue-200/70 dark:border-blue-800/60', iconClass)} aria-hidden>
+          <Icon size={16} />
+        </span>
+      )}
+      <h2 className="m-0 text-sm font-bold text-slate-900 dark:text-white truncate">{title}</h2>
     </div>
     {actions && <div className="flex items-center gap-2">{actions}</div>}
   </div>
@@ -115,22 +119,22 @@ export function AutoRefreshToggle({ checked, onChange }) {
   );
 }
 
-/* ---------- Bảng ---------- */
+/* ---------- Bảng đồng nhất toàn hệ thống ---------- */
 export const TableWrap = ({ minWidth, className, children }) => (
-  <div className={clsx('w-full min-w-0 max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#0f172a]', className)}>
-    <table className="w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-800 dark:text-slate-100" style={minWidth ? { minWidth } : undefined}>{children}</table>
+  <div className={clsx('w-full min-w-0 max-w-full overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900', className)}>
+    <table className="w-full border-collapse text-left text-xs text-slate-800 dark:text-slate-100" style={minWidth ? { minWidth } : undefined}>{children}</table>
   </div>
 );
-export const THead = ({ children }) => <thead className="bg-slate-100/90 dark:bg-[#1e293b]"><tr>{children}</tr></thead>;
+export const THead = ({ children }) => <thead className="bg-slate-50/90 dark:bg-slate-800/80"><tr>{children}</tr></thead>;
 export const Th = ({ align, className, children }) => (
-  <th className={clsx('select-none whitespace-nowrap border-b border-slate-200 bg-slate-100/90 px-4 py-3 text-sm font-semibold uppercase tracking-wider text-slate-700 dark:border-slate-800 dark:bg-[#1e293b] dark:text-slate-200', align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left', className)}>{children}</th>
+  <th className={clsx('select-none whitespace-nowrap border-b border-slate-200/80 bg-slate-50/90 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-400', align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left', className)}>{children}</th>
 );
-export const TBody = ({ children }) => <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800">{children}</tbody>;
+export const TBody = ({ children }) => <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">{children}</tbody>;
 export const Tr = ({ onClick, className, children }) => (
-  <tr onClick={onClick} className={clsx('border-b border-slate-200/80 transition-colors hover:bg-slate-100/70 dark:border-slate-800 dark:hover:bg-[#1e293b]', onClick && 'cursor-pointer', className)}>{children}</tr>
+  <tr onClick={onClick} className={clsx('border-b border-slate-100 last:border-b-0 transition-colors hover:bg-blue-50/50 dark:border-slate-800/80 dark:hover:bg-blue-950/20', onClick && 'cursor-pointer', className)}>{children}</tr>
 );
 export const Td = ({ align, className, colSpan, children }) => (
-  <td colSpan={colSpan} className={clsx('whitespace-nowrap px-4 py-3.5 text-sm font-normal text-slate-800 dark:text-slate-100', align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left', className)}>{children}</td>
+  <td colSpan={colSpan} className={clsx('px-3 py-2.5 text-xs font-normal text-slate-700 dark:text-slate-200 align-middle', align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left', className)}>{children}</td>
 );
 
 /** Ô trống trong bảng: icon tròn + tiêu đề (EmptyState của bản gốc). */

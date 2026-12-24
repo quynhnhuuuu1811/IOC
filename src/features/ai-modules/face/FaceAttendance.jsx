@@ -50,11 +50,11 @@ export default function FaceAttendance() {
   const reset = (fn) => (v) => { fn(v); setPage(1); };
 
   const cards = [
-    { key: 'all', label: 'Tổng nhân viên', value: sum.total_employees ?? 0, icon: Users, tone: 'text-slate-700 dark:text-slate-200', bg: 'bg-slate-100 dark:bg-slate-800' },
-    { key: 'ontime', label: 'Đúng giờ', value: sum.ontime ?? 0, icon: CheckCircle2, tone: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-500/15' },
-    { key: 'late', label: 'Đi muộn', value: (sum.late ?? 0) + (sum.late_and_early ?? 0), icon: AlertTriangle, tone: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-500/15' },
-    { key: 'early', label: 'Về sớm', value: sum.early ?? 0, icon: LogOut, tone: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-500/15' },
-    { key: 'absent', label: 'Vắng mặt', value: sum.absent ?? 0, icon: UserX, tone: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-500/15' },
+    { key: 'all', label: 'Tổng nhân viên', value: sum.total_employees ?? 0, icon: Users, border: 'border-l-blue-500', tone: 'text-slate-900 dark:text-white', bg: 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' },
+    { key: 'ontime', label: 'Đúng giờ', value: sum.ontime ?? 0, icon: CheckCircle2, border: 'border-l-[#0f8540]', tone: 'text-[#0c7237] dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-900/30 text-[#0f8540] dark:text-emerald-400' },
+    { key: 'late', label: 'Đi muộn', value: (sum.late ?? 0) + (sum.late_and_early ?? 0), icon: AlertTriangle, border: 'border-l-amber-500', tone: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400' },
+    { key: 'early', label: 'Về sớm', value: sum.early ?? 0, icon: LogOut, border: 'border-l-sky-500', tone: 'text-[#0284c7] dark:text-sky-400', bg: 'bg-sky-50 dark:bg-sky-900/30 text-[#0284c7] dark:text-sky-400' },
+    { key: 'absent', label: 'Vắng mặt', value: sum.absent ?? 0, icon: UserX, border: 'border-l-rose-500', tone: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400' },
   ];
 
   const exportCsv = () => downloadCsv(
@@ -67,18 +67,18 @@ export default function FaceAttendance() {
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {cards.map((c) => (
           <button key={c.key} type="button" onClick={() => reset(setStatus)(status === c.key ? 'all' : c.key)}
-            className={`flex flex-col gap-1.5 rounded-2xl border p-3.5 text-left transition-all ${status === c.key
-              ? 'border-blue-500 bg-blue-50/50 shadow-sm dark:border-blue-400 dark:bg-blue-500/10'
-              : 'border-slate-200 bg-white hover:border-slate-300 dark:border-line dark:bg-bg-card'}`}>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 dark:text-ink-soft">{c.label}</span>
-              <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${c.bg} ${c.tone}`}><c.icon size={15} /></span>
+            className={`flex items-center gap-3 rounded-2xl border border-l-4 ${c.border} p-3.5 text-left shadow-xs transition-all duration-200 cursor-pointer hover:shadow-md hover:-translate-y-0.5 ${status === c.key
+              ? 'border-blue-400 bg-blue-50/40 ring-2 ring-blue-500/20 dark:border-blue-500 dark:bg-blue-950/30'
+              : 'border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900'}`}>
+            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.75rem] ${c.bg}`}><c.icon size={18} aria-hidden /></span>
+            <div className="flex flex-col min-w-0">
+              <div className={`text-xl font-bold font-mono tabular-nums leading-none ${c.tone}`}>{c.value}</div>
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-1 truncate">{c.label}</span>
             </div>
-            <div className={`text-2xl font-extrabold tabular-nums ${c.tone}`}>{c.value}</div>
           </button>
         ))}
       </div>

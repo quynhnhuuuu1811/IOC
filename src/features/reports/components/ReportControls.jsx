@@ -107,7 +107,7 @@ export function DateRangeSelector({ value, onChange, startDate, endDate, onStart
   const today = new Date().toISOString().slice(0, 10);
   return (
     <div className="flex items-center gap-2.5 flex-wrap">
-      <div role="tablist" aria-label="Khoảng thời gian" className="inline-flex items-center h-9 p-0.5 gap-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs max-w-full overflow-x-auto max-md:w-full shrink-0">
+      <div role="tablist" aria-label="Khoảng thời gian" className="inline-flex items-center h-9 p-0.5 gap-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-md:w-full shrink-0">
         {DATE_OPTIONS.map((o) => {
           const on = o.id === value || (o.id === 'today' && value === 'day');
           return (
@@ -118,7 +118,7 @@ export function DateRangeSelector({ value, onChange, startDate, endDate, onStart
               aria-selected={on}
               aria-pressed={on}
               onClick={() => onChange(o.id)}
-              className={`min-w-[64px] px-3 h-[30px] border-0 rounded-lg text-xs font-bold inline-flex items-center justify-center whitespace-nowrap cursor-pointer transition-all duration-150 max-md:flex-1 ${
+              className={`min-w-[64px] px-3 h-full border-0 rounded-lg text-xs font-bold inline-flex items-center justify-center whitespace-nowrap cursor-pointer transition-all duration-150 max-md:flex-1 ${
                 on ? 'bg-[#0284c7] hover:opacity-90 hover:shadow-sm text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-700 hover:shadow-2xs'
               }`}
             >

@@ -41,13 +41,13 @@
   body { @apply bg-bg text-ink font-sans text-base leading-[1.6] antialiased; }
   /* bản gốc: font-mono/code dùng chung font Inter, chỉ khác ở số cùng độ rộng */
   code, kbd, samp, pre { font-family: theme('fontFamily.sans'); font-variant-numeric: tabular-nums; }
-  /* bản gốc: luật toàn cục cho tiêu đề bảng (index.css gốc, có !important) */
+  /* Tiêu đề bảng thống nhất toàn hệ thống (không dùng !important để component linh hoạt chỉnh padding/width) */
   th {
-    white-space: nowrap !important; font-size: .75rem !important; font-weight: 600 !important;
-    text-transform: uppercase !important; letter-spacing: .05em !important; color: #334155 !important;
-    border-bottom: 1px solid #e2e8f0 !important; padding: 10px 16px !important;
+    white-space: nowrap; font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .04em; color: #64748b;
+    border-bottom: 1px solid #e2e8f0; padding: 10px 12px;
   }
-  html.dark th { color: #94a3b8; font-weight: 600; }
+  html.dark th { color: #94a3b8; border-bottom-color: #1e293b; }
 }
 /* bản gốc: cỡ chữ px cố định đổi theo cỡ chữ gốc (html[data-font-scale]) */
 html[data-font-scale] .text-\[8px\] { font-size: 0.5rem !important; }
@@ -61,6 +61,13 @@ html[data-font-scale] .text-\[15px\] { font-size: 0.9375rem !important; }
 
 @layer utilities {
   .font-mono { font-variant-numeric: tabular-nums; }
+  /* Tiện ích chữ nhỏ & bo góc chuẩn bản gốc — đặt toàn cục để mọi chunk lĩnh vực lazy đều có */
+  .text-micro { font-size: .6875rem; line-height: 1rem; letter-spacing: .01em; }
+  .text-submicro { font-size: 10.5px; line-height: .9375rem; letter-spacing: .01em; }
+  .text-nano { font-size: .625rem; line-height: .875rem; }
+  .rounded-ioc-0 { border-radius: var(--ioc-r0, 3px); }
+  .rounded-ioc-1 { border-radius: var(--ioc-r1, 6px); }
+  .rounded-ioc-3 { border-radius: var(--ioc-r3, 10px); }
 }
 
 @layer components {

@@ -1,8 +1,8 @@
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeftRight, Building2, LayoutGrid } from 'lucide-react';
 import { SECTOR_PICKER } from '@/lib/session';
 import { findSector } from './sectors';
-import { readSector } from './sectorChoice';
+import { activeSectorFromLocation } from './sectorChoice';
 
 /** Thẻ tổ chức trên header của dashboard sát hạch, giống bản gốc; bấm để đổi lĩnh vực. */
 function ExamBrand() {
@@ -19,8 +19,8 @@ function ExamBrand() {
 
 /** Lĩnh vực đang xem trên header; bấm để quay lại trang chọn lĩnh vực. */
 export function SectorSwitcher() {
-  const [sp] = useSearchParams();
-  const cur = findSector(sp.get('linhvuc') ?? readSector());
+  const { pathname, search } = useLocation();
+  const cur = findSector(activeSectorFromLocation(pathname, search));
   if (cur?.layout === 'exam') return <ExamBrand />;
   const Icon = cur?.icon ?? LayoutGrid;
   const name = cur?.name ?? 'Tất cả lĩnh vực';

@@ -1,10 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { readSector } from '@/features/dashboard/sectorChoice';
+import { activeSectorFromLocation, readSector } from '@/features/dashboard/sectorChoice';
 
 const activeSectorKey = () => {
   if (typeof window !== 'undefined') {
-    const lv = new URLSearchParams(window.location.search).get('linhvuc');
-    if (lv) return lv;
+    const base = (import.meta.env?.BASE_URL || '/').replace(/\/+$/, '');
+    const rawPath = window.location.pathname || '';
+    const pathname = base && rawPath.startsWith(`${base}/`) ? rawPath.slice(base.length) : rawPath;
+    const cur = activeSectorFromLocation(pathname, window.location.search);
+    if (cur) return cur;
   }
   return readSector() || 'default';
 };

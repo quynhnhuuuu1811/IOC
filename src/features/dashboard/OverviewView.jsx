@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import clsx from 'clsx';
 import { ArrowRight, Bell, Cctv, ClipboardList, Cpu, Fingerprint, IdCard, LayoutGrid, Thermometer, Volume2 } from 'lucide-react';
 import { INTEGRATIONS, SECTORS, alertsByDay, alertsByHour, findSector, placeName } from './sectors';
+import { prefixSectorPath, sectorUrl } from './sectorChoice';
 import { sortTasks, useDemoState } from './demoState';
 import { CameraSummary, countCams, useCameras } from './CameraStatus';
 import { COMPARE_LEGEND, CompareArea, DAY_LEGEND, DayBars, Legend } from './charts';
@@ -15,7 +16,7 @@ function SolutionPicker({ className }) {
   const [id, setId] = useState('nha-may');
   const cur = findSector(id);
   return (
-    <Panel title="Giải pháp theo lĩnh vực" className={className} aside={<Link to={`/dashboard?linhvuc=${id}`} className={`${BTN} ${BTN_PLAIN} !h-9`}>Điều hành {cur.name}<ArrowRight size={15} aria-hidden /></Link>}>
+    <Panel title="Giải pháp theo lĩnh vực" className={className} aside={<Link to={sectorUrl(id)} className={`${BTN} ${BTN_PLAIN} !h-9`}>Điều hành {cur.name}<ArrowRight size={15} aria-hidden /></Link>}>
       <div role="group" aria-label="Chọn lĩnh vực" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 2xl:grid-cols-7">
         {SECTORS.map((x) => {
           const on = x.id === id; const Icon = x.icon;
@@ -32,7 +33,7 @@ function SolutionPicker({ className }) {
         {cur.solutions.map((x) => {
           const body = <><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{x.name}</span><span className="block truncate text-sm text-ioc-muted">{x.desc}</span></span><StatusText status={x.status} /></>;
           const cls = 'flex min-h-[58px] items-center gap-3 rounded-2xl border border-ioc-border px-3.5 py-2 text-ioc-text';
-          return <li key={x.name}>{x.to ? <Link to={x.to} className={`${cls} hover:border-ioc-accent hover:text-ioc-accent ${FOCUS}`}>{body}</Link> : <div className={`${cls} bg-ioc-panel2`}>{body}</div>}</li>;
+          return <li key={x.name}>{x.to ? <Link to={prefixSectorPath(cur.id, x.to)} className={`${cls} hover:border-ioc-accent hover:text-ioc-accent ${FOCUS}`}>{body}</Link> : <div className={`${cls} bg-ioc-panel2`}>{body}</div>}</li>;
         })}
       </ul>
     </Panel>
@@ -75,7 +76,7 @@ export default function OverviewView() {
           <ul className="m-0 list-none divide-y divide-ioc-border p-0">
             {tasks.slice(0, 6).map((t) => (
               <li key={t.id}>
-                <Link to={`/dashboard?linhvuc=${t.sector.id}`} className={`flex items-center gap-3 rounded-lg py-2.5 text-sm text-ioc-text hover:text-ioc-accent ${FOCUS}`}>
+                <Link to={sectorUrl(t.sector.id)} className={`flex items-center gap-3 rounded-lg py-2.5 text-sm text-ioc-text hover:text-ioc-accent ${FOCUS}`}>
                   <IconDot icon={t.sector.icon} tone={t.level === 'critical' ? 'danger' : t.level === 'high' ? 'warn' : 'accent'} />
                   <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{t.level === 'critical' && <span className="text-ioc-danger">Khẩn cấp: </span>}{t.title}</span>
                     <span className="block truncate text-ioc-muted">{placeName(t.sector, t.place)}, {agoText(t.at, now).toLowerCase()}</span></span>

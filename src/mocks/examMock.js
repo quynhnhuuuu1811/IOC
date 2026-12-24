@@ -4,7 +4,7 @@
 // /storage, /ai-modules/face|plate|zone|fire) khớp tuyệt đối với ExamDashboard:
 // 3 Khu vực · 12 Trung tâm sát hạch · 48 Camera (33 hoạt động / 11 đang tắt / 4 mất kết nối) · 4 Module AI.
 import { SECTORS, cameraScene, camerasOf } from '@/features/dashboard/sectors';
-import { readSector } from '@/features/dashboard/sectorChoice';
+import { activeSectorFromLocation, readSector } from '@/features/dashboard/sectorChoice';
 
 const ORG_ID = 112;
 const EXAM = SECTORS.find((s) => s.id === 'sat-hach');
@@ -197,32 +197,32 @@ function buildDataset() {
     },
   ];
 
-  // 4) Sự kiện / Cảnh báo sát hạch (khớp 5 module AI & 12 trung tâm)
+  // 4) Nhân sự trung tâm sát hạch (24 mã nhân viên NV2601–NV2624 phân bổ đủ 12 trung tâm)
   const CANDIDATES = [
-    ['TS260101', 'Nguyễn Minh Khang', 'Thí sinh sát hạch hạng B2', true],
-    ['TS260102', 'Trần Thị Ngọc Trâm', 'Thí sinh sát hạch hạng B1', true],
-    ['TS260103', 'Lê Hoàng Phúc', 'Thí sinh sát hạch hạng B2', true],
-    ['TS260104', 'Phạm Gia Huy', 'Thí sinh sát hạch hạng C', true],
-    ['TS260105', 'Võ Thị Thanh Thảo', 'Thí sinh sát hạch hạng B1', true],
-    ['TS260106', 'Đặng Quốc Bảo', 'Thí sinh sát hạch hạng B2', true],
-    ['TS260107', 'Bùi Anh Tuấn', 'Thí sinh sát hạch hạng C', true],
-    ['TS260108', 'Huỳnh Mỹ Linh', 'Thí sinh sát hạch hạng B1', true],
-    ['TS260109', 'Đỗ Thành Đạt', 'Thí sinh sát hạch hạng B2', true],
-    ['TS260110', 'Ngô Phương Nhi', 'Thí sinh sát hạch hạng B1', true],
-    ['TS260111', 'Phan Đức Thịnh', 'Thí sinh sát hạch hạng B2', true],
-    ['TS260112', 'Lý Khánh Vy', 'Thí sinh sát hạch hạng B1', true],
-    ['TS260113', 'Trương Văn Kiên', 'Thí sinh sát hạch hạng C', true],
-    ['TS260114', 'Hoàng Thị Mai Anh', 'Thí sinh sát hạch hạng B1', true],
-    ['TS260115', 'Vũ Quang Huy', 'Thí sinh sát hạch hạng B2', true],
-    ['TS260116', 'Dương Thảo Nguyên', 'Thí sinh sát hạch hạng B1', true],
-    ['TS260117', 'Tạ Minh Đức', 'Thí sinh sát hạch hạng B2', false],
-    ['TS260118', 'Nguyễn Hồng Quân', 'Thí sinh sát hạch hạng C', false],
-    ['GT001', 'Nguyễn Văn Hùng', 'Giám thị trưởng hội đồng', true],
-    ['GT002', 'Trần Quốc Việt', 'Sát hạch viên sân sa hình', true],
-    ['GT003', 'Lê Thị Thu Hà', 'Giám thị phòng lý thuyết', true],
-    ['GT004', 'Phạm Đình Long', 'Sát hạch viên đường trường', true],
-    ['GT005', 'Võ Minh Trí', 'Kỹ thuật viên phòng mô phỏng', true],
-    ['GT006', 'Đoàn Ngọc Lan', 'Cán bộ tiếp nhận hồ sơ', true],
+    ['NV2601', 'Nguyễn Minh Khang', 'Sát hạch viên sân sa hình', true],
+    ['NV2602', 'Trần Thị Ngọc Trâm', 'Giám thị phòng lý thuyết', true],
+    ['NV2603', 'Lê Hoàng Phúc', 'Sát hạch viên đường trường', true],
+    ['NV2604', 'Phạm Gia Huy', 'Kỹ thuật viên phòng mô phỏng', true],
+    ['NV2605', 'Võ Thị Thanh Thảo', 'Cán bộ tiếp nhận hồ sơ', true],
+    ['NV2606', 'Đặng Quốc Bảo', 'Điều phối xe sát hạch', true],
+    ['NV2607', 'Bùi Anh Tuấn', 'Sát hạch viên sân sa hình', true],
+    ['NV2608', 'Huỳnh Mỹ Linh', 'Giám thị phòng lý thuyết', true],
+    ['NV2609', 'Đỗ Thành Đạt', 'Kỹ thuật viên hệ thống AI', true],
+    ['NV2610', 'Ngô Phương Nhi', 'Cán bộ tiếp nhận hồ sơ', true],
+    ['NV2611', 'Phan Đức Thịnh', 'Sát hạch viên đường trường', true],
+    ['NV2612', 'Lý Khánh Vy', 'Giám thị phòng lý thuyết', true],
+    ['NV2613', 'Trương Văn Kiên', 'Điều phối xe sát hạch', true],
+    ['NV2614', 'Hoàng Thị Mai Anh', 'Cán bộ quản lý điểm thi', true],
+    ['NV2615', 'Vũ Quang Huy', 'Sát hạch viên sân sa hình', true],
+    ['NV2616', 'Dương Thảo Nguyên', 'Cán bộ tiếp nhận hồ sơ', true],
+    ['NV2617', 'Tạ Minh Đức', 'Kỹ thuật viên bảo trì sân', false],
+    ['NV2618', 'Nguyễn Hồng Quân', 'Nhân viên hỗ trợ kỹ thuật', false],
+    ['NV2619', 'Nguyễn Văn Hùng', 'Giám thị trưởng hội đồng', true],
+    ['NV2620', 'Trần Quốc Việt', 'Sát hạch viên sân sa hình', true],
+    ['NV2621', 'Lê Thị Thu Hà', 'Giám thị phòng lý thuyết', true],
+    ['NV2622', 'Phạm Đình Long', 'Sát hạch viên đường trường', true],
+    ['NV2623', 'Võ Minh Trí', 'Kỹ thuật viên phòng mô phỏng', true],
+    ['NV2624', 'Đoàn Ngọc Lan', 'Cán bộ tiếp nhận hồ sơ', true],
   ];
   const EXAM_VEHICLES = [
     ['51A-128.01', 'Xe sát hạch hạng B2', 'Trắng', 'Hyundai'],
@@ -334,19 +334,19 @@ function buildDataset() {
 
   const gateCams = cameras.filter((c) => c.zone_name === 'Cổng vào thi');
   const onlineGateCams = gateCams.filter((c) => c.status === 'ONLINE');
-  const faceidDevices = EXAM.places.slice(0, 6).map((p, i) => ({
+  const faceidDevices = EXAM.places.map((p) => ({
     id: `faceid-${p.id}`,
-    name: `Máy FaceID cổng thi · ${p.short}`,
+    name: `FaceID cổng · ${p.short}`,
     device_name: `FACEID-${p.id.toUpperCase()}`,
     site_id: examSiteIdFor(p.region),
     area_id: examAreaIdFor(p.id),
     status: p.id === 'hoc-mon' ? 'OFFLINE' : 'ONLINE',
   }));
 
-  // 22 sự kiện thí sinh/giám thị (EMPLOYEE) + 4 đại biểu/thanh tra (CUSTOMER) + 4 người lạ (STRANGER)
+  // 22 sự kiện nhân viên (EMPLOYEE) khớp đúng thiết bị theo trung tâm + 4 khách/thanh tra (CUSTOMER) + 4 người lạ (STRANGER)
   const employeeFaceEvents = faceEmployees.slice(0, 22).map((emp, i) => {
-    const cam = onlineGateCams[i % onlineGateCams.length] || cameras[0];
-    const fid = faceidDevices[i % faceidDevices.length];
+    const cam = gateCams.find((c) => c.area_id === emp.department_id) || onlineGateCams[i % onlineGateCams.length] || cameras[0];
+    const fid = faceidDevices.find((f) => f.area_id === emp.department_id) || faceidDevices[0];
     const useFaceId = i % 3 === 1;
     const mismatch = i === 2 || i === 13;
     const at = new Date(OPENED - (i * 9 + 4) * 60e3).toISOString();
@@ -577,12 +577,15 @@ function buildDataset() {
 
 let CACHE = null;
 const getData = () => (CACHE ||= buildDataset());
+if (import.meta.hot) import.meta.hot.dispose(() => { CACHE = null; });
 
 export const isExamSectorActive = () => {
   if (typeof window !== 'undefined') {
-    const sp = new URLSearchParams(window.location.search);
-    const lv = sp.get('linhvuc');
-    if (lv) return lv === 'sat-hach';
+    const base = (import.meta.env?.BASE_URL || '/').replace(/\/+$/, '');
+    const rawPath = window.location.pathname || '';
+    const pathname = base && rawPath.startsWith(`${base}/`) ? rawPath.slice(base.length) : rawPath;
+    const cur = activeSectorFromLocation(pathname, window.location.search);
+    if (cur) return cur === 'sat-hach';
   }
   return readSector() === 'sat-hach';
 };
@@ -715,11 +718,55 @@ export function examMockResponse(method, p, params, body = {}) {
     }
   }
 
+  // Danh sách mô-đun AI cho Sidebar & trang Báo cáo (/report)
+  if (method === 'GET' && p === '/api/v1/ai-modules') {
+    const SPECS = [
+      ['FACE', 'Nhận diện khuôn mặt', 'Đối chiếu thí sinh tại cổng vào thi với hồ sơ dự thi.', 0.964],
+      ['PLATE', 'Hệ thống giám sát phương tiện', 'Đọc biển số xe sát hạch vào ra sân sa hình.', 0.952],
+      ['ZONE', 'Giám sát vùng cấm', 'Phát hiện người không phận sự vào khu vực thi.', 0.938],
+      ['FIRE', 'Cảnh báo cháy khói', 'Cảnh báo sớm cháy khói tại phòng máy và nhà xe.', 0.915],
+    ];
+    const items = SPECS.map(([code, name, description, avg_confidence], i) => {
+      const modCams = ds.cameras.filter((c) => c.ai_modules.includes(code));
+      const enabled = modCams.filter((c) => c.status === 'ONLINE').length;
+      const evCount = ds.events.filter((e) => e.ai_module_code === code).length;
+      return {
+        id: `exam-mod-${code.toLowerCase()}`,
+        code,
+        name,
+        description,
+        module_type: 'AI',
+        applies_to: 'CAMERA',
+        is_active: true,
+        company_is_enabled: true,
+        sort_order: i + 1,
+        total_cameras: modCams.length,
+        enabled_cameras: enabled,
+        camera_count: modCams.length,
+        avg_confidence,
+        events_today: evCount,
+      };
+    });
+    return { data: items, items, total: items.length };
+  }
+
   // Tổng hợp báo cáo (/report)
   if (method === 'GET' && p === '/api/v1/dashboard/summary') {
     const active = ds.cameras.filter((c) => c.exam_status === 'active').length;
     const off = ds.cameras.filter((c) => c.exam_status === 'off').length;
     const disconnected = ds.cameras.filter((c) => c.exam_status === 'disconnected').length;
+    const TYPE_LABELS = {
+      FACE: 'Nhận diện khuôn mặt',
+      PLATE: 'Hệ thống giám sát phương tiện',
+      ZONE: 'Giám sát vùng cấm',
+      FIRE: 'Cảnh báo cháy khói',
+    };
+    const eventsByType = ['FACE', 'PLATE', 'ZONE', 'FIRE'].map((code) => ({
+      code,
+      type: code,
+      name: TYPE_LABELS[code],
+      count: ds.events.filter((e) => e.ai_module_code === code).length,
+    })).filter((x) => x.count > 0);
     return {
       cameras: { total: ds.cameras.length, online: active, active, off, offline: disconnected, disconnected },
       events: {
@@ -727,20 +774,22 @@ export function examMockResponse(method, p, params, body = {}) {
         today: ds.events.length,
         critical: ds.events.filter((e) => e.severity === 'CRITICAL' || e.severity === 'HIGH').length,
         resolved: ds.events.filter((e) => e.processing_status === 'RESOLVED').length,
-        byType: ['FACE', 'PLATE', 'ZONE', 'FIRE'].map((code) => ({
-          type: code,
-          count: ds.events.filter((e) => e.ai_module_code === code).length,
-        })),
+        byType: eventsByType,
       },
+      eventsByType,
       provinceStats: ds.sites.map((s) => {
         const sc = ds.cameras.filter((c) => c.site_id === s.id);
+        const onCount = sc.filter((c) => c.status === 'ONLINE').length;
         const se = ds.events.filter((e) => e.site_id === s.id);
         return {
           id: s.id,
           name: s.name,
           cameras: sc.length,
-          online: sc.filter((c) => c.status === 'ONLINE').length,
+          camera_count: sc.length,
+          online: onCount,
+          online_cameras: onCount,
           events: se.length,
+          events_today: se.length,
           centers: s.areas.length,
         };
       }),

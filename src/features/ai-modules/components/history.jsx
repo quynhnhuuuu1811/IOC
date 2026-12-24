@@ -49,10 +49,10 @@ export function RangeTabs({ tr, className, hideActive }) {
   const invalid = range.from && range.to && range.from > range.to;
   return (
     <div className={clsx('flex flex-wrap items-center gap-2.5', className)}>
-      <div role="tablist" className={clsx('inline-flex h-9 max-w-full shrink-0 items-center gap-0.5 overflow-x-auto rounded-xl border border-slate-200/80 bg-slate-100 p-0.5 dark:border-slate-700/80 dark:bg-slate-800', SHADOW_2XS)}>
+      <div role="tablist" className={clsx('inline-flex h-9 max-w-full shrink-0 items-center gap-0.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-xl border border-slate-200/80 bg-slate-100 p-0.5 dark:border-slate-700/80 dark:bg-slate-800', SHADOW_2XS)}>
         {PRESETS.map((p) => (
           <button key={p.id} type="button" role="tab" aria-selected={preset === p.id && !hideActive} onClick={() => choose(p.id)}
-            className={clsx('inline-flex h-[30px] min-w-[64px] cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border-0 px-3 text-xs font-bold transition-all duration-150',
+            className={clsx('inline-flex h-full min-w-[64px] cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border-0 px-3 text-xs font-bold transition-all duration-150',
               preset === p.id && !hideActive ? '!bg-brand !text-white hover:opacity-90 hover:shadow-sm' : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white')}>{p.label}</button>
         ))}
       </div>

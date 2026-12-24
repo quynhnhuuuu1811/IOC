@@ -6,13 +6,18 @@ import { CATEGORY, actionMeta, categoryLabel, deviceIcon, fmtDuration, fmtTime, 
 
 const DETAIL_BTN = 'inline-flex items-center gap-1 rounded-lg text-[11px] font-semibold bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition-colors cursor-pointer';
 
-function SessionEvent({ ev, onDetail }) {
+function SessionEvent({ ev, onDetail, isFirst, isLast }) {
   const am = actionMeta(ev.action);
   const AIcon = am.icon;
   const cat = CATEGORY[ev.log_category];
   return (
-    <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-3.5 py-2.5 shadow-2xs">
-      <span className="absolute -left-[17px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-sky-500 ring-4 ring-slate-50 dark:ring-slate-950" />
+    <div className="relative flex items-stretch gap-3">
+      <div className="relative flex w-4 shrink-0 items-center justify-center" aria-hidden="true">
+        {!isFirst && <span className="absolute -top-2 bottom-1/2 left-1/2 -translate-x-1/2 w-[2px] bg-slate-200 dark:bg-slate-800" />}
+        {!isLast && <span className="absolute top-1/2 -bottom-2 left-1/2 -translate-x-1/2 w-[2px] bg-slate-200 dark:bg-slate-800" />}
+        <span className="relative z-[1] w-2.5 h-2.5 rounded-full bg-sky-500 ring-4 ring-slate-50 dark:ring-slate-950" />
+      </div>
+      <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-3.5 py-2.5 shadow-2xs">
       <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-wrap">
         {cat && <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border shrink-0 ${cat.badgeClass}`}>{categoryLabel(ev.log_category)}</span>}
         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border shrink-0 ${am.badgeClass}`}><AIcon className="w-3 h-3" />{am.label}</span>
@@ -36,6 +41,7 @@ function SessionEvent({ ev, onDetail }) {
         {ev.ip_address && <span className="font-mono text-[11px] font-semibold text-sky-600 dark:text-sky-400">{ev.ip_address}</span>}
         <span className="font-mono text-[11px]">{fmtTs(ev.created_at)}</span>
         <button type="button" onClick={() => onDetail(ev)} className={`${DETAIL_BTN} px-2 py-1`}><Eye className="w-3 h-3" />Chi tiết</button>
+      </div>
       </div>
     </div>
   );
@@ -119,8 +125,10 @@ export function SessionCard({ s, open, onToggle, onDetail }) {
             </div>
             {s.user_agent && <span className="truncate max-w-xl font-mono text-[11px] opacity-80" title={s.user_agent}>{s.user_agent}</span>}
           </div>
-          <div className="relative pl-5 space-y-2 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
-            {events.map((ev) => <SessionEvent key={ev.id} ev={ev} onDetail={onDetail} />)}
+          <div className="space-y-2">
+            {events.map((ev, idx) => (
+              <SessionEvent key={ev.id} ev={ev} onDetail={onDetail} isFirst={idx === 0} isLast={idx === events.length - 1} />
+            ))}
           </div>
         </div>
       )}

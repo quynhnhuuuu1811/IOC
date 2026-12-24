@@ -9,7 +9,7 @@ import { PageLoader } from '@/components/ui/Spinner';
 import { ErrorBoundary } from './ErrorBoundary';
 import { menuForSector, useOrgBusiness, useOrgMenu } from '@/app/navigation';
 import { findSector } from '@/features/dashboard/sectors';
-import { readSector } from '@/features/dashboard/sectorChoice';
+import { activeSectorFromLocation, saveSector, stripSectorPrefix } from '@/features/dashboard/sectorChoice';
 
 const COLLAPSE_KEY = 'vms_left_sidebar_collapsed';
 
@@ -41,8 +41,9 @@ export function AppLayout({ admin = false }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === 'true');
   const { pathname, search } = useLocation();
-  // Lĩnh vực demo: ?linhvuc= trên /dashboard, các trang khác dùng lĩnh vực vừa xem (sessionStorage)
-  const sectorId = (pathname === '/dashboard' && new URLSearchParams(search).get('linhvuc')) || readSector();
+  // Lĩnh vực demo: ưu tiên tiền tố đường dẫn /<sectorId>/..., tiếp theo ?linhvuc=, cuối cùng sessionStorage
+  const sectorId = activeSectorFromLocation(pathname, search);
+  useEffect(() => { if (sectorId) saveSector(sectorId); }, [sectorId]);
   const menu = useMemo(() => menuForSector(orgMenu, findSector(sectorId)), [orgMenu, sectorId]);
 
   const toggleCollapse = useCallback(() => {
@@ -87,9 +88,10 @@ export function AppLayout({ admin = false }) {
     };
   }, []);
 
-  const monitoring = pathname === '/monitoring' || pathname.startsWith('/monitoring/');
-  const fullHeight = monitoring || pathname.startsWith('/org/floorplan');
-  const aiDetail = /^\/ai-modules\/[^/]+/.test(pathname);
+  const logicalPath = stripSectorPrefix(pathname);
+  const monitoring = logicalPath === '/monitoring' || logicalPath.startsWith('/monitoring/');
+  const fullHeight = monitoring || logicalPath.startsWith('/org/floorplan');
+  const aiDetail = /^\/ai-modules\/[^/]+/.test(logicalPath);
   const shift = docked
     ? collapsed ? 'w-full max-w-full ml-0 lg:ml-16 lg:w-[calc(100%-4rem)] lg:max-w-[calc(100%-4rem)]' : 'w-full max-w-full ml-0 lg:ml-[220px] lg:w-[calc(100%-220px)] lg:max-w-[calc(100%-220px)]'
     : 'w-full max-w-full ml-0';
@@ -122,7 +124,7 @@ export function AppLayout({ admin = false }) {
               monitoring && 'h-full max-h-full overflow-hidden [&>*]:min-h-0 [&>*]:h-full [&>*]:max-h-full',
               fullHeight ? 'lg:pb-4 max-md:pb-2 pb-4 lg:h-full lg:max-h-full lg:overflow-hidden lg:[&>*]:min-h-0 lg:[&>*]:h-full lg:[&>*]:max-h-full' : 'pb-8',
             )}>
-              <ErrorBoundary key={pathname}>
+              <ErrorBoundary key={`${sectorId || 'org'}:${pathname}`}>
                 <Suspense fallback={<PageLoader />}><Outlet /></Suspense>
               </ErrorBoundary>
             </div>

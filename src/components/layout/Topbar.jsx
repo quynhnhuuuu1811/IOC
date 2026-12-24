@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { matchPath, useLocation, useSearchParams } from 'react-router-dom';
+import { matchPath, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
 import { Menu, LayoutDashboard, CloudSun, Bell, ChevronDown, LogOut, Moon, Sun, Mic, Building2, Search, Check } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
@@ -9,15 +9,17 @@ import { ROUTE_TABLE } from '@/app/routes';
 import { AI_LABELS, normalizeAiCode } from '@/app/navigation';
 import { useHeaderSlot } from './HeaderSlot';
 import { SectorSwitcher } from '@/features/dashboard/SectorSwitcher';
+import { activeSectorFromLocation, stripSectorPrefix } from '@/features/dashboard/sectorChoice';
 import { IS_DEMO } from '@/lib/session';
 
 /** Tiêu đề trang ở header, lấy từ bảng định tuyến (giống header-page-title của bản gốc) */
 function usePageTitle(admin) {
   const { pathname } = useLocation();
+  const logicalPath = admin ? pathname : stripSectorPrefix(pathname);
   const table = admin ? ROUTE_TABLE.ADMIN : ROUTE_TABLE.ORG;
   const base = admin ? '/admin/' : '/';
   for (const r of table) {
-    const m = matchPath({ path: base + r.path, end: true }, pathname);
+    const m = matchPath({ path: base + r.path, end: true }, logicalPath);
     if (!m) continue;
     // Mã module chưa có trong menu: header bản gốc hiển thị chính mã module (vd. /ai-modules/stt → "STT").
     if (m.params.code) { const k = normalizeAiCode(decodeURIComponent(m.params.code)); return AI_LABELS[k] ?? (k || r.title); }
@@ -208,17 +210,18 @@ const COMMUNE_DASHBOARDS = new Set(['xa_phuong', 'xaphuong', 'commune', 'public_
  */
 export function Topbar({ onMenu, admin = false, menuLayoutMode = 'left_drawer', sidebarCollapsed = false, headerLeftClass = 'left-0', dashboardType }) {
   const { user, organizationId } = useAuth();
-  const { pathname } = useLocation();
-  const [sectorParams] = useSearchParams();
+  const { pathname, search } = useLocation();
+  const logicalPath = admin ? pathname : stripSectorPrefix(pathname);
+  const activeSector = activeSectorFromLocation(pathname, search);
   const slot = useHeaderSlot();
   const title = usePageTitle(admin);
   const docked = menuLayoutMode === 'left_docked';
   const compact = docked && !sidebarCollapsed;
   const org = user?.organizations?.find((o) => Number(o.id) === Number(organizationId));
-  const isDashboard = ['/', '/dashboard', '/org', '/org/dashboard'].includes(pathname.replace(/\/+$/, '') || '/') || pathname.startsWith('/org/dashboard');
+  const isDashboard = ['/', '/dashboard', '/org', '/org/dashboard'].includes(logicalPath.replace(/\/+$/, '') || '/') || logicalPath.startsWith('/org/dashboard');
   const siteCard = isDashboard && SITE_DASHBOARDS.has(dashboardType);
   // Dashboard sát hạch của bản gốc không có chip thời tiết
-  const examDash = IS_DEMO && isDashboard && sectorParams.get('linhvuc') === 'sat-hach';
+  const examDash = IS_DEMO && isDashboard && activeSector === 'sat-hach';
   const hasTabs = !!slot?.used;
   const sites = useSites(admin ? null : organizationId);
   const site = sites[0];

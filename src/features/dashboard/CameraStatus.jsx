@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { RefreshCw, VideoOff } from 'lucide-react';
 import { LiveViewModal } from '@/features/monitoring/components/LiveViewModal';
 import { SECTORS, cameraScene, camerasOf, placeName } from './sectors';
+import { sectorUrl } from './sectorChoice';
 import { setCamera } from './demoState';
 import { Ring, RingLegend } from './charts';
 import { BTN, BTN_PLAIN, FOCUS, Panel, Segments, Switch, agoText, useNow } from './parts';
@@ -34,7 +35,7 @@ export function CameraSummary({ state, className }) {
       <ul className="m-0 mt-1 list-none p-0">
         {down.slice(0, 4).map((c) => (
           <li key={c.key}>
-            <Link to={`/dashboard?linhvuc=${c.sector.id}`} className={`flex min-h-[44px] items-center gap-2.5 rounded-lg text-sm hover:text-ioc-accent ${FOCUS}`}>
+            <Link to={sectorUrl(c.sector.id)} className={`flex min-h-[44px] items-center gap-2.5 rounded-lg text-sm hover:text-ioc-accent ${FOCUS}`}>
               <VideoOff size={16} className={clsx('shrink-0', c.status === 'offline' ? 'text-ioc-danger' : 'text-ioc-off')} aria-hidden />
               <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{c.name}</span><span className="block truncate text-ioc-muted">{c.sector.name}</span></span>
               <span className="text-right"><span className={clsx('block', c.status === 'offline' ? 'text-ioc-danger' : 'text-ioc-muted')}>{CAM_LABEL[c.status]}</span><span className="block text-ioc-muted">{agoText(c.since, now)}</span></span>

@@ -1,11 +1,15 @@
 import { Link } from 'react-router-dom';
+import { EmptyState } from '@/components/ui/EmptyState';
 import clsx from 'clsx';
 import { BookOpen, Car, CircleAlert, DoorOpen, FileDown, Flag, Motorbike, Route, X } from 'lucide-react';
 
 export const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50';
 export const PANEL = 'rounded-2xl border border-slate-200/90 bg-white shadow-xs dark:border-ioc-border dark:bg-ioc-panel';
+export const FILL = 'flex min-w-0 flex-[1_0_auto] flex-col';
+export const LIST_PANEL = `${PANEL} ${FILL} overflow-hidden`;
+export const Blank = (props) => <div className="my-auto"><EmptyState {...props} /></div>;
 export const SPLIT_TOP = 'border-b border-slate-200 dark:border-ioc-border';
-export const SPLIT = 'grid xl:grid-cols-[24.29rem_minmax(0,1fr)]';
+export const SPLIT = 'grid flex-[1_0_auto] max-xl:grid-rows-[auto_1fr] xl:grid-cols-[24.29rem_minmax(0,1fr)]';
 export const SPLIT_SIDE = 'min-w-0 border-b border-slate-200 dark:border-ioc-border xl:border-b-0 xl:border-r';
 export const ListHeader = ({ icon: Icon, title, children }) => (
   <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-ioc-border sm:px-5">

@@ -1,10 +1,9 @@
 import { useId, useRef, useState } from 'react';
 import { ArrowLeft, CalendarDays, MapPin, Pencil } from 'lucide-react';
 import clsx from 'clsx';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { Tabs } from '@/components/ui/Tabs';
 import { PhotoField } from '../components/PhotoField';
-import { Action, EXAM_TONE, FieldError, ICON_TONE, PANEL, Pill, REQUIRED, STAGE_ICON, STAGE_TONE, SubmitButton, VEHICLE_ICON, VEHICLE_TONE, focusInvalid } from '../components/parts';
+import { Action, Blank, EXAM_TONE, FILL, FieldError, ICON_TONE, PANEL, Pill, REQUIRED, STAGE_ICON, STAGE_TONE, SubmitButton, VEHICLE_ICON, VEHICLE_TONE, focusInvalid } from '../components/parts';
 import { TextInput, fieldClass } from '../components/inputs';
 import { Select } from '../components/Select';
 import { notify } from '../components/Toast';
@@ -53,7 +52,7 @@ function Profile({ person, current, startEditing, hidden }) {
   };
 
   return (
-    <section hidden={hidden} className={PANEL} aria-label="Thông tin cá nhân">
+    <section hidden={hidden} className={clsx(PANEL, !hidden && FILL)} aria-label="Thông tin cá nhân">
       <header className="flex min-h-[4.57rem] flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-3">
         <h2 className="text-lg font-bold text-ink">{editing ? 'Chỉnh sửa thông tin thí sinh' : 'Thông tin thí sinh'}</h2>
         {!editing && <Action icon={Pencil} tone="primary" onClick={() => begin({})}>Chỉnh sửa</Action>}
@@ -91,7 +90,7 @@ function Profile({ person, current, startEditing, hidden }) {
 }
 
 function History({ joined }) {
-  if (!joined.length) return <section className={PANEL}><EmptyState icon={CalendarDays} title="Chưa đăng ký kỳ thi nào" description="Hồ sơ vẫn được giữ để dùng lại khi thí sinh đăng ký kỳ thi mới." /></section>;
+  if (!joined.length) return <section className={clsx(PANEL, FILL)}><Blank icon={CalendarDays} title="Chưa đăng ký kỳ thi nào" description="Hồ sơ vẫn được giữ để dùng lại khi thí sinh đăng ký kỳ thi mới." /></section>;
   return (
     <ol className="flex flex-col">
       {joined.map(({ reg, exam, center, turns }, i) => {
@@ -141,7 +140,7 @@ export default function CandidateDetail({ person, joined, examId, startEditing, 
   const backBtn = (
     <Action icon={ArrowLeft} onClick={onBack}>{backLabel}</Action>
   );
-  if (!person) return <><div className="mb-3">{backBtn}</div><section className={PANEL}><EmptyState title="Không tìm thấy thí sinh" description="Hồ sơ này đã bị xóa hoặc không còn trên hệ thống." /></section></>;
+  if (!person) return <><div className="mb-3">{backBtn}</div><section className={clsx(PANEL, FILL)}><Blank title="Không tìm thấy thí sinh" description="Hồ sơ này đã bị xóa hoặc không còn trên hệ thống." /></section></>;
   const current = joined.find((x) => x.exam.id === examId) ?? joined[0];
   return (
     <>

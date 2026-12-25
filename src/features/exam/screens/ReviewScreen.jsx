@@ -2,13 +2,12 @@ import { useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ClipboardCheck, Eye, FileSearch } from 'lucide-react';
 import clsx from 'clsx';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { Face } from '../components/faces';
 import { SearchFilter, SelectFilter } from '../components/filters';
 import { PER_PAGE, Pager } from '../components/Pager';
 import { AreaFilter, CenterFilter, ExamFilter, RangeFilters, SearchForm, StageFilter } from '../components/SearchForm';
 import { useSearchView } from '../components/useSearchView';
-import { ACTION_CELL, ACTION_HEAD, CASE_TONE, IconButton, ListHeader, NameLink, PANEL, Pill, ROW_FACE, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW } from '../components/parts';
+import { ACTION_CELL, ACTION_HEAD, Blank, CASE_TONE, IconButton, LIST_PANEL, ListHeader, NameLink, Pill, ROW_FACE, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW } from '../components/parts';
 import { CASE_STATUS, DECISIONS } from '../data/mockData';
 import { useExamData } from '../data/examStore';
 import { emptyView, historyOf, isBlurred, turnFilter } from '../data/turns';
@@ -33,7 +32,7 @@ function List({ page, all }) {
   const first = (now - 1) * PER_PAGE;
 
   return (
-    <section className={clsx(PANEL, 'min-w-0 overflow-hidden')} aria-label="Danh sách hồ sơ hậu kiểm">
+    <section className={LIST_PANEL} aria-label="Danh sách hồ sơ hậu kiểm">
       <ListHeader icon={ClipboardCheck} title={`Danh sách hồ sơ hậu kiểm (${rows.length})`} />
       <SearchForm form={form} moreKeys={['centerId', 'examId', 'stage', 'areaId']} moreCols="lg:grid-cols-4" more={(
         <>
@@ -47,12 +46,12 @@ function List({ page, all }) {
         <RangeFilters form={form} />
         <SelectFilter label="Trạng thái" value={draft.status} onChange={(status) => edit({ status })} options={Object.entries(CASE_STATUS)} />
       </SearchForm>
-      {!rows.length ? <EmptyState icon={ClipboardCheck} title="Không có hồ sơ hậu kiểm nào" description="Mở rộng khoảng thời gian hoặc bỏ bớt bộ lọc." /> : (
+      {!rows.length ? <Blank icon={ClipboardCheck} title="Không có hồ sơ hậu kiểm nào" description="Mở rộng khoảng thời gian hoặc bỏ bớt bộ lọc." /> : (
         <>
           <div className="overflow-x-auto">
             <table className={clsx(TABLE, TIGHT)}>
               <thead className={TABLE_HEAD}><tr>
-                {COLUMNS.map((h) => <th key={h} scope="col" className={clsx('whitespace-nowrap px-3 py-2.5 last:pr-4', h === 'STT' && 'w-[3.5rem]', h === 'Lý do' && 'w-[12.86rem] min-w-[12.86rem]', CENTERED.includes(h) && '!text-center', h === 'Thao tác' && ACTION_HEAD)}>{h}</th>)}
+                {COLUMNS.map((h) => <th key={h} scope="col" className={clsx('whitespace-nowrap px-3 py-2.5 last:pr-4', h === 'STT' && 'w-[3.5rem]', h === 'Lý do' && 'w-[10rem] min-w-[10rem] 2xl:w-[12.86rem] 2xl:min-w-[12.86rem]', CENTERED.includes(h) && '!text-center', h === 'Thao tác' && ACTION_HEAD)}>{h}</th>)}
               </tr></thead>
               <tbody className={TABLE_BODY}>
                 {rows.slice(first, first + PER_PAGE).map((row, i) => {
@@ -67,7 +66,7 @@ function List({ page, all }) {
                       <td className="font-semibold"><NameLink to={`${examPath('thi-sinh')}/${person.id}?ky=${row.exam.id}`} state={{ fromList: true, backLabel: page.label }} title={person.name} className="block max-w-[13rem] truncate">{person.name}</NameLink></td>
                       <td className="whitespace-nowrap text-slate-900 dark:text-ioc-text">{row.area?.name ?? 'Chưa phân khu vực'}<span className="block text-xs font-medium text-slate-500 dark:text-ioc-muted">{row.center.name}</span></td>
                       <td className="whitespace-nowrap font-mono tabular-nums text-slate-600 dark:text-ioc-text">{row.when}</td>
-                      <td title={reason} className={clsx('w-[12.86rem] max-w-[12.86rem] truncate', reason ? 'text-slate-900 dark:text-ioc-text' : 'italic text-slate-500 dark:text-ioc-dim')}>{reason || 'Chưa có lý do'}</td>
+                      <td title={reason} className={clsx('w-[10rem] max-w-[10rem] 2xl:w-[12.86rem] 2xl:max-w-[12.86rem] truncate', reason ? 'text-slate-900 dark:text-ioc-text' : 'italic text-slate-500 dark:text-ioc-dim')}>{reason || 'Chưa có lý do'}</td>
                       <td><Pill tone={CASE_TONE[file.status]}>{CASE_STATUS[file.status]}</Pill>{closed && <span className="mt-1 block whitespace-nowrap pl-1 text-xs font-medium text-slate-500 dark:text-ioc-muted">{shortOf(file.result)}</span>}</td>
                       <td><Face photo={turn.capture} blur={isBlurred(row)} alt={turn.capture ? `Ảnh nhận diện của ${person.name}` : 'Chưa có ảnh nhận diện'} variant="camera" className={ROW_FACE} /></td>
                       <td className={ACTION_CELL}><span className="flex gap-1.5"><IconButton icon={closed ? Eye : FileSearch} label={`${closed ? 'Xem' : 'Xử lý'} hồ sơ ${file.id}`} onClick={() => navigate(`${examPath('hau-kiem')}/${file.num}`, { state: { from: examPath('hau-kiem') } })} /></span></td>

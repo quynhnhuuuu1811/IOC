@@ -26,7 +26,7 @@ export function LiveCell({ index, row, time, small, fit = 'cover', targeted, zoo
   };
   return (
     <li {...drop} draggable={Boolean(camera) && !zoomed} onDragStart={(e) => e.dataTransfer.setData('text/plain', camera.id)}
-      className={clsx('group relative box-border min-h-0 min-w-0 overflow-hidden rounded-lg border bg-black transition-all duration-200 max-xl:aspect-video',
+      className={clsx('group relative box-border min-h-0 min-w-0 overflow-hidden rounded-lg border bg-black transition-all duration-200',
         over || targeted ? 'z-20 border-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.4)]' : 'border-slate-900',
         hidden && 'hidden')}>
       {!camera ? (

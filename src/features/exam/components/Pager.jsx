@@ -13,7 +13,7 @@ export function Pager({ page, total, noun, onChange, perPage = PER_PAGE, compact
     (n) => pages <= 7 || n === 1 || n === pages || Math.abs(n - page) <= 1,
   );
   return (
-    <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-500 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-muted">
+    <footer className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-500 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-muted">
       <span className="tabular-nums">
         Hiển thị <strong className="font-semibold text-slate-900 dark:text-ioc-text">{start + 1}–{Math.min(total, start + perPage)}</strong> / {total} {noun}
       </span>

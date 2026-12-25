@@ -46,7 +46,7 @@ export function CameraDonut({ counts, percent, hover = null, onHover }) {
   const meta = cur ? SEG_META[cur] : { label: 'Chưa có', text: 'text-slate-500 dark:text-slate-400' };
 
   return (
-    <div className="relative mx-auto my-2 flex h-[7.75rem] w-[7.75rem] shrink-0 items-center justify-center">
+    <div className="relative mx-auto my-2 flex h-[clamp(7.75rem,15dvh,11rem)] w-[clamp(7.75rem,15dvh,11rem)] shrink-0 items-center justify-center">
       <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90 overflow-visible" aria-hidden="true">
         <circle className="stroke-slate-100 dark:stroke-slate-800" cx="60" cy="60" r={R} fill="none" strokeWidth="7.5" />
         {arcs.map((a) => {

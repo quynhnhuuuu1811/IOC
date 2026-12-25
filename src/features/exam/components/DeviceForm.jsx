@@ -1,6 +1,6 @@
+import clsx from 'clsx';
 import { ArrowLeft, Pencil } from 'lucide-react';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { Action, CAMERA_TONE, PANEL, Pill, SubmitButton } from './parts';
+import { Action, Blank, CAMERA_TONE, FILL, PANEL, Pill, SubmitButton } from './parts';
 import { Field } from './Dialog';
 import { TextInput } from './inputs';
 import { Select } from './Select';
@@ -27,8 +27,8 @@ export function DevicePage({ noun, title, device, adding, editing, onBack, onEdi
         </div>
         {!missing && !editing && <Action icon={Pencil} tone="primary" onClick={onEdit}>Chỉnh sửa</Action>}
       </div>
-      <section className={PANEL} aria-label={`Thông tin ${noun}`}>
-        {missing ? <EmptyState title={`Không tìm thấy ${noun}`} description="Thiết bị này đã bị xóa hoặc không còn trên hệ thống." /> : (
+      <section className={clsx(PANEL, FILL)} aria-label={`Thông tin ${noun}`}>
+        {missing ? <Blank title={`Không tìm thấy ${noun}`} description="Thiết bị này đã bị xóa hoặc không còn trên hệ thống." /> : (
           <>
             <header className="flex min-h-[3.25rem] flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-2">
               <h2 className="text-base font-bold text-slate-900 dark:text-ioc-text">Thông tin {noun}</h2>
@@ -43,10 +43,10 @@ export function DevicePage({ noun, title, device, adding, editing, onBack, onEdi
 }
 
 export const DeviceBody = ({ formRef, onSubmit, editing, adding, dim, children }) => (
-  <form ref={formRef} data-popover-frame noValidate onSubmit={onSubmit}>
+  <form ref={formRef} data-popover-frame noValidate onSubmit={onSubmit} className={FILL}>
     <div className="flex flex-col gap-4 px-5 py-5">{children}</div>
     {editing && (
-      <footer className="flex justify-end rounded-b-2xl border-t border-slate-200 bg-slate-50/80 px-5 py-3.5 dark:border-ioc-border dark:bg-ioc-panel2">
+      <footer className="mt-auto flex justify-end rounded-b-2xl border-t border-slate-200 bg-slate-50/80 px-5 py-3.5 dark:border-ioc-border dark:bg-ioc-panel2">
         <SubmitButton dim={dim}>{adding ? 'Thêm thiết bị' : 'Lưu thay đổi'}</SubmitButton>
       </footer>
     )}

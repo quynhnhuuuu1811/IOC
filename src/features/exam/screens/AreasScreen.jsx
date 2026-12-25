@@ -5,11 +5,11 @@ import clsx from 'clsx';
 import { OrgTree } from '../components/OrgTree';
 import { PER_PAGE, Pager } from '../components/Pager';
 import { Dialog, Note, SelectField, SwitchField, TextField } from '../components/Dialog';
-import { ACTION_CELL, ACTION_HEAD, Action, CAMERA_TONE, DetailHeader, ExportButton, ICON_TONE, IconButton, KIND_ICON, KIND_TONE, ListHeader, NameLink, PANEL, Pill, SPLIT, SPLIT_SIDE, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW } from '../components/parts';
+import { ACTION_CELL, ACTION_HEAD, Action, CAMERA_TONE, DetailHeader, ExportButton, ICON_TONE, IconButton, KIND_ICON, KIND_TONE, LIST_PANEL, ListHeader, NameLink, Pill, SPLIT, SPLIT_SIDE, Segments, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW } from '../components/parts';
 import { CheckBox } from '../components/inputs';
 import { notify } from '../components/Toast';
 import { useErrors } from '../components/useErrors';
-import { AREA_KINDS, CAMERA_STATUS, CAMERA_USES, STAGES, STAGE_ORDER, VEHICLES, stageOf } from '../data/mockData';
+import { AREA_KINDS, CAMERA_STATUS, CAMERA_USES, FACE_USES, STAGES, STAGE_ORDER, VEHICLES, stageOf } from '../data/mockData';
 import { areaLock, areaErrors, assignCameras, centerLock, deleteArea, deleteCenter, logExport, runningExams, saveArea, saveCenter, useExamData } from '../data/examStore';
 import { LIMIT, needText, sameText, tidyText } from '../data/rules';
 import { exportAreas } from '../data/areaSheet';
@@ -126,34 +126,69 @@ function DeleteBlocked({ item, reason, onClose, onStop }) {
   );
 }
 
-const Info = ({ label, children }) => <div><dt className="text-xs font-medium text-ink-soft">{label}</dt><dd className="mt-0.5 text-sm text-ink">{children}</dd></div>;
+const Info = ({ label, children }) => <div><dt className="text-xs font-bold text-slate-900 dark:text-ioc-text">{label}</dt><dd className="mt-0.5 text-sm text-ink">{children}</dd></div>;
 
-function CameraTable({ cameras, areaName, showArea }) {
+const DEVICES = {
+  camera: {
+    tab: 'Camera', noun: 'camera', columns: ['Mã camera', 'Tên camera'], uses: CAMERA_USES,
+    emptyArea: 'Chưa gắn camera nào. Bấm biểu tượng camera ở góc trên để gán.',
+    emptyCenter: 'Chưa gắn camera nào. Chọn một phòng, sân hoặc xe trên cây để gán camera.',
+  },
+  face: {
+    tab: 'Face terminal', noun: 'thiết bị', columns: ['Mã thiết bị', 'Tên thiết bị'], uses: FACE_USES,
+    emptyArea: 'Chưa gắn Face terminal nào. Vào Quản lý thiết bị để chọn khu vực cho thiết bị.',
+    emptyCenter: 'Chưa gắn Face terminal nào. Vào Quản lý thiết bị để chọn khu vực cho thiết bị.',
+  },
+};
+
+function DeviceTable({ kind, devices, areaName, showArea }) {
   const [page, setPage] = useState(1);
-  if (!cameras.length) return <p className="px-4 pb-6 pt-1 text-sm text-slate-500 dark:text-ioc-muted">{showArea ? 'Chưa gắn camera nào. Chọn một phòng, sân hoặc xe trên cây để gán camera.' : 'Chưa gắn camera nào. Bấm biểu tượng camera ở góc trên để gán.'}</p>;
-  const now = Math.min(page, Math.ceil(cameras.length / PER_PAGE));
+  const { noun, columns: [idTitle, nameTitle], uses, emptyArea, emptyCenter } = DEVICES[kind];
+  if (!devices.length) return <p className="border-t border-slate-200 px-4 py-6 text-sm text-slate-500 dark:border-ioc-border dark:text-ioc-muted">{showArea ? emptyCenter : emptyArea}</p>;
+  const now = Math.min(page, Math.ceil(devices.length / PER_PAGE));
   const start = (now - 1) * PER_PAGE;
+  const columns = [['STT', 'w-[8%]'], [idTitle, 'w-[15%]'], ...(showArea ? [['Khu vực', 'w-[20%]']] : []), [nameTitle, 'w-[19%]'], ['Chức năng', 'w-[21%]'], ['Trạng thái', 'w-[17%]']];
   return (
     <>
       <div className="overflow-x-auto border-t border-slate-200 dark:border-ioc-border">
         <table className={TABLE}>
-          <thead className={TABLE_HEAD}><tr>{['STT', 'Mã camera', ...(showArea ? ['Khu vực'] : []), 'Tên camera', 'Chức năng', 'Trạng thái'].map((h) => <th key={h} scope="col" className="whitespace-nowrap">{h}</th>)}</tr></thead>
+          <thead className={TABLE_HEAD}><tr>{columns.map(([title, width]) => <th key={title} scope="col" className={clsx('whitespace-nowrap', width)}>{title}</th>)}</tr></thead>
           <tbody className={TABLE_BODY}>
-            {cameras.slice(start, start + PER_PAGE).map((c, i) => (
-              <tr key={c.id} className={TABLE_ROW}>
+            {devices.slice(start, start + PER_PAGE).map((d, i) => (
+              <tr key={d.id} className={TABLE_ROW}>
                 <td className="tabular-nums text-slate-500 dark:text-ioc-muted">{start + i + 1}</td>
-                <td className="whitespace-nowrap"><code className="inline-block rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">{c.id}</code></td>
-                {showArea && <td className="font-semibold text-slate-900 dark:text-ioc-text">{areaName(c.areaId)}</td>}
-                <td className="text-slate-600 dark:text-ioc-muted">{c.name}</td>
-                <td className="text-slate-600 dark:text-ioc-muted">{CAMERA_USES[c.use]}</td>
-                <td><Pill tone={CAMERA_TONE[c.status]}>{CAMERA_STATUS[c.status]}</Pill></td>
+                <td className="whitespace-nowrap"><code className="inline-block rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">{d.id}</code></td>
+                {showArea && <td className="font-semibold text-slate-900 dark:text-ioc-text">{areaName(d.areaId)}</td>}
+                <td className="text-slate-600 dark:text-ioc-muted">{d.name}</td>
+                <td className="text-slate-600 dark:text-ioc-muted">{uses[d.use]}</td>
+                <td><Pill tone={CAMERA_TONE[d.status]}>{CAMERA_STATUS[d.status]}</Pill></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <div className="mt-auto"><Pager noun="camera" page={now} total={cameras.length} onChange={setPage} /></div>
+      <Pager noun={noun} page={now} total={devices.length} onChange={setPage} />
     </>
+  );
+}
+
+function DevicePanel({ lists, ...table }) {
+  const [kind, setKind] = useState('camera');
+  const onKeyDown = (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const next = kind === 'camera' ? 'face' : 'camera';
+    setKind(next);
+    document.getElementById(`area-device-tab-${next}`).focus();
+  };
+  return (
+    <div className="flex flex-1 flex-col border-t border-slate-200 dark:border-ioc-border">
+      <div className="px-4 py-2.5">
+        <Segments tabs="area-device" label="Thiết bị đang gắn" value={kind} options={Object.entries(DEVICES).map(([key, d]) => [key, `${d.tab} (${lists[key].length})`])} onChange={setKind} onKeyDown={onKeyDown} />
+      </div>
+      <div id="area-device-panel" role="tabpanel" aria-labelledby={`area-device-tab-${kind}`} className="flex min-w-0 flex-1 flex-col">
+        <DeviceTable key={`${table.itemId}/${kind}`} kind={kind} devices={lists[kind]} {...table} />
+      </div>
+    </div>
   );
 }
 
@@ -202,6 +237,7 @@ function Detail({ db, center, area, onSelect, open }) {
   const areas = db.areas.filter((a) => (area ? a.id === area.id : !center || a.centerId === center.id));
   const ids = new Set(areas.map((a) => a.id));
   const cameras = db.cameras.filter((c) => ids.has(c.areaId));
+  const terminals = db.terminals.filter((t) => ids.has(t.areaId));
   const item = area ?? center;
   const isRoot = !item;
   const type = area ? 'area' : 'center';
@@ -245,10 +281,7 @@ function Detail({ db, center, area, onSelect, open }) {
           onOpen={onSelect} onEdit={(c) => open({ type: 'center', item: c })} onDelete={(c) => open({ type: 'delete', item: c })} />
       )}
       {item && (
-        <div className="flex flex-1 flex-col border-t border-slate-200 dark:border-ioc-border">
-          <h3 className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-ioc-muted">Camera đang gắn ({cameras.length})</h3>
-          <CameraTable key={item.id} cameras={cameras} showArea={!area} areaName={(id) => areas.find((a) => a.id === id).name} />
-        </div>
+        <DevicePanel itemId={item.id} lists={{ camera: cameras, face: terminals }} showArea={!area} areaName={(id) => areas.find((a) => a.id === id).name} />
       )}
     </section>
   );
@@ -301,7 +334,7 @@ export default function AreasScreen({ page }) {
 
   return (
     <>
-      <div className={clsx(PANEL, 'overflow-hidden')}>
+      <div className={LIST_PANEL}>
         <ListHeader icon={MapPin} title={`Danh sách khu vực (${db.areas.length})`}>
           <Action icon={FileUp} iconClassName="text-slate-500 dark:text-ioc-muted" reason={noCenter} onClick={() => setDialog({ type: 'import' })}>Import Excel</Action>
           <ExportButton empty={db.areas.length ? null : 'Chưa có khu vực để xuất.'} onClick={download} />

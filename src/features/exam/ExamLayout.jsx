@@ -54,7 +54,10 @@ const Logo = ({ className }) => (
   <img
     src={logo}
     alt="ATIN"
-    className={clsx("w-auto dark:rounded-md dark:bg-white dark:px-1.5 dark:py-1", className)}
+    className={clsx(
+      "w-auto dark:rounded-md dark:bg-white dark:px-1.5 dark:py-1",
+      className,
+    )}
   />
 );
 
@@ -105,7 +108,7 @@ export function ExamLayout({ children }) {
   return (
     <div
       className={clsx(
-        "min-w-0 transition-[padding] duration-200 motion-reduce:transition-none",
+        "flex min-h-[calc(100dvh-4.5rem)] min-w-0 flex-col transition-[padding] duration-200 sm:min-h-[calc(100dvh-5rem)] md:min-h-[calc(100dvh-6rem)] motion-reduce:transition-none",
         collapsed ? "lg:!pl-16" : "lg:!pl-[16.86rem]",
       )}
     >
@@ -203,7 +206,7 @@ export function ExamLayout({ children }) {
                               {count > 0 && (
                                 <span
                                   className={clsx(
-                                    "ml-auto flex h-[1.29rem] min-w-[1.29rem] items-center justify-center rounded-full bg-rose-600 px-1 text-2xs font-bold tabular-nums text-white",
+                                    "ml-auto flex h-[1.1rem] min-w-[1.1rem] items-center justify-center rounded-full bg-rose-600 px-1 text-2xs font-medium tabular-nums text-white",
                                     collapsed &&
                                       "lg:absolute lg:-right-0.5 lg:-top-1",
                                   )}
@@ -223,7 +226,12 @@ export function ExamLayout({ children }) {
           </div>
         </nav>
 
-        <div className={clsx("border-t border-slate-200 px-3 py-2.5 dark:border-ioc-border", hideText)}>
+        <div
+          className={clsx(
+            "border-t border-slate-200 px-3 py-2.5 dark:border-ioc-border",
+            hideText,
+          )}
+        >
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium tabular-nums text-slate-500 select-none dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted">
             <GitBranch size={12} className="shrink-0 opacity-70" aria-hidden />
             <span className="truncate">v2.0.8</span>
@@ -231,7 +239,7 @@ export function ExamLayout({ children }) {
         </div>
       </aside>
 
-      {children}
+      <div className="flex min-w-0 flex-[1_0_auto] flex-col">{children}</div>
     </div>
   );
 }

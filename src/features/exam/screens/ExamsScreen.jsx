@@ -2,12 +2,11 @@ import { useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { CalendarDays, FileUp, IdCard, Lock, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { Face } from '../components/faces';
 import { OrgTree } from '../components/OrgTree';
 import { PER_PAGE, Pager } from '../components/Pager';
 import { Dialog, Note, SelectField, TextAreaField, TextField } from '../components/Dialog';
-import { Action, DetailHeader, EXAM_TONE, ExportButton, FieldButton, IconButton, ListHeader, PANEL, Pill, SPLIT, SPLIT_SIDE, SPLIT_TOP, STAGE_ICON, STAGE_TONE, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW, focusInvalid } from '../components/parts';
+import { Action, Blank, DetailHeader, EXAM_TONE, ExportButton, FieldButton, IconButton, LIST_PANEL, ListHeader, Pill, SPLIT, SPLIT_SIDE, SPLIT_TOP, STAGE_ICON, STAGE_TONE, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW, focusInvalid } from '../components/parts';
 import { TextInput } from '../components/inputs';
 import { notify } from '../components/Toast';
 import { useErrors } from '../components/useErrors';
@@ -158,8 +157,8 @@ function Roster({ rows, actions }) {
   const [page, setPage] = useState(1);
   if (!rows.length) {
     return (
-      <div className="flex flex-col items-center pb-12 [&>:first-child]:pb-4">
-        <EmptyState title="Chưa có thí sinh" description="Thêm từng thí sinh hoặc nhập cả danh sách từ file Excel." />
+      <div className="my-auto flex flex-col items-center pb-12 [&>:first-child]:pb-4">
+        <Blank title="Chưa có thí sinh" description="Thêm từng thí sinh hoặc nhập cả danh sách từ file Excel." />
         <div className="flex flex-wrap justify-center gap-2">{actions}</div>
       </div>
     );
@@ -193,7 +192,7 @@ function Roster({ rows, actions }) {
 }
 
 function ExamDetail({ db, exam, stage, rows, closed, open }) {
-  if (!exam) return <section><EmptyState icon={CalendarDays} title="Chưa chọn kỳ thi" description="Chọn một kỳ thi hoặc phần thi trên cây để xem danh sách thí sinh." /></section>;
+  if (!exam) return <section className="flex flex-col"><Blank icon={CalendarDays} title="Chưa chọn kỳ thi" description="Chọn một kỳ thi hoặc phần thi trên cây để xem danh sách thí sinh." /></section>;
   const addActions = (
     <>
       <Action icon={IdCard} tone="primary" reason={closed} onClick={() => open('scan')}>Quét CCCD</Action>
@@ -261,7 +260,7 @@ export default function ExamsScreen({ page }) {
 
   return (
     <>
-      <div className={clsx(PANEL, 'overflow-hidden')}>
+      <div className={LIST_PANEL}>
         <ListHeader icon={CalendarDays} title={`Danh sách kỳ thi (${nodes.length})`}>
           <Action icon={FileUp} iconClassName="text-slate-500 dark:text-ioc-muted" title={exam && `Nhập thí sinh vào ${exam.name}`} reason={closed} onClick={() => setDialog('import')}>Import Excel</Action>
           <ExportButton empty={!exam ? 'Chọn một kỳ thi trước.' : rows.length ? null : 'Chưa có thí sinh để xuất.'} onClick={download} />

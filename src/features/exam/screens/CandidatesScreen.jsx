@@ -200,5 +200,5 @@ export default function CandidatesScreen({ page }) {
   const id = pathname.slice(examPath('thi-sinh').length + 1);
   if (!id) return <List page={page} regs={regs} />;
   const person = db.candidates.find((c) => c.id === id);
-  return <CandidateDetail key={id} person={person} joined={regs.filter((r) => r.reg.cccd === person?.cccd)} examId={params.get('ky')} startEditing={Boolean(state?.edit)} backLabel={state?.backLabel} onBack={() => (state?.fromList ? navigate(-1) : navigate(examPath('thi-sinh')))} />;
+  return <CandidateDetail key={id} person={person} joined={regs.filter((r) => r.reg.cccd === person?.cccd)} examId={params.get('ky')} startEditing={Boolean(state?.edit)} startTab={state?.tab} backLabel={state?.backLabel} onBack={() => (state?.fromList ? navigate(-1) : navigate(examPath('thi-sinh')))} />;
 }

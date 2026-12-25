@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { CalendarDays, FileUp, IdCard, Lock, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import { Face } from '../components/faces';
 import { OrgTree } from '../components/OrgTree';
 import { PER_PAGE, Pager } from '../components/Pager';
 import { Dialog, Note, SelectField, TextAreaField, TextField } from '../components/Dialog';
-import { Action, Blank, DetailHeader, EXAM_TONE, ExportButton, FieldButton, IconButton, LIST_PANEL, ListHeader, Pill, SPLIT, SPLIT_SIDE, SPLIT_TOP, STAGE_ICON, STAGE_TONE, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW, focusInvalid } from '../components/parts';
+import { Action, Blank, DetailHeader, EXAM_TONE, ExportButton, FieldButton, IconButton, LIST_PANEL, ListHeader, NameLink, Pill, SPLIT, SPLIT_SIDE, SPLIT_TOP, STAGE_ICON, STAGE_TONE, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW, focusInvalid } from '../components/parts';
 import { TextInput } from '../components/inputs';
 import { notify } from '../components/Toast';
 import { useErrors } from '../components/useErrors';
@@ -16,10 +16,13 @@ import { inPeriod } from '../data/period';
 import { EXAM_STATUS, EXAM_TYPES, STAGES, VEHICLES, examType, isOneDay, stagesOf, turnState } from '../data/mockData';
 import { exportCandidates } from '../data/candidateSheet';
 import { deleteExam, examLock, examAgeProblem, hasStarted, indexBy, isVerified, logExport, planExam, saveExam, setStageDate, stageStarted, useExamData, verifyState } from '../data/examStore';
+import { examPath } from '../examNavigation';
 import { LIMIT, badDates, lengthProblem, maxDate, needText, sameText, tidyText } from '../data/rules';
 import { ConfirmDelete } from './AreasScreen';
 import CandidateForm from './CandidateForm';
 import ImportCandidates from './ImportCandidates';
+
+let kept = null;
 
 const fmtDate = (d) => d.split('-').reverse().join('/');
 const placeAndDate = (db, exam) => `${db.centers.find((c) => c.id === exam.centerId).name} · ${fmtDate(exam.from)}`;
@@ -153,8 +156,8 @@ function useRoster(db, exam, stage) {
 const NARROW_HIDE = 'min-[1280px]:max-[1399px]:hidden';
 const COLUMNS = ['STT', 'SBD', 'Ảnh', 'Họ tên', 'Ngày sinh', 'CCCD', 'Phòng/Khu vực', 'Trạng thái xác thực'];
 
-function Roster({ rows, actions }) {
-  const [page, setPage] = useState(1);
+function Roster({ rows, actions, startPage = 1, onOpen }) {
+  const [page, setPage] = useState(startPage);
   if (!rows.length) {
     return (
       <div className="my-auto flex flex-col items-center pb-12 [&>:first-child]:pb-4">
@@ -176,7 +179,7 @@ function Roster({ rows, actions }) {
                 <td className="tabular-nums text-slate-500 dark:text-ioc-muted">{start + i + 1}</td>
                 <td className="font-mono font-semibold tabular-nums text-slate-600 dark:text-ioc-text">{reg.sbd}</td>
                 <td><Face photo={person.photo} alt={`Ảnh ${person.name}`} className="h-9 w-9" /></td>
-                <td className="min-w-[8.57rem] font-semibold text-slate-900 dark:text-ioc-text">{person.name}</td>
+                <td className="min-w-[8.57rem]"><NameLink title={`Xem lịch sử đăng ký thi của ${person.name}`} onClick={() => onOpen(person, now)}>{person.name}</NameLink></td>
                 <td className={clsx('whitespace-nowrap tabular-nums text-slate-600 dark:text-ioc-text', NARROW_HIDE)}>{person.dob ? fmtDate(person.dob) : '—'}</td>
                 <td className="font-mono tabular-nums text-slate-600 dark:text-ioc-muted">{person.cccd}</td>
                 <td className="min-w-[7.14rem] text-slate-600 dark:text-ioc-text">{area?.name ?? 'Chưa phân phòng'}</td>
@@ -191,7 +194,7 @@ function Roster({ rows, actions }) {
   );
 }
 
-function ExamDetail({ db, exam, stage, rows, closed, open }) {
+function ExamDetail({ db, exam, stage, rows, closed, open, startPage, onOpen }) {
   if (!exam) return <section className="flex flex-col"><Blank icon={CalendarDays} title="Chưa chọn kỳ thi" description="Chọn một kỳ thi hoặc phần thi trên cây để xem danh sách thí sinh." /></section>;
   const addActions = (
     <>
@@ -209,21 +212,24 @@ function ExamDetail({ db, exam, stage, rows, closed, open }) {
           </>
         )}
       </DetailHeader>
-      <Roster key={`${exam.id}/${stage ?? ''}`} rows={rows} actions={addActions} />
+      <Roster key={`${exam.id}/${stage ?? ''}`} rows={rows} actions={addActions} startPage={startPage} onOpen={onOpen} />
     </section>
   );
 }
 
 export default function ExamsScreen({ page }) {
   const db = useExamData();
-  const { focus } = useLocation().state ?? {};
-  const [status, setStatus] = useState(focus ? focus.status ?? '' : 'dang_dien_ra');
-  const [type, setType] = useState('');
-  const [centerId, setCenterId] = useState(focus?.centerId ?? '');
-  const [period, setPeriod] = useState(focus?.period ?? null);
+  const navigate = useNavigate();
+  const { state, key } = useLocation();
+  const { focus } = state ?? {};
+  const [last] = useState(() => (kept?.key === key ? kept : null));
+  const [status, setStatus] = useState(last ? last.status : focus ? focus.status ?? '' : 'dang_dien_ra');
+  const [type, setType] = useState(last?.type ?? '');
+  const [centerId, setCenterId] = useState(last ? last.centerId : focus?.centerId ?? '');
+  const [period, setPeriod] = useState(last ? last.period : focus?.period ?? null);
   const inFilter = (e) => (!type || e.vehicles.includes(type)) && (!centerId || e.centerId === centerId) && (!status || e.status === status) && (!period || Object.values(e.schedule).some((day) => inPeriod(period, day)));
   const clearFilter = () => { setStatus(''); setType(''); setCenterId(''); setPeriod(null); };
-  const [selected, setSelected] = useState(() => db.exams.find(inFilter)?.id ?? '');
+  const [selected, setSelected] = useState(() => last?.selected ?? db.exams.find(inFilter)?.id ?? '');
   const [dialog, setDialog] = useState(null);
 
   const nodes = useMemo(() => db.exams.filter(inFilter).map((e) => ({
@@ -243,6 +249,10 @@ export default function ExamsScreen({ page }) {
     const count = exportCandidates(db, exam, stage);
     logExport(exam, count);
     notify(`Đã xuất ${count} thí sinh ra Excel.`);
+  };
+  const openPerson = (person, page) => {
+    kept = { key, status, type, centerId, period, selected, page };
+    navigate(`${examPath('thi-sinh')}/${person.id}?ky=${exam.id}`, { state: { fromList: true, tab: 'history', backLabel: 'Quản lý kỳ thi' } });
   };
   const close = () => setDialog(null);
   const saved = (id) => {
@@ -277,7 +287,7 @@ export default function ExamsScreen({ page }) {
         </section>
         <div className={SPLIT}>
           <OrgTree className={SPLIT_SIDE} title="Cây kỳ thi" nodes={nodes} selected={selected} onSelect={setSelected} searchPlaceholder="Tìm kỳ thi, cơ sở" status={status} initialOpen={[selected]} noun="kỳ thi" />
-          <ExamDetail {...{ db, exam, stage, rows, closed }} open={setDialog} />
+          <ExamDetail {...{ db, exam, stage, rows, closed }} open={setDialog} onOpen={openPerson} startPage={last?.selected === selected ? last.page : 1} />
         </div>
       </div>
       {dialog === 'delete' && <ConfirmDelete title={`Xóa ${exam.name}?`} onClose={close} onConfirm={remove} label="Xóa kỳ thi" text={enrolled ? `${enrolled} thí sinh đã đăng ký sẽ bị gỡ khỏi kỳ thi, hồ sơ cá nhân vẫn được giữ.` : 'Kỳ thi chưa có thí sinh nào.'} />}

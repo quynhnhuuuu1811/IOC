@@ -135,8 +135,8 @@ function History({ joined }) {
   );
 }
 
-export default function CandidateDetail({ person, joined, examId, startEditing, backLabel = 'Quản lý thí sinh', onBack }) {
-  const [tab, setTab] = useState('info');
+export default function CandidateDetail({ person, joined, examId, startEditing, startTab = 'info', backLabel = 'Quản lý thí sinh', onBack }) {
+  const [tab, setTab] = useState(startTab);
   const backBtn = (
     <Action icon={ArrowLeft} onClick={onBack}>{backLabel}</Action>
   );

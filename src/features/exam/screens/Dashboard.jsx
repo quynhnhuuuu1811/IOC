@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/auth';
 import { userName } from '../components/HeaderTools';
 import { CameraDonut, Sparkline } from '../components/DashboardCharts';
 import { NowPill, RefreshButton } from '../components/NowPill';
-import { Action, CAMERA_TONE, FOCUS, PANEL, Pill, Segments, TABLE_HEAD } from '../components/parts';
+import { Action, CAMERA_TONE, FOCUS, ICON_TONE, KIND_ICON, KIND_TONE, PANEL, Pill, Segments, TABLE_HEAD } from '../components/parts';
 import { SelectFilter } from '../components/filters';
 import { CAMERA_STATUS, REASONS, STAGES, STAGE_ORDER, stagesOf } from '../data/mockData';
 import { indexBy, isVerified, pendingCases, useExamData } from '../data/examStore';
@@ -18,15 +18,15 @@ import { examPath } from '../examNavigation';
 const CARD = PANEL;
 const columnHeight = (areas) => `${((82 + 50 * Math.min(10, areas)) / 14).toFixed(2)}rem`;
 const SCROLL = 'min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] [scrollbar-width:thin]';
-const TITLE = 'flex items-center gap-2 truncate text-sm font-bold text-slate-800 dark:text-ioc-text';
+const TITLE = 'flex items-center gap-2 truncate text-base font-bold text-slate-900 dark:text-ioc-text';
 const MICRO = 'text-xs font-medium';
 
 const KPI_TONE = {
-  blue: { border: 'border-l-[#0284c7] dark:border-l-[#0284c7]', icon: 'bg-sky-50 text-[#0284c7] dark:bg-sky-950/50 dark:text-sky-300' },
-  teal: { border: 'border-l-emerald-500 dark:border-l-emerald-500', icon: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300' },
-  red: { border: 'border-l-rose-500 dark:border-l-rose-500', icon: 'bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-300' },
-  orange: { border: 'border-l-amber-500 dark:border-l-amber-500', icon: 'bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300' },
-  green: { border: 'border-l-emerald-500 dark:border-l-emerald-500', icon: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300' },
+  blue: { border: 'border-l-[#0284c7] dark:border-l-[#0284c7]', icon: 'bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300' },
+  teal: { border: 'border-l-emerald-500 dark:border-l-emerald-500', icon: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' },
+  red: { border: 'border-l-rose-500 dark:border-l-rose-500', icon: 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300' },
+  orange: { border: 'border-l-amber-500 dark:border-l-amber-500', icon: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300' },
+  green: { border: 'border-l-emerald-500 dark:border-l-emerald-500', icon: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' },
 };
 
 const CAMERA_DOT = { online: 'bg-emerald-500', offline: 'bg-rose-500' };
@@ -101,29 +101,46 @@ function Kpi({ to, state, icon: Icon, tone, label, value, unit, alert, chart }) 
   );
 }
 
-const TD = '[tr:last-child>&]:border-b-0 h-[3.57rem] border-b border-slate-100 px-3.5 py-0 text-[13px] tabular-nums text-slate-800 dark:border-ioc-border dark:text-ioc-text';
+const TD = '[tr:last-child>&]:border-b-0 h-[3.57rem] border-b border-slate-100 px-2 py-0 first:pl-4 last:pr-4 text-sm tabular-nums text-slate-900 dark:border-ioc-border dark:text-ioc-text';
+const TF = 'h-[2.86rem] whitespace-nowrap border-t border-slate-200 bg-slate-50/95 px-2 py-0 first:pl-4 last:pr-4 text-xs font-bold tabular-nums text-slate-900 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-text';
 
-function AreaRow({ row: { area, center, done, waiting, review, total }, to }) {
-  const percent = Math.round((done / total) * 100);
+const ZERO = '!text-slate-500 dark:!text-ioc-muted';
+
+function CameraCount({ online, total }) {
+  const allOk = total > 0 && online === total;
+  const broken = total > 0 && online < total;
   return (
-    <tr title={`${waiting} lượt đang chờ`} className="group relative transition-colors hover:bg-slate-50/90 dark:hover:bg-ioc-panel2">
+    <span className={clsx('inline-flex items-center gap-1.5 font-mono font-semibold', broken ? 'text-rose-700 dark:text-rose-300' : allOk ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-ioc-muted')}>
+      <span className={clsx('h-1.5 w-1.5 shrink-0 rounded-full', broken ? 'bg-rose-500' : allOk ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600')} aria-hidden />
+      <span>{online}/{total}</span>
+    </span>
+  );
+}
+
+function AreaRow({ row: { area, center, done, waiting, review, total, online, cameras }, to }) {
+  const percent = Math.round((done / total) * 100);
+  const Icon = KIND_ICON[area.kind] ?? MapPin;
+  return (
+    <tr className="group relative transition-colors hover:bg-slate-50/90 dark:hover:bg-ioc-panel2">
       <td className={TD}>
-        <div className="flex items-center gap-2.5">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-sky-200/70 bg-sky-50 text-[#0284c7] max-sm:hidden dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-ioc-accent">
-            <MapPin size={15} aria-hidden />
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className={clsx('grid h-8 w-8 shrink-0 place-items-center rounded-lg max-sm:hidden', ICON_TONE[KIND_TONE[area.kind]] ?? ICON_TONE.sky)}>
+            <Icon size={15} aria-hidden />
           </span>
           <div className="min-w-0">
-            <Link to={to} title={area.name} className={clsx(FOCUS, "block rounded-md font-semibold leading-5 text-slate-900 no-underline group-hover:text-sky-700 dark:text-ioc-text dark:group-hover:text-ioc-accent sm:truncate after:absolute after:inset-0 after:content-['']")}>{area.name}</Link>
-            <p className={clsx(MICRO, 'truncate text-slate-500 dark:text-ioc-muted')}>{center.name}</p>
+            <Link to={to} title={area.name} className={clsx(FOCUS, "block truncate rounded-md font-semibold leading-5 text-slate-900 no-underline group-hover:text-sky-700 dark:text-ioc-text dark:group-hover:text-ioc-accent after:absolute after:inset-0 after:content-['']")}>{area.name}</Link>
+            <p className={clsx(MICRO, 'truncate text-slate-500 dark:text-ioc-muted')}>{center.name} · {STAGES[area.stage]?.name}</p>
           </div>
         </div>
       </td>
-      <td className={clsx(TD, 'font-mono font-semibold max-sm:hidden')}>{total}</td>
-      <td className={clsx(TD, 'font-mono font-semibold')}>{done}</td>
-      <td className={clsx(TD, 'font-mono', review > 0 ? 'font-bold !text-rose-700 dark:!text-rose-300' : 'text-slate-500 dark:text-ioc-muted')}>{review}</td>
-      <td className={TD}>
+      <td className={clsx(TD, 'font-semibold max-sm:hidden')}>{total}</td>
+      <td className={clsx(TD, 'font-semibold')}>{done}</td>
+      <td className={clsx(TD, 'max-md:hidden xl:max-[1399px]:hidden', waiting > 0 ? 'font-semibold !text-amber-700 dark:!text-amber-300' : ZERO)}>{waiting}</td>
+      <td className={clsx(TD, review > 0 ? 'font-bold !text-rose-700 dark:!text-rose-300' : ZERO)}>{review}</td>
+      <td className={clsx(TD, 'whitespace-nowrap max-md:hidden')}><CameraCount online={online} total={cameras} /></td>
+      <td className={clsx(TD, 'whitespace-nowrap')}>
         <div className="flex items-center gap-2.5">
-          <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full border border-slate-200/70 bg-slate-100 p-px dark:border-slate-700 dark:bg-slate-800 max-sm:hidden" aria-hidden>
+          <span className="h-2 min-w-12 flex-1 overflow-hidden rounded-full border border-slate-200/70 bg-slate-100 p-px dark:border-slate-700 dark:bg-slate-800 max-sm:hidden" aria-hidden>
             <span className={clsx('block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none', percent >= 100 ? 'bg-emerald-500' : 'bg-[#0284c7]')} style={{ width: `${percent}%` }} />
           </span>
           <span className="w-9 shrink-0 text-right font-mono font-bold">{percent}%</span>
@@ -141,6 +158,11 @@ function AreaProgress({ areas, centerId, centerName, today }) {
   const current = centers.length > 1 && centers.some((c) => c.id === picked) ? picked : '';
   const shown = areas.filter((a) => !current || a.center.id === current);
   const options = centers.map((c) => [c.id, c.name, `${areas.filter((a) => a.center === c).length} khu vực đang thi`]);
+  const totals = shown.reduce((acc, r) => ({
+    total: acc.total + r.total, done: acc.done + r.done, waiting: acc.waiting + r.waiting,
+    review: acc.review + r.review, online: acc.online + r.online, cameras: acc.cameras + r.cameras,
+  }), { total: 0, done: 0, waiting: 0, review: 0, online: 0, cameras: 0 });
+  const totalPct = totals.total ? Math.round((totals.done / totals.total) * 100) : 0;
   return (
     <section className={clsx(CARD, 'flex max-h-[44.29rem] min-w-0 flex-col overflow-hidden')} aria-labelledby="area-title">
       <header className="flex min-h-[3.71rem] shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-slate-100 px-4 py-2.5 dark:border-ioc-border">
@@ -153,17 +175,37 @@ function AreaProgress({ areas, centerId, centerName, today }) {
       </header>
       <div className="min-h-0 flex-1 overflow-auto [scrollbar-width:thin]">
         {areas.length === 0 ? <EmptyState icon={CalendarDays} title={`${centerName ? `${centerName} không` : 'Không'} có phần thi nào hôm nay`} description={centerName ? 'Chọn cơ sở khác để xem khu vực đang thi.' : 'Lịch thi các ngày khác nằm ở màn Quản lý kỳ thi.'} /> : (
-          <table className="w-full table-fixed sm:min-w-[34rem] border-separate border-spacing-0" style={{ height: `min(100%, ${((33 + 66 * shown.length) / 14).toFixed(2)}rem)` }} aria-labelledby="area-title">
-            <thead className={clsx(TABLE_HEAD, '[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:!bg-[#f4f7fc] dark:[&_th]:!bg-ioc-panel2')}>
+          <table className="w-full border-separate border-spacing-0" style={{ height: `min(100%, ${((78 + 62 * shown.length) / 14).toFixed(2)}rem)` }} aria-labelledby="area-title">
+            <thead className={clsx(TABLE_HEAD, 'max-sm:[&_tr_th]:!whitespace-normal [&_tr_th]:!px-2 [&_th]:!tracking-normal [&_tr_th:first-child]:!pl-4 [&_tr_th:last-child]:!pr-4 [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:!bg-[#f4f7fc] dark:[&_th]:!bg-ioc-panel2')}>
               <tr>
-                <th scope="col" className="whitespace-nowrap">Khu vực</th>
-                <th scope="col" className="whitespace-nowrap w-[5.43rem] max-sm:hidden min-[1440px]:w-[6.14rem]">Lượt thi</th>
-                <th scope="col" className="whitespace-nowrap w-[6.86rem] sm:w-[7.43rem] min-[1440px]:w-[8.14rem]">Đã xác thực</th>
-                <th scope="col" className="whitespace-nowrap w-[6.00rem] sm:w-[6.29rem] min-[1440px]:w-[6.86rem]">Hậu kiểm</th>
-                <th scope="col" className="whitespace-nowrap w-[4.29rem] max-sm:!pl-0 max-sm:text-right sm:w-[23%]">Tiến độ</th>
+                <th scope="col" className="w-[26%]">Khu vực</th>
+                <th scope="col" className="max-sm:hidden">Lượt thi</th>
+                <th scope="col">Đã xác thực</th>
+                <th scope="col" className="max-md:hidden xl:max-[1399px]:hidden">Đang chờ</th>
+                <th scope="col" className="whitespace-nowrap">Hậu kiểm</th>
+                <th scope="col" className="whitespace-nowrap max-md:hidden">Camera</th>
+                <th scope="col" className="sm:w-[26%]">Tiến độ</th>
               </tr>
             </thead>
             <tbody>{shown.map((row) => <AreaRow key={row.area.id} row={row} to={`${history}&khu-vuc=${row.area.id}`} />)}</tbody>
+            <tfoot className="sticky bottom-0 z-10">
+              <tr>
+                <td className={TF}>Tổng cộng <span className="ml-1 font-medium text-slate-500 dark:text-ioc-muted">({shown.length} khu vực)</span></td>
+                <td className={clsx(TF, 'max-sm:hidden')}>{totals.total}</td>
+                <td className={TF}>{totals.done}</td>
+                <td className={clsx(TF, 'max-md:hidden xl:max-[1399px]:hidden', totals.waiting > 0 && '!text-amber-700 dark:!text-amber-300')}>{totals.waiting}</td>
+                <td className={clsx(TF, totals.review > 0 ? '!text-rose-700 dark:!text-rose-300' : 'text-slate-500 dark:text-ioc-muted')}>{totals.review}</td>
+                <td className={clsx(TF, 'max-md:hidden')}><CameraCount online={totals.online} total={totals.cameras} /></td>
+                <td className={TF}>
+                  <div className="flex items-center gap-2.5">
+                    <span className="h-2 min-w-12 flex-1 overflow-hidden rounded-full border border-slate-200/70 bg-slate-200/70 p-px dark:border-slate-700 dark:bg-slate-800 max-sm:hidden" aria-hidden>
+                      <span className={clsx('block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none', totalPct >= 100 ? 'bg-emerald-500' : 'bg-[#0284c7]')} style={{ width: `${totalPct}%` }} />
+                    </span>
+                    <span className="w-9 shrink-0 text-right font-mono font-bold">{totalPct}%</span>
+                  </div>
+                </td>
+              </tr>
+            </tfoot>
           </table>
         )}
       </div>
@@ -176,7 +218,7 @@ function Task({ icon: Icon, tone, title, note, place, to, state, action, label }
     <li className="flex min-h-[3.14rem] items-center gap-2.5 rounded-xl px-2.5 py-1.5 transition-colors hover:bg-slate-50 dark:hover:bg-ioc-panel2">
       <span className={clsx('grid h-7 w-7 shrink-0 place-items-center rounded-lg', KPI_TONE[tone].icon)}><Icon size={14} aria-hidden /></span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] font-semibold text-slate-900 dark:text-ioc-text" title={title}>{title}</p>
+        <p className="truncate text-sm font-semibold text-slate-900 dark:text-ioc-text" title={title}>{title}</p>
         <p className={clsx(MICRO, 'truncate text-slate-500 dark:text-ioc-muted')} title={`${note}, ${place}`}><span className={tone === 'red' ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'}>{note}</span>, {place}</p>
       </div>
       <Action to={to} state={state} aria-label={label} className="w-[5.7rem] !px-0">{action}</Action>
@@ -231,6 +273,7 @@ function TaskCard({ cases, undated, noPhoto, place, centerId }) {
 }
 
 function CameraHealth({ total, broken, offline, percent, place, centerId }) {
+  const [hover, setHover] = useState(null);
   const counts = { online: total - broken.length, offline };
   const pill = total === 0
     ? { dot: 'bg-slate-400', cls: 'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300', label: 'Chưa có dữ liệu' }
@@ -246,7 +289,7 @@ function CameraHealth({ total, broken, offline, percent, place, centerId }) {
           <span className="truncate">Sức khỏe hệ thống (Camera)</span>
         </h2>
         <div className="flex shrink-0 items-center gap-2">
-          <span className={clsx('hidden items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide 2xl:inline-flex', pill.cls)}>
+          <span className={clsx('hidden items-center gap-1.5 rounded-md border px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide 2xl:inline-flex', pill.cls)}>
             <span className={clsx('h-1.5 w-1.5 rounded-full', pill.dot)} aria-hidden />
             {pill.label}
           </span>
@@ -254,28 +297,32 @@ function CameraHealth({ total, broken, offline, percent, place, centerId }) {
         </div>
       </header>
       <div className="flex flex-col sm:flex-row">
-        <div className="shrink-0 pb-3 sm:w-[min(11.5rem,40%)]">
-          <CameraDonut counts={counts} percent={percent} />
-          <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 whitespace-nowrap px-3 text-xs font-medium tabular-nums text-slate-600 dark:text-ioc-muted">
+        <div className="flex shrink-0 flex-col items-center justify-center px-3 py-3 sm:w-[11.25rem]">
+          <CameraDonut counts={counts} percent={percent} hover={hover} onHover={setHover} />
+          <ul className="mt-1 flex flex-col gap-1 text-2xs font-medium tabular-nums text-slate-600 dark:text-ioc-muted">
             {Object.entries(counts).map(([key, n]) => (
-              <li key={key} className="flex items-center">
-                <span className={clsx('mr-1.5 h-1.5 w-1.5 rounded-full', CAMERA_DOT[key])} aria-hidden />
-                {CAMERA_STATUS[key]}: <strong className="ml-1 font-mono text-slate-900 dark:text-ioc-text">{n}</strong>
+              <li key={key}>
+                <button type="button" onMouseEnter={() => n > 0 && setHover(key)} onMouseLeave={() => setHover(null)}
+                  className={clsx('flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-0.5 transition-colors', hover === key ? 'bg-slate-100 dark:bg-slate-800' : 'hover:bg-slate-100/70 dark:hover:bg-slate-800/70')}>
+                  <span className={clsx('h-1.5 w-1.5 shrink-0 rounded-full', CAMERA_DOT[key])} aria-hidden />
+                  <span>{CAMERA_STATUS[key]}:</span>
+                  <strong className="font-mono font-bold text-slate-900 dark:text-ioc-text">{n}</strong>
+                </button>
               </li>
             ))}
           </ul>
         </div>
         <div className="relative min-w-0 flex-1 border-t border-slate-100 dark:border-ioc-border sm:border-l sm:border-t-0">
-          <div className="flex max-h-[18.57rem] min-h-[6.86rem] flex-col overflow-y-auto p-3 [scrollbar-width:thin] sm:absolute sm:inset-0 sm:max-h-none">
+          <div className="flex max-h-[18.57rem] min-h-[6.86rem] flex-col overflow-y-auto px-3.5 py-2 [scrollbar-width:thin] sm:absolute sm:inset-0 sm:max-h-none">
             {!broken.length ? <Quiet icon={total ? CircleCheck : Camera}>{total ? 'Tất cả camera đang hoạt động.' : 'Cơ sở này chưa có camera.'}</Quiet> : (
               <ul className="my-auto list-none divide-y divide-slate-100 p-0 dark:divide-ioc-border" aria-label="Camera cần kiểm tra">
                 {broken.map((c) => (
-                  <li key={c.id} className="flex min-w-0 items-center justify-between gap-1.5 py-2.5">
+                  <li key={c.id} className="flex min-w-0 items-center justify-between gap-2 py-2.5">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-semibold text-slate-900 dark:text-ioc-text" title={`${c.id}, ${c.name}`}><span className="mr-1.5 font-mono font-bold">{c.id}</span>{c.name}</p>
-                      <p className={clsx(MICRO, 'truncate text-slate-500 dark:text-ioc-muted')} title={place(c)}>{place(c)}</p>
+                      <p className="truncate text-xs font-semibold text-slate-900 dark:text-ioc-text" title={`${c.id}, ${c.name}`}><span className="mr-1.5 font-mono font-bold">{c.id}</span>{c.name}</p>
+                      <p className="mt-0.5 truncate text-2xs font-medium text-slate-500 dark:text-ioc-muted" title={place(c)}>{place(c)}</p>
                     </div>
-                    <Pill tone={CAMERA_TONE[c.status]} className="shrink-0 !px-2 !py-0.5">{CAMERA_STATUS[c.status]}</Pill>
+                    <Pill tone={CAMERA_TONE[c.status]} className="shrink-0 !px-2 !py-0.5 !text-2xs !leading-4">{CAMERA_STATUS[c.status]}</Pill>
                   </li>
                 ))}
               </ul>
@@ -304,11 +351,11 @@ export default function Dashboard() {
     <div className="flex w-full min-w-0 flex-col gap-3">
       <header className="flex flex-col items-start justify-between gap-2.5 rounded-2xl border border-slate-200/80 bg-white px-4 py-2.5 shadow-xs dark:border-ioc-border dark:bg-ioc-panel sm:px-5 sm:py-3 xl:flex-row xl:items-center">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#0284c7] dark:bg-sky-950/50 dark:text-ioc-accent">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-ioc-accent">
             <LayoutDashboard size={16} aria-hidden />
           </span>
           <div className="min-w-0">
-            <h1 className="m-0 truncate text-sm font-bold tracking-tight text-slate-900 dark:text-ioc-text">{name ? `Xin chào, ${name}` : 'Tổng quan sát hạch'}</h1>
+            <h1 className="m-0 truncate text-lg font-bold tracking-tight text-slate-900 dark:text-ioc-text">{name ? `Xin chào, ${name}` : 'Tổng quan sát hạch'}</h1>
             <p className={clsx(MICRO, 'm-0 truncate text-slate-500 dark:text-ioc-muted')}>Giám sát kỳ thi sát hạch &amp; xác thực thí sinh theo thời gian thực</p>
           </div>
         </div>
@@ -329,7 +376,7 @@ export default function Dashboard() {
         <Kpi to={examPath('thiet-bi-camera')} state={{ focus: { centerId } }} icon={Camera} tone="green" label="Camera trực tuyến" value={`${online}/${d.cameraTotal}`} unit={`${percent}%`} />
       </div>
 
-      <div className="grid gap-3 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
         <AreaProgress areas={d.areas} centerId={centerId} centerName={d.centerName} today={today} />
         <div className="flex min-w-0 flex-col gap-3" style={{ minHeight: columnHeight(d.areas.length) }}>
           <TaskCard cases={d.cases} undated={d.undated} noPhoto={d.noPhoto} place={place} centerId={centerId} />

@@ -9,15 +9,15 @@ import { SopIncidentPanel } from './SopIncidentPanel';
 import { procStatus, sevOf } from './eventMeta';
 
 const SEV_CLS = {
-  CRITICAL: 'bg-rose-500/10 text-rose-600 border-rose-500/30',
-  HIGH: 'bg-orange-500/10 text-orange-600 border-orange-500/30',
-  LOW: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30',
+  CRITICAL: 'bg-rose-500/10 text-rose-700 border-rose-500/30',
+  HIGH: 'bg-orange-500/10 text-orange-700 border-orange-500/30',
+  LOW: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30',
 };
 const ST = {
-  RESOLVED: ['ĐÃ XỬ LÝ', 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30'],
+  RESOLVED: ['ĐÃ XỬ LÝ', 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30'],
   REJECTED: ['BỎ QUA', 'bg-slate-500/10 text-slate-600 border-slate-500/30'],
-  IN_PROGRESS: ['ĐANG XỬ LÝ', 'bg-amber-500/10 text-amber-600 border-amber-500/30'],
-  NEW: ['MỚI', 'bg-rose-500/10 text-rose-600 border-rose-500/30'],
+  IN_PROGRESS: ['ĐANG XỬ LÝ', 'bg-amber-500/10 text-amber-700 border-amber-500/30'],
+  NEW: ['MỚI', 'bg-rose-500/10 text-rose-700 border-rose-500/30'],
 };
 
 const localeTime = (v) => (v ? new Date(v).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—');
@@ -72,10 +72,10 @@ export function EventDetailModal({ event: row, initialTab = 'detail', onClose })
         <div className="w-full pt-2.5 pb-1 flex items-center justify-center md:hidden shrink-0 bg-white"><div className="w-10 h-1.5 rounded-full bg-slate-300" /></div>
         <div className="flex items-center justify-between p-3 px-4 border-b border-slate-100 shrink-0 bg-white">
           <div className="flex items-center gap-2.5 min-w-0">
-            <h2 className="m-0 text-sm sm:text-base font-bold text-slate-900 tracking-tight truncate">{ev.ai_module_name || ev.event_type || 'Sự kiện'}</h2>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold border border-slate-200 shrink-0">#{ev.id}</span>
-            <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border inline-flex items-center gap-1 shrink-0 ${SEV_CLS[sev] ?? 'bg-amber-500/10 text-amber-600 border-amber-500/30'}`}><span>{sev}</span></span>
-            <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border inline-flex items-center gap-1 shrink-0 ${stCls}`}><span>{stLabel}</span></span>
+            <h2 className="m-0 text-lg font-bold text-slate-900 tracking-tight truncate">{ev.ai_module_name || ev.event_type || 'Sự kiện'}</h2>
+            <span className="text-2xs font-mono px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold border border-slate-200 shrink-0">#{ev.id}</span>
+            <span className={`px-2 py-0.5 rounded-md text-2xs font-bold border inline-flex items-center gap-1 shrink-0 ${SEV_CLS[sev] ?? 'bg-amber-500/10 text-amber-700 border-amber-500/30'}`}><span>{sev}</span></span>
+            <span className={`px-2 py-0.5 rounded-md text-2xs font-bold border inline-flex items-center gap-1 shrink-0 ${stCls}`}><span>{stLabel}</span></span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <div className="inline-flex items-center gap-1 p-0.5 rounded-lg bg-slate-100 border border-slate-200/80">
@@ -86,7 +86,7 @@ export function EventDetailModal({ event: row, initialTab = 'detail', onClose })
                 <span className="flex items-center gap-1"><Video size={13} /><span>Video</span></span>
               </button>
             </div>
-            <button type="button" onClick={onClose} aria-label="Đóng" className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer"><X size={18} /></button>
+            <button type="button" onClick={onClose} aria-label="Đóng" className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"><X size={18} /></button>
           </div>
         </div>
 
@@ -112,11 +112,11 @@ export function EventDetailModal({ event: row, initialTab = 'detail', onClose })
                   <Camera size={13} className="text-sky-400 shrink-0" />
                   <span className="truncate font-medium text-white">{ev.camera_name || ev.camera_code || '—'}</span>
                 </div>
-                <div className="flex items-center gap-1.5 justify-end tabular-nums text-slate-400">
-                  <Clock size={13} className="text-slate-400 shrink-0" />
+                <div className="flex items-center gap-1.5 justify-end tabular-nums text-slate-500">
+                  <Clock size={13} className="text-slate-500 shrink-0" />
                   <span>{fmtTime(ev.event_time)} · {fmtDate(ev.event_time)}</span>
                 </div>
-                <div className="col-span-2 flex items-center gap-1.5 truncate text-[11px] text-slate-400">
+                <div className="col-span-2 flex items-center gap-1.5 truncate text-2xs text-slate-500">
                   <MapPin size={12} className="text-amber-400 shrink-0" />
                   <span className="truncate">{ev.location_path || ev.zone_name || ev.admin_area_name || '—'}</span>
                 </div>
@@ -126,7 +126,7 @@ export function EventDetailModal({ event: row, initialTab = 'detail', onClose })
             <div className="md:w-1/2 flex flex-col flex-1 min-h-0 bg-white overflow-hidden">
               <div className="p-2.5 px-3 border-b border-slate-100 bg-slate-50/70 shrink-0 flex items-center gap-2">
                 <button type="button" onClick={() => setTab('detail')}
-                  className={tabBtn(tab === 'detail' ? 'bg-white text-sky-600 shadow-xs border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 border border-transparent')}>
+                  className={tabBtn(tab === 'detail' ? 'bg-white text-sky-700 shadow-xs border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 border border-transparent')}>
                   <Eye size={13} /><span>Xem chi tiết</span>
                 </button>
                 <button type="button" onClick={() => setTab('sop')}
@@ -141,11 +141,11 @@ export function EventDetailModal({ event: row, initialTab = 'detail', onClose })
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {fieldsFor(ev).map(({ icon: Icon, label, value }) => (
                         <div key={label} className="p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 flex flex-col justify-between gap-1 shadow-2xs hover:border-slate-300 transition">
-                          <span className="flex items-center gap-1.5 text-[10.5px] font-bold text-slate-500 uppercase tracking-wider">
-                            <span className="opacity-70 shrink-0 text-sky-600"><Icon size={14} /></span>
+                          <span className="flex items-center gap-1.5 text-2xs font-bold text-slate-500 uppercase tracking-wider">
+                            <span className="opacity-70 shrink-0 text-sky-700"><Icon size={14} /></span>
                             <span>{label}</span>
                           </span>
-                          <div className="text-xs sm:text-[13px] font-semibold text-slate-800 break-words">{value}</div>
+                          <div className="text-xs sm:text-sm font-semibold text-slate-900 break-words">{value}</div>
                         </div>
                       ))}
                     </div>

@@ -9,7 +9,7 @@ import { LBtn, LCheck, LConfirm, LLabel, LModal, LSearch, LSelect } from './Admi
 import { AI_MODULES, MEDIA_SERVICES, ROLES, Chip, moduleChipCls, copyText } from './EdgeNodeShared';
 
 const BY = { AUTO: 'Tự động', FAILOVER: 'Dự phòng', MANUAL: 'Thủ công' };
-const th = 'border-b border-slate-200 bg-slate-100/90 px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:border-slate-800 dark:bg-[#1e293b] dark:text-slate-300';
+const th = 'border-b border-slate-200 bg-slate-100/90 px-3 py-2 text-left text-2xs font-semibold uppercase tracking-wider text-slate-600 dark:border-slate-800 dark:bg-[#1e293b] dark:text-slate-300';
 const td = 'border-b border-slate-100 px-3 py-2 text-xs dark:border-slate-800';
 
 export default function EdgeNodeAssignModal({ node, organizations, toast, onClose, onChanged }) {
@@ -88,20 +88,20 @@ export default function EdgeNodeAssignModal({ node, organizations, toast, onClos
     <LModal open onClose={onClose} size="2xl" icon={Link2} title="Phân công camera" description={`Danh sách gán camera cho ${node.name}`}
       footer={<LBtn onClick={onClose}>Đóng</LBtn>}>
       <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/60 p-3 text-xs dark:border-slate-800 dark:bg-slate-900/40">
-        <span className="font-semibold text-slate-800 dark:text-slate-100">{orgName(node.organization_id) || 'Toàn hệ thống'}</span>
-        <span className="text-slate-400">·</span><span className="font-mono">{cap}</span>
-        <span className="text-slate-400">·</span><span className="text-slate-500">Node đảm nhiệm:</span>
+        <span className="font-semibold text-slate-900 dark:text-slate-100">{orgName(node.organization_id) || 'Toàn hệ thống'}</span>
+        <span className="text-slate-500 dark:text-slate-400">·</span><span className="font-mono">{cap}</span>
+        <span className="text-slate-500 dark:text-slate-400">·</span><span className="text-slate-500 dark:text-slate-400">Node đảm nhiệm:</span>
         {nodeMods.length ? nodeMods.map((m) => <Chip key={m} className={moduleChipCls}>{m}</Chip>) : '—'}
-        <span className="ml-auto inline-flex items-center gap-1.5 text-slate-500">Topic MQTT riêng của Node: <code className="font-mono text-[11px] text-blue-600">{topic}</code>
+        <span className="ml-auto inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">Topic MQTT riêng của Node: <code className="font-mono text-2xs text-blue-700 dark:text-blue-300">{topic}</code>
           <button type="button" title="Sao chép" onClick={() => copyText(topic, toast)} className="rounded p-0.5 hover:bg-slate-200 dark:hover:bg-slate-800"><Copy size={12} /></button></span>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between"><LLabel className="!mb-0">1. Chọn Camera</LLabel>
-            <span className="text-xs text-slate-500">Đã chọn {sel.length}{' · '}
-              <button type="button" className="text-blue-600 hover:underline" onClick={() => setSel(filtered.map((c) => c.code))}>Chọn tất cả ({filtered.length})</button>{' · '}
-              <button type="button" className="text-blue-600 hover:underline" onClick={() => setSel([])}>Bỏ chọn</button></span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Đã chọn {sel.length}{' · '}
+              <button type="button" className="text-blue-700 dark:text-blue-300 hover:underline" onClick={() => setSel(filtered.map((c) => c.code))}>Chọn tất cả ({filtered.length})</button>{' · '}
+              <button type="button" className="text-blue-700 dark:text-blue-300 hover:underline" onClick={() => setSel([])}>Bỏ chọn</button></span>
           </div>
           <LSearch value={q} onChange={setQ} placeholder="Tìm tên, mã camera, IP, doanh nghiệp hoặc nhập mã..." />
           <div className="grid grid-cols-2 gap-2">
@@ -110,20 +110,20 @@ export default function EdgeNodeAssignModal({ node, organizations, toast, onClos
               <option value="all">Tất cả</option><option value="unassigned">Chưa gán node này</option><option value="ai">Có bật AI</option><option value="match">Khớp module Node</option>
             </LSelect>
           </div>
-          {manualCode && <p className="m-0 text-[11px] text-amber-600">Chưa chọn từ danh sách — bấm Gán sẽ dùng trực tiếp mã nhập tay: "{manualCode}".</p>}
+          {manualCode && <p className="m-0 text-2xs text-amber-700 dark:text-amber-300">Chưa chọn từ danh sách — bấm Gán sẽ dùng trực tiếp mã nhập tay: "{manualCode}".</p>}
           <div className="max-h-72 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800">
-            {camQ.isLoading ? <p className="p-4 text-center text-sm text-slate-500">Đang tải...</p>
-              : !cameras.length ? <p className="p-4 text-center text-xs italic text-slate-500">Chưa có danh sách camera; bạn có thể nhập trực tiếp mã camera vào ô tìm kiếm phía trên.</p>
-                : !filtered.length ? <p className="p-4 text-center text-xs italic text-slate-500">Không có camera nào khớp bộ lọc. Bạn có thể xóa bộ lọc hoặc bấm Gán để dùng mã vừa nhập.</p>
+            {camQ.isLoading ? <p className="p-4 text-center text-sm text-slate-500 dark:text-slate-400">Đang tải...</p>
+              : !cameras.length ? <p className="p-4 text-center text-xs italic text-slate-500 dark:text-slate-400">Chưa có danh sách camera; bạn có thể nhập trực tiếp mã camera vào ô tìm kiếm phía trên.</p>
+                : !filtered.length ? <p className="p-4 text-center text-xs italic text-slate-500 dark:text-slate-400">Không có camera nào khớp bộ lọc. Bạn có thể xóa bộ lọc hoặc bấm Gán để dùng mã vừa nhập.</p>
                   : filtered.map((c) => {
                     const here = assigned.filter((a) => a.camera_code === c.code).map((a) => a.service_code);
                     return (
                       <label key={c.id ?? c.code} className={clsx('flex cursor-pointer items-center gap-3 border-b border-slate-100 px-3 py-2 last:border-0 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/40', sel.includes(c.code) && 'bg-blue-50/70 dark:bg-blue-950/30')}>
                         <input type="checkbox" className="h-4 w-4 accent-blue-600" checked={sel.includes(c.code)} onChange={() => toggle(sel, setSel, c.code)} />
-                        <Camera size={14} className="shrink-0 text-slate-400" />
+                        <Camera size={14} className="shrink-0 text-slate-500 dark:text-slate-400" />
                         <div className="min-w-0 flex-1">
                           <div className="truncate text-sm font-semibold text-slate-900 dark:text-white">{c.name}</div>
-                          <div className="truncate font-mono text-[11px] text-slate-500">{c.code}{c.ip_address && ` · ${c.ip_address}`}{` · ${orgName(c.company_id ?? c.organization_id)}`}</div>
+                          <div className="truncate font-mono text-2xs text-slate-500 dark:text-slate-400">{c.code}{c.ip_address && ` · ${c.ip_address}`}{` · ${orgName(c.company_id ?? c.organization_id)}`}</div>
                         </div>
                         <div className="flex flex-wrap justify-end gap-1">
                           {(c.ai_modules || []).map((m) => <Chip key={m} className={moduleChipCls}>{m}</Chip>)}
@@ -136,12 +136,12 @@ export default function EdgeNodeAssignModal({ node, organizations, toast, onClos
         </div>
 
         <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between"><LLabel className="!mb-0">2. Chọn Module AI / Dịch vụ</LLabel><span className="text-xs text-slate-500">Đã chọn {mods.length}</span></div>
+          <div className="flex items-center justify-between"><LLabel className="!mb-0">2. Chọn Module AI / Dịch vụ</LLabel><span className="text-xs text-slate-500 dark:text-slate-400">Đã chọn {mods.length}</span></div>
           <div className="flex flex-wrap gap-1.5">
             {AI_MODULES.map((m) => (
               <button key={m} type="button" onClick={() => toggle(mods, setMods, m)}
-                className={clsx('inline-flex items-center gap-1 rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold', mods.includes(m) ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300')}>
-                {m}{nodeMods.includes(m) && <span className="rounded bg-emerald-500/20 px-1 text-[9px]">Node</span>}
+                className={clsx('inline-flex items-center gap-1 rounded-lg border px-2 py-1 font-mono text-2xs font-semibold', mods.includes(m) ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300')}>
+                {m}{nodeMods.includes(m) && <span className="rounded bg-emerald-500/20 px-1 text-2xs">Node</span>}
               </button>
             ))}
           </div>
@@ -149,12 +149,12 @@ export default function EdgeNodeAssignModal({ node, organizations, toast, onClos
           <div className="flex flex-wrap gap-1.5">
             {MEDIA_SERVICES.map((s) => (
               <button key={s.code} type="button" onClick={() => toggle(mods, setMods, s.code)} title={s.label}
-                className={clsx('rounded-lg border px-2 py-1 text-[11px] font-semibold', mods.includes(s.code) ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300')}>{s.code} · {s.label}</button>
+                className={clsx('rounded-lg border px-2 py-1 text-2xs font-semibold', mods.includes(s.code) ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300')}>{s.code} · {s.label}</button>
             ))}
           </div>
           <label className="block"><LLabel>Vai trò</LLabel>
             <LSelect value={role} onChange={setRole} disabled={shadowLocked}>{ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}</LSelect>
-            <p className="mt-1 text-[11px] text-slate-500">{shadowLocked ? 'Node đang ở chế độ SHADOW nên chỉ cho phép gán vai trò chạy thử.' : ROLES.find((r) => r.value === role)?.desc}</p></label>
+            <p className="mt-1 text-2xs text-slate-500 dark:text-slate-400">{shadowLocked ? 'Node đang ở chế độ SHADOW nên chỉ cho phép gán vai trò chạy thử.' : ROLES.find((r) => r.value === role)?.desc}</p></label>
           {role === 'PRIMARY' && <LCheck checked={replace} onChange={setReplace} className="!text-xs">Chuyển quyền PRIMARY nếu camera đang thuộc node khác</LCheck>}
           <div className="rounded-lg bg-slate-50 p-2.5 text-xs text-slate-600 dark:bg-slate-900/60 dark:text-slate-300">
             Sẽ tạo {plan.out.length} phân công ({plan.cams} camera × {mods.length} module){plan.skipped > 0 && ` · Bỏ qua ${plan.skipped} đã tồn tại`}
@@ -171,15 +171,15 @@ export default function EdgeNodeAssignModal({ node, organizations, toast, onClos
             <thead><tr><th className={th}>Mã Camera</th><th className={th}>Module AI / Service</th><th className={th}>Vai trò</th><th className={th}>Epoch</th><th className={th}>Ngày gán</th><th className={clsx(th, 'text-right')}>Thao tác</th></tr></thead>
             <tbody>
               {shownAssigned.length === 0 ? (
-                <tr><td colSpan={6} className="px-3 py-6 text-center text-xs italic text-slate-500">{assigned.length ? 'Không có phân công nào khớp bộ lọc hiện tại.' : 'Chưa có camera nào được gán'}</td></tr>
+                <tr><td colSpan={6} className="px-3 py-6 text-center text-xs italic text-slate-500 dark:text-slate-400">{assigned.length ? 'Không có phân công nào khớp bộ lọc hiện tại.' : 'Chưa có camera nào được gán'}</td></tr>
               ) : shownAssigned.map((a) => (
                 <tr key={a.id}>
-                  <td className={td}><div className="font-semibold">{a.camera_name || a.camera_code}</div><div className="font-mono text-[11px] text-slate-500">{a.camera_code}</div></td>
+                  <td className={td}><div className="font-semibold">{a.camera_name || a.camera_code}</div><div className="font-mono text-2xs text-slate-500 dark:text-slate-400">{a.camera_code}</div></td>
                   <td className={td}><Chip className={moduleChipCls}>{a.service_code || '—'}</Chip></td>
-                  <td className={td}><span className="font-semibold">{a.role}</span>{a.assigned_by && <span className="ml-1 text-slate-500">· {BY[String(a.assigned_by).toUpperCase()] ?? a.assigned_by}</span>}</td>
+                  <td className={td}><span className="font-semibold">{a.role}</span>{a.assigned_by && <span className="ml-1 text-slate-500 dark:text-slate-400">· {BY[String(a.assigned_by).toUpperCase()] ?? a.assigned_by}</span>}</td>
                   <td className={clsx(td, 'font-mono')}>{a.lease_epoch ?? '—'}</td>
                   <td className={td}>{fmtDateTime(a.assigned_at ?? a.created_at)}</td>
-                  <td className={clsx(td, 'text-right')}><LBtn size="xs" variant="ghost" icon={Unlink} className="text-rose-600" onClick={() => setUnassign(a)}>Bỏ gán</LBtn></td>
+                  <td className={clsx(td, 'text-right')}><LBtn size="xs" variant="ghost" icon={Unlink} className="text-rose-700 dark:text-rose-300" onClick={() => setUnassign(a)}>Bỏ gán</LBtn></td>
                 </tr>
               ))}
             </tbody>

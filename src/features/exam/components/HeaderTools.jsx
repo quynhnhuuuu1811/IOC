@@ -85,7 +85,7 @@ function Popover({ label, button, className, panelClass, children }) {
         className={clsx(
           FOCUS,
           "ioc-hbtn relative h-9",
-          open && "!border-brand text-brand dark:!border-ioc-accent dark:text-ioc-accent",
+          open && "!border-brand text-sky-700 dark:text-sky-400 dark:!border-ioc-accent dark:text-ioc-accent",
           className,
         )}
       >
@@ -147,7 +147,7 @@ function noticesOf(db) {
     cases > 0 && {
       id: `case-${cases}`,
       icon: ClipboardCheck,
-      tone: "bg-rose-50 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300",
+      tone: "bg-rose-50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300",
       title: `${cases} hồ sơ chờ hậu kiểm`,
       text: "Ảnh nhận diện cần cán bộ xem lại",
       time: "5 phút trước",
@@ -156,7 +156,7 @@ function noticesOf(db) {
     area && {
       id: `camera-${camera.id}`,
       icon: VideoOff,
-      tone: "bg-rose-50 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300",
+      tone: "bg-rose-50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300",
       title: `${camera.id} mất kết nối`,
       text: `${area.name}, ${center.name}`,
       time: "18 phút trước",
@@ -166,7 +166,7 @@ function noticesOf(db) {
     noPhoto > 0 && {
       id: `photo-${noPhoto}`,
       icon: UserX,
-      tone: "bg-amber-50 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300",
+      tone: "bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
       title: `${noPhoto} thí sinh chưa có ảnh nhận diện`,
       text: "Cần quét CCCD và chụp ảnh trước khi thi",
       time: "1 giờ trước",
@@ -192,7 +192,7 @@ function Notifications() {
         <>
           <Bell size={18} className="shrink-0" aria-hidden />
           {unread.length > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-[1.21rem] min-w-[1.21rem] items-center justify-center rounded-full bg-ioc-badge-crit px-1 text-[11px] font-bold leading-none tabular-nums text-white shadow-xs">
+            <span className="absolute -right-1 -top-1 flex h-[1.21rem] min-w-[1.21rem] items-center justify-center rounded-full bg-ioc-badge-crit px-1 text-2xs font-bold leading-none tabular-nums text-white shadow-xs">
               {unread.length}
             </span>
           )}
@@ -202,14 +202,14 @@ function Notifications() {
       {(close) => (
         <>
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <h2 className="text-sm font-bold text-ink">Thông báo</h2>
+            <h2 className="text-base font-bold text-ink">Thông báo</h2>
             {unread.length > 0 && (
               <button
                 type="button"
                 onClick={() => readNotices(list.map((n) => n.id))}
                 className={clsx(
                   FOCUS,
-                  "rounded-md text-[13px] font-semibold text-brand-primary hover:underline dark:text-ioc-accent",
+                  "rounded-md text-sm font-semibold text-brand-primary hover:underline dark:text-ioc-accent",
                 )}
               >
                 Đánh dấu đã đọc
@@ -217,7 +217,7 @@ function Notifications() {
             )}
           </div>
           {!list.length && (
-            <p className="flex flex-col items-center gap-2 px-4 py-8 text-[14px] text-ink-soft">
+            <p className="flex flex-col items-center gap-2 px-4 py-8 text-sm text-ink-soft">
               <BellOff size={22} aria-hidden />
               Không có thông báo nào.
             </p>
@@ -247,7 +247,7 @@ function Notifications() {
                     <span className="min-w-0 flex-1">
                       <span
                         className={clsx(
-                          "block text-[14px] leading-snug text-ink",
+                          "block text-sm leading-snug text-ink",
                           isNew ? "font-semibold" : "font-medium",
                         )}
                       >
@@ -295,13 +295,13 @@ function Account({ font, onFont }) {
           <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-sky-200 bg-sky-100 text-xs font-bold text-sky-700 dark:border-ioc-accent dark:bg-ioc-accent-bg dark:text-ioc-accent">
             {name.charAt(0).toUpperCase()}
           </div>
-          <span className="max-w-[8.57rem] truncate text-xs font-semibold text-slate-700 dark:text-ioc-text max-md:hidden">
+          <span className="max-w-[8.57rem] truncate text-xs font-semibold text-slate-600 dark:text-ioc-text max-md:hidden">
             {name}
           </span>
           <ChevronDown
             size={14}
             className={clsx(
-              "text-slate-400 transition-transform motion-reduce:transition-none dark:text-ioc-dim",
+              "text-slate-500 transition-transform motion-reduce:transition-none dark:text-ioc-dim",
               open && "rotate-180",
             )}
             aria-hidden
@@ -320,13 +320,13 @@ function Account({ font, onFont }) {
             </div>
           </div>
           <div className="flex flex-col gap-1.5 px-2.5 pb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-ioc-dim">
+            <span className="text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-ioc-dim">
               Giao diện (Theme)
             </span>
             <div className="grid grid-cols-2 gap-2">
               {[
                 ["dark", "Tối", Moon, "text-amber-400"],
-                ["light", "Sáng", Sun, "text-amber-500"],
+                ["light", "Sáng", Sun, "text-amber-700 dark:text-amber-300"],
               ].map(([k, label, Icon, ic]) => {
                 const on = (k === "dark") === dark;
                 return (
@@ -335,10 +335,10 @@ function Account({ font, onFont }) {
                     type="button"
                     onClick={() => !on && toggle()}
                     className={clsx(
-                      "flex h-9 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] transition-all",
+                      "flex h-9 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-sm transition-all",
                       on
                         ? "border-sky-500 bg-sky-50 font-semibold text-sky-700 shadow-xs dark:border-ioc-accent dark:bg-ioc-accent-bg dark:text-ioc-accent"
-                        : "border-slate-200 bg-slate-50 font-semibold text-slate-700 hover:border-slate-300 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted",
+                        : "border-slate-200 bg-slate-50 font-semibold text-slate-600 hover:border-slate-300 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted",
                     )}
                   >
                     <Icon size={14} className={clsx(ic, "shrink-0")} aria-hidden />
@@ -349,7 +349,7 @@ function Account({ font, onFont }) {
             </div>
           </div>
           <div className="mb-1.5 border-y border-slate-100 px-2.5 py-2.5 dark:border-ioc-border">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-ioc-text">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-ioc-text">
               <Monitor size={14} className="shrink-0 text-slate-500 dark:text-ioc-muted" aria-hidden />
               <span id="font-size-label">Cỡ chữ</span>
               {font === DEFAULT_FONT && (
@@ -375,10 +375,10 @@ function Account({ font, onFont }) {
                   onClick={() => onFont(key)}
                   className={clsx(
                     FOCUS,
-                    "h-8 flex-auto cursor-pointer whitespace-nowrap rounded-md border px-1 text-[11px] font-semibold transition-colors",
+                    "h-8 flex-auto cursor-pointer whitespace-nowrap rounded-md border px-1 text-2xs font-semibold transition-colors",
                     key === font
                       ? "border-[#0284c7] bg-[#0284c7] text-white"
-                      : "border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-300 hover:text-sky-700 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted dark:hover:text-ioc-text",
+                      : "border-slate-200 bg-slate-50 text-slate-600 hover:border-sky-300 hover:text-sky-700 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted dark:hover:text-ioc-text",
                   )}
                 >
                   {key}
@@ -389,7 +389,7 @@ function Account({ font, onFont }) {
           <button
             type="button"
             onClick={logout}
-            className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-[13px] font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950"
+            className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950"
           >
             <LogOut size={15} aria-hidden />
             Đăng xuất

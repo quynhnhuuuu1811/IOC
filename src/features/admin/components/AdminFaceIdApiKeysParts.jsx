@@ -37,7 +37,7 @@ export function buildGuide({ base, orgId, orgName, keyName, scopes, apiKey }) {
   return { hasSync: s.has('faceid:sync'), hasWebhook: s.has('faceid:webhook'), hasRead: s.has('faceid:read'), sync, webhook, read, bundle: lines.join('\n').trim() };
 }
 
-const PRE = 'm-0 max-h-56 overflow-auto whitespace-pre rounded-xl border border-slate-200 bg-slate-950 p-3 font-mono text-[11px] leading-relaxed text-slate-100 dark:border-slate-800';
+const PRE = 'm-0 max-h-56 overflow-auto whitespace-pre rounded-xl border border-slate-200 bg-slate-950 p-3 font-mono text-2xs leading-relaxed text-slate-100 dark:border-slate-800';
 
 export function FaceIdKeyFormModal({ initial, defaultOrgId, organizations, onClose, onSaved, toast }) {
   const editing = !!initial;
@@ -129,7 +129,7 @@ export function FaceIdOneTimeModal({ item, orgName, toast, onClose }) {
       <div className="flex flex-col gap-4">
         <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300"><AlertTriangle size={16} className="shrink-0" /><span>Khóa bí mật chỉ hiển thị DUY NHẤT 1 LẦN tại cửa sổ này và không thể xem lại sau khi đóng. Hãy sao chép và gửi ngay cho đối tác qua kênh bảo mật.</span></div>
         <div className="flex flex-col gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs"><span className="font-bold uppercase tracking-wider text-slate-500">API Key (truyền qua header X-API-Key)</span><span className="text-slate-500">{orgName} (#{item.organization_id})</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs"><span className="font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">API Key (truyền qua header X-API-Key)</span><span className="text-slate-500 dark:text-slate-400">{orgName} (#{item.organization_id})</span></div>
           <code className="break-all rounded-lg bg-slate-100 px-3 py-2 font-mono text-sm font-semibold text-blue-700 dark:bg-slate-800 dark:text-blue-300">{item.api_key}</code>
           <div className="flex flex-wrap gap-2">
             <LBtn size="sm" variant="primary" icon={copied === 'key' ? Check : Copy} onClick={() => copy(item.api_key, 'key', 'Đã sao chép API Key vào bộ nhớ tạm.')}>{copied === 'key' ? 'Đã sao chép' : 'Sao chép API Key'}</LBtn>
@@ -146,15 +146,15 @@ export function FaceIdGuideModal({ item, orgName, toast, onClose }) {
   const base = apiBase();
   const g = buildGuide({ base, orgId: item.organization_id, orgName, keyName: item.name, scopes: item.scopes });
   const [copied, copy] = useCopy(toast);
-  const Snip = ({ title, code }) => <div className="flex flex-col gap-1.5"><div className="text-xs font-bold text-slate-700 dark:text-slate-200">{title}</div><pre className={PRE}>{code}</pre></div>;
+  const Snip = ({ title, code }) => <div className="flex flex-col gap-1.5"><div className="text-xs font-bold text-slate-600 dark:text-slate-100">{title}</div><pre className={PRE}>{code}</pre></div>;
   return (
     <LModal open onClose={onClose} size="lg" icon={BookOpen} title="Hướng dẫn tích hợp gửi đối tác FaceID"
       footer={<><LBtn size="sm" icon={copied === 'b' ? Check : Copy} onClick={() => copy(g.bundle, 'b', 'Đã sao chép gói hướng dẫn bàn giao cho đối tác.')}>{copied === 'b' ? 'Đã sao chép' : 'Sao chép gói bàn giao đối tác'}</LBtn><LBtn size="sm" variant="primary" onClick={onClose}>Đóng</LBtn></>}>
       <div className="flex flex-col gap-4">
         <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-800 dark:bg-slate-900/40 sm:grid-cols-2">
-          <div><div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Base URL kết nối</div><code className="break-all font-mono text-xs text-blue-600 dark:text-blue-400">{base}</code></div>
-          <div><div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Phạm vi doanh nghiệp (khóa cứng theo API Key)</div>
-            <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">{orgName} (<code className="font-mono">compId={item.organization_id}</code>)</div></div>
+          <div><div className="text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Base URL kết nối</div><code className="break-all font-mono text-xs text-blue-700 dark:text-blue-400">{base}</code></div>
+          <div><div className="text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Phạm vi doanh nghiệp (khóa cứng theo API Key)</div>
+            <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">{orgName} (<code className="font-mono">compId={item.organization_id}</code>)</div></div>
         </div>
         <p className="m-0 text-xs text-slate-500 dark:text-slate-400">Gửi API Key qua HTTP Header X-API-Key (hoặc X-Webhook-Token / X-Face-Engine-Token / Authorization: Bearer). Không cần cấu hình .env trên máy chủ.</p>
         {g.hasSync && <Snip title="1. Kéo DB khuôn mặt (Scope: faceid:sync)" code={g.sync} />}

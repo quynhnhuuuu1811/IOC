@@ -14,12 +14,12 @@ const MB = 1024 * 1024;
 const fmtMB = (b) => `${(b / MB).toFixed(1)}MB`;
 
 function StatTile({ icon: Icon, value, label, tone }) {
-  const T = { blue: 'bg-sky-500/10 text-brand border-sky-500/20 hover:border-sky-500/30', emerald: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20', amber: 'bg-amber-500/10 text-amber-600 border-amber-500/20', sky: 'bg-sky-500/10 text-sky-600 border-sky-500/20', rose: 'bg-rose-500/10 text-rose-600 border-rose-500/20' }[tone];
+  const T = { blue: 'bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20 hover:border-sky-500/30', emerald: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20', amber: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20', sky: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20', rose: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20' }[tone];
   return (
     <div className={clsx(CARD, 'flex items-center gap-3.5 transition-all')}>
       <div className={clsx('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border', T)}><Icon size={20} /></div>
       <div className="flex min-w-0 flex-col">
-        <span className="font-mono text-2xl font-bold leading-tight text-slate-900 dark:text-slate-100">{value ?? 0}</span>
+        <span className="font-mono text-xl font-bold leading-tight text-slate-900 dark:text-slate-100">{value ?? 0}</span>
         <span className="mt-0.5 truncate text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</span>
       </div>
     </div>
@@ -96,10 +96,10 @@ export default function SpeechToTextAnalysis() {
   return (
     <div className="flex w-full max-w-full flex-col gap-4">
       <div className={clsx(CARD, 'flex flex-wrap items-center justify-between gap-4')}>
-        <div className="flex items-center gap-2.5"><BarChart3 size={22} className="shrink-0 text-brand" /><h2 className="m-0 text-xl font-bold text-slate-800 dark:text-slate-100">Phân Tích Dữ Liệu Âm Thanh</h2></div>
-        <button type="button" title="Làm mới" onClick={() => { an.refetch(); hist.refetch(); }} className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 transition-colors hover:border-brand/40 hover:text-brand dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"><RefreshCw size={15} className={an.isFetching ? 'animate-spin' : ''} /></button>
+        <div className="flex items-center gap-2.5"><BarChart3 size={22} className="shrink-0 text-brand" /><h2 className="m-0 text-lg font-bold text-slate-900 dark:text-slate-100">Phân Tích Dữ Liệu Âm Thanh</h2></div>
+        <button type="button" title="Làm mới" onClick={() => { an.refetch(); hist.refetch(); }} className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 transition-colors hover:border-brand/40 hover:text-sky-700 dark:hover:text-sky-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"><RefreshCw size={15} className={an.isFetching ? 'animate-spin' : ''} /></button>
       </div>
-      {an.error && <div className="flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-xs font-semibold text-rose-500"><AlertCircle size={16} className="shrink-0" /><span>{an.error.message || 'Không tải được dữ liệu phân tích hội thoại'}</span></div>}
+      {an.error && <div className="flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-xs font-semibold text-rose-700 dark:text-rose-300"><AlertCircle size={16} className="shrink-0" /><span>{an.error.message || 'Không tải được dữ liệu phân tích hội thoại'}</span></div>}
 
       <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
         <StatTile icon={Mic} value={stats.total} label="Tổng audio" tone="blue" />
@@ -111,41 +111,41 @@ export default function SpeechToTextAnalysis() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className={clsx(CARD, 'flex min-h-[230px] flex-col justify-between')}>
-          <div className="mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">Audio 7 ngày gần nhất</div>
+          <div className="mb-2 text-sm font-bold text-slate-900 dark:text-slate-100">Audio 7 ngày gần nhất</div>
           <div className="flex h-44 flex-1 items-end justify-between gap-2.5 px-2 pt-5">
             {days.map((d) => (
               <div key={d.date} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
-                <span className="font-mono text-[11px] font-bold text-slate-600 dark:text-slate-300">{d.count}</span>
+                <span className="font-mono text-2xs font-bold text-slate-600 dark:text-slate-300">{d.count}</span>
                 <div className="min-h-[6px] w-full max-w-[36px] rounded-t-md bg-brand transition-all duration-300 hover:opacity-85" style={{ height: `${Math.max((d.count / maxDay) * 100, d.count > 0 ? 10 : 4)}%` }} />
-                <span className="whitespace-nowrap font-mono text-[11px] font-medium text-slate-500">{d.date}</span>
+                <span className="whitespace-nowrap font-mono text-2xs font-medium text-slate-500 dark:text-slate-400">{d.date}</span>
               </div>
             ))}
           </div>
         </div>
         <div className={clsx(CARD, 'flex min-h-[230px] flex-col justify-between')}>
-          <div className="mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">Phân bố trạng thái</div>
+          <div className="mb-2 text-sm font-bold text-slate-900 dark:text-slate-100">Phân bố trạng thái</div>
           <Donut data={dist} />
         </div>
       </div>
 
       <div className={clsx(CARD, 'flex flex-col gap-4')}>
-        <div className="text-sm font-bold text-slate-800 dark:text-slate-100">Tải lên audio mới</div>
+        <div className="text-sm font-bold text-slate-900 dark:text-slate-100">Tải lên audio mới</div>
         <div role="button" tabIndex={0} onClick={() => input.current?.click()} onKeyDown={(e) => e.key === 'Enter' && input.current?.click()}
           onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); addFiles([...e.dataTransfer.files]); }}
           className={clsx('relative flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-5 text-center transition-all',
             drag ? 'border-brand bg-brand/5' : files.length ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-slate-300 bg-slate-50/60 hover:border-brand/60 hover:bg-brand/5 dark:border-line dark:bg-slate-800/40')}>
           <input ref={input} type="file" multiple accept={EXT.join(',')} className="hidden" onChange={(e) => { addFiles([...e.target.files]); e.target.value = ''; }} />
           <AudioLines size={26} className="text-brand" />
-          <p className="m-0 text-sm font-semibold text-slate-700 dark:text-slate-200">{files.length ? `Đã chọn ${files.length} file audio` : 'Kéo thả hoặc bấm để chọn file audio'}</p>
+          <p className="m-0 text-sm font-semibold text-slate-600 dark:text-slate-100">{files.length ? `Đã chọn ${files.length} file audio` : 'Kéo thả hoặc bấm để chọn file audio'}</p>
           {files.length > 0 && (
             <div className="flex w-full max-w-xl flex-col gap-1.5" onClick={(e) => e.stopPropagation()}>
               {files.map((f, i) => (
                 <div key={`${f.name}-${i}`} className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900">
                   <span className="truncate font-medium">{f.name} · {fmtMB(f.size)}</span>
-                  <button type="button" aria-label="Xóa file" onClick={() => setFiles((p) => p.filter((_, j) => j !== i))} className="text-slate-400 hover:text-rose-500"><X size={14} /></button>
+                  <button type="button" aria-label="Xóa file" onClick={() => setFiles((p) => p.filter((_, j) => j !== i))} className="text-slate-500 dark:text-slate-400 hover:text-rose-700"><X size={14} /></button>
                 </div>
               ))}
-              <button type="button" onClick={() => setFiles([])} className="self-end text-xs font-semibold text-rose-500 hover:underline">Xóa tất cả</button>
+              <button type="button" onClick={() => setFiles([])} className="self-end text-xs font-semibold text-rose-700 dark:text-rose-300 hover:underline">Xóa tất cả</button>
             </div>
           )}
         </div>
@@ -157,7 +157,7 @@ export default function SpeechToTextAnalysis() {
           <Field label="Barem chấm điểm" required><SelectBox value={form.barem_id} onChange={set('barem_id')} options={listOf(barems.data).map((b) => ({ value: b.id, label: `${b.name}${b.total_score ? ` (${b.total_score} điểm)` : ''}` }))} placeholder="Chọn barem" /></Field>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-          <span className={clsx('text-xs font-semibold', msg?.tone === 'error' ? 'text-rose-500' : 'text-emerald-600')}>{msg?.text}</span>
+          <span className={clsx('text-xs font-semibold', msg?.tone === 'error' ? 'text-rose-700 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-300')}>{msg?.text}</span>
           <div className="flex gap-2">
             <Btn size="md" onClick={submit} loading={upload.isPending} disabled={!files.length}>Tải lên{files.length ? ` (${files.length} file)` : ''}</Btn>
             <Btn size="md" variant="secondary" disabled>Xử lý</Btn>
@@ -166,7 +166,7 @@ export default function SpeechToTextAnalysis() {
       </div>
 
       <div className={clsx(CARD, 'flex flex-col gap-3')}>
-        <div className="text-sm font-bold text-slate-800 dark:text-slate-100">Hoạt động gần đây</div>
+        <div className="text-sm font-bold text-slate-900 dark:text-slate-100">Hoạt động gần đây</div>
         <TableWrap>
           <THead><Th>Tên file</Th><Th>Nhân viên</Th><Th>Trạng thái</Th><Th>Thời lượng</Th><Th>Thời gian</Th><Th align="center">Chi tiết</Th></THead>
           <TBody>

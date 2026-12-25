@@ -15,8 +15,8 @@ function Dialog({ title, onClose, footer, children }) {
     <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm" onClick={onClose}>
       <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
-          <h3 className="m-0 text-base font-bold text-slate-900 dark:text-slate-100">{title}</h3>
-          <button type="button" onClick={onClose} aria-label="Đóng" className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"><X size={18} /></button>
+          <h3 className="m-0 text-lg font-bold text-slate-900 dark:text-slate-100">{title}</h3>
+          <button type="button" onClick={onClose} aria-label="Đóng" className="rounded-lg p-1 text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800"><X size={18} /></button>
         </div>
         <div className="flex-1 space-y-3 overflow-y-auto p-5">{children}</div>
         {footer && <div className="flex items-center justify-end gap-2 border-t border-slate-200 px-5 py-3 dark:border-slate-800">{footer}</div>}
@@ -106,7 +106,7 @@ export default function SpeechToTextManagement() {
         ].map((t) => (
           <button key={t.id} type="button" onClick={() => setTab(t.id)}
             className={clsx('flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all',
-              tab === t.id ? 'bg-white text-brand shadow-sm dark:bg-slate-900' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100')}>
+              tab === t.id ? 'bg-white text-sky-700 dark:text-sky-400 shadow-sm dark:bg-slate-900' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100')}>
             <t.icon size={14} />{t.label}
           </button>
         ))}
@@ -121,9 +121,9 @@ export default function SpeechToTextManagement() {
             ) : checklists.map((c) => (
               <Tr key={c.id}>
                 <Td className="font-semibold">{c.name}</Td>
-                <Td className="font-mono text-xs text-slate-500">{c.code || '—'}</Td>
-                <Td align="center" className="font-mono font-bold text-brand">{(c.items ?? c.criteria ?? []).length}</Td>
-                <Td className="max-w-[260px] truncate text-xs text-slate-500">{c.description || '—'}</Td>
+                <Td className="font-mono text-xs text-slate-500 dark:text-slate-400">{c.code || '—'}</Td>
+                <Td align="center" className="font-mono font-bold text-sky-700 dark:text-sky-400">{(c.items ?? c.criteria ?? []).length}</Td>
+                <Td className="max-w-[260px] truncate text-xs text-slate-500 dark:text-slate-400">{c.description || '—'}</Td>
                 <Td className="font-mono text-xs">{c.updated_at ? `${dDate(c.updated_at)} ${dTime(c.updated_at)}` : '—'}</Td>
                 <Td align="center">
                   <div className="flex items-center justify-center gap-1">
@@ -144,9 +144,9 @@ export default function SpeechToTextManagement() {
             ) : barems.map((b) => (
               <Tr key={b.id}>
                 <Td className="font-semibold">{b.name}</Td>
-                <Td className="font-mono text-xs text-slate-500">{b.code || '—'}</Td>
-                <Td align="center" className="font-mono font-bold text-brand">{b.total_score ?? 0}</Td>
-                <Td className="max-w-[260px] truncate text-xs text-slate-500">{b.description || '—'}</Td>
+                <Td className="font-mono text-xs text-slate-500 dark:text-slate-400">{b.code || '—'}</Td>
+                <Td align="center" className="font-mono font-bold text-sky-700 dark:text-sky-400">{b.total_score ?? 0}</Td>
+                <Td className="max-w-[260px] truncate text-xs text-slate-500 dark:text-slate-400">{b.description || '—'}</Td>
                 <Td className="font-mono text-xs">{b.updated_at ? `${dDate(b.updated_at)} ${dTime(b.updated_at)}` : '—'}</Td>
                 <Td align="center">
                   <div className="flex items-center justify-center gap-1">
@@ -175,9 +175,9 @@ export default function SpeechToTextManagement() {
             </div>
             {clModal.items.map((it, idx) => (
               <div key={idx} className="flex items-center gap-2">
-                <span className="w-6 text-center font-mono text-xs text-slate-400">{idx + 1}</span>
+                <span className="w-6 text-center font-mono text-xs text-slate-500 dark:text-slate-400">{idx + 1}</span>
                 <TextInput size="sm" value={it.name} onChange={(e) => setClModal((p) => ({ ...p, items: p.items.map((x, i) => (i === idx ? { name: e.target.value } : x)) }))} placeholder="Nội dung tiêu chí..." />
-                <button type="button" onClick={() => setClModal((p) => ({ ...p, items: p.items.filter((_, i) => i !== idx) }))} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-rose-500/10"><Trash2 size={14} /></button>
+                <button type="button" onClick={() => setClModal((p) => ({ ...p, items: p.items.filter((_, i) => i !== idx) }))} className="rounded-lg p-1.5 text-slate-500 dark:text-slate-400 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-500/10"><Trash2 size={14} /></button>
               </div>
             ))}
           </div>
@@ -201,7 +201,7 @@ export default function SpeechToTextManagement() {
               <div className="text-xs font-semibold text-ink-soft">Điểm tối đa theo tiêu chí (Tổng: {brModal.criteria.reduce((s, x) => s + (Number(x.max_score) || 0), 0)})</div>
               {brModal.criteria.map((c, idx) => (
                 <div key={idx} className="flex items-center gap-2">
-                  <span className="flex-1 truncate text-xs text-slate-700 dark:text-slate-200">{idx + 1}. {c.name}</span>
+                  <span className="flex-1 truncate text-xs text-slate-600 dark:text-slate-100">{idx + 1}. {c.name}</span>
                   <TextInput size="sm" type="number" className="w-24" value={c.max_score} onChange={(e) => setBrModal((p) => ({ ...p, criteria: p.criteria.map((x, i) => (i === idx ? { ...x, max_score: e.target.value } : x)) }))} />
                 </div>
               ))}

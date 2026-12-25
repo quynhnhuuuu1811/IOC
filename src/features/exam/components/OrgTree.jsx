@@ -25,7 +25,7 @@ function pathTo(nodes, id, path = []) {
 }
 const parentIds = (nodes) => nodes.flatMap((n) => (n.children?.length ? [n.id, ...parentIds(n.children)] : []));
 
-const BADGE = 'shrink-0 !px-2 !py-0 !text-[0.6875rem] !leading-[1rem]';
+const BADGE = 'shrink-0 !px-2 !py-0 !text-2xs !leading-[1rem]';
 
 function Node({ node, depth, isOpen, toggle, selected, onSelect }) {
   const active = selected === node.id;
@@ -41,7 +41,7 @@ function Node({ node, depth, isOpen, toggle, selected, onSelect }) {
       <div style={{ paddingLeft: `${depth * 16 + 8}px` }}
         className={clsx('relative flex min-h-[3.107rem] min-w-0 items-center gap-2 rounded-xl border py-1 pr-2.5 transition-colors', active ? 'border-sky-200 bg-sky-50 shadow-2xs dark:border-sky-800/80 dark:bg-ioc-accent-bg' : 'border-transparent hover:bg-slate-100/80 dark:hover:bg-ioc-panel2')}>
         {hasChildren ? (
-          <button type="button" onClick={() => toggle(node.id)} aria-expanded={open} aria-label={`${open ? 'Thu gọn' : 'Mở'} ${node.label}`} className={clsx(FOCUS, 'relative z-[1] grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded-md text-slate-700 transition-colors before:absolute before:-inset-1.5 hover:text-slate-900 dark:text-ioc-muted dark:hover:text-ioc-text')}>
+          <button type="button" onClick={() => toggle(node.id)} aria-expanded={open} aria-label={`${open ? 'Thu gọn' : 'Mở'} ${node.label}`} className={clsx(FOCUS, 'relative z-[1] grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded-md text-slate-600 transition-colors before:absolute before:-inset-1.5 hover:text-slate-900 dark:text-ioc-muted dark:hover:text-ioc-text')}>
             <TreeArrow open={open} />
           </button>
         ) : <span className="w-5 shrink-0" />}

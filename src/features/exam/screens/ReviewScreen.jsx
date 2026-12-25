@@ -62,12 +62,12 @@ function List({ page, all }) {
                   return (
                     <tr key={file.id} className={TABLE_ROW}>
                       <td className="text-center tabular-nums text-slate-500 dark:text-ioc-muted">{first + i + 1}</td>
-                      <td className="whitespace-nowrap"><code className="inline-block rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">{file.id}</code></td>
+                      <td className="whitespace-nowrap"><code className="inline-block rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">{file.id}</code></td>
                       <td className="font-mono font-semibold tabular-nums text-slate-900 dark:text-ioc-text">{reg.sbd}</td>
                       <td className="font-semibold"><NameLink to={`${examPath('thi-sinh')}/${person.id}?ky=${row.exam.id}`} state={{ fromList: true, backLabel: page.label }} title={person.name} className="block max-w-[13rem] truncate">{person.name}</NameLink></td>
-                      <td className="whitespace-nowrap text-slate-800 dark:text-ioc-text">{row.area?.name ?? 'Chưa phân khu vực'}<span className="block text-xs font-medium text-slate-500 dark:text-ioc-muted">{row.center.name}</span></td>
-                      <td className="whitespace-nowrap font-mono tabular-nums text-slate-700 dark:text-ioc-text">{row.when}</td>
-                      <td title={reason} className={clsx('w-[12.86rem] max-w-[12.86rem] truncate', reason ? 'text-slate-800 dark:text-ioc-text' : 'italic text-slate-400 dark:text-ioc-dim')}>{reason || 'Chưa có lý do'}</td>
+                      <td className="whitespace-nowrap text-slate-900 dark:text-ioc-text">{row.area?.name ?? 'Chưa phân khu vực'}<span className="block text-xs font-medium text-slate-500 dark:text-ioc-muted">{row.center.name}</span></td>
+                      <td className="whitespace-nowrap font-mono tabular-nums text-slate-600 dark:text-ioc-text">{row.when}</td>
+                      <td title={reason} className={clsx('w-[12.86rem] max-w-[12.86rem] truncate', reason ? 'text-slate-900 dark:text-ioc-text' : 'italic text-slate-500 dark:text-ioc-dim')}>{reason || 'Chưa có lý do'}</td>
                       <td><Pill tone={CASE_TONE[file.status]}>{CASE_STATUS[file.status]}</Pill>{closed && <span className="mt-1 block whitespace-nowrap pl-1 text-xs font-medium text-slate-500 dark:text-ioc-muted">{shortOf(file.result)}</span>}</td>
                       <td><Face photo={turn.capture} blur={isBlurred(row)} alt={turn.capture ? `Ảnh nhận diện của ${person.name}` : 'Chưa có ảnh nhận diện'} variant="camera" className={ROW_FACE} /></td>
                       <td className={ACTION_CELL}><span className="flex gap-1.5"><IconButton icon={closed ? Eye : FileSearch} label={`${closed ? 'Xem' : 'Xử lý'} hồ sơ ${file.id}`} onClick={() => navigate(`${examPath('hau-kiem')}/${file.num}`, { state: { from: examPath('hau-kiem') } })} /></span></td>

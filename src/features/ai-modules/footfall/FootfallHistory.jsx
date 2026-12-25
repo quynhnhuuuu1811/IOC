@@ -10,7 +10,7 @@ const DIR = { IN: 'Vào', OUT: 'Ra' };
 const VEHICLES = ['vehicle', 'car', 'motorbike', 'truck', 'bus', 'bicycle'];
 const CARD = 'flex flex-col justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/40';
 const CARD_T = 'text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300';
-const K = 'text-[11px] font-medium text-slate-500 dark:text-slate-400';
+const K = 'text-2xs font-medium text-slate-500 dark:text-slate-400';
 const V = 'font-mono text-lg font-bold';
 const zoneOf = (e) => e.zone_name || e.payload?.zone_name || 'Khu vực chung';
 
@@ -62,22 +62,22 @@ export default function FootfallHistory() {
     <Panel>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className={CARD}>
-          <div className="flex items-center justify-between"><span className={CARD_T}>Lưu lượng Vào / Ra</span><div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-brand"><ArrowLeftRight size={16} /></div></div>
+          <div className="flex items-center justify-between"><span className={CARD_T}>Lưu lượng Vào / Ra</span><div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400"><ArrowLeftRight size={16} /></div></div>
           <div className="grid grid-cols-3 gap-2 pt-1">
-            <div><div className={K}>Lượt vào</div><div className={`${V} text-emerald-600 dark:text-emerald-400`}>{stats.totalIn}</div></div>
-            <div><div className={K}>Lượt ra</div><div className={`${V} text-rose-600 dark:text-rose-400`}>{stats.totalOut}</div></div>
-            <div><div className={K}>Hiện diện</div><div className={`${V} text-brand`}>{stats.net}</div></div>
+            <div><div className={K}>Lượt vào</div><div className={`${V} text-emerald-700 dark:text-emerald-400`}>{stats.totalIn}</div></div>
+            <div><div className={K}>Lượt ra</div><div className={`${V} text-rose-700 dark:text-rose-400`}>{stats.totalOut}</div></div>
+            <div><div className={K}>Hiện diện</div><div className={`${V} text-sky-700 dark:text-sky-400`}>{stats.net}</div></div>
           </div>
         </div>
         <div className={CARD}>
-          <div className="flex items-center justify-between"><span className={CARD_T}>Số hóa Người & Phương tiện</span><div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"><Users size={16} /></div></div>
+          <div className="flex items-center justify-between"><span className={CARD_T}>Số hóa Người & Phương tiện</span><div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-400"><Users size={16} /></div></div>
           <div className="grid grid-cols-2 gap-2 pt-1">
             <div className="flex items-center gap-2"><Users size={15} className="shrink-0 text-sky-500" /><div><div className={K}>Người</div><div className={`${V} text-slate-900 dark:text-slate-100`}>{stats.personCount}</div></div></div>
             <div className="flex items-center gap-2"><Car size={15} className="shrink-0 text-amber-500" /><div><div className={K}>Phương tiện</div><div className={`${V} text-slate-900 dark:text-slate-100`}>{stats.vehicleCount}</div></div></div>
           </div>
         </div>
         <div className={CARD}>
-          <div className="flex items-center justify-between"><span className={CARD_T}>Điểm đo & Khu vực</span><div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><Activity size={16} /></div></div>
+          <div className="flex items-center justify-between"><span className={CARD_T}>Điểm đo & Khu vực</span><div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"><Activity size={16} /></div></div>
           <div className="grid grid-cols-3 gap-2 pt-1">
             <div><div className={K}>Sự kiện</div><div className={`${V} text-slate-900 dark:text-slate-100`}>{stats.totalEvents}</div></div>
             <div><div className={K}>Khu vực</div><div className={`${V} text-slate-900 dark:text-slate-100`}>{stats.zones.length}</div></div>
@@ -87,11 +87,11 @@ export default function FootfallHistory() {
         <div className={CARD}>
           <div className="flex items-center justify-between gap-2">
             <span className={`${CARD_T} flex items-center gap-1.5`}><AlertTriangle size={14} className={stats.over + stats.under > 0 ? 'text-rose-500' : 'text-amber-500'} /><span>Mật độ bất thường</span></span>
-            <button type="button" onClick={() => setShowCfg((v) => !v)} className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:border-brand/50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"><SlidersHorizontal size={12} /><span>Ngưỡng</span></button>
+            <button type="button" onClick={() => setShowCfg((v) => !v)} className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-2xs font-semibold text-slate-600 hover:border-brand/50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"><SlidersHorizontal size={12} /><span>Ngưỡng</span></button>
           </div>
           <div className="grid grid-cols-2 gap-2 pt-1">
-            <div className="flex items-center justify-between rounded-lg border border-rose-500/20 bg-rose-500/10 px-2.5 py-1.5"><span className="text-xs font-semibold text-rose-700 dark:text-rose-300">Quá đông (≥{density.cfg.maxThreshold})</span><span className="font-mono text-base font-bold text-rose-600 dark:text-rose-400">{stats.over}</span></div>
-            <div className="flex items-center justify-between rounded-lg border border-amber-500/20 bg-amber-500/10 px-2.5 py-1.5"><span className="text-xs font-semibold text-amber-700 dark:text-amber-300">Quá vắng (≤{density.cfg.minThreshold})</span><span className="font-mono text-base font-bold text-amber-600 dark:text-amber-400">{stats.under}</span></div>
+            <div className="flex items-center justify-between rounded-lg border border-rose-500/20 bg-rose-500/10 px-2.5 py-1.5"><span className="text-xs font-semibold text-rose-700 dark:text-rose-300">Quá đông (≥{density.cfg.maxThreshold})</span><span className="font-mono text-base font-bold text-rose-700 dark:text-rose-400">{stats.over}</span></div>
+            <div className="flex items-center justify-between rounded-lg border border-amber-500/20 bg-amber-500/10 px-2.5 py-1.5"><span className="text-xs font-semibold text-amber-700 dark:text-amber-300">Quá vắng (≤{density.cfg.minThreshold})</span><span className="font-mono text-base font-bold text-amber-700 dark:text-amber-400">{stats.under}</span></div>
           </div>
         </div>
       </div>
@@ -131,14 +131,14 @@ export default function FootfallHistory() {
               const d = String(t.direction || '').toUpperCase();
               return (
                 <Tr key={`${t.id}-${i}`}>
-                  <Td align="center" className="font-mono text-xs text-slate-500">{h.page.offset + i + 1}</Td>
+                  <Td align="center" className="font-mono text-xs text-slate-500 dark:text-slate-400">{h.page.offset + i + 1}</Td>
                   <Td className="font-mono text-xs font-medium">{dDate(t.event_time)}</Td>
                   <Td className="font-mono text-xs text-slate-600 dark:text-slate-300">{dTime(t.event_time)}</Td>
                   <Td className="text-xs font-semibold">{t.camera_name || t.camera_code || '—'}</Td>
                   <Td className="text-xs">{zoneOf(t)}</Td>
-                  <Td align="center"><span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${d === 'IN' ? 'border-emerald-500/20 bg-emerald-500/15 text-emerald-600' : 'border-rose-500/20 bg-rose-500/15 text-rose-600'}`}>{DIR[d] ?? (d || '—')}</span></Td>
-                  <Td align="center" className="font-mono text-xs font-bold text-emerald-600">{t.count_in ?? 0}</Td>
-                  <Td align="center" className="font-mono text-xs font-bold text-rose-600">{t.count_out ?? 0}</Td>
+                  <Td align="center"><span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${d === 'IN' ? 'border-emerald-500/20 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'border-rose-500/20 bg-rose-500/15 text-rose-700 dark:text-rose-300'}`}>{DIR[d] ?? (d || '—')}</span></Td>
+                  <Td align="center" className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">{t.count_in ?? 0}</Td>
+                  <Td align="center" className="font-mono text-xs font-bold text-rose-700 dark:text-rose-300">{t.count_out ?? 0}</Td>
                   <Td align="center"><SnapshotThumb src={snapshotOf(t)} className="mx-auto h-11 w-16 overflow-hidden rounded-md border border-slate-200 bg-slate-900 dark:border-slate-800" /></Td>
                   <Td align="center"><RowIconButton icon={Eye} title="Xem chi tiết" onClick={() => setDetail(t)} /></Td>
                 </Tr>

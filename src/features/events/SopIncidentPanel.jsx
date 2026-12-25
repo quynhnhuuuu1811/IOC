@@ -7,10 +7,10 @@ import { procStatus } from './eventMeta';
 
 /** Nhãn trạng thái ở đầu khung SOP (theo SopIncidentStepper bản gốc) */
 const HEAD = {
-  RESOLVED: ['ĐÃ XỬ LÝ', 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30'],
-  REJECTED: ['BỎ QUA', 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30'],
-  IN_PROGRESS: ['ĐANG XỬ LÝ', 'bg-amber-500/10 text-amber-500 border-amber-500/30'],
-  NEW: ['MỚI', 'bg-rose-500/10 text-rose-500 border-rose-500/30'],
+  RESOLVED: ['ĐÃ XỬ LÝ', 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30'],
+  REJECTED: ['BỎ QUA', 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30'],
+  IN_PROGRESS: ['ĐANG XỬ LÝ', 'bg-amber-500/10 text-amber-700 border-amber-500/30'],
+  NEW: ['MỚI', 'bg-rose-500/10 text-rose-700 border-rose-500/30'],
 };
 
 /**
@@ -79,27 +79,27 @@ export function SopIncidentPanel({ event, onUpdated }) {
 
   const [headLabel, headCls] = HEAD[status] ?? HEAD.NEW;
   const pct = Math.max(0, Math.min(100, progress));
-  const inputCls = 'w-full px-2 py-1.5 text-xs rounded-md bg-white border border-slate-200 text-slate-800 focus:outline-none focus:ring-1 focus:ring-sky-500 disabled:opacity-70';
+  const inputCls = 'w-full px-2 py-1.5 text-xs rounded-md bg-white border border-slate-200 text-slate-900 focus:outline-none focus:ring-1 focus:ring-sky-500 disabled:opacity-70';
   const btn = 'py-1.5 px-2.5 rounded-lg text-white font-bold text-xs flex items-center justify-center gap-1 transition cursor-pointer shadow-xs disabled:opacity-60';
 
   return (
     <div className="rounded-xl bg-ioc-panel2 border border-ioc-border p-3.5 space-y-3">
       <div className="flex items-center justify-between pb-2 border-b border-ioc-border">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0"><Shield size={13} /></div>
+          <div className="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-700 flex items-center justify-center shrink-0"><Shield size={13} /></div>
           <div>
             <h5 className="text-xs font-bold text-ioc-text m-0">Chưa có SOP</h5>
-            <p className="text-[10px] text-ioc-muted m-0">{event.ai_module_name || event.event_type || 'Sự kiện cảnh báo'}</p>
+            <p className="text-2xs text-ioc-muted m-0">{event.ai_module_name || event.event_type || 'Sự kiện cảnh báo'}</p>
           </div>
         </div>
-        <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${headCls}`}>{headLabel}</span>
+        <span className={`px-2 py-0.5 rounded text-2xs font-bold border ${headCls}`}>{headLabel}</span>
       </div>
 
       <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2.5">
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="font-bold text-slate-700">Tiến độ xử lý</span>
-            <span className="font-mono font-bold text-sky-600">{pct}%</span>
+          <div className="flex items-center justify-between text-2xs">
+            <span className="font-bold text-slate-600">Tiến độ xử lý</span>
+            <span className="font-mono font-bold text-sky-700">{pct}%</span>
           </div>
           <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
             <div className={`h-full transition-all duration-300 ${pct >= 100 ? 'bg-emerald-500' : 'bg-sky-500'}`} style={{ width: `${pct}%` }} />
@@ -108,7 +108,7 @@ export function SopIncidentPanel({ event, onUpdated }) {
             <div className="grid grid-cols-5 gap-1 pt-0.5">
               {[0, 25, 50, 75, 100].map((v) => (
                 <button key={v} type="button" disabled={busy} onClick={() => setProgress(v)}
-                  className={`py-1 rounded text-[10px] font-mono font-bold border transition cursor-pointer ${pct === v ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-600 border-slate-200 hover:border-sky-400'}`}>
+                  className={`py-1 rounded text-2xs font-mono font-bold border transition cursor-pointer ${pct === v ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-600 border-slate-200 hover:border-sky-400'}`}>
                   {v}%
                 </button>
               ))}
@@ -117,14 +117,14 @@ export function SopIncidentPanel({ event, onUpdated }) {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div className="space-y-1">
-            <label className="text-[10px] font-bold text-slate-600 flex items-center gap-1"><Users size={11} /><span>Bộ phận phụ trách</span></label>
+            <label className="text-2xs font-bold text-slate-600 flex items-center gap-1"><Users size={11} /><span>Bộ phận phụ trách</span></label>
             <select value={dept} disabled={done || busy} onChange={(e) => setDept(e.target.value)} className={inputCls}>
               <option value="">Chọn bộ phận</option>
               {depts.map((d) => <option key={d.id} value={d.id}>{d.name || d.ten}</option>)}
             </select>
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] font-bold text-slate-600 flex items-center gap-1"><UserCheck size={11} /><span>Cá nhân xử lý</span></label>
+            <label className="text-2xs font-bold text-slate-600 flex items-center gap-1"><UserCheck size={11} /><span>Cá nhân xử lý</span></label>
             <select value={person} disabled={done || busy} onChange={(e) => setPerson(e.target.value)} className={inputCls}>
               <option value="">Chọn cá nhân</option>
               {users.map((u) => (
@@ -137,7 +137,7 @@ export function SopIncidentPanel({ event, onUpdated }) {
         </div>
         <div className="space-y-1">
           <input type="text" value={result} disabled={done || busy} onChange={(e) => setResult(e.target.value)} placeholder="Kết quả xử lý sự kiện..."
-            className="w-full px-2.5 py-1.5 text-xs rounded-md bg-white border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-sky-500 disabled:opacity-70" />
+            className="w-full px-2.5 py-1.5 text-xs rounded-md bg-white border border-slate-200 text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-sky-500 disabled:opacity-70" />
         </div>
         {!done && (
           <div className="grid grid-cols-2 gap-2">
@@ -152,14 +152,14 @@ export function SopIncidentPanel({ event, onUpdated }) {
       </div>
 
       {done ? (
-        <div className="p-2 rounded bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-2 text-emerald-600 text-[11px] font-semibold">
+        <div className="p-2 rounded bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-2 text-emerald-700 text-2xs font-semibold">
           <CheckCircle2 size={14} className="shrink-0" />
           <span>{result || 'Sự cố đã được xử lý hoàn tất.'}</span>
         </div>
       ) : (
         <div className="space-y-2.5">
           <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ghi chú xác minh / xử lý..."
-            className="w-full px-2.5 py-1.5 text-xs rounded-md bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-sky-500" />
+            className="w-full px-2.5 py-1.5 text-xs rounded-md bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-sky-500" />
           <div className="grid grid-cols-2 gap-2">
             {status === 'NEW' && (
               <button type="button" disabled={busy} onClick={acknowledge} className={`${btn} bg-amber-600 hover:bg-amber-500`}>

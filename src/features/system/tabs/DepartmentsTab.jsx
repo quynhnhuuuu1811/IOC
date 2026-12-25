@@ -56,7 +56,7 @@ export default function DepartmentsTab() {
           <Building2 size={15} /><span>Đơn vị: {org?.name ?? (orgId ? `Công ty #${orgId}` : 'Công ty hiện tại')}</span>
         </div>
       </div>
-      {depts.error && <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs font-semibold text-red-600 dark:text-red-400">Không tải được danh sách phòng ban</div>}
+      {depts.error && <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs font-semibold text-rose-700 dark:text-rose-400">Không tải được danh sách phòng ban</div>}
       <Table>
         <THead><Th>Mã</Th><Th>Tên phòng ban</Th><Th>Trạng thái</Th><Th align="right">Hành động</Th></THead>
         <TBody>
@@ -64,13 +64,13 @@ export default function DepartmentsTab() {
             : rows.length === 0 ? <TableMessage colSpan={4}>Đơn vị này chưa có phòng ban</TableMessage>
               : pageRows.map((d) => (
                 <Tr key={d.id}>
-                  <Td><code className="rounded border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-blue-400">{d.code}</code></Td>
+                  <Td><code className="rounded border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-blue-700 dark:border-slate-700 dark:bg-slate-800 dark:text-blue-400">{d.code}</code></Td>
                   <Td className="font-bold text-slate-900 dark:text-slate-100">{d.name}</Td>
                   <Td><StatusBadge status={d.status} /></Td>
                   <Td align="right">
                     <div className="flex items-center justify-end gap-1">
-                      <Button variant="ghost" size="sm" iconOnly title="Sửa" aria-label="Sửa" onClick={() => setEditing(d)} className="text-slate-600 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"><Pencil size={15} /></Button>
-                      <Button variant="ghost" size="sm" iconOnly title="Xóa" aria-label="Xóa" onClick={() => setDel(d)} className="text-slate-600 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400"><Trash2 size={15} /></Button>
+                      <Button variant="ghost" size="sm" iconOnly title="Sửa" aria-label="Sửa" onClick={() => setEditing(d)} className="text-slate-600 hover:text-blue-700 dark:text-slate-400 dark:hover:text-blue-400"><Pencil size={15} /></Button>
+                      <Button variant="ghost" size="sm" iconOnly title="Xóa" aria-label="Xóa" onClick={() => setDel(d)} className="text-slate-600 hover:text-rose-700 dark:text-slate-400 dark:hover:text-rose-400"><Trash2 size={15} /></Button>
                     </div>
                   </Td>
                 </Tr>
@@ -127,7 +127,7 @@ function DepartmentModal({ open, dept, orgId, orgName, existing, onClose, onSave
       <form id="dept-form" noValidate onSubmit={submit} className="flex flex-col gap-4">
         <FormAlert>{errors.general}</FormAlert>
         <FormField label="Đơn vị">
-          <div className="rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">{orgName || 'Đơn vị hiện tại'}</div>
+          <div className="rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">{orgName || 'Đơn vị hiện tại'}</div>
         </FormField>
         <FormField label="Tên phòng ban" required error={errors.name}>
           <Input value={form.name} onChange={set('name')} placeholder="Nhập tên phòng ban..." error={!!errors.name} autoFocus />
@@ -136,7 +136,7 @@ function DepartmentModal({ open, dept, orgId, orgName, existing, onClose, onSave
           <div className="relative flex items-center">
             <Input value={form.code} onChange={set('code')} placeholder="Nhập mã phòng ban..." error={!!errors.code} className="pr-9" />
             <button type="button" title="Tạo mã tự động từ tên" aria-label="Tạo mã tự động từ tên" onClick={() => set('code')(codeFromName(form.name))}
-              className="absolute right-2 rounded p-1 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/10"><WandSparkles size={15} /></button>
+              className="absolute right-2 rounded p-1 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-500/10"><WandSparkles size={15} /></button>
           </div>
         </FormField>
         <FormField label="Trạng thái"><Select value={form.status} onChange={set('status')} options={STATUS_OPTIONS} /></FormField>

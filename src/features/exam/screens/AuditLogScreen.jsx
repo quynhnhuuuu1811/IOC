@@ -31,23 +31,23 @@ function Session({ session, open, onToggle, onDetail }) {
         <ChevronDown size={18} className={clsx('shrink-0 text-ink-soft transition-transform motion-reduce:transition-none', !open && '-rotate-90')} aria-hidden />
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-sky-200/80 bg-sky-50 text-sm font-bold text-sky-700 dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-ioc-accent" aria-hidden>{account.name.split(' ').at(-1)[0]}</span>
         <span className="min-w-0 flex-1 basis-[240px]">
-          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1"><b className="text-sm font-bold text-ink">{account.name}</b><span className="text-[13px] text-ink-soft">{session.username}</span><LivePill session={session} /></span>
-          <span className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-soft">
+          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1"><b className="text-sm font-bold text-ink">{account.name}</b><span className="text-sm text-ink-soft">{session.username}</span><LivePill session={session} /></span>
+          <span className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-soft">
             <span className="inline-flex items-center gap-1.5 tabular-nums"><Globe size={14} aria-hidden />{session.ip}</span>
             <span className="inline-flex items-center gap-1.5"><Monitor size={14} aria-hidden />{session.device}</span>
           </span>
         </span>
-        <span className="flex flex-col gap-1.5 text-[13px] text-ink-soft">
+        <span className="flex flex-col gap-1.5 text-sm text-ink-soft">
           <span className="inline-flex items-center gap-1.5 tabular-nums"><LogIn size={14} aria-hidden />Đăng nhập {timeText(session.start)}</span>
           <span className="inline-flex items-center gap-1.5 tabular-nums"><Clock3 size={14} aria-hidden />{session.end ? `Đăng xuất ${timeText(session.end).slice(11)}, kéo dài ${lengthText(session.end - session.start)}` : 'Chưa đăng xuất'}</span>
         </span>
-        <span className="w-[6.57rem] rounded-lg bg-bg-muted px-3 py-1.5 text-center text-[13px] font-medium tabular-nums text-ink">{logs.length} thao tác</span>
+        <span className="w-[6.57rem] rounded-lg bg-bg-muted px-3 py-1.5 text-center text-sm font-medium tabular-nums text-ink">{logs.length} thao tác</span>
       </PressArea>
       {open && (
         <ol id={id} className="border-t border-line bg-bg-muted/60 py-3 pl-5 pr-5 sm:pl-[30px]">
           {logs.map((log) => (
             <li key={log.id} className="relative border-l border-line py-1.5 pl-6 before:absolute before:-left-[5px] before:top-1/2 before:h-[0.64rem] before:w-[0.64rem] before:-translate-y-1/2 before:rounded-full before:bg-brand">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-line bg-bg-card py-1.5 pl-4 pr-2 text-[13px]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-line bg-bg-card py-1.5 pl-4 pr-2 text-sm">
                 <span className="w-[9.71rem] whitespace-nowrap tabular-nums text-ink-soft">{log.when}</span>
                 <span className="w-[12.57rem]"><Pill tone={LOG_GROUPS[log.group].tone}>{LOG_GROUPS[log.group].label}</Pill></span>
                 <span className="min-w-0 flex-1 basis-[15.71rem] text-ink"><b className="font-semibold">{log.action}</b><span className="ml-2 text-ink-soft">{log.target}</span></span>
@@ -70,12 +70,12 @@ function LogTable({ logs, first, onDetail }) {
           {logs.map((log, i) => (
             <tr key={log.id} className={TABLE_ROW}>
               <td className="tabular-nums text-slate-500 dark:text-ioc-muted">{first + i + 1}</td>
-              <td className="whitespace-nowrap font-mono tabular-nums text-slate-700 dark:text-ioc-text">{log.when}</td>
+              <td className="whitespace-nowrap font-mono tabular-nums text-slate-600 dark:text-ioc-text">{log.when}</td>
               <td className="min-w-[9.29rem] font-semibold text-slate-900 dark:text-ioc-text">{log.account.name}<span className="block text-xs font-medium text-slate-500 dark:text-ioc-muted">{log.session.username}</span></td>
-              <td className="font-mono tabular-nums text-slate-700 dark:text-ioc-text">{log.session.ip}</td>
+              <td className="font-mono tabular-nums text-slate-600 dark:text-ioc-text">{log.session.ip}</td>
               <td><Pill tone={LOG_GROUPS[log.group].tone}>{LOG_GROUPS[log.group].label}</Pill></td>
               <td className="min-w-[10.71rem] text-slate-900 dark:text-ioc-text">{log.action}</td>
-              <td className="min-w-[14.29rem] text-slate-700 dark:text-ioc-muted">{log.target}</td>
+              <td className="min-w-[14.29rem] text-slate-600 dark:text-ioc-muted">{log.target}</td>
               <td className={ACTION_CELL}><span className="flex gap-1.5"><IconButton icon={Eye} label={`Xem chi tiết ${log.action.toLowerCase()} lúc ${log.when}`} onClick={() => onDetail(log)} /></span></td>
             </tr>
           ))}

@@ -21,7 +21,7 @@ const ACTION_TONE = {
   update: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300',
   delete: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300',
   login: 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-300',
-  query: 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
+  query: 'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
 };
 
 export default function SystemLogsPage() {
@@ -60,7 +60,7 @@ export default function SystemLogsPage() {
     <div className="flex w-full flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-bg-card p-4 shadow-sm">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand"><FileText size={20} /></div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-sky-700 dark:text-sky-400"><FileText size={20} /></div>
           <div>
             <h1 className="m-0 text-lg font-bold text-ink">Nhật ký hệ thống &amp; Phiên làm việc</h1>
             <p className="m-0 text-xs text-ink-soft">Theo dõi lịch sử truy cập, thao tác cấu hình và tính toàn vẹn dữ liệu nhật ký.</p>
@@ -129,7 +129,7 @@ export default function SystemLogsPage() {
                           : <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"><ShieldAlert size={12} />Cảnh báo</span>}
                       </td>
                       <td className="px-4 py-3 text-center" onClick={(ev) => ev.stopPropagation()}>
-                        <button type="button" onClick={() => setDetail(e)} className="rounded-lg p-1.5 text-ink-soft hover:bg-bg-muted hover:text-brand" title="Xem chi tiết"><Eye size={15} /></button>
+                        <button type="button" onClick={() => setDetail(e)} className="rounded-lg p-1.5 text-ink-soft hover:bg-bg-muted hover:text-sky-700 dark:hover:text-sky-400" title="Xem chi tiết"><Eye size={15} /></button>
                       </td>
                     </tr>
                   ))}
@@ -165,15 +165,15 @@ export default function SystemLogsPage() {
                 ['Hành động / Danh mục', `${detail.action || '—'} · ${CATEGORY_LABEL[detail.log_category] ?? detail.log_category ?? '—'}`],
               ].map(([k, v]) => (
                 <div key={k} className="rounded-xl border border-line bg-bg-muted/40 p-3">
-                  <div className="text-[11px] font-semibold uppercase text-ink-mute">{k}</div>
+                  <div className="text-2xs font-semibold uppercase text-ink-mute">{k}</div>
                   <div className="mt-0.5 break-all font-semibold text-ink">{v || '—'}</div>
                 </div>
               ))}
             </div>
             {detail.integrity_hash && (
               <div className="rounded-xl border border-line bg-bg-muted/40 p-3">
-                <div className="text-[11px] font-semibold uppercase text-ink-mute">Mã băm toàn vẹn (SHA-256)</div>
-                <code className="mt-1 block break-all font-mono text-xs text-brand">{detail.integrity_hash}</code>
+                <div className="text-2xs font-semibold uppercase text-ink-mute">Mã băm toàn vẹn (SHA-256)</div>
+                <code className="mt-1 block break-all font-mono text-xs text-sky-700 dark:text-sky-400">{detail.integrity_hash}</code>
               </div>
             )}
             {(detail.before_state || detail.after_state) && (

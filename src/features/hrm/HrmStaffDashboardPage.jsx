@@ -549,7 +549,7 @@ export default function HrmStaffDashboardPage() {
                           </td>
                           <td className="tnum" style={{ fontWeight: 600 }} title={r.check_in_camera || undefined}>{cin}</td>
                           <td className="tnum" style={{ fontWeight: 600 }} title={r.check_out_camera || undefined}>{cout}</td>
-                          <td style={{ color: 'var(--ink-muted)', fontSize: 12.5 }}>
+                          <td style={{ color: 'var(--ink-muted)', fontSize: 13 }}>
                             {dev ? `${dev}${r.event_count ? ` · ${r.event_count} lượt` : ''}` : '—'}
                           </td>
                           <td className="tnum" style={{ textAlign: 'right', fontWeight: 600, color: 'var(--ink-strong)' }}>
@@ -589,7 +589,7 @@ export default function HrmStaffDashboardPage() {
                             </span>
                           </td>
                           <td style={{ fontWeight: 500 }}>{p.camera}</td>
-                          <td style={{ color: 'var(--ink-muted)', fontSize: 12.5 }}>{p.source === 'faceid' ? 'Máy FaceID' : 'Camera AI'}</td>
+                          <td style={{ color: 'var(--ink-muted)', fontSize: 13 }}>{p.source === 'faceid' ? 'Máy FaceID' : 'Camera AI'}</td>
                           <td className="tnum" style={{ textAlign: 'right', fontWeight: 600, color: 'var(--brand-ink)' }}>{p.score_match ?? 95}%</td>
                         </tr>
                       );

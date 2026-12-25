@@ -67,7 +67,7 @@ function PeopleTable({ columns, rows, page, onPage, render, empty }) {
 
 const Photo = ({ person }) => (person.photo
   ? <Face photo={person.photo} alt={`Ảnh ${person.name}`} className="h-12 w-10" />
-  : <span className="grid h-12 w-10 place-items-center rounded-md border border-dashed border-line-strong text-center text-[11px] leading-tight text-amber-700 dark:text-amber-300">Chưa có</span>);
+  : <span className="grid h-12 w-10 place-items-center rounded-md border border-dashed border-line-strong text-center text-2xs leading-tight text-amber-700 dark:text-amber-300">Chưa có</span>);
 
 function Verify({ turns }) {
   const { tone, label } = verifyState(turns);
@@ -150,8 +150,8 @@ function List({ page, regs }) {
                 <td><Photo person={r.person} /></td>
                 <td className="min-w-[9.29rem]"><NameLink onClick={() => show(r.person, r.exam)}>{r.person.name}</NameLink></td>
                 <td className="font-mono tabular-nums text-slate-600 dark:text-ioc-muted">{r.person.cccd}</td>
-                <td className="min-w-[9.29rem] text-slate-800 dark:text-ioc-text">{r.exam.name}</td>
-                <td className="min-w-[7.86rem] text-slate-700 dark:text-ioc-text">{r.area?.name ?? 'Chưa phân phòng'}</td>
+                <td className="min-w-[9.29rem] text-slate-900 dark:text-ioc-text">{r.exam.name}</td>
+                <td className="min-w-[7.86rem] text-slate-600 dark:text-ioc-text">{r.area?.name ?? 'Chưa phân phòng'}</td>
                 <td><Verify turns={r.turns} /></td>
                 <td className={ACTION_CELL}><RowActions name={r.person.name} lock={registrationLock(db, r.reg.id)} onView={() => show(r.person, r.exam)} onEdit={() => show(r.person, r.exam, true)} onDelete={() => setDialog({ type: 'delete', row: r })} /></td>
               </>
@@ -166,7 +166,7 @@ function List({ page, regs }) {
                 <td className="min-w-[9.29rem]"><NameLink onClick={() => show(r.person, r.shown?.exam)}>{r.person.name}</NameLink></td>
                 <td className="font-mono tabular-nums text-slate-600 dark:text-ioc-muted">{r.person.cccd}</td>
                 <td className="font-semibold tabular-nums text-slate-900 dark:text-ioc-text">{r.joined.length} kỳ</td>
-                <td className="min-w-[9.29rem] text-slate-800 dark:text-ioc-text">{r.shown?.exam.name ?? 'Chưa đăng ký'}</td>
+                <td className="min-w-[9.29rem] text-slate-900 dark:text-ioc-text">{r.shown?.exam.name ?? 'Chưa đăng ký'}</td>
                 <td><Verify turns={r.shown?.turns ?? []} /></td>
                 <td className={ACTION_CELL}><RowActions name={r.person.name} lock={examId ? registrationLock(db, r.shown.reg.id) : candidateLock(db, r.person.cccd)} onView={() => show(r.person, r.shown?.exam)} onEdit={() => show(r.person, r.shown?.exam, true)} onDelete={() => setDialog({ type: 'delete', row: examId ? r.shown : r })} /></td>
               </>

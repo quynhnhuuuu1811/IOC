@@ -95,11 +95,11 @@ export default function AnomalyHistory({ moduleCode }) {
                   <Td align="center" className="font-mono text-xs text-slate-500 dark:text-slate-400">{h.page.offset + i + 1}</Td>
                   <Td className="font-mono text-xs font-medium">{dDate(d.event_time || d.created_at)}</Td>
                   <Td className="font-mono text-xs text-slate-600 dark:text-slate-300">{dTime(d.event_time || d.created_at)}</Td>
-                  <Td className="text-xs"><div className="flex items-center gap-1.5"><MapPin size={13} className="shrink-0 text-slate-400" /><span className="truncate">{areaOf(d)}</span></div></Td>
-                  <Td className="text-xs font-semibold"><div className="flex items-center gap-1.5">{crowd ? <MapPin size={13} className="shrink-0 text-slate-400" /> : <Camera size={13} className="shrink-0 text-slate-400" />}<span>{(crowd ? d.zone_name : cameraOf(d)) || '—'}</span></div></Td>
+                  <Td className="text-xs"><div className="flex items-center gap-1.5"><MapPin size={13} className="shrink-0 text-slate-500 dark:text-slate-400" /><span className="truncate">{areaOf(d)}</span></div></Td>
+                  <Td className="text-xs font-semibold"><div className="flex items-center gap-1.5">{crowd ? <MapPin size={13} className="shrink-0 text-slate-500 dark:text-slate-400" /> : <Camera size={13} className="shrink-0 text-slate-500 dark:text-slate-400" />}<span>{(crowd ? d.zone_name : cameraOf(d)) || '—'}</span></div></Td>
                   {crowd && <Td align="center" className="font-mono text-xs font-semibold">{peopleOf(d)}</Td>}
                   {water && <Td align="center" className="font-mono text-xs font-semibold">{waterOf(d)}</Td>}
-                  <Td><span className="inline-flex items-center rounded-full border border-rose-500/20 bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-600 dark:text-rose-400">{crowd ? severityOf(d) : anomalyType(d, moduleCode)}</span></Td>
+                  <Td><span className="inline-flex items-center rounded-full border border-rose-500/20 bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-400">{crowd ? severityOf(d) : anomalyType(d, moduleCode)}</span></Td>
                   <Td align="center"><SnapshotThumb src={snapshotOf(d)} className="mx-auto h-11 w-16 overflow-hidden rounded-md border border-slate-200 bg-slate-900 dark:border-slate-800" header={`${areaOf(d)} — ${cameraOf(d)}`} /></Td>
                   <Td align="center"><RowIconButton icon={Eye} title="Chi tiết" onClick={() => setDetail(d)} /></Td>
                 </Tr>

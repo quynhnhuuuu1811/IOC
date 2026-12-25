@@ -14,7 +14,7 @@ let kept = null;
 
 const clockText = () => { const d = new Date(); return `${pad(d.getDate(), 2)}/${pad(d.getMonth() + 1, 2)}/${d.getFullYear()} ${[d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => pad(n, 2)).join(':')}`; };
 
-const STAT_BADGE = 'inline-flex h-[1.57rem] min-w-[1.71rem] shrink-0 items-center justify-center whitespace-nowrap rounded-md px-1.5 text-[11px] font-semibold leading-none tabular-nums';
+const STAT_BADGE = 'inline-flex h-[1.57rem] min-w-[1.71rem] shrink-0 items-center justify-center whitespace-nowrap rounded-md px-1.5 text-2xs font-semibold leading-none tabular-nums';
 
 export default function LiveScreen() {
   const db = useExamData();
@@ -27,8 +27,6 @@ export default function LiveScreen() {
   const [centerId, setCenterId] = useState('');
   const [areaId, setAreaId] = useState('');
   const [full, setFull] = useState(false);
-  const [message, setMessage] = useState('');
-  const [waiting, setWaiting] = useState([]);
   const [time, setTime] = useState(clockText);
   const [, refresh] = useState(0);
 
@@ -65,27 +63,20 @@ export default function LiveScreen() {
   const [columns, lines] = zoom === null ? SIZES[size] : [1, 1];
   const saved = isSaved(layout);
 
-  const say = (text, ids = []) => { setMessage(text); setWaiting(ids); };
-  const change = (next) => { kept = next; setLayout(next); setTarget(null); say(''); };
+  const change = (next) => { kept = next; setLayout(next); setTarget(null); };
   const put = (index, id) => { if (byId.has(id)) change(place(layout, index, id)); };
   const pick = (id) => {
-    const index = zoom ?? target ?? (shown.has(id) ? null : cells.findIndex((r) => !r));
-    if (index === null) setTarget(layout.cells.indexOf(id));
-    else if (index < 0) say(`Đã đủ ${size} ô. Nhấn vào ô muốn thay rồi chọn camera.`, [id]);
-    else put(index, id);
+    if (zoom !== null) { put(zoom, id); return; }
+    if (target !== null) { put(target, id); return; }
+    if (shown.has(id)) { setTarget(layout.cells.slice(0, size).indexOf(id)); return; }
+    change(fill(layout, [id]));
   };
   const check = (ids, on) => {
     if (on && ids.length === 1) { pick(ids[0]); return; }
     if (zoom !== null) setZoom(null);
-    if (!on) { change(drop(layout, ids)); return; }
-    const next = fill(layout, ids.filter((id) => !shown.has(id)));
-    const left = ids.filter((id) => !next.cells.slice(0, size).includes(id));
-    change(next);
-    if (left.length) say(`Màn hình đã đủ ${size} ô, còn ${left.length} camera chưa hiện.`, left);
+    change(on ? fill(layout, ids) : drop(layout, ids));
   };
-  const larger = waiting.length > 0 && Object.keys(SIZES).map(Number).find((n) => n > size && (n >= shown.size + waiting.length || n === 16));
-  const grow = () => { setZoom(null); change(fill(resize(layout, larger), waiting)); };
-  const aim = (index) => { say(''); setTarget(target === index ? null : index); };
+  const aim = (index) => setTarget(target === index ? null : index);
   const remove = (index) => { change(clear(layout, index)); setZoom(null); };
   const save = () => { saveLayout(layout); notify('Đã lưu bố cục màn hình.'); refresh((n) => n + 1); };
   const fullscreen = () => {
@@ -111,7 +102,7 @@ export default function LiveScreen() {
               <span title="Mất kết nối" className={clsx(STAT_BADGE, 'border border-rose-200/80 bg-rose-100 text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/70 dark:text-rose-300')}>{offlineCount}</span>
               <span className="inline-flex h-[1.57rem] items-center gap-1 text-xs text-slate-500 dark:text-ioc-muted">
                 <span>/</span>
-                <span title="Tổng số camera" className="font-semibold text-slate-700 dark:text-slate-200">{rows.length}</span>
+                <span title="Tổng số camera" className="font-semibold text-slate-600 dark:text-slate-100">{rows.length}</span>
               </span>
             </span>
 
@@ -121,16 +112,16 @@ export default function LiveScreen() {
               {isFiltering && <Action icon={X} onClick={() => { setCenterId(''); setAreaId(''); }}>Xóa lọc</Action>}
             </div>
 
-            <span className="hidden h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100/90 px-2.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 md:inline-flex">
+            <span className="hidden h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100/90 px-2.5 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 md:inline-flex">
               <Camera size={14} className="text-[#0284c7] dark:text-sky-400" aria-hidden />
               <span>Đang xem</span>
-              <span className="min-w-5 rounded-full bg-sky-100 px-1.5 py-0.5 text-center font-mono text-[11px] font-bold tabular-nums text-sky-700 dark:bg-sky-950/70 dark:text-sky-300">{shown.size}/{size}</span>
+              <span className="min-w-5 rounded-full bg-sky-100 px-1.5 py-0.5 text-center font-mono text-2xs font-bold tabular-nums text-sky-700 dark:bg-sky-950/70 dark:text-sky-300">{shown.size}/{size}</span>
             </span>
           </div>
 
           <div className="ml-auto flex shrink-0 items-center justify-end gap-1.5">
             <SelectFilter hideLabel label="Số ô hiển thị" all={null} value={size} onChange={(n) => { setZoom(null); change(resize(layout, Number(n))); }} options={Object.keys(SIZES).map((n) => [n, `${n} ô`])} className="w-[6rem]" />
-            <Action icon={saved ? Check : Save} iconClassName={saved && 'text-emerald-600 dark:text-emerald-400'} title="Lưu bố cục màn hình" reason={saved && 'Bố cục hiện tại đã được lưu'} onClick={save}><span className="max-sm:hidden">{saved ? 'Đã lưu' : 'Lưu'}</span></Action>
+            <Action icon={saved ? Check : Save} iconClassName={saved && 'text-emerald-700 dark:text-emerald-400'} title="Lưu bố cục màn hình" reason={saved && 'Bố cục hiện tại đã được lưu'} onClick={save}><span className="max-sm:hidden">{saved ? 'Đã lưu' : 'Lưu'}</span></Action>
             <IconButton icon={StretchHorizontal} label="Chế độ tỉ lệ khung hình" title={fit === 'cover' ? 'Đang lấp đầy khung (bấm để xem nguyên tỉ lệ)' : 'Đang giữ nguyên tỉ lệ (bấm để lấp đầy khung)'} on={fit === 'cover'} onClick={() => setFit((f) => (f === 'contain' ? 'cover' : 'contain'))} />
             <IconButton icon={full ? Minimize2 : Maximize2} label={full ? 'Thoát toàn màn hình' : 'Toàn màn hình'} onClick={fullscreen} />
           </div>
@@ -139,8 +130,7 @@ export default function LiveScreen() {
 
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden xl:[flex-direction:row]">
         {!full && (
-          <CameraPicker collapsed={!listed} rows={listedRows} scope={centerId + areaId} shown={shown} message={message}
-            grow={larger ? { label: `Đổi sang ${larger} ô`, onClick: grow } : null} full={cells.every(Boolean)}
+          <CameraPicker collapsed={!listed} rows={listedRows} scope={centerId + areaId} shown={shown}
             onPick={pick} onCheck={check} className="max-xl:order-last max-xl:border-t" />
         )}
         <section aria-label="Màn hình giám sát" className="relative min-h-0 min-w-0 flex-1 bg-black p-1">

@@ -9,7 +9,7 @@ import { SearchFilter } from './filters';
 
 const DOT = { online: 'bg-emerald-500', offline: 'bg-rose-500' };
 const INK = { online: 'text-emerald-700 dark:text-emerald-300', offline: 'text-rose-700 dark:text-rose-300' };
-const AREA_TONE = { phong: 'text-slate-600 dark:text-slate-300', san: 'text-teal-600 dark:text-teal-300', xe: 'text-purple-600 dark:text-purple-300' };
+const AREA_TONE = { phong: 'text-slate-600 dark:text-slate-300', san: 'text-teal-700 dark:text-teal-300', xe: 'text-purple-700 dark:text-purple-300' };
 const NONE = 'none';
 const VIEWS = [['tree', 'Xem dạng cây', ListTree], ['list', 'Xem dạng danh sách', List]];
 const FILTERS = [['', 'Tất cả', () => true], ['online', 'Trực tuyến', (c) => c.status === 'online'], ['offline', 'Mất kết nối', (c) => c.status !== 'online']];
@@ -33,7 +33,7 @@ function CameraRow({ row: { camera, area, center }, shown, detailed, inTree, las
     <div draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', camera.id)}
       className={clsx('group relative flex min-w-0 cursor-grab select-none items-center gap-1.5 overflow-hidden rounded-r-lg py-1.5 pr-2 text-xs transition-colors active:cursor-grabbing',
         inTree ? 'pl-3.5' : 'rounded-lg pl-1.5',
-        shown ? 'bg-sky-50/90 font-semibold text-slate-900 dark:bg-sky-950/40 dark:text-white' : 'font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/50')}>
+        shown ? 'bg-sky-50/90 font-semibold text-slate-900 dark:bg-sky-950/40 dark:text-white' : 'font-medium text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/50')}>
       {inTree && (
         <>
           <span aria-hidden className={clsx('pointer-events-none absolute left-0 top-0 w-px bg-slate-200 dark:bg-slate-700', last ? 'h-1/2' : 'bottom-0')} />
@@ -41,17 +41,17 @@ function CameraRow({ row: { camera, area, center }, shown, detailed, inTree, las
         </>
       )}
       <Tick checked={shown} onChange={(on) => onCheck([camera.id], on)} label={`Hiện ${camera.id}, ${camera.name} trên màn hình`} />
-      <Video size={13} className={clsx('pointer-events-none shrink-0', shown ? 'text-[#0284c7] dark:text-sky-400' : 'text-slate-400 dark:text-slate-500')} aria-hidden />
+      <Video size={13} className={clsx('pointer-events-none shrink-0', shown ? 'text-[#0284c7] dark:text-sky-400' : 'text-slate-500 dark:text-slate-400')} aria-hidden />
       <button type="button" onClick={() => onPick(camera.id)} title={`${camera.id}, ${camera.name}${sub ? ` — ${sub}` : ''}`} className={clsx(FOCUS, 'flex min-w-0 flex-1 cursor-[inherit] flex-col rounded-md text-left')}>
         <span className="block truncate leading-tight"><span className="font-mono font-semibold">{camera.id}</span>, {camera.name.toLowerCase()}</span>
-        {sub && <span className={clsx('mt-0.5 block truncate text-[11px] font-medium leading-tight', !online ? INK.offline : 'text-slate-500 dark:text-slate-400')}>{sub}</span>}
+        {sub && <span className={clsx('mt-0.5 block truncate text-2xs font-medium leading-tight', !online ? INK.offline : 'text-slate-500 dark:text-slate-400')}>{sub}</span>}
       </button>
       <span className="grid w-4 shrink-0 place-items-center" title={CAMERA_STATUS[camera.status]}><span className={clsx('h-2 w-2 rounded-full', DOT[camera.status])} /></span>
     </div>
   );
 }
 
-function Branch({ icon: Icon, iconClass, label, root, depth = 0, items, shown, full, open, onToggle, onCheck, children }) {
+function Branch({ icon: Icon, iconClass, label, root, depth = 0, items, shown, open, onToggle, onCheck, children }) {
   const ids = items.map((r) => r.camera.id);
   const on = ids.filter((id) => shown.has(id)).length;
   const online = items.filter((r) => r.camera.status === 'online').length;
@@ -65,17 +65,17 @@ function Branch({ icon: Icon, iconClass, label, root, depth = 0, items, shown, f
           <Icon size={13} className={clsx('mt-0.5 shrink-0', iconClass)} aria-hidden />
           <span className="flex min-w-0 flex-1 flex-col gap-0.5 overflow-hidden">
             <span className={clsx('block w-full min-w-0 whitespace-normal break-words leading-snug',
-              root ? 'text-xs font-bold uppercase tracking-wide text-slate-800 dark:text-slate-100' : 'text-xs font-bold text-slate-700 dark:text-slate-200')}>
+              root ? 'text-xs font-bold uppercase tracking-wide text-slate-900 dark:text-slate-100' : 'text-xs font-bold text-slate-600 dark:text-slate-100')}>
               {label} <span className="font-mono tabular-nums">({items.length})</span>
             </span>
-            <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold tabular-nums leading-tight">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs font-semibold tabular-nums leading-tight">
               {online > 0 && <span className={clsx('inline-flex items-center gap-1', INK.online)}><span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />{online} Trực tuyến</span>}
               {offline > 0 && <span className={clsx('inline-flex items-center gap-1', INK.offline)}><span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />{offline} Mất kết nối</span>}
             </span>
           </span>
         </button>
         <div className="mr-1.5 flex shrink-0 items-center justify-center">
-          <Tick checked={ids.length > 0 && on === ids.length} mixed={on > 0 && on < ids.length} onChange={(value) => onCheck(ids, value && !(on > 0 && full))} label={`Chọn tất cả camera của ${label}`} />
+          <Tick checked={ids.length > 0 && on === ids.length} mixed={on > 0 && on < ids.length} onChange={(value) => onCheck(ids, value)} label={`Chọn tất cả camera của ${label}`} />
         </div>
       </div>
       {open && <ul className="m-0 flex min-w-0 list-none flex-col p-0">{children}</ul>}
@@ -83,7 +83,7 @@ function Branch({ icon: Icon, iconClass, label, root, depth = 0, items, shown, f
   );
 }
 
-export function CameraPicker({ collapsed = false, rows, scope, shown, message, grow, full, onPick, onCheck, className }) {
+export function CameraPicker({ collapsed = false, rows, scope, shown, onPick, onCheck, className }) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
   const [view, setView] = useState('tree');
@@ -131,7 +131,7 @@ export function CameraPicker({ collapsed = false, rows, scope, shown, message, g
             <div className="flex shrink-0 rounded-lg border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700 dark:bg-slate-800/70" role="group" aria-label="Cách xem danh sách">
               {VIEWS.map(([key, label, Icon]) => (
                 <button key={key} type="button" onClick={() => setView(key)} aria-pressed={view === key} aria-label={label} title={label}
-                  className={clsx(FOCUS, 'grid h-[2.1rem] w-[1.9rem] cursor-pointer place-items-center rounded-md transition-colors', view === key ? 'bg-white text-[#0284c7] shadow-2xs dark:bg-slate-900 dark:text-sky-400' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200')}>
+                  className={clsx(FOCUS, 'grid h-[2.1rem] w-[1.9rem] cursor-pointer place-items-center rounded-md transition-colors', view === key ? 'bg-white text-sky-700 shadow-2xs dark:bg-slate-900 dark:text-sky-400' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100')}>
                   <Icon size={14} aria-hidden />
                 </button>
               ))}
@@ -142,11 +142,11 @@ export function CameraPicker({ collapsed = false, rows, scope, shown, message, g
               const items = matched.filter((r) => test(r.camera));
               return (
                 <button key={key} type="button" onClick={() => { setStatus(key); if (key) openAll(); }} aria-pressed={status === key}
-                  className={clsx(FOCUS, 'inline-flex h-7 min-w-0 flex-auto cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-md px-1 text-[11px] font-semibold transition-all',
-                    status === key ? 'bg-white text-sky-700 shadow-2xs ring-1 ring-slate-200/80 dark:bg-slate-900 dark:text-sky-400 dark:ring-slate-700' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200')}>
+                  className={clsx(FOCUS, 'inline-flex h-7 min-w-0 flex-auto cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-md px-1 text-2xs font-semibold transition-all',
+                    status === key ? 'bg-white text-sky-700 shadow-2xs ring-1 ring-slate-200/80 dark:bg-slate-900 dark:text-sky-400 dark:ring-slate-700' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100')}>
                   {key && <span className={clsx('h-1.5 w-1.5 shrink-0 rounded-full', DOT[key])} aria-hidden />}
                   <span>{label}</span>
-                  <span className="text-[11px] tabular-nums opacity-75">({items.length})</span>
+                  <span className="text-2xs tabular-nums opacity-75">({items.length})</span>
                 </button>
               );
             })}
@@ -154,10 +154,6 @@ export function CameraPicker({ collapsed = false, rows, scope, shown, message, g
         </div>
 
         <TreeBar title={`Danh sách camera (${found.length})`} onOpen={view === 'tree' && !words && branches.length > 0 ? openAll : undefined} onClose={() => setOpened(new Set())} {...{ allOpen, allClosed }} />
-
-        <p role="status" className={message ? 'border-b border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-800 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-200' : 'sr-only'}>
-          {message}{grow && <button type="button" onClick={grow.onClick} className={clsx(FOCUS, 'ml-1.5 cursor-pointer rounded-md font-semibold underline')}>{grow.label}</button>}
-        </p>
 
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:thin] max-xl:max-h-[27.14rem]">
           {!found.length ? (
@@ -167,13 +163,13 @@ export function CameraPicker({ collapsed = false, rows, scope, shown, message, g
           ) : (
             <ul className="m-0 flex list-none flex-col divide-y divide-slate-100 p-0 dark:divide-ioc-border">
               {groups.map((g) => (
-                <Branch key={g.id} icon={g.center ? Building2 : Camera} iconClass="text-[#0284c7] dark:text-sky-400" root depth={0}
-                  label={g.center?.name ?? 'Chưa gán khu vực'} items={g.items} {...{ shown, full, onCheck }} open={isOpen(g.id)} onToggle={() => toggle(g.id)}>
+                <Branch key={g.id} icon={g.center ? Building2 : Camera} iconClass="text-sky-700 dark:text-sky-400" root depth={0}
+                  label={g.center?.name ?? 'Chưa gán khu vực'} items={g.items} {...{ shown, onCheck }} open={isOpen(g.id)} onToggle={() => toggle(g.id)}>
                   {!g.center ? renderCameras(found.filter((r) => !r.center), { inTree: true, depth: 0 }) : [...g.areas.values()].map((items) => {
                     const { area } = items[0];
                     return (
                       <Branch key={area.id} icon={KIND_ICON[area.kind] ?? MapPin} iconClass={AREA_TONE[area.kind] ?? AREA_TONE.phong} depth={1}
-                        label={area.name} items={items} {...{ shown, full, onCheck }} open={isOpen(area.id)} onToggle={() => toggle(area.id)}>
+                        label={area.name} items={items} {...{ shown, onCheck }} open={isOpen(area.id)} onToggle={() => toggle(area.id)}>
                         {renderCameras(items, { inTree: true, depth: 1 })}
                       </Branch>
                     );

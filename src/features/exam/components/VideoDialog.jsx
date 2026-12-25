@@ -62,9 +62,9 @@ export function VideoDialog({ src, title = 'Xem video', description, startAt, on
     <dialog ref={dialog} aria-labelledby={titleId} onCancel={(e) => { if (e.target === dialog.current) onClose(); }} onClick={(e) => { if (e.target === dialog.current) onClose(); }}
       className="m-auto w-[min(1240px,calc(100vw-2rem),calc((100vh-160px)*16/9+40px))] max-w-none overflow-hidden rounded-2xl border border-line bg-bg-card p-0 text-ink shadow-2xl backdrop:bg-slate-900/60">
       <header className="flex items-center gap-3 border-b border-line px-5 py-3.5">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-blue-200 bg-blue-50 text-blue-600 dark:border-blue-800 dark:bg-blue-900/40 dark:text-blue-300"><Video size={22} aria-hidden /></span>
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-900/40 dark:text-blue-300"><Video size={22} aria-hidden /></span>
         <div className="min-w-0 flex-1">
-          <h2 id={titleId} className="text-[17px] font-bold text-ink">{title}</h2>
+          <h2 id={titleId} className="text-lg font-bold text-ink">{title}</h2>
           <p className="truncate text-xs font-medium text-ink-soft">{description}</p>
         </div>
         <span className="max-sm:hidden"><Pill tone={failed ? 'danger' : playing ? 'success' : 'neutral'}>{failed ? 'Không phát được' : playing ? 'Đang phát' : ended ? 'Đã phát hết' : 'Tạm dừng'}</Pill></span>
@@ -75,7 +75,7 @@ export function VideoDialog({ src, title = 'Xem video', description, startAt, on
           <video ref={video} src={ready || undefined} autoPlay playsInline onClick={toggle} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onError={() => setFailed(true)}
             onLoadedMetadata={(e) => setLength(e.currentTarget.duration)} onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)} className="h-full w-full cursor-pointer object-contain" />
           <time className="pointer-events-none absolute right-[3%] top-[4%] text-[clamp(13px,1.7vw,24px)] tabular-nums text-white [text-shadow:0_0_3px_#000,0_1px_2px_#000]">{stamp(startAt + now * 1000)}</time>
-          {failed && <p role="alert" className="absolute px-6 text-center text-[14px] font-medium text-white">Không phát được video này. Đóng popup rồi mở lại.</p>}
+          {failed && <p role="alert" className="absolute px-6 text-center text-sm font-medium text-white">Không phát được video này. Đóng popup rồi mở lại.</p>}
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-3 pt-10 sm:px-5">
             <input type="range" aria-label="Vị trí phát" aria-valuetext={`${clock(now)} trên ${clock(length)}`} min="0" max={length || 1} step="0.05" value={now} onChange={(e) => seek(Number(e.target.value))} className={clsx(RANGE, 'block w-full')} style={filled(length ? now / length : 0)} />
             <div className="mt-2.5 flex items-center gap-1 sm:gap-1.5">
@@ -84,8 +84,8 @@ export function VideoDialog({ src, title = 'Xem video', description, startAt, on
               <button type="button" onClick={() => seek(now + STEP)} aria-label={`Tới ${STEP} giây`} title={`Tới ${STEP} giây`} className={BUTTON}><FastForward size={19} aria-hidden /></button>
               <button type="button" onClick={() => loud(volume ? 0 : 1)} aria-label={volume ? 'Tắt tiếng' : 'Bật tiếng'} title={volume ? 'Tắt tiếng' : 'Bật tiếng'} className={clsx(BUTTON, 'max-sm:hidden')}>{volume ? <Volume2 size={19} aria-hidden /> : <VolumeX size={19} aria-hidden />}</button>
               <input type="range" aria-label="Âm lượng" min="0" max="1" step="0.05" value={volume} onChange={(e) => loud(Number(e.target.value))} className={clsx(RANGE, 'w-20 max-sm:hidden')} style={filled(volume)} />
-              <span className="ml-1 whitespace-nowrap rounded-lg bg-black/40 px-2.5 py-1.5 text-[13px] tabular-nums text-white/80 sm:ml-2"><b className="font-semibold text-white">{clock(now)}</b> / {clock(length)}</span>
-              <button type="button" onClick={faster} aria-label={`Tốc độ phát ${speed}x`} title="Đổi tốc độ phát" className={clsx(BUTTON, 'ml-auto !w-12 bg-black/40 text-[13px] font-semibold tabular-nums')}>{String(speed).replace('.', ',')}x</button>
+              <span className="ml-1 whitespace-nowrap rounded-lg bg-black/40 px-2.5 py-1.5 text-sm tabular-nums text-white/80 sm:ml-2"><b className="font-semibold text-white">{clock(now)}</b> / {clock(length)}</span>
+              <button type="button" onClick={faster} aria-label={`Tốc độ phát ${speed}x`} title="Đổi tốc độ phát" className={clsx(BUTTON, 'ml-auto !w-12 bg-black/40 text-sm font-semibold tabular-nums')}>{String(speed).replace('.', ',')}x</button>
               {document.pictureInPictureEnabled && <button type="button" onClick={floating} aria-label="Xem trong cửa sổ nổi" title="Xem trong cửa sổ nổi" className={clsx(BUTTON, 'max-sm:hidden')}><PictureInPicture2 size={19} aria-hidden /></button>}
               <button type="button" onClick={fullscreen} aria-label={full ? 'Thu nhỏ' : 'Toàn màn hình'} title={full ? 'Thu nhỏ' : 'Toàn màn hình'} className={BUTTON}>{full ? <Minimize size={19} aria-hidden /> : <Maximize size={19} aria-hidden />}</button>
             </div>

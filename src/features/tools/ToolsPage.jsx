@@ -51,7 +51,7 @@ export default function ToolsPage() {
     <div className="flex w-full flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-bg-card p-4 shadow-sm">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand"><Wrench size={20} /></div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-sky-700 dark:text-sky-400"><Wrench size={20} /></div>
           <div>
             <h1 className="m-0 text-lg font-bold text-ink">Công Cụ &amp; Tiện ích Vận hành</h1>
             <p className="m-0 text-xs text-ink-soft">Chẩn đoán luồng MediaMTX, bật/tắt ghi hình và kiểm tra nhanh thông số camera.</p>
@@ -66,13 +66,13 @@ export default function ToolsPage() {
         {TABS.map((t) => (
           <button key={t.id} type="button" onClick={() => setTab(t.id)}
             className={clsx('flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all',
-              tab === t.id ? 'bg-bg-card text-brand shadow-sm' : 'text-ink-soft hover:text-ink')}>
+              tab === t.id ? 'bg-bg-card text-sky-700 dark:text-sky-400 shadow-sm' : 'text-ink-soft hover:text-ink')}>
             <t.icon size={14} />{t.label}
           </button>
         ))}
       </div>
 
-      {notice && <div className="rounded-xl border border-brand/20 bg-brand/5 px-4 py-2 text-xs font-semibold text-brand">{notice}</div>}
+      {notice && <div className="rounded-xl border border-brand/20 bg-brand/5 px-4 py-2 text-xs font-semibold text-sky-700 dark:text-sky-400">{notice}</div>}
 
       <div className="flex flex-col gap-3 rounded-2xl border border-line bg-bg-card p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -105,7 +105,7 @@ export default function ToolsPage() {
                     : mtxItems.map((it) => (
                       <tr key={it.camera_id || it.camera_code} className="hover:bg-bg-muted/50">
                         <td className="px-4 py-3"><div className="font-semibold text-ink">{it.camera_name || it.camera_code}</div><div className="font-mono text-xs text-ink-soft">{it.camera_code}</div></td>
-                        <td className="px-4 py-3 font-mono text-xs text-brand">{it.mtx_path || '—'}</td>
+                        <td className="px-4 py-3 font-mono text-xs text-sky-700 dark:text-sky-400">{it.mtx_path || '—'}</td>
                         <td className="px-4 py-3">
                           {it.ready
                             ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"><CheckCircle2 size={12} />Sẵn sàng</span>
@@ -113,7 +113,7 @@ export default function ToolsPage() {
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs">{Number(it.bitrate_mbps || 0).toFixed(2)} Mbps</td>
                         <td className="px-4 py-3 text-center font-mono text-xs">{it.readers ?? 0}</td>
-                        <td className="max-w-md truncate px-4 py-3 text-xs text-ink-soft" title={it.message}>{it.message || 'Hoạt động bình thường'}</td>
+                        <td className="max-w-xl truncate px-4 py-3 text-xs text-ink-soft" title={it.message}>{it.message || 'Hoạt động bình thường'}</td>
                       </tr>
                     ))}
               </tbody>
@@ -134,7 +134,7 @@ export default function ToolsPage() {
                       <td className="px-4 py-3 font-semibold text-ink">{c.name || c.code}</td>
                       <td className="px-4 py-3 font-mono text-xs text-ink-soft">{c.code}</td>
                       <td className="px-4 py-3 text-xs"><span className={clsx('rounded-full px-2.5 py-0.5 font-semibold', String(c.status || 'ONLINE').toUpperCase() === 'ONLINE' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300')}>{c.status || 'ONLINE'}</span></td>
-                      <td className="px-4 py-3 text-center text-xs font-semibold">{c.recording_enabled ? <span className="text-emerald-600">Đang bật</span> : <span className="text-ink-mute">Đang tắt</span>}</td>
+                      <td className="px-4 py-3 text-center text-xs font-semibold">{c.recording_enabled ? <span className="text-emerald-700 dark:text-emerald-300">Đang bật</span> : <span className="text-ink-mute">Đang tắt</span>}</td>
                       <td className="px-4 py-3 text-right">
                         <Button size="sm" variant={c.recording_enabled ? 'secondary' : 'primary'} loading={busyId === c.id} onClick={() => toggleRecording(c)}>
                           {c.recording_enabled ? 'Tắt ghi hình' : 'Bật ghi hình'}

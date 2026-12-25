@@ -105,7 +105,7 @@ export default function AdminOverview() {
   const partialError = !!(sysQ.error || sumQ.error);
 
   return (
-    <div className="grid w-full grid-cols-12 gap-4 font-sans text-slate-800 dark:text-slate-100">
+    <div className="grid w-full grid-cols-12 gap-4 font-sans text-slate-900 dark:text-slate-100">
       <HostBar host={host} loading={anyLoading} paused={paused} partialError={partialError} onTogglePause={() => setPaused((p) => !p)} onRefresh={refreshAll} />
 
       <KpiCards

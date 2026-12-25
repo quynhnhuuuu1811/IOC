@@ -1,8 +1,10 @@
 import roomVideo from '../assets/live-phong.mp4';
 import yardVideo from '../assets/live-san-oto.mp4';
 
-export const SIZES = { 1: [1, 1], 4: [2, 2], 6: [3, 2], 9: [3, 3], 16: [4, 4] };
-const MAX = 16;
+export const SIZES = { 1: [1, 1], 4: [2, 2], 6: [3, 2], 9: [3, 3], 16: [4, 4], 25: [5, 5], 36: [6, 6] };
+const SIZE_LIST = Object.keys(SIZES).map(Number);
+const MAX = SIZE_LIST.at(-1);
+export const gridFor = (n) => SIZE_LIST.find((g) => g >= n) ?? MAX;
 const KEY = 'aioc.exam.live';
 const pack = (layout) => JSON.stringify([layout.size, layout.cells]);
 const pad = (list) => Array.from({ length: MAX }, (_, i) => list[i] ?? null);
@@ -29,10 +31,19 @@ export function place(layout, index, id) {
 }
 export const clear = (layout, index) => ({ ...layout, cells: layout.cells.map((id, i) => (i === index ? null : id)) });
 
-export const fill = (layout, ids) => ids.reduce((next, id) => {
-  const index = next.cells.findIndex((x, i) => !x && i < next.size);
-  return index < 0 ? next : place(next, index, id);
-}, layout);
+export function fill(layout, ids) {
+  const active = layout.cells.slice(0, layout.size);
+  const add = ids.filter((id) => !active.includes(id));
+  if (!add.length) return layout;
+  const needed = active.filter(Boolean).length + add.length;
+  const size = Math.max(layout.size, gridFor(needed));
+  const cells = pad(active);
+  add.forEach((id) => {
+    const empty = cells.findIndex((x, i) => !x && i < size);
+    if (empty >= 0) cells[empty] = id;
+  });
+  return { size, cells };
+}
 export const drop = (layout, ids) => ({ ...layout, cells: layout.cells.map((id) => (ids.includes(id) ? null : id)) });
 
 export function resize(layout, size) {

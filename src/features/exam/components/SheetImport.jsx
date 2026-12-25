@@ -16,7 +16,7 @@ export function SheetImport({ title, description, noun, idTitle, required, read,
   const bad = file ? file.rows.length - good.length : 0;
   const issues = file ? [...file.issues, ...file.rows.flatMap((r) => r.issues)] : [];
   const broken = file?.issues.length > 0;
-  const template = <button type="button" onClick={onTemplate} className={clsx(FOCUS, 'inline-flex items-center gap-2 rounded-md text-[13px] font-semibold text-brand-primary hover:underline dark:text-ioc-accent')}><Download size={17} aria-hidden />Tải file mẫu</button>;
+  const template = <button type="button" onClick={onTemplate} className={clsx(FOCUS, 'inline-flex items-center gap-2 rounded-md text-sm font-semibold text-brand-primary hover:underline dark:text-ioc-accent')}><Download size={17} aria-hidden />Tải file mẫu</button>;
 
   return (
     <Dialog icon={FileUp} size={file ? 'xl' : 'lg'} title={title} description={description} onClose={onClose} onSubmit={() => onSubmit(good)}
@@ -28,14 +28,14 @@ export function SheetImport({ title, description, noun, idTitle, required, read,
           <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); load(e.dataTransfer.files[0]); }}
             className={clsx('relative flex cursor-pointer flex-col items-center justify-center gap-4 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors focus-within:ring-2 focus-within:ring-brand/50', over ? 'border-brand bg-brand/10' : 'border-line-strong hover:border-brand hover:bg-brand/5')}>
             <FileInput cover accept=".xlsx" aria-label="Chọn file Excel" onFiles={([file]) => load(file)} />
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-900/40 dark:text-sky-300"><FileSpreadsheet size={28} aria-hidden /></span>
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300"><FileSpreadsheet size={28} aria-hidden /></span>
             <span>
-              <span className="block text-[13.5px] font-semibold text-ink">Kéo file Excel vào đây hoặc bấm để chọn</span>
+              <span className="block text-sm font-semibold text-ink">Kéo file Excel vào đây hoặc bấm để chọn</span>
               <span className="mt-0.5 block text-xs font-medium text-ink-soft">File .xlsx, tối đa 1.000 {noun}</span>
             </span>
           </label>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[14px] text-ink-soft">Cột bắt buộc: {required}.</p>
+            <p className="text-sm text-ink-soft">Cột bắt buộc: {required}.</p>
             {template}
           </div>
         </>

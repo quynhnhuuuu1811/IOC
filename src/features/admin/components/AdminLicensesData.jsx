@@ -17,10 +17,10 @@ export const STATUS_FILTERS = [
 ];
 
 const STATUS_META = {
-  ACTIVE: ['border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', 'Đang hoạt động', CheckCircle2],
-  UNUSED: ['border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400', 'Chưa kích hoạt', Clock],
-  REVOKED: ['border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-400', 'Đã thu hồi', XCircle],
-  EXPIRED: ['border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400', 'Hết hạn', AlertTriangle],
+  ACTIVE: ['border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400', 'Đang hoạt động', CheckCircle2],
+  UNUSED: ['border-blue-500/20 bg-blue-500/10 text-blue-700 dark:text-blue-400', 'Chưa kích hoạt', Clock],
+  REVOKED: ['border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-400', 'Đã thu hồi', XCircle],
+  EXPIRED: ['border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400', 'Hết hạn', AlertTriangle],
 };
 export function LicenseStatus({ status }) {
   const [cls, label, Icon] = STATUS_META[String(status || 'UNUSED').toUpperCase()] ?? STATUS_META.UNUSED;
@@ -113,7 +113,7 @@ export function ModulePicker({ modules, value, onChange, single }) {
             {[['ALL', 'Tất cả'], ['ON', 'Đã chọn'], ['OFF', 'Chưa chọn']].map(([k, l]) => (
               <button key={k} type="button" onClick={() => setF(k)} className={clsx('rounded-md px-2 py-1 text-xs font-medium', f === k ? 'bg-brand text-white' : 'text-ink-soft hover:bg-bg-muted')}>{l}</button>
             ))}
-            <button type="button" className="text-xs font-semibold text-brand hover:underline" onClick={() => onChange(modules.map((m) => m.code))}>Chọn tất cả</button>
+            <button type="button" className="text-xs font-semibold text-sky-700 dark:text-sky-400 hover:underline" onClick={() => onChange(modules.map((m) => m.code))}>Chọn tất cả</button>
             <button type="button" className="text-xs font-semibold text-ink-soft hover:underline" onClick={() => onChange([])}>Bỏ chọn</button>
             <span className="text-xs text-ink-mute">Đã chọn {set.size}/{modules.length}</span>
           </>
@@ -123,7 +123,7 @@ export function ModulePicker({ modules, value, onChange, single }) {
         {shown.map((m) => (
           <label key={m.code} className={clsx('flex cursor-pointer items-start gap-2 rounded-md border px-2 py-1.5 text-xs', set.has(m.code) ? 'border-brand/50 bg-sky-50 dark:bg-sky-900/20' : 'border-transparent hover:bg-bg-muted')}>
             <input type={single ? 'radio' : 'checkbox'} checked={set.has(m.code)} onChange={() => toggle(m.code)} className="mt-0.5" />
-            <span className="min-w-0"><span className="block truncate font-medium text-ink">{m.name}</span><span className="font-mono text-[10px] text-ink-mute">{m.code}</span></span>
+            <span className="min-w-0"><span className="block truncate font-medium text-ink">{m.name}</span><span className="font-mono text-2xs text-ink-mute">{m.code}</span></span>
           </label>
         ))}
         {!shown.length && <p className="col-span-full py-4 text-center text-xs text-ink-mute">Không tìm thấy module AI phù hợp</p>}

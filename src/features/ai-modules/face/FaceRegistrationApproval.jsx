@@ -74,7 +74,7 @@ export default function FaceRegistrationApproval() {
     <div className="flex flex-col gap-4">
       {notice}
       <Panel>
-        <PanelTitle icon={UserCheck} title="Phê Duyệt Đăng Ký Khuôn Mặt" iconClass="text-[#0284c7] dark:text-sky-400" />
+        <PanelTitle icon={UserCheck} title="Phê Duyệt Đăng Ký Khuôn Mặt" iconClass="text-sky-700 dark:text-sky-400" />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex w-fit flex-wrap items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-slate-700/80 dark:bg-slate-800/80" role="tablist">
             {SUB_TABS.map((t) => {
@@ -84,7 +84,7 @@ export default function FaceRegistrationApproval() {
                   className={clsx(
                     'inline-flex h-8 cursor-pointer items-center rounded-lg px-3.5 text-xs font-bold transition-all',
                     on
-                      ? 'bg-white text-[#0284c7] shadow-xs dark:bg-slate-900 dark:text-sky-400'
+                      ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-900 dark:text-sky-400'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
                   )}>
                   {t.label} ({counts[t.key]})
@@ -101,14 +101,14 @@ export default function FaceRegistrationApproval() {
       <div className="overflow-hidden rounded-[20px] border-[1.5px] border-[#d7e2f0] bg-white shadow-[0_1px_2px_rgba(15,23,42,.04),0_14px_34px_-18px_rgba(15,42,80,.16)] dark:border-[#243454] dark:bg-[#0f1626] dark:shadow-[0_1px_2px_rgba(0,0,0,.35)]">
         {!pagedRows.length ? (
           <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 p-6 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-sky-200/80 bg-sky-50 text-[#0284c7] dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-400">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-sky-200/80 bg-sky-50 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-400">
               <UserCheck size={22} aria-hidden />
             </div>
-            <p className="m-0 text-sm font-bold text-slate-800 dark:text-slate-100">Không có dữ liệu đăng ký phù hợp</p>
+            <p className="m-0 text-sm font-bold text-slate-900 dark:text-slate-100">Không có dữ liệu đăng ký phù hợp</p>
           </div>
         ) : (
           <div className="w-full overflow-x-auto">
-            <table className="w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-800 dark:text-slate-100">
+            <table className="w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-900 dark:text-slate-100">
               <thead>
                 <tr>
                   <Th align="center" className="w-14">STT</Th>
@@ -125,16 +125,16 @@ export default function FaceRegistrationApproval() {
               <tbody>
                 {pagedRows.map((r, i) => (
                   <Tr key={r.id}>
-                    <Td align="center" className="text-xs tabular-nums text-slate-500">{startIdx + i + 1}</Td>
+                    <Td align="center" className="text-xs tabular-nums text-slate-500 dark:text-slate-400">{startIdx + i + 1}</Td>
                     <Td className="font-mono text-xs font-semibold text-slate-600 dark:text-slate-300">{r.code}</Td>
                     <Td>
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-700 dark:bg-slate-800">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-500 dark:text-slate-400 dark:border-slate-700 dark:bg-slate-800">
                           <UserRound size={15} />
                         </span>
                         <div>
-                          <div className="font-semibold text-slate-800 dark:text-slate-100">{r.full_name}</div>
-                          <div className="text-[11px] text-slate-400">{r.position}</div>
+                          <div className="font-semibold text-slate-900 dark:text-slate-100">{r.full_name}</div>
+                          <div className="text-2xs text-slate-500 dark:text-slate-400">{r.position}</div>
                         </div>
                       </div>
                     </Td>
@@ -148,7 +148,7 @@ export default function FaceRegistrationApproval() {
                         {r.quality}%
                       </span>
                     </Td>
-                    <Td className="font-mono text-xs text-slate-500">{r.submitted_at}</Td>
+                    <Td className="font-mono text-xs text-slate-500 dark:text-slate-400">{r.submitted_at}</Td>
                     <Td className="max-w-[240px] truncate text-xs text-slate-600 dark:text-ink-soft" title={r.note}>{r.note}</Td>
                     <Td align="center">
                       {status === 'pending' && canApprove ? (
@@ -156,7 +156,7 @@ export default function FaceRegistrationApproval() {
                           <RowAction icon={Check} title="Phê duyệt" onClick={() => act(r.id, 'approved')} />
                           <RowAction icon={X} title="Từ chối" tone="red" onClick={() => act(r.id, 'rejected')} />
                         </div>
-                      ) : <span className="text-xs text-slate-400">—</span>}
+                      ) : <span className="text-xs text-slate-500 dark:text-slate-400">—</span>}
                     </Td>
                   </Tr>
                 ))}

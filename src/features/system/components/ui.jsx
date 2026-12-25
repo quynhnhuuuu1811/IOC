@@ -8,11 +8,11 @@ import { AlertTriangle, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, Ch
 const BTN_BASE = 'inline-flex items-center justify-center border font-semibold transition-all duration-150 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 shrink-0';
 const BTN_VARIANT = {
   primary: 'bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white border-transparent shadow-sm focus-visible:ring-blue-500',
-  secondary: 'bg-white dark:bg-[#0f172a] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm focus-visible:ring-slate-400',
-  outline: 'bg-transparent border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-slate-400',
-  soft: 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-200/60 dark:border-blue-500/20 hover:bg-blue-100 dark:hover:bg-blue-500/20 focus-visible:ring-blue-400',
-  danger: 'bg-red-600 hover:bg-red-700 active:bg-red-800 text-white border-transparent shadow-sm focus-visible:ring-red-500',
-  'danger-soft': 'bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border-red-200/60 dark:border-red-500/20 hover:bg-red-100 dark:hover:bg-red-500/20 focus-visible:ring-red-400',
+  secondary: 'bg-white dark:bg-[#0f172a] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm focus-visible:ring-slate-400',
+  outline: 'bg-transparent border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-slate-400',
+  soft: 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-200/60 dark:border-blue-500/20 hover:bg-blue-100 dark:hover:bg-blue-500/20 focus-visible:ring-blue-400',
+  danger: 'bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white border-transparent shadow-sm focus-visible:ring-rose-500',
+  'danger-soft': 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200/60 dark:border-rose-500/20 hover:bg-rose-100 dark:hover:bg-rose-500/20 focus-visible:ring-rose-400',
   success: 'bg-emerald-600 hover:bg-emerald-700 text-white border-transparent shadow-sm focus-visible:ring-emerald-500',
   ghost: 'bg-transparent border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-slate-400',
 };
@@ -28,18 +28,18 @@ export const Button = forwardRef(function Button({ variant = 'primary', size = '
   );
 });
 
-const FIELD = 'w-full font-medium bg-white dark:bg-[#0f172a] border text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none transition-colors duration-150 shadow-sm hover:border-slate-300 dark:hover:border-slate-600 disabled:opacity-50 disabled:cursor-not-allowed';
+const FIELD = 'w-full font-medium bg-white dark:bg-[#0f172a] border text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-500 outline-none transition-colors duration-150 shadow-sm hover:border-slate-300 dark:hover:border-slate-600 disabled:opacity-50 disabled:cursor-not-allowed';
 const FIELD_OK = 'border-slate-200 dark:border-slate-700 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15';
 const FIELD_ERR = 'border-rose-500 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20';
 
 export function SearchInput({ value, onChange, placeholder = 'Tìm kiếm...', className = 'w-full sm:w-72 md:w-80' }) {
   return (
     <div className={clsx('relative min-w-0', className)}>
-      <Search size={15} className="pointer-events-none absolute left-[10px] top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
+      <Search size={15} className="pointer-events-none absolute left-[10px] top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" aria-hidden />
       <input type="text" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder}
         className={clsx(FIELD, FIELD_OK, 'h-9 rounded-lg pl-[34px] pr-8 text-sm')} />
       {value && (
-        <button type="button" onClick={() => onChange('')} title="Xóa" aria-label="Xóa" className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded p-0.5 text-slate-400 transition-colors hover:text-slate-600">
+        <button type="button" onClick={() => onChange('')} title="Xóa" aria-label="Xóa" className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded p-0.5 text-slate-500 dark:text-slate-400 transition-colors hover:text-slate-900">
           <X size={14} />
         </button>
       )}
@@ -50,7 +50,7 @@ export function SearchInput({ value, onChange, placeholder = 'Tìm kiếm...', c
 export const Input = forwardRef(function Input({ error, className, icon: Icon, ...rest }, ref) {
   return (
     <div className="relative w-full">
-      {Icon && <Icon size={15} className="pointer-events-none absolute left-[10px] top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />}
+      {Icon && <Icon size={15} className="pointer-events-none absolute left-[10px] top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" aria-hidden />}
       <input ref={ref} aria-invalid={error || undefined} className={clsx(FIELD, error ? FIELD_ERR : FIELD_OK, 'h-9 rounded-lg px-3 text-sm', Icon && 'pl-[34px]', className)} {...rest} />
     </div>
   );
@@ -69,20 +69,20 @@ export function Select({ value, onChange, options = [], placeholder, className, 
         {placeholder !== undefined && <option value="">{placeholder}</option>}
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
-      <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden />
+      <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" aria-hidden />
     </div>
   );
 }
 
 export function Label({ children, required, className }) {
   return (
-    <label className={clsx('flex items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-300', className)}>
-      <span>{children}</span>{required && <span className="text-red-500">*</span>}
+    <label className={clsx('flex items-center gap-1 text-xs font-bold text-slate-600 dark:text-slate-300', className)}>
+      <span>{children}</span>{required && <span className="text-rose-700 dark:text-rose-300">*</span>}
     </label>
   );
 }
 export const FieldError = ({ children }) => (children ? (
-  <span className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-red-500 dark:text-red-400"><AlertTriangle size={13} className="shrink-0" />{children}</span>
+  <span className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-rose-700 dark:text-rose-400"><AlertTriangle size={13} className="shrink-0" />{children}</span>
 ) : null);
 export function FormField({ label, required, error, hint, children, className }) {
   return (
@@ -90,7 +90,7 @@ export function FormField({ label, required, error, hint, children, className })
       {label && <Label required={required}>{label}</Label>}
       {children}
       <FieldError>{error}</FieldError>
-      {hint && !error && <p className="m-0 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">{hint}</p>}
+      {hint && !error && <p className="m-0 text-2xs leading-relaxed text-slate-500 dark:text-slate-400">{hint}</p>}
     </div>
   );
 }
@@ -108,7 +108,7 @@ export function Toggle({ checked, onChange, disabled, label }) {
 // ---------- Bảng ----------
 export const Table = ({ children, className }) => (
   <div className={clsx('w-full min-w-0 max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#0f172a]', className)}>
-    <table className="w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-800 dark:text-slate-100">{children}</table>
+    <table className="w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-900 dark:text-slate-100">{children}</table>
   </div>
 );
 export const THead = ({ children }) => <thead className="bg-slate-100/90 dark:bg-[#1e293b]"><tr>{children}</tr></thead>;
@@ -116,12 +116,12 @@ export function Th({ children, align = 'left', sortable, sortDirection, onSort, 
   const al = align === 'center' ? 'text-center justify-center' : align === 'right' ? 'text-right justify-end' : 'text-left justify-start';
   return (
     <th onClick={sortable ? onSort : undefined}
-      className={clsx('select-none whitespace-nowrap border-b border-slate-200 bg-slate-100/90 px-4 py-3 text-sm font-semibold uppercase tracking-wider text-slate-700 transition-colors dark:border-slate-800 dark:bg-[#1e293b] dark:text-slate-200',
+      className={clsx('select-none whitespace-nowrap border-b border-slate-200 bg-slate-100/90 px-4 py-3 text-sm font-semibold uppercase tracking-wider text-slate-600 transition-colors dark:border-slate-800 dark:bg-[#1e293b] dark:text-slate-100',
         sortable && 'cursor-pointer hover:bg-slate-200/80 dark:hover:bg-slate-800', className)}>
       <div className={clsx('inline-flex w-full items-center gap-1.5', al)}>
         <span>{children}</span>
         {sortable && (
-          <span className="shrink-0 text-slate-400">
+          <span className="shrink-0 text-slate-500 dark:text-slate-400">
             {sortDirection === 'asc' && <ChevronUp size={13} className="text-blue-600 dark:text-blue-400" />}
             {sortDirection === 'desc' && <ChevronDown size={13} className="text-blue-600 dark:text-blue-400" />}
             {!sortDirection && <ChevronsUpDown size={13} className="opacity-60" />}
@@ -136,7 +136,7 @@ export const Tr = ({ children, className, onClick }) => (
   <tr onClick={onClick} className={clsx('border-b border-slate-200/80 transition-colors hover:bg-slate-100/70 dark:border-slate-800 dark:hover:bg-[#1e293b]', onClick && 'cursor-pointer', className)}>{children}</tr>
 );
 export const Td = ({ children, align = 'left', className, colSpan }) => (
-  <td colSpan={colSpan} className={clsx('whitespace-nowrap px-4 py-3.5 text-sm font-normal text-slate-800 dark:text-slate-100', align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left', className)}>{children}</td>
+  <td colSpan={colSpan} className={clsx('whitespace-nowrap px-4 py-3.5 text-sm font-normal text-slate-900 dark:text-slate-100', align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left', className)}>{children}</td>
 );
 export const TableMessage = ({ colSpan, children }) => (
   <tr><td colSpan={colSpan} className="whitespace-nowrap px-4 py-8 text-center text-sm italic text-slate-500 dark:text-slate-400">{children}</td></tr>
@@ -146,15 +146,15 @@ export function TablePagination({ page, limit, total, onPageChange, onLimitChang
   if (!total) return null;
   const pages = Math.max(1, Math.ceil(total / limit));
   const from = (page - 1) * limit + 1; const to = Math.min(page * limit, total);
-  const btn = 'w-8 h-8 flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm cursor-pointer';
+  const btn = 'w-8 h-8 flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm cursor-pointer';
   return (
     <div className="flex select-none flex-col items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-700 dark:bg-[#0f172a] sm:flex-row">
-      <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-700 dark:text-slate-200">
+      <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-100">
         <span>Hiển thị {from} – {to} trên tổng số {total} {unit}</span>
         <div className="ml-1 flex items-center gap-1.5 sm:ml-2">
           <span className="text-slate-600 dark:text-slate-400">Số dòng:</span>
           <select value={limit} onChange={(e) => onLimitChange(Number(e.target.value))} aria-label="Số dòng trên trang"
-            className="cursor-pointer rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+            className="cursor-pointer rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
             {[10, 20, 50, 100].map((n) => <option key={n} value={n}>{n} / trang</option>)}
           </select>
         </div>
@@ -162,7 +162,7 @@ export function TablePagination({ page, limit, total, onPageChange, onLimitChang
       <div className="flex items-center gap-1.5">
         <button type="button" className={btn} disabled={page <= 1} onClick={() => onPageChange(1)} aria-label="Trang đầu"><ChevronsLeft size={16} /></button>
         <button type="button" className={btn} disabled={page <= 1} onClick={() => onPageChange(page - 1)} aria-label="Trang trước"><ChevronLeft size={16} /></button>
-        <span className="px-2 text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-200">{page} / {pages}</span>
+        <span className="px-2 text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-100">{page} / {pages}</span>
         <button type="button" className={btn} disabled={page >= pages} onClick={() => onPageChange(page + 1)} aria-label="Trang sau"><ChevronRight size={16} /></button>
         <button type="button" className={btn} disabled={page >= pages} onClick={() => onPageChange(pages)} aria-label="Trang cuối"><ChevronsRight size={16} /></button>
       </div>
@@ -199,7 +199,7 @@ export function PanelHeader({ icon: Icon, title, actions }) {
 export function ResetFilterButton({ onClick }) {
   return (
     <button type="button" onClick={onClick} title="Xóa tất cả bộ lọc"
-      className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600 transition-all hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/40">
+      className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 transition-all hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/40">
       <XCircle size={13} /><span>Xóa bộ lọc</span>
     </button>
   );
@@ -225,9 +225,9 @@ export function Dialog({ open, onClose, title, description, icon, iconClassName,
         className={clsx('relative flex max-h-[88vh] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-[#0f172a] dark:text-slate-100 max-sm:max-h-[94vh] max-sm:rounded-b-none', DIALOG_SIZE[size])}>
         {(title || description || icon) && (
           <header className="flex items-center gap-3 border-b border-slate-200 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
-            {icon && <div className={clsx('grid h-9 w-9 shrink-0 place-items-center rounded-xl', iconClassName || 'bg-slate-100 text-blue-600 dark:bg-slate-800 dark:text-blue-400')} aria-hidden>{icon}</div>}
+            {icon && <div className={clsx('grid h-9 w-9 shrink-0 place-items-center rounded-xl', iconClassName || 'bg-slate-100 text-blue-700 dark:bg-slate-800 dark:text-blue-400')} aria-hidden>{icon}</div>}
             <div className="min-w-0 flex-1">
-              {title && <h2 className="m-0 text-base font-bold leading-snug text-slate-900 dark:text-white sm:text-lg">{title}</h2>}
+              {title && <h2 className="m-0 text-lg font-bold leading-snug text-slate-900 dark:text-white">{title}</h2>}
               {description && <p className="m-0 mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{description}</p>}
             </div>
             <button type="button" onClick={onClose} disabled={busy} aria-label="Đóng"
@@ -236,7 +236,7 @@ export function Dialog({ open, onClose, title, description, icon, iconClassName,
             </button>
           </header>
         )}
-        <div className={clsx('flex-1 overflow-auto bg-white text-slate-800 dark:bg-[#0f172a] dark:text-slate-100', contentClassName)}>{children}</div>
+        <div className={clsx('flex-1 overflow-auto bg-white text-slate-900 dark:bg-[#0f172a] dark:text-slate-100', contentClassName)}>{children}</div>
         {footer && <footer className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0c1220]">{footer}</footer>}
       </section>
     </div>,
@@ -247,7 +247,7 @@ export function Dialog({ open, onClose, title, description, icon, iconClassName,
 export function ConfirmDialog({ open, title = 'Xác nhận xóa', description, confirmLabel = 'Xóa', onConfirm, onClose, loading }) {
   return (
     <Dialog open={open} onClose={onClose} title={title} size="sm" busy={loading}
-      icon={<AlertTriangle size={20} />} iconClassName="bg-red-50 text-red-600 border border-red-200 dark:bg-red-950/40 dark:text-red-400 dark:border-red-900/50"
+      icon={<AlertTriangle size={20} />} iconClassName="bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900/50"
       footer={<>
         <Button variant="secondary" onClick={onClose} disabled={loading}>Hủy</Button>
         <Button variant="danger" onClick={onConfirm} disabled={loading} aria-busy={loading}>{loading ? 'Đang xử lý...' : confirmLabel}</Button>
@@ -259,7 +259,7 @@ export function ConfirmDialog({ open, title = 'Xác nhận xóa', description, c
 
 /** Ô thông báo lỗi chung trong form */
 export const FormAlert = ({ children }) => (children ? (
-  <div className="flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs font-semibold text-red-600 dark:border-red-800 dark:bg-red-950/40 dark:text-red-400">
+  <div className="flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs font-semibold text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-400">
     <AlertTriangle size={14} className="shrink-0" /><span>{children}</span>
   </div>
 ) : null);

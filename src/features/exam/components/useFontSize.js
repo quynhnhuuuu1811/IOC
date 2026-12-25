@@ -23,9 +23,6 @@ export function useFontSize() {
   return [name, setName];
 }
 
-const FIXED_SIZES = [13.5, 16, 17];
-const scaled = (prefix, px) => `.${prefix}text-\\[${String(px).replace('.', '\\.')}px\\] { font-size: ${(px / FONT_SIZES[DEFAULT_FONT]).toFixed(4)}rem !important; }`;
-
 const roomier = (px, scale) => (px < FONT_SIZES.XL ? '' : `
 @media (max-width: ${1280 * scale}px) {
   main [class*="xl:grid-cols-["]:not([class*="xl:grid-cols-[repeat"]) { grid-template-columns: minmax(0, 1fr) !important; }
@@ -63,7 +60,5 @@ export const fontCss = (name) => {
   if (name === DEFAULT_FONT) return '';
   const px = FONT_SIZES[name];
   const scale = px / FONT_SIZES[DEFAULT_FONT];
-  return `${FIXED_SIZES.map((size) => scaled('', size)).join('\n')}
-${scaled('\\!', 13.5)}
-svg.lucide:not([class*=" h-"]) { zoom: ${scale}; }${roomier(px, scale)}${headerFits(px, scale)}`;
+  return `svg.lucide:not([class*=" h-"]) { zoom: ${scale}; }${roomier(px, scale)}${headerFits(px, scale)}`;
 };

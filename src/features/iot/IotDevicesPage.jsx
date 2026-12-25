@@ -30,19 +30,19 @@ function StatusPill({ status }) {
 }
 
 const CHIPS = [
-  { keys: ['temperature', 'TEMP', 'temp'], unit: '°C', icon: Thermometer, cls: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700', ic: 'text-amber-500' },
-  { keys: ['humidity', 'HUMIDITY'], unit: '%', icon: Droplets, cls: 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800', ic: 'text-blue-500' },
+  { keys: ['temperature', 'TEMP', 'temp'], unit: '°C', icon: Thermometer, cls: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700', ic: 'text-amber-700 dark:text-amber-300' },
+  { keys: ['humidity', 'HUMIDITY'], unit: '%', icon: Droplets, cls: 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800', ic: 'text-blue-700 dark:text-blue-300' },
   { keys: ['ph', 'PH'], prefix: 'pH ', icon: Droplets, cls: 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800', ic: 'text-cyan-500' },
-  { keys: ['aqi', 'AQI'], prefix: 'AQI ', icon: Activity, cls: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800', ic: 'text-emerald-500' },
-  { keys: ['pm2_5', 'pm25', 'PM25'], unit: ' µg/m³', icon: Activity, cls: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800', ic: 'text-rose-500' },
-  { keys: ['noise', 'NOISE'], unit: ' dB', icon: Activity, cls: 'bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800', ic: 'text-violet-500' },
-  { keys: ['voltage', 'voltage_v', 'VOLTAGE'], unit: ' V', icon: Activity, cls: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800', ic: 'text-amber-500' },
-  { keys: ['power', 'active_power_kw', 'POWER'], unit: ' kW', icon: Activity, cls: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800', ic: 'text-amber-500' },
+  { keys: ['aqi', 'AQI'], prefix: 'AQI ', icon: Activity, cls: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800', ic: 'text-emerald-700 dark:text-emerald-300' },
+  { keys: ['pm2_5', 'pm25', 'PM25'], unit: ' µg/m³', icon: Activity, cls: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800', ic: 'text-rose-700 dark:text-rose-300' },
+  { keys: ['noise', 'NOISE'], unit: ' dB', icon: Activity, cls: 'bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800', ic: 'text-violet-700 dark:text-violet-300' },
+  { keys: ['voltage', 'voltage_v', 'VOLTAGE'], unit: ' V', icon: Activity, cls: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800', ic: 'text-amber-700 dark:text-amber-300' },
+  { keys: ['power', 'active_power_kw', 'POWER'], unit: ' kW', icon: Activity, cls: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800', ic: 'text-amber-700 dark:text-amber-300' },
 ];
 
 function Telemetry({ t }) {
   const chips = CHIPS.map((c) => ({ ...c, v: c.keys.map((k) => t?.[k]).find((v) => v !== undefined && v !== null) })).filter((c) => c.v !== undefined);
-  if (!chips.length) return <span className="text-xs text-slate-400">—</span>;
+  if (!chips.length) return <span className="text-xs text-slate-500 dark:text-slate-400">—</span>;
   return (
     <div className="flex items-center gap-1.5 whitespace-nowrap">
       {chips.map((c) => <span key={c.keys[0]} className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-xs ${c.cls}`}><c.icon size={12} className={`shrink-0 ${c.ic}`} /><span>{c.prefix}{c.v}{c.unit}</span></span>)}
@@ -150,14 +150,14 @@ export default function IotDevicesPage() {
           <Sel value={type} onChange={setType} options={typeOptions} className="sm:!w-44" title="Loại thiết bị" />
           <Sel value={status} onChange={setStatus} options={STATUS_OPTIONS} className="sm:!w-36" title="Trạng thái" />
           {orgs.length > 0 && <Sel value={org} onChange={setOrg} options={[{ value: 'all', label: 'Tất cả đơn vị' }, ...orgs.map((o) => ({ value: String(o.id), label: o.name }))]} className="sm:!w-44" title="Đơn vị quản lý" />}
-          {filtered && <Btn variant="secondary" onClick={() => { setQ(''); setType('all'); setStatus('all'); setOrg('all'); }} className="gap-1.5 text-slate-700 dark:text-slate-200"><RotateCcw size={14} /><span>Đặt lại</span></Btn>}
+          {filtered && <Btn variant="secondary" onClick={() => { setQ(''); setType('all'); setStatus('all'); setOrg('all'); }} className="gap-1.5 text-slate-600 dark:text-slate-100"><RotateCcw size={14} /><span>Đặt lại</span></Btn>}
         </div>
         <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
-          <Btn variant="secondary" onClick={() => navigate('/iot-history')} className="gap-2 text-slate-700 dark:text-slate-200" title="Lịch sử thiết bị IoT"><History size={16} className="text-blue-500" /><span>Lịch sử thiết bị IoT</span></Btn>
+          <Btn variant="secondary" onClick={() => navigate('/iot-history')} className="gap-2 text-slate-600 dark:text-slate-100" title="Lịch sử thiết bị IoT"><History size={16} className="text-blue-500" /><span>Lịch sử thiết bị IoT</span></Btn>
           <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={importCsv} />
-          <Btn variant="secondary" onClick={() => fileRef.current?.click()} disabled={importing} className="gap-2 text-slate-700 dark:text-slate-200" title="Nhập danh sách thiết bị IoT từ file CSV (cùng cột với file Xuất Excel)"><Upload size={16} className={importing ? 'animate-pulse text-emerald-600' : 'text-emerald-600 dark:text-emerald-400'} /><span>{importing ? 'Đang nhập...' : 'Nhập Excel'}</span></Btn>
-          <Btn variant="secondary" onClick={exportCsv} disabled={!rows.length} className="gap-2 text-slate-700 dark:text-slate-200" title="Xuất Excel"><Download size={16} className="text-blue-600 dark:text-blue-400" /><span>Xuất Excel</span></Btn>
-          <Btn variant="secondary" onClick={refresh} className="!px-3 text-slate-700 dark:text-slate-200" title="Làm mới" aria-label="Làm mới"><RefreshCw size={16} className={loading ? 'animate-spin' : ''} /></Btn>
+          <Btn variant="secondary" onClick={() => fileRef.current?.click()} disabled={importing} className="gap-2 text-slate-600 dark:text-slate-100" title="Nhập danh sách thiết bị IoT từ file CSV (cùng cột với file Xuất Excel)"><Upload size={16} className={importing ? 'animate-pulse text-emerald-600' : 'text-emerald-600 dark:text-emerald-400'} /><span>{importing ? 'Đang nhập...' : 'Nhập Excel'}</span></Btn>
+          <Btn variant="secondary" onClick={exportCsv} disabled={!rows.length} className="gap-2 text-slate-600 dark:text-slate-100" title="Xuất Excel"><Download size={16} className="text-blue-600 dark:text-blue-400" /><span>Xuất Excel</span></Btn>
+          <Btn variant="secondary" onClick={refresh} className="!px-3 text-slate-600 dark:text-slate-100" title="Làm mới" aria-label="Làm mới"><RefreshCw size={16} className={loading ? 'animate-spin' : ''} /></Btn>
           <Btn variant="brand" onClick={() => setForm({ open: true, device: null, error: null })} className="gap-2"><Plus size={16} /><span>Thêm thiết bị IoT</span></Btn>
         </div>
       </div>
@@ -168,8 +168,8 @@ export default function IotDevicesPage() {
           {loading ? <TMessage colSpan={8}>Đang tải dữ liệu...</TMessage> : rows.length === 0 ? (
             <tr><td colSpan={8} className="px-4 py-8">
               <div className="flex flex-col items-center justify-center gap-2 px-4 py-8 text-center">
-                <Radio size={36} className="mb-1 text-slate-300 dark:text-slate-600" />
-                <span className="text-sm font-bold italic text-slate-700 dark:text-slate-300">Không tìm thấy thiết bị IoT nào</span>
+                <Radio size={36} className="mb-1 text-slate-300 dark:text-slate-400" />
+                <span className="text-sm font-bold italic text-slate-600 dark:text-slate-300">Không tìm thấy thiết bị IoT nào</span>
                 <span className="max-w-sm text-xs italic text-slate-500 dark:text-slate-400">Thử thay đổi bộ lọc tìm kiếm hoặc thêm thiết bị mới vào hệ thống.</span>
               </div>
             </td></tr>
@@ -182,19 +182,19 @@ export default function IotDevicesPage() {
                 <TD>
                   <div className="flex items-center gap-2.5">
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 dark:border-blue-800/80 dark:bg-blue-950/50"><Radio size={16} className="text-blue-600 dark:text-blue-400" /></div>
-                    <span className="font-semibold text-slate-900 transition-colors group-hover:text-blue-600 dark:text-slate-100 dark:group-hover:text-blue-400">{d.device_name}</span>
-                    <span className="rounded border border-slate-200/80 bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-medium text-slate-500 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-400">{d.device_code}</span>
-                    {d.ip_address && <span className="rounded border border-blue-200/60 bg-blue-50/80 px-1.5 py-0.5 font-mono text-[11px] text-blue-600 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-400">{d.ip_address}</span>}
-                    {d.mac_address && <span className="rounded border border-indigo-200/60 bg-indigo-50/80 px-1.5 py-0.5 font-mono text-[11px] text-indigo-600 dark:border-indigo-800/60 dark:bg-indigo-950/50 dark:text-indigo-400">{d.mac_address}</span>}
+                    <span className="font-semibold text-slate-900 transition-colors group-hover:text-blue-700 dark:text-slate-100 dark:group-hover:text-blue-400">{d.device_name}</span>
+                    <span className="rounded border border-slate-200/80 bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-400">{d.device_code}</span>
+                    {d.ip_address && <span className="rounded border border-blue-200/60 bg-blue-50/80 px-1.5 py-0.5 font-mono text-2xs text-blue-700 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-400">{d.ip_address}</span>}
+                    {d.mac_address && <span className="rounded border border-indigo-200/60 bg-indigo-50/80 px-1.5 py-0.5 font-mono text-2xs text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/50 dark:text-indigo-400">{d.mac_address}</span>}
                   </div>
                 </TD>
                 <TD><span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300">{typeLabel(d.device_type)}</span></TD>
                 <TD><StatusPill status={d.status} /></TD>
                 <TD>
                   <div className="flex items-center gap-2">
-                    {zone && <span className="inline-flex max-w-[180px] items-center gap-1 rounded-md border border-blue-200/60 bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-600 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-400"><MapPin size={11} className="shrink-0" /><span className="truncate">{zone.name}</span></span>}
-                    <span className="inline-block max-w-[220px] truncate align-middle text-xs font-medium text-slate-700 dark:text-slate-300">{locationOf(d)}</span>
-                    {orgName && <span className="inline-flex items-center gap-1 rounded-md border border-slate-200/60 bg-slate-100/80 px-2 py-0.5 text-[11px] text-slate-500 dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-400"><Building2 size={11} className="shrink-0 text-slate-400" /><span>{orgName}</span></span>}
+                    {zone && <span className="inline-flex max-w-[180px] items-center gap-1 rounded-md border border-blue-200/60 bg-blue-50 px-2 py-0.5 text-2xs font-bold text-blue-700 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-400"><MapPin size={11} className="shrink-0" /><span className="truncate">{zone.name}</span></span>}
+                    <span className="inline-block max-w-[220px] truncate align-middle text-xs font-medium text-slate-600 dark:text-slate-300">{locationOf(d)}</span>
+                    {orgName && <span className="inline-flex items-center gap-1 rounded-md border border-slate-200/60 bg-slate-100/80 px-2 py-0.5 text-2xs text-slate-600 dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-400"><Building2 size={11} className="shrink-0 text-slate-500 dark:text-slate-400" /><span>{orgName}</span></span>}
                   </div>
                 </TD>
                 <TD><Telemetry t={d.telemetry} /></TD>
@@ -202,8 +202,8 @@ export default function IotDevicesPage() {
                 <TD><span className="text-xs text-slate-600 dark:text-slate-300" title={d.last_seen_at ? fmtDateTime(d.last_seen_at) : undefined}>{timeAgo(d.last_seen_at)}</span></TD>
                 <TD align="right">
                   <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-                    <Btn variant="ghost" size="sm" onClick={() => setForm({ open: true, device: d, error: null })} className="h-7 w-7 !p-0 text-slate-500 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950/40" title="Sửa" aria-label="Sửa"><Pencil size={14} /></Btn>
-                    <Btn variant="ghost" size="sm" onClick={() => setConfirm(d)} className="h-7 w-7 !p-0 text-slate-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40" title="Xóa" aria-label="Xóa"><Trash2 size={14} /></Btn>
+                    <Btn variant="ghost" size="sm" onClick={() => setForm({ open: true, device: d, error: null })} className="h-7 w-7 !p-0 text-slate-500 dark:text-slate-400 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-950/40" title="Sửa" aria-label="Sửa"><Pencil size={14} /></Btn>
+                    <Btn variant="ghost" size="sm" onClick={() => setConfirm(d)} className="h-7 w-7 !p-0 text-slate-500 dark:text-slate-400 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/40" title="Xóa" aria-label="Xóa"><Trash2 size={14} /></Btn>
                   </div>
                 </TD>
               </TR>
@@ -215,18 +215,18 @@ export default function IotDevicesPage() {
       <DeviceFormDialog open={form.open} device={form.device} error={form.error} hierarchy={hierarchy} saving={saving}
         onClose={() => setForm({ open: false, device: null, error: null })} onSubmit={save} />
       <Dialog open={!!confirm} onClose={() => setConfirm(null)} size="sm" title="Xóa thiết bị IoT"
-        icon={<div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400"><Trash2 size={18} /></div>}
+        icon={<div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400"><Trash2 size={18} /></div>}
         footer={<><Btn variant="secondary" onClick={() => setConfirm(null)}>Hủy</Btn><Btn variant="danger" onClick={remove}>Xóa</Btn></>}>
         <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">Bạn có chắc chắn muốn xóa thiết bị IoT này không?{confirm && <><br /><b>{confirm.device_name}</b> ({confirm.device_code})</>}</p>
       </Dialog>
       <Dialog open={!!importResult} onClose={() => setImportResult(null)} size="sm" title="Kết quả nhập thiết bị IoT"
-        icon={<div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"><FileCheck2 size={18} /></div>}
+        icon={<div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"><FileCheck2 size={18} /></div>}
         footer={<Btn variant="brand" onClick={() => setImportResult(null)}>Đóng</Btn>}>
         {importResult && (
           <div className="space-y-3 text-sm text-slate-600 dark:text-slate-300">
-            <p>Đã thêm <b className="text-emerald-600 dark:text-emerald-400">{importResult.created}</b> thiết bị{importResult.skipped > 0 && <>, bỏ qua <b>{importResult.skipped}</b> thiết bị đã có mã trùng</>}.</p>
+            <p>Đã thêm <b className="text-emerald-700 dark:text-emerald-400">{importResult.created}</b> thiết bị{importResult.skipped > 0 && <>, bỏ qua <b>{importResult.skipped}</b> thiết bị đã có mã trùng</>}.</p>
             {importResult.errors.length > 0 && (
-              <ul className="max-h-48 list-disc space-y-1 overflow-y-auto rounded-lg border border-red-200 bg-red-50 py-2 pl-6 pr-3 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
+              <ul className="max-h-48 list-disc space-y-1 overflow-y-auto rounded-lg border border-rose-200 bg-rose-50 py-2 pl-6 pr-3 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300">
                 {importResult.errors.map((m) => <li key={m}>{m}</li>)}
               </ul>
             )}

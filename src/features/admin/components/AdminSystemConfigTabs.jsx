@@ -70,12 +70,12 @@ export function AuthTab({ flash }) {
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="google-client-secret" className="flex items-center justify-between text-xs font-medium text-ink-soft">
-              <span>Google Client Secret</span>{s.hasSecret && <span className="text-[11px] text-emerald-600 dark:text-emerald-400">Đã lưu trong CSDL</span>}
+              <span>Google Client Secret</span>{s.hasSecret && <span className="text-2xs text-emerald-700 dark:text-emerald-400">Đã lưu trong CSDL</span>}
             </label>
             <div className="relative flex items-center">
               <input id="google-client-secret" type={show ? 'text' : 'password'} value={s.secret} onChange={(e) => setS((p) => ({ ...p, secret: e.target.value }))} disabled={dis}
                 placeholder={s.hasSecret ? '••••••••••••••••' : 'Nhập Client Secret'} className={clsx(INPUT, 'pr-10 focus:ring-1 focus:ring-blue-500')} />
-              <button type="button" onClick={() => setShow(!show)} aria-label="Ẩn hiện secret" className="absolute right-2.5 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">{show ? <EyeOff size={14} /> : <Eye size={14} />}</button>
+              <button type="button" onClick={() => setShow(!show)} aria-label="Ẩn hiện secret" className="absolute right-2.5 p-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">{show ? <EyeOff size={14} /> : <Eye size={14} />}</button>
             </div>
           </div>
         </div>
@@ -107,7 +107,7 @@ function SessionTimeouts() {
   return (
     <section aria-labelledby="session-timeouts-heading" className={clsx('mt-2 flex flex-col gap-3', BOX)}>
       <div>
-        <h2 id="session-timeouts-heading" className="flex items-center gap-2 text-sm font-semibold text-ink"><Clock size={16} className="text-blue-500" />Thời hạn phiên</h2>
+        <h2 id="session-timeouts-heading" className="flex items-center gap-2 text-base font-bold text-ink"><Clock size={16} className="text-blue-500" />Thời hạn phiên</h2>
         <p className="mt-1 text-xs text-ink-soft">Các giá trị áp dụng cho toàn hệ thống. Nhập thời gian tính bằng giây.</p>
       </div>
       {q.isLoading ? <div className="h-16 animate-pulse rounded-lg bg-bg-muted" /> : q.error ? (
@@ -214,7 +214,7 @@ export function WeatherTab({ flash }) {
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {orgs.map((o) => (
                 <div key={o.id} className="flex items-center justify-between gap-2 rounded-lg border border-line bg-bg-muted px-3 py-2">
-                  <div className="min-w-0 flex-1"><div className="truncate text-xs font-semibold text-ink">{o.name}</div><div className="truncate font-mono text-[11px] text-ink-soft">{o.code}</div></div>
+                  <div className="min-w-0 flex-1"><div className="truncate text-xs font-semibold text-ink">{o.name}</div><div className="truncate font-mono text-2xs text-ink-soft">{o.code}</div></div>
                   <PeerSwitch small tone="amber" label={`Thời tiết Header ${o.name}`} checked={orgOn[o.id] !== false} disabled={pending === o.id || !w.enabled} onChange={(on) => toggleOrg(o, on)} />
                 </div>
               ))}
@@ -225,7 +225,7 @@ export function WeatherTab({ flash }) {
           <label htmlFor="weather-api-key" className="flex items-center gap-2 text-xs font-semibold text-ink"><KeyRound size={14} className="text-amber-500" />API Key Thời tiết</label>
           <div className="relative flex items-center">
             <input id="weather-api-key" type={show ? 'text' : 'password'} value={w.api_key} disabled={dis} onChange={set('api_key')} placeholder="Nhập API key thời tiết (tùy chọn)..." className={clsx(field, 'pr-10')} />
-            <button type="button" onClick={() => setShow(!show)} title={show ? 'Ẩn' : 'Hiển thị'} className="absolute right-2.5 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">{show ? <EyeOff size={14} /> : <Eye size={14} />}</button>
+            <button type="button" onClick={() => setShow(!show)} title={show ? 'Ẩn' : 'Hiển thị'} className="absolute right-2.5 p-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">{show ? <EyeOff size={14} /> : <Eye size={14} />}</button>
           </div>
         </div>
         <div className={clsx('flex flex-col gap-3', BOX)}>
@@ -296,7 +296,7 @@ export function MaintenanceTab({ flash }) {
             <IconTile icon={Wrench} tone="amber" />
             <div className="flex flex-col gap-0.5">
               <label htmlFor="maintenance-toggle" className="cursor-pointer text-xs font-semibold text-ink">Bật chế độ bảo trì toàn hệ thống</label>
-              <span className="text-[11px] text-ink-soft">Mọi người dùng (trừ SuperAdmin) sẽ được chuyển sang trang bảo trì trong vòng 1 phút.</span>
+              <span className="text-2xs text-ink-soft">Mọi người dùng (trừ SuperAdmin) sẽ được chuyển sang trang bảo trì trong vòng 1 phút.</span>
             </div>
           </div>
           <PeerSwitch id="maintenance-toggle" tone="amber" checked={m.enabled} disabled={dis} onChange={(on) => setM((p) => ({ ...p, enabled: on }))} />
@@ -314,7 +314,7 @@ export function MaintenanceTab({ flash }) {
               <button type="button" onClick={copy} disabled={dis} className={smallBtn}><Copy size={13} /> Sao chép</button>
               <button type="button" onClick={rotate} disabled={dis} className={smallBtn}><RefreshCw size={13} className={rotating ? 'animate-spin' : ''} /> Tạo mã mới</button>
             </div>
-            <span className="text-[11px] text-ink-soft">Trong lúc bảo trì, vào /admin/login và nhập mã này để tới trang đăng nhập SuperAdmin. Hãy ghi lại mã trước khi đăng xuất.</span>
+            <span className="text-2xs text-ink-soft">Trong lúc bảo trì, vào /admin/login và nhập mã này để tới trang đăng nhập SuperAdmin. Hãy ghi lại mã trước khi đăng xuất.</span>
           </div>
         )}
         <div className={clsx('flex flex-col gap-3', BOX)}>
@@ -332,7 +332,7 @@ export function MaintenanceTab({ flash }) {
           </div>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] text-ink-soft">
+          <span className="text-2xs text-ink-soft">
             {m.started_at && saved ? `Bắt đầu bảo trì lúc ${vnTime(m.started_at)}` : ''}
             {m.updated_by && m.updated_at ? ` · Cập nhật bởi ${m.updated_by} lúc ${vnTime(m.updated_at)}` : ''}
           </span>

@@ -44,28 +44,28 @@ function UserMenu() {
   return (
     <div className="relative" ref={ref}>
       <button type="button" data-testid="user-menu-btn" className="ioc-hbtn h-9 px-2 gap-2" aria-expanded={open} title={name} onClick={() => setOpen((o) => !o)}>
-        <div className="w-6 h-6 flex-shrink-0 rounded-md bg-sky-100 dark:bg-ioc-accent-bg text-sky-600 dark:text-ioc-accent flex items-center justify-center font-bold text-xs border border-sky-200 dark:border-ioc-accent">
+        <div className="w-6 h-6 flex-shrink-0 rounded-md bg-sky-100 dark:bg-ioc-accent-bg text-sky-700 dark:text-ioc-accent flex items-center justify-center font-bold text-xs border border-sky-200 dark:border-ioc-accent">
           {name.charAt(0).toUpperCase()}
         </div>
-        <span className="text-xs font-semibold text-slate-700 dark:text-ioc-text max-w-[120px] overflow-hidden text-ellipsis whitespace-nowrap max-md:hidden">{name}</span>
-        <ChevronDown size={14} className="text-slate-400 dark:text-ioc-dim" aria-hidden />
+        <span className="text-xs font-semibold text-slate-600 dark:text-ioc-text max-w-[120px] overflow-hidden text-ellipsis whitespace-nowrap max-md:hidden">{name}</span>
+        <ChevronDown size={14} className="text-slate-500 dark:text-ioc-dim" aria-hidden />
       </button>
       {open && (
         <div className="absolute right-0 top-[calc(100%+6px)] w-64 rounded-xl border border-slate-200 dark:border-ioc-border bg-white dark:bg-ioc-panel shadow-xl z-[160] p-2">
           <div className="px-2.5 py-2 border-b border-slate-100 dark:border-ioc-border mb-1.5">
             <div className="text-sm font-bold text-slate-900 dark:text-ioc-text truncate">{name}</div>
-            <div className="text-[11px] text-slate-500 dark:text-ioc-dim truncate">{sub}</div>
+            <div className="text-2xs text-slate-500 dark:text-ioc-dim truncate">{sub}</div>
           </div>
           <div className="px-2.5 pb-2 flex flex-col gap-1.5">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-ioc-dim uppercase tracking-wider">Giao diện (Theme)</span>
+            <span className="text-2xs font-bold text-slate-500 dark:text-ioc-dim uppercase tracking-wider">Giao diện (Theme)</span>
             <div className="grid grid-cols-2 gap-2">
-              {[['dark', 'Tối', Moon, 'text-amber-400'], ['light', 'Sáng', Sun, 'text-amber-500']].map(([k, label, Icon, ic]) => {
+              {[['dark', 'Tối', Moon, 'text-amber-400'], ['light', 'Sáng', Sun, 'text-amber-700 dark:text-amber-300']].map(([k, label, Icon, ic]) => {
                 const on = (k === 'dark') === dark;
                 return (
                   <button key={k} type="button" onClick={() => !on && toggle()}
                     className={clsx('flex items-center justify-center gap-1.5 px-3 h-9 rounded-lg text-xs border transition-all cursor-pointer whitespace-nowrap',
                       on ? 'bg-sky-50 dark:bg-ioc-accent-bg text-sky-700 dark:text-ioc-accent border-sky-500 dark:border-ioc-accent font-bold shadow-xs'
-                        : 'bg-slate-50 dark:bg-ioc-panel2 text-slate-700 dark:text-ioc-muted border-slate-200 dark:border-ioc-border hover:border-slate-300 font-semibold')}>
+                        : 'bg-slate-50 dark:bg-ioc-panel2 text-slate-600 dark:text-ioc-muted border-slate-200 dark:border-ioc-border hover:border-slate-300 font-semibold')}>
                     <Icon size={14} className={clsx(ic, 'shrink-0')} aria-hidden /><span>{label}</span>
                   </button>
                 );
@@ -74,12 +74,12 @@ function UserMenu() {
           </div>
           {isHrm && (
             <button type="button" onClick={() => { setOpen(false); navigate('/chon-vai-tro'); }}
-              className="w-full flex items-center gap-2 px-2.5 h-9 rounded-lg text-xs font-semibold text-slate-700 dark:text-ioc-text hover:bg-slate-100 dark:hover:bg-ioc-panel2 cursor-pointer">
+              className="w-full flex items-center gap-2 px-2.5 h-9 rounded-lg text-xs font-semibold text-slate-600 dark:text-ioc-text hover:bg-slate-100 dark:hover:bg-ioc-panel2 cursor-pointer">
               <Users size={15} aria-hidden /> Đổi vai trò HRM
             </button>
           )}
           <button type="button" onClick={logout}
-            className="w-full flex items-center gap-2 px-2.5 h-9 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950 cursor-pointer">
+            className="w-full flex items-center gap-2 px-2.5 h-9 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950 cursor-pointer">
             <LogOut size={15} aria-hidden /> Đăng xuất
           </button>
         </div>
@@ -89,8 +89,8 @@ function UserMenu() {
 }
 
 /* ---------- Khung HRM ở các trang thiết kế lại (header của dashboard.html / can-xu-ly.html / ca-nhan.html, PR #1) ---------- */
-const HB = 'h-[36px] inline-flex items-center rounded-[8px] border border-[#b7c6de] dark:border-[#2b3c63] bg-[#f4f7fc] dark:bg-[#0c1220] text-[#4a5d80] dark:text-[#93a7cc] hover:bg-[#e9eff8] dark:hover:bg-[#131d33] cursor-pointer text-[12px] font-bold leading-[20px]';
-const MI = 'w-full flex items-center gap-[10px] px-[10px] py-[9px] border-0 bg-transparent rounded-[8px] text-[12px] leading-[20px] font-semibold text-[#334155] dark:text-[#cbd5e1] hover:bg-[#f4f7fc] dark:hover:bg-[#0c1220] cursor-pointer text-left no-underline';
+const HB = 'h-[36px] inline-flex items-center rounded-[8px] border border-[#b7c6de] dark:border-[#2b3c63] bg-[#f4f7fc] dark:bg-[#0c1220] text-slate-600 dark:text-slate-400 hover:bg-[#e9eff8] dark:hover:bg-[#131d33] cursor-pointer text-xs font-bold leading-[20px]';
+const MI = 'w-full flex items-center gap-[10px] px-[10px] py-[9px] border-0 bg-transparent rounded-[8px] text-xs leading-[20px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-[#f4f7fc] dark:hover:bg-[#0c1220] cursor-pointer text-left no-underline';
 
 function HrmUserMenu() {
   const { hrmProfile, logout } = useAuth();
@@ -111,27 +111,27 @@ function HrmUserMenu() {
     <div className="relative" ref={ref}>
       <button type="button" data-testid="user-menu-btn" className={clsx(HB, 'gap-[8px] px-[8px]')} title={`${name} · ${R.title ?? ''}`}
         aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <span className="w-[24px] h-[24px] rounded-[6px] flex items-center justify-center font-bold text-[12px] bg-[#e0f2fe] text-[#0284c7] border border-[#bae6fd] dark:bg-[rgba(56,189,248,.12)] dark:text-[#38bdf8] dark:border-[rgba(56,189,248,.3)]">{hrmInitial(name)}</span>
-        <span className="text-[12px] font-semibold text-[#334155] dark:text-[#cbd5e1] max-w-[120px] truncate max-md:hidden">{name}</span>
+        <span className="w-[24px] h-[24px] rounded-[6px] flex items-center justify-center font-bold text-xs bg-[#e0f2fe] text-sky-700 border border-[#bae6fd] dark:bg-[rgba(56,189,248,.12)] dark:text-sky-400 dark:border-[rgba(56,189,248,.3)]">{hrmInitial(name)}</span>
+        <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 max-w-[120px] truncate max-md:hidden">{name}</span>
         <ChevronDown size={14} aria-hidden />
       </button>
       {open && (
         <div role="menu" className="absolute right-0 top-[44px] w-[240px] p-[6px] rounded-[12px] border border-[#dde5f1] dark:border-[#1b2740] bg-white dark:bg-[#0f1626] shadow-[0_10px_15px_-3px_rgba(0,0,0,.1),0_4px_6px_-4px_rgba(0,0,0,.1)] z-[160]">
           <div className="px-[10px] pt-[8px] pb-[10px] border-b border-[#dde5f1] dark:border-[#1b2740] mb-[4px]">
-            <b className="block text-[13px] leading-[20px] text-[#0f172a] dark:text-[#f8fafc]">{name}</b>
-            <span className="text-[11px] leading-[16px] text-[#64748b] dark:text-[#7e90b4]">{R.title} · {R.scopeName}</span>
+            <b className="block text-sm leading-[20px] text-slate-900 dark:text-slate-100">{name}</b>
+            <span className="text-2xs leading-[16px] text-slate-500 dark:text-slate-400">{R.title} · {R.scopeName}</span>
           </div>
           <button type="button" role="menuitemcheckbox" aria-checked={dark} className={MI} onClick={toggle}>
-            <Moon size={15} className="text-[#64748b] dark:text-[#7e90b4] shrink-0" aria-hidden />Giao diện tối
+            <Moon size={15} className="text-slate-500 dark:text-slate-400 shrink-0" aria-hidden />Giao diện tối
             <span aria-hidden className={clsx('ml-auto relative w-[30px] h-[18px] rounded-full transition-colors', dark ? 'bg-[#0270ad]' : 'bg-[#b7c6de]')}>
               <span className={clsx('absolute top-[2px] left-[2px] w-[14px] h-[14px] rounded-full bg-white transition-transform', dark && 'translate-x-[12px]')} />
             </span>
           </button>
           <button type="button" role="menuitem" className={MI} onClick={() => { setOpen(false); navigate('/chon-vai-tro'); }}>
-            <Users size={15} className="text-[#64748b] dark:text-[#7e90b4] shrink-0" aria-hidden />Đổi vai trò
+            <Users size={15} className="text-slate-500 dark:text-slate-400 shrink-0" aria-hidden />Đổi vai trò
           </button>
           <button type="button" role="menuitem" className={MI} onClick={logout}>
-            <LogOut size={15} className="text-[#64748b] dark:text-[#7e90b4] shrink-0" aria-hidden />Đăng xuất
+            <LogOut size={15} className="text-slate-500 dark:text-slate-400 shrink-0" aria-hidden />Đăng xuất
           </button>
         </div>
       )}
@@ -162,7 +162,7 @@ function HrmNotificationMenu() {
         title="Thông báo nhắc duyệt & chốt công" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <Bell size={18} aria-hidden />
         {count > 0 && (
-          <span className="absolute -right-[4px] -top-[4px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#e11d48] px-[4px] text-[10px] font-bold leading-none text-white">
+          <span className="absolute -right-[4px] -top-[4px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#e11d48] px-[4px] text-2xs font-bold leading-none text-white">
             {count > 9 ? '9+' : count}
           </span>
         )}
@@ -171,8 +171,8 @@ function HrmNotificationMenu() {
         <div role="dialog" aria-label="Thông báo"
           className="absolute right-0 top-[44px] z-[160] w-[340px] max-w-[calc(100vw-24px)] rounded-[14px] border border-[#dde5f1] bg-white p-[10px] shadow-[0_18px_38px_-14px_rgba(15,23,42,.28)] dark:border-[#1b2740] dark:bg-[#0f1626]">
           <div className="mb-[8px] flex items-center justify-between border-b border-[#eef2f8] px-[4px] pb-[8px] dark:border-[#162138]">
-            <b className="text-[13px] text-[#0f172a] dark:text-[#f8fafc]">Thông báo nghiệp vụ ({count})</b>
-            <span className="text-[11px] font-medium text-[#64748b]">Nhắc duyệt &amp; Chốt công</span>
+            <b className="text-sm text-slate-900 dark:text-slate-100">Thông báo nghiệp vụ ({count})</b>
+            <span className="text-2xs font-medium text-slate-500 dark:text-slate-400">Nhắc duyệt &amp; Chốt công</span>
           </div>
           <div className="flex max-h-[300px] flex-col gap-[6px] overflow-y-auto">
             {items.length ? items.map((n) => (
@@ -183,11 +183,11 @@ function HrmNotificationMenu() {
                     ? 'border-[#fecdd3] bg-[#fff1f2]/80 hover:bg-[#ffe4e6]/70 dark:border-rose-500/30 dark:bg-rose-500/10'
                     : 'border-[#fde68a] bg-[#fffbeb]/80 hover:bg-[#fef3c7]/70 dark:border-amber-500/30 dark:bg-amber-500/10',
                 )}>
-                <div className="text-[12.5px] font-bold text-[#0f172a] dark:text-[#f8fafc]">{n.title}</div>
-                <div className="mt-[2px] text-[11.5px] leading-[1.45] text-[#475569] dark:text-[#cbd5e1]">{n.message}</div>
+                <div className="text-sm font-bold text-slate-900 dark:text-slate-100">{n.title}</div>
+                <div className="mt-[2px] text-xs leading-[1.45] text-slate-600 dark:text-slate-300">{n.message}</div>
               </button>
             )) : (
-              <div className="py-[18px] text-center text-[12px] text-[#64748b]">Không có thông báo mới</div>
+              <div className="py-[18px] text-center text-xs text-slate-500 dark:text-slate-400">Không có thông báo mới</div>
             )}
           </div>
         </div>
@@ -203,10 +203,10 @@ function HrmSoftTopbar({ onMenu }) {
     lat: 20.91, lon: 106.7, organization_id: 112, location_name: 'Chi nhánh HCM', short_name: 'Chi nhánh HCM',
   }, { staleTime: 10 * 60e3 }).data);
   return (
-    <header className="fixed top-0 left-0 right-0 h-[64px] bg-white dark:bg-[#0f1626] border-b border-[#e2e8f0] dark:border-[#1b2740] flex items-center justify-between px-[16px] z-[150] text-[14px] leading-[20px]">
+    <header className="fixed top-0 left-0 right-0 h-[64px] bg-white dark:bg-[#0f1626] border-b border-[#e2e8f0] dark:border-[#1b2740] flex items-center justify-between px-[16px] z-[150] text-base leading-[20px]">
       <div className="flex items-center gap-[12px] min-w-0 mr-[12px]">
         <button type="button" onClick={onMenu} data-testid="header-menu-toggle-btn" title="Thu gọn / Mở rộng thanh điều hướng" aria-label="Mở menu"
-          className="w-[36px] h-[36px] flex items-center justify-center rounded-[8px] border border-[#e2e8f0] dark:border-[#1b2740] bg-[#f8fafc] dark:bg-[#0c1220] text-[#475569] dark:text-[#93a7cc] hover:bg-[#f1f5f9] dark:hover:bg-[#131d33] hover:text-[#0284c7] dark:hover:text-[#38bdf8] cursor-pointer shrink-0">
+          className="w-[36px] h-[36px] flex items-center justify-center rounded-[8px] border border-[#e2e8f0] dark:border-[#1b2740] bg-[#f8fafc] dark:bg-[#0c1220] text-slate-600 dark:text-slate-400 hover:bg-[#f1f5f9] dark:hover:bg-[#131d33] hover:text-sky-700 dark:hover:text-sky-400 cursor-pointer shrink-0">
           <Menu size={20} aria-hidden />
         </button>
         <div className="flex items-center gap-[10px] px-[10px] py-[6px] rounded-[12px] border border-[rgba(226,232,240,.9)] dark:border-[#1b2740] bg-[rgba(248,250,252,.9)] dark:bg-[#0c1220] min-w-0">
@@ -214,8 +214,8 @@ function HrmSoftTopbar({ onMenu }) {
             <ScanFace size={18} aria-hidden />
           </div>
           <div className="min-w-0 pr-[4px]">
-            <h2 className="m-0 text-[14px] leading-[1.25] font-bold tracking-[-.01em] text-[#0f172a] dark:text-[#e8eefb] max-w-[210px] truncate">{org?.name ?? 'Công ty Demo'}</h2>
-            <div className="mt-[4px] leading-none font-medium text-[#94a3b8] dark:text-[#93a7cc] max-w-[210px] truncate" style={{ fontSize: 10 }}>Hệ thống trực tuyến - Giám sát và quản lý camera thông minh</div>
+            <h2 className="m-0 text-base leading-[1.25] font-bold tracking-[-.01em] text-slate-900 dark:text-slate-100 max-w-[210px] truncate">{org?.name ?? 'Công ty Demo'}</h2>
+            <div className="mt-[4px] leading-none font-medium text-slate-500 dark:text-slate-400 max-w-[210px] truncate" style={{ fontSize: 11 }}>Hệ thống trực tuyến - Giám sát và quản lý camera thông minh</div>
           </div>
         </div>
       </div>
@@ -267,14 +267,14 @@ function OrgTopbar({ onMenu, admin }) {
             </div>
             <div className="flex flex-col justify-center min-w-0 pr-1">
               <h2 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-ioc-text tracking-tight m-0 leading-tight truncate max-w-[210px]">{org?.name ?? 'ATIN_HCM'}</h2>
-              <div className="text-[10px] text-slate-400 dark:text-ioc-muted m-0 font-medium tracking-normal leading-none mt-1 flex items-center gap-1.5 truncate max-w-[210px]">
+              <div className="text-2xs text-slate-500 dark:text-ioc-muted m-0 font-medium tracking-normal leading-none mt-1 flex items-center gap-1.5 truncate max-w-[290px]">
                 <span className="truncate">Màn hình điều hành IOC &amp; Giám sát Toàn diện</span>
               </div>
             </div>
           </div>
         ) : (
           !slot?.used && title && (
-            <h1 data-testid="header-page-title" className="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100 m-0 max-w-[220px] sm:max-w-[320px] truncate select-none leading-tight">{title}</h1>
+            <h1 data-testid="header-page-title" className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 m-0 max-w-[220px] sm:max-w-[440px] truncate select-none leading-tight">{title}</h1>
           )
         )}
       </div>
@@ -297,7 +297,7 @@ function OrgTopbar({ onMenu, admin }) {
             <button type="button" className="ioc-hbtn h-9 w-9 p-0 justify-center relative" data-testid="header-notifications-btn" title={`Thông báo (${unread > 99 ? '99+' : unread})`}>
               <Bell size={20} className="shrink-0" aria-hidden />
               {unread > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 bg-ioc-danger text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none tabular-nums shadow-xs">
+                <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 bg-ioc-danger text-white text-2xs font-bold rounded-full flex items-center justify-center leading-none tabular-nums shadow-xs">
                   {unread > 99 ? '99+' : unread}
                 </span>
               )}

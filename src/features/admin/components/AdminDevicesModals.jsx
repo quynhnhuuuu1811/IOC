@@ -35,7 +35,7 @@ export function CameraFormModal({ open, camera, orgs, saving, onClose, onSubmit 
     <Dialog open={open} onClose={onClose} icon={Video} title={camera ? `Chỉnh sửa Camera #${camera.id}` : 'Thêm Camera Mới (Super Admin)'}
       footer={<><Btn onClick={onClose}>Hủy</Btn><Btn variant="primary" loading={saving} onClick={submit}>{camera ? 'Lưu thay đổi' : 'Tạo mới'}</Btn></>}>
       <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        {err && <p className="col-span-full rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600 dark:border-rose-800 dark:bg-rose-950/40">{err}</p>}
+        {err && <p className="col-span-full rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300 dark:border-rose-800 dark:bg-rose-950/40">{err}</p>}
         <FieldLabel label="Tên Camera *"><input className={inputCls} value={v.name} onChange={set('name')} placeholder="Nhập tên camera..." /></FieldLabel>
         <FieldLabel label="Mã Camera *"><input className={inputCls} value={v.code} onChange={set('code')} placeholder="Nhập mã camera..." /></FieldLabel>
         <FieldLabel label="Tổ chức *" className="col-span-full"><SelectBox value={v.organization_id} onChange={set('organization_id')} options={orgOpts} /></FieldLabel>
@@ -83,11 +83,11 @@ export function AssignAiModal({ camera, saving, onClose, onSave }) {
     <Dialog open={!!camera} onClose={onClose} icon={Cpu} size="lg" title="Gán Phân Hệ AI Module cho Camera"
       subtitle={camera && `Camera: ${camera.name || camera.code} (#${camera.code})`}
       footer={<div className="flex w-full items-center justify-between gap-2">
-        <span className="text-xs font-medium text-slate-500">Đã chọn {sel.size} / {total} phân hệ</span>
+        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Đã chọn {sel.size} / {total} phân hệ</span>
         <div className="flex gap-2"><Btn onClick={onClose}>Hủy</Btn><Btn variant="primary" icon={Cpu} loading={saving} onClick={save}>Lưu Cấu Hình AI</Btn></div>
       </div>}>
-      {mods.isLoading ? <p className="py-8 text-center text-sm italic text-slate-500">Đang tải danh sách AI Modules...</p>
-        : !groups.length ? <p className="py-8 text-center text-sm italic text-slate-500">Không tìm thấy phân hệ AI nào trong hệ thống.</p>
+      {mods.isLoading ? <p className="py-8 text-center text-sm italic text-slate-500 dark:text-slate-400">Đang tải danh sách AI Modules...</p>
+        : !groups.length ? <p className="py-8 text-center text-sm italic text-slate-500 dark:text-slate-400">Không tìm thấy phân hệ AI nào trong hệ thống.</p>
           : (
             <div className="flex flex-col gap-4">
               {groups.map((g) => {
@@ -95,11 +95,11 @@ export function AssignAiModal({ camera, saving, onClose, onSave }) {
                 return (
                   <section key={g.id}>
                     <div className="mb-2 flex items-center justify-between">
-                      <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{g.title} <span className="ml-1 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">{on}/{g.items.length}</span></h3>
+                      <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{g.title} <span className="ml-1 rounded-full bg-slate-100 px-1.5 py-0.5 text-2xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">{on}/{g.items.length}</span></h3>
                       <div className="flex gap-2 text-xs font-semibold">
-                        <button type="button" className="text-emerald-600 hover:underline" onClick={() => setGroup(g.items, true)}>Bật hết</button>
+                        <button type="button" className="text-emerald-700 dark:text-emerald-300 hover:underline" onClick={() => setGroup(g.items, true)}>Bật hết</button>
                         <span className="text-slate-300">|</span>
-                        <button type="button" className="text-slate-500 hover:underline" onClick={() => setGroup(g.items, false)}>Tắt hết</button>
+                        <button type="button" className="text-slate-500 dark:text-slate-400 hover:underline" onClick={() => setGroup(g.items, false)}>Tắt hết</button>
                       </div>
                     </div>
                     <div className="grid gap-2 sm:grid-cols-2">
@@ -110,7 +110,7 @@ export function AssignAiModal({ camera, saving, onClose, onSave }) {
                             className={clsx('flex cursor-pointer items-center justify-between gap-2 rounded-xl border p-2.5 transition-colors', checked ? 'border-purple-300 bg-purple-50/60 dark:border-purple-800 dark:bg-purple-950/30' : 'border-slate-200 hover:border-slate-300 dark:border-slate-800')}>
                             <div className="min-w-0">
                               <p className="truncate text-xs font-bold text-slate-900 dark:text-white">{m.name}</p>
-                              <p className="truncate font-mono text-[10px] text-slate-400">{m.code}</p>
+                              <p className="truncate font-mono text-2xs text-slate-500 dark:text-slate-400">{m.code}</p>
                             </div>
                             <Toggle checked={checked} onChange={(c) => toggle(m.id, c)} label={m.name} />
                           </div>

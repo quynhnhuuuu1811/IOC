@@ -50,7 +50,7 @@ export const SEVERITY = {
   HIGH: { bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200', dot: 'bg-amber-500', label: 'Cao' },
   MEDIUM: { bg: 'bg-sky-50', text: 'text-sky-700', border: 'border-sky-200', dot: 'bg-sky-500', label: 'Trung bình' },
   LOW: { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', dot: 'bg-emerald-500', label: 'Thấp' },
-  INFO: { bg: 'bg-slate-100', text: 'text-slate-600', border: 'border-slate-200', dot: 'bg-slate-500', label: 'Thông tin' },
+  INFO: { bg: 'bg-slate-100', text: 'text-slate-600 dark:text-slate-300', border: 'border-slate-200', dot: 'bg-slate-500', label: 'Thông tin' },
 };
 
 export const STATUS = {
@@ -59,7 +59,7 @@ export const STATUS = {
   DISPATCHED: { bg: 'bg-sky-50', text: 'text-sky-700', border: 'border-sky-200', label: 'ĐÃ ĐIỀU PHỐI' },
   RESOLVED: { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', label: 'HOÀN TẤT' },
   CLOSED: { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', label: 'ĐÃ ĐÓNG' },
-  REJECTED: { bg: 'bg-slate-100', text: 'text-slate-600', border: 'border-slate-200', label: 'BÁO GIẢ' },
+  REJECTED: { bg: 'bg-slate-100', text: 'text-slate-600 dark:text-slate-300', border: 'border-slate-200', label: 'BÁO GIẢ' },
 };
 
 export const SEVERITY_OPTIONS = [

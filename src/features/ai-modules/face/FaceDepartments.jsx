@@ -66,7 +66,7 @@ export default function FaceDepartments() {
   return (
     <Panel>
       {notice}
-      <PanelTitle icon={Building2} title="Phòng ban" iconClass="text-[#0284c7] dark:text-sky-400" />
+      <PanelTitle icon={Building2} title="Phòng ban" iconClass="text-sky-700 dark:text-sky-400" />
 
       <div className="border-b border-line pb-4">
         <div className="w-full max-w-[340px]">
@@ -102,17 +102,17 @@ export default function FaceDepartments() {
             <EmptyRow colSpan={6} icon={Building2} title="Chưa có phòng ban nào" />
           ) : rows.map((d, i) => (
             <Tr key={d.id}>
-              <Td align="center" className="text-slate-500">{(page - 1) * pageSize + i + 1}</Td>
+              <Td align="center" className="text-slate-500 dark:text-slate-400">{(page - 1) * pageSize + i + 1}</Td>
               <Td>
-                <span className="inline-flex rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 font-mono text-xs font-bold text-[#0284c7] dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300">
+                <span className="inline-flex rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 font-mono text-xs font-bold text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300">
                   {d.code}
                 </span>
               </Td>
-              <Td className="font-bold text-slate-800 dark:text-slate-100">{d.name}</Td>
+              <Td className="font-bold text-slate-900 dark:text-slate-100">{d.name}</Td>
               <Td className="text-xs text-slate-600 dark:text-ink-soft">{d.description || '—'}</Td>
               <Td align="center">
                 <button type="button" onClick={() => goEmployees(d.id)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-0.5 text-xs font-semibold text-[#0284c7] hover:bg-sky-100 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300">
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-0.5 text-xs font-semibold text-sky-700 hover:bg-sky-100 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300">
                   <Users size={12} />
                   <span>{d.employee_count ?? 0} nhân viên</span>
                 </button>

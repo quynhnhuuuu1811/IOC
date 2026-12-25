@@ -27,7 +27,7 @@ const DetailCells = ({ line: x, backLabel }) => {
       <td className={clsx('whitespace-nowrap', STRONG)}>{x.exam}</td>
       <td className={clsx('whitespace-nowrap', STRONG)}>{x.area}<span className={SUB}>{x.center}</span></td>
       <td><Pill tone={x.state.tone}>{x.state.label}</Pill></td>
-      {x.at === 'Chưa có' ? <td className={SOFT}>{x.at}</td> : <td className="whitespace-nowrap font-mono tabular-nums text-slate-700 dark:text-ioc-text">{day}<span className={clsx('block', SOFT)}>{time}</span></td>}
+      {x.at === 'Chưa có' ? <td className={SOFT}>{x.at}</td> : <td className="whitespace-nowrap font-mono tabular-nums text-slate-600 dark:text-ioc-text">{day}<span className={clsx('block', SOFT)}>{time}</span></td>}
     </>
   );
 };
@@ -37,7 +37,7 @@ export function ReportTable({ type, lines, marks, backLabel }) {
   return (
     <table className={TABLE}>
       <thead className={TABLE_HEAD}><tr>{REPORT_COLUMNS[type].map((h) => <th key={h} scope="col" className={clsx('whitespace-nowrap', NUMERIC.has(h) && '!text-right')}>{h}</th>)}</tr></thead>
-      <tbody className={clsx(TABLE_BODY, 'text-slate-700 dark:text-ioc-muted')}>
+      <tbody className={clsx(TABLE_BODY, 'text-slate-600 dark:text-ioc-muted')}>
         {lines.map((x) => (
           <tr key={x.key} data-line={x.key} className={clsx('transition-colors', TABLE_CELLS,
             x.key === marks?.current ? 'bg-amber-200 dark:bg-amber-700/50' : marks?.keys.has(x.key) ? 'bg-amber-50 dark:bg-amber-900/30' : 'hover:bg-slate-50/90 dark:hover:bg-ioc-panel2')}>

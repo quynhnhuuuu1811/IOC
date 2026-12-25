@@ -13,10 +13,10 @@ const Skeleton = ({ className = '', style }) => <span className={`inline-block a
 
 /* ------------------------------------------------------------------ KPI */
 const TONES = {
-  blue: { border: 'border-l-blue-500', iconBox: 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400', text: 'text-blue-600 dark:text-blue-400', dot: 'bg-blue-500' },
-  emerald: { border: 'border-l-emerald-500', iconBox: 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400', text: 'text-emerald-600 dark:text-emerald-400', dot: 'bg-emerald-500' },
-  rose: { border: 'border-l-rose-500', iconBox: 'bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400', text: 'text-rose-600 dark:text-rose-400', dot: 'bg-rose-500' },
-  amber: { border: 'border-l-amber-500', iconBox: 'bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400', text: 'text-amber-600 dark:text-amber-400', dot: 'bg-amber-500' },
+  blue: { border: 'border-l-blue-500', iconBox: 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400', text: 'text-blue-700 dark:text-blue-400', dot: 'bg-blue-500' },
+  emerald: { border: 'border-l-emerald-500', iconBox: 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400', text: 'text-emerald-700 dark:text-emerald-400', dot: 'bg-emerald-500' },
+  rose: { border: 'border-l-rose-500', iconBox: 'bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400', text: 'text-rose-700 dark:text-rose-400', dot: 'bg-rose-500' },
+  amber: { border: 'border-l-amber-500', iconBox: 'bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400', text: 'text-amber-700 dark:text-amber-400', dot: 'bg-amber-500' },
   slate: { border: 'border-l-slate-400', iconBox: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300', text: 'text-slate-500 dark:text-slate-400', dot: 'bg-slate-400' },
 };
 
@@ -44,7 +44,7 @@ export function KpiCard({ value, loading, label, sub, pulse, breakdown, icon: Ic
                 className="inline-flex items-center gap-1 min-w-0 rounded px-1 -mx-1 py-0.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${TONES[b.tone].dot}`} />
                 <span className="truncate">{b.label}:</span>
-                <span className="font-mono font-bold text-slate-700 dark:text-slate-200">{loading ? '—' : b.value}</span>
+                <span className="font-mono font-bold text-slate-600 dark:text-slate-100">{loading ? '—' : b.value}</span>
               </button>
             ))}
           </div>
@@ -55,11 +55,11 @@ export function KpiCard({ value, loading, label, sub, pulse, breakdown, icon: Ic
 }
 
 /* ---------------------------------------------------------------- Panel */
-export function Panel({ title, icon: Icon, iconClassName = 'text-blue-600 dark:text-blue-400', actions, minHeight = 'min-h-[380px]', children, className = '' }) {
+export function Panel({ title, icon: Icon, iconClassName = 'text-blue-700 dark:text-blue-400', actions, minHeight = 'min-h-[380px]', children, className = '' }) {
   return (
     <div className={`flex flex-col h-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 sm:px-4 sm:py-3.5 shadow-xs ${minHeight} ${className}`}>
       <div className="flex justify-between items-center pb-2.5 border-b border-slate-100 dark:border-slate-800 shrink-0 mb-2.5 gap-2">
-        <h3 className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100 min-w-0">
+        <h3 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-slate-100 min-w-0">
           {Icon && <Icon size={15} className={`shrink-0 ${iconClassName}`} />}
           <span className="truncate">{title}</span>
         </h3>
@@ -92,14 +92,14 @@ export function CentersMapCard({ sites, loading }) {
           {ready && <MapView center={[105.6, 15.6]} zoom={4.4} markers={markers} className="h-full !rounded-none" />}
         </div>
         {!empty && (
-          <div className={`absolute bottom-2.5 left-2.5 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 rounded-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border border-slate-200/90 dark:border-slate-700/90 shadow-sm ${NANO} font-semibold text-slate-700 dark:text-slate-200`}>
+          <div className={`absolute bottom-2.5 left-2.5 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 rounded-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border border-slate-200/90 dark:border-slate-700/90 shadow-sm ${NANO} font-semibold text-slate-600 dark:text-slate-100`}>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20 shrink-0" aria-hidden="true" />
               <span>Cơ sở đang hoạt động</span><span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">({active})</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-rose-500 ring-2 ring-rose-500/20 shrink-0" aria-hidden="true" />
-              <span>Cơ sở không hoạt động</span><span className="font-mono font-bold text-rose-600 dark:text-rose-400">({markers.length - active})</span>
+              <span>Cơ sở không hoạt động</span><span className="font-mono font-bold text-rose-700 dark:text-rose-400">({markers.length - active})</span>
             </span>
           </div>
         )}
@@ -138,7 +138,7 @@ function HealthDonut({ total, online, off, offline, pcts, exact, hover, onHover 
   });
   const center = cur === 'offline' ? `${offlinePct}%` : cur === 'off' ? `${offPct}%` : cur === 'online' ? `${onlinePct}%` : '0%';
   const label = cur === 'offline' ? 'MẤT KẾT NỐI' : cur === 'off' ? 'ĐANG TẮT' : cur === 'online' ? 'HOẠT ĐỘNG' : 'CHƯA CÓ CAMERA';
-  const color = cur === 'offline' ? 'text-rose-600 dark:text-rose-400' : cur === 'off' ? 'text-slate-600 dark:text-slate-300' : cur === 'online' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400';
+  const color = cur === 'offline' ? 'text-rose-700 dark:text-rose-400' : cur === 'off' ? 'text-slate-600 dark:text-slate-300' : cur === 'online' ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400';
   return (
     <div className="relative w-28 h-28 flex items-center justify-center shrink-0" data-testid="system-health-donut"
       aria-label={total > 0 ? `Đang hoạt động ${onlinePct}%, Đang tắt ${offPct}%, Mất kết nối ${offlinePct}%` : 'Chưa có dữ liệu'}>
@@ -160,7 +160,7 @@ function HealthDonut({ total, online, off, offline, pcts, exact, hover, onHover 
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
         <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white font-mono tabular-nums leading-none">{center}</span>
-        <span className={`${NANO} font-bold uppercase tracking-wider mt-1 leading-none transition-colors ${color}`}>{label}</span>
+        <span className={`${NANO} font-bold tracking-tighter mt-1 leading-none transition-colors ${color}`}>{label}</span>
       </div>
     </div>
   );
@@ -172,7 +172,7 @@ function HealthBar({ value, display, label, detail, color, icon: Icon }) {
   return (
     <div className="flex flex-col gap-1 w-full">
       <div className={`flex justify-between items-center gap-2 ${SUBMICRO} font-semibold`}>
-        <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-200 min-w-0">
+        <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-100 min-w-0">
           {Icon && <Icon size={13} className="shrink-0" style={{ color }} />}
           <span className="truncate">{label}</span>
         </div>
@@ -217,7 +217,7 @@ export function SystemHealthCard({ stats, loading, aiModules, storage, showAi, d
   else if (disconnected === 0) pill = online === 0 && off > 0
     ? { dot: 'bg-slate-400 dark:bg-slate-500', pulse: false, cls: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200/90 dark:border-slate-700', label: 'Đang tắt' }
     : { dot: 'bg-emerald-500', pulse: false, cls: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border-emerald-200/80 dark:border-emerald-800', label: 'Hoạt động ổn định' };
-  else if (healthyPct < 70) pill = { dot: 'bg-rose-500', pulse: true, cls: 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800', label: 'Cảnh báo mất kết nối' };
+  else if (healthyPct < 70) pill = { dot: 'bg-rose-500', pulse: true, cls: 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800', label: 'Cảnh báo mất kết nối' };
   else pill = { dot: 'bg-amber-500', pulse: true, cls: 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800', label: 'Cần kiểm tra' };
 
   const alert = disconnected > 0 || disconnectedCenters > 0;
@@ -226,7 +226,7 @@ export function SystemHealthCard({ stats, loading, aiModules, storage, showAi, d
   return (
     <div className="flex flex-col h-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 sm:px-4 sm:py-3.5 shadow-xs min-h-[380px]" data-testid="system-health-card">
       <div className="flex flex-wrap sm:flex-nowrap justify-between items-center gap-2 pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
-        <h3 className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100 min-w-0">
+        <h3 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-slate-100 min-w-0">
           <Activity size={15} className="text-blue-600 dark:text-blue-400 shrink-0" />
           <span className="truncate">Tổng quan Sức khỏe Hệ thống</span>
         </h3>
@@ -261,7 +261,7 @@ export function SystemHealthCard({ stats, loading, aiModules, storage, showAi, d
                 : `${disconnected}/${total} camera mất kết nối liên tục > 7 ngày — Cần kiểm tra ngay.`}
             </div>
           ) : total > 0 ? (
-            <div className={`w-full px-2.5 py-2 rounded-lg border border-l-[3px] ${SUBMICRO} leading-snug ${allOff ? 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 border-l-slate-500 dark:border-l-slate-400 text-slate-700 dark:text-slate-300' : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 border-l-emerald-600 dark:border-l-emerald-400 text-emerald-700 dark:text-emerald-300'}`}>
+            <div className={`w-full px-2.5 py-2 rounded-lg border border-l-[3px] ${SUBMICRO} leading-snug ${allOff ? 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 border-l-slate-500 dark:border-l-slate-400 text-slate-600 dark:text-slate-300' : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 border-l-emerald-600 dark:border-l-emerald-400 text-emerald-700 dark:text-emerald-300'}`}>
               <strong>{allOff ? 'Không có mất kết nối:' : 'Hệ thống ổn định:'}</strong>{' '}
               {off > 0
                 ? `${online}/${total} camera đang hoạt động, ${off}/${total} camera đang tắt (< 7 ngày) — Không có camera mất kết nối > 7 ngày.`
@@ -292,8 +292,8 @@ export function AiModulesCard({ modules, onToggle }) {
   const list = modules.filter((m) => !isCategory(m));
   const running = activeModules(modules).length;
   return (
-    <Panel title="Hệ thống AI" icon={Brain} iconClassName="text-purple-600 dark:text-purple-400"
-      actions={<span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-400 border border-purple-200/60 dark:border-purple-800 shrink-0">{running} Đang chạy</span>}>
+    <Panel title="Hệ thống AI" icon={Brain} iconClassName="text-purple-700 dark:text-purple-400"
+      actions={<span className="text-2xs font-bold px-2.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-400 border border-purple-200/60 dark:border-purple-800 shrink-0">{running} Đang chạy</span>}>
       <div className="flex-1 min-h-0 overflow-y-auto max-h-[340px] pr-1">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {list.length > 0 ? list.map((m) => {
@@ -308,7 +308,7 @@ export function AiModulesCard({ modules, onToggle }) {
                   <div className="flex justify-between items-start gap-2">
                     <div className="w-9 h-9 flex items-center justify-center rounded-xl shrink-0" style={{ backgroundColor: `${color}15`, color }}><Icon size={18} /></div>
                     <div className="flex items-center gap-2">
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${on ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700'}`}>
+                      <span className={`text-2xs font-bold px-2 py-0.5 rounded-full ${on ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'}`}>
                         {on ? 'Đang chạy' : 'Tạm dừng'}
                       </span>
                       <button type="button" role="switch" aria-checked={on} title={on ? 'Tạm dừng mô-đun' : 'Kích hoạt mô-đun'}
@@ -319,18 +319,18 @@ export function AiModulesCard({ modules, onToggle }) {
                     </div>
                   </div>
                   <div className="flex flex-col mt-2.5 min-w-0">
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{moduleLabel(m)}</span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">{moduleDesc(m)}</span>
+                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">{moduleLabel(m)}</span>
+                    <span className="text-2xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">{moduleDesc(m)}</span>
                   </div>
                 </div>
                 <div className="absolute bottom-0 left-0 right-0 h-[2.5px] transition-all duration-200 opacity-60 group-hover:opacity-100" style={{ backgroundColor: color }} />
               </div>
             );
           }) : (
-            <div className="col-span-2 flex flex-col items-center justify-center p-8 text-center text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
-              <Brain size={32} className="text-slate-400 dark:text-slate-500 mb-2" />
+            <div className="col-span-2 flex flex-col items-center justify-center p-8 text-center text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+              <Brain size={32} className="text-slate-500 dark:text-slate-400 mb-2" />
               <span className="text-xs font-bold text-slate-600 dark:text-slate-300">Chưa có mô-đun AI</span>
-              <span className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Các mô-đun AI đang được chuẩn bị</span>
+              <span className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">Các mô-đun AI đang được chuẩn bị</span>
             </div>
           )}
         </div>
@@ -347,7 +347,7 @@ export function LivePreviewCard({ cameras, count = 4, columns = 2, minHeight }) 
   const navigate = useNavigate();
   const shown = useMemo(() => [...cameras.filter(camOnline), ...cameras.filter((c) => !camOnline(c))].slice(0, count), [cameras, count]);
   return (
-    <Panel title="Xem trước Camera Trực tiếp" icon={Eye} iconClassName="text-emerald-600 dark:text-emerald-400" minHeight={minHeight}
+    <Panel title="Xem trước Camera Trực tiếp" icon={Eye} iconClassName="text-emerald-700 dark:text-emerald-400" minHeight={minHeight}
       actions={(
         <div className="flex items-center gap-2 shrink-0">
           {cameras.length > 0 && (
@@ -366,7 +366,7 @@ export function LivePreviewCard({ cameras, count = 4, columns = 2, minHeight }) 
               const on = camOnline(m);
               return (
                 <div key={m.id || m.camera_id} onClick={() => navigate('/monitoring')}
-                  className="aspect-video rounded-xl bg-slate-950 border-2 border-red-500/80 hover:border-red-400 shadow-md shadow-red-500/20 overflow-hidden relative group cursor-pointer hover:scale-[1.01] transition-all flex items-center justify-center">
+                  className="aspect-video rounded-xl bg-slate-950 border-2 border-rose-500/80 hover:border-rose-400 shadow-md shadow-rose-500/20 overflow-hidden relative group cursor-pointer hover:scale-[1.01] transition-all flex items-center justify-center">
                   {on ? (
                     <div className="w-full h-full relative overflow-hidden bg-black">
                       <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white z-10 bg-black">
@@ -375,12 +375,12 @@ export function LivePreviewCard({ cameras, count = 4, columns = 2, minHeight }) 
                       </div>
                     </div>
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 to-slate-950 text-slate-400 gap-1.5 p-2">
-                      <Camera size={26} className="text-slate-500" />
-                      <span className="text-[10px] text-slate-300 font-mono text-center truncate max-w-[90%]">{m.ip_address || m.rtsp_url || 'RTSP Stream'}</span>
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 to-slate-950 text-slate-500 gap-1.5 p-2">
+                      <Camera size={26} className="text-slate-500 dark:text-slate-400" />
+                      <span className="text-2xs text-slate-300 font-mono text-center truncate max-w-[90%]">{m.ip_address || m.rtsp_url || 'RTSP Stream'}</span>
                     </div>
                   )}
-                  <div className="absolute top-2 left-2 z-10 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1.5 shadow-sm">
+                  <div className="absolute top-2 left-2 z-10 bg-rose-600 text-white text-2xs font-bold px-2 py-0.5 rounded-md flex items-center gap-1.5 shadow-sm">
                     <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" /><span>TRỰC TIẾP</span>
                   </div>
                   <div className="absolute top-2 right-2 z-10">
@@ -391,19 +391,19 @@ export function LivePreviewCard({ cameras, count = 4, columns = 2, minHeight }) 
                   </div>
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-2.5 flex flex-col z-10 pointer-events-none">
                     <span className="text-xs font-bold text-white truncate drop-shadow-sm">{m.name}</span>
-                    <span className="text-[10px] text-slate-300 truncate drop-shadow-xs">{m.admin_area_name || m.area_name || 'Điểm giám sát'}</span>
+                    <span className="text-2xs text-slate-300 truncate drop-shadow-xs">{m.admin_area_name || m.area_name || 'Điểm giám sát'}</span>
                   </div>
                 </div>
               );
             })}
           </div>
         ) : (
-          <div className="h-full flex flex-col items-center justify-center p-6 text-center text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
-            <Camera size={36} className="text-slate-400 dark:text-slate-500 mb-2" />
+          <div className="h-full flex flex-col items-center justify-center p-6 text-center text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+            <Camera size={36} className="text-slate-500 dark:text-slate-400 mb-2" />
             <span className="text-xs font-bold text-slate-600 dark:text-slate-300">Không tìm thấy camera khả dụng</span>
-            <span className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Tài khoản chưa có quyền truy cập camera nào.</span>
+            <span className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">Tài khoản chưa có quyền truy cập camera nào.</span>
             <button type="button" onClick={() => navigate('/devices')}
-              className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-2xs">
+              className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 text-blue-700 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-2xs">
               <Camera size={14} /><span>Kết nối camera</span>
             </button>
           </div>

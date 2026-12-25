@@ -21,8 +21,8 @@ export function SearchForm({ form, children, more, moreKeys = [], moreCols = 'lg
           {more && (
             <Action icon={SlidersHorizontal} iconClassName={!open && 'text-slate-500 dark:text-ioc-muted'} tone={open ? 'softBrand' : 'default'} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
               Lọc thêm
-              {active > 0 && <span className="grid h-[1.29rem] min-w-[1.29rem] place-items-center rounded-full bg-sky-100 px-1 text-[11px] font-bold tabular-nums text-sky-800 dark:bg-ioc-accent-bg dark:text-ioc-accent">{active}<span className="sr-only"> ô đang lọc</span></span>}
-              <ChevronDown size={14} className={clsx('transition-transform motion-reduce:transition-none', open ? 'rotate-180' : 'text-slate-400 dark:text-ioc-dim')} aria-hidden />
+              {active > 0 && <span className="grid h-[1.29rem] min-w-[1.29rem] place-items-center rounded-full bg-sky-100 px-1 text-2xs font-bold tabular-nums text-sky-800 dark:bg-ioc-accent-bg dark:text-ioc-accent">{active}<span className="sr-only"> ô đang lọc</span></span>}
+              <ChevronDown size={14} className={clsx('transition-transform motion-reduce:transition-none', open ? 'rotate-180' : 'text-slate-500 dark:text-ioc-dim')} aria-hidden />
             </Action>
           )}
         </div>

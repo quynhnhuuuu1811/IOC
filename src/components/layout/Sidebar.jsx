@@ -18,7 +18,7 @@ const linkCls = ({ isActive }) => clsx(
   'flex items-center rounded-lg no-underline relative transition-all duration-150 cursor-pointer min-h-[36px] px-3 py-1.5 gap-2.5',
   isActive
     ? 'bg-brand-primary/10 dark:bg-brand-primary/15 text-brand-primary font-bold border-l-4 border-brand-primary shadow-2xs'
-    : 'text-slate-700 dark:text-ioc-muted hover:bg-slate-100 dark:hover:bg-ioc-panel2 hover:text-slate-900 dark:hover:text-ioc-text font-medium',
+    : 'text-slate-600 dark:text-ioc-muted hover:bg-slate-100 dark:hover:bg-ioc-panel2 hover:text-slate-900 dark:hover:text-ioc-text font-medium',
 );
 
 /** HRM: mục có ?tab= chỉ sáng khi đúng nhóm tab (Chấm công / Lịch sử / Nhân viên). */
@@ -66,10 +66,10 @@ function SoftItem({ it, on, onNavigate }) {
   return (
     <li>
       <NavLink to={it.to} title={it.label} onClick={onNavigate} aria-current={on ? 'page' : undefined}
-        className={clsx('flex items-center gap-[10px] min-h-[36px] px-[12px] py-[6px] rounded-[8px] no-underline text-[12px] leading-[20px] border-l-4',
-          on ? 'bg-[rgba(2,132,199,.1)] text-[#0284c7] dark:text-[#38bdf8] font-bold border-[#0284c7] dark:border-[#38bdf8]'
-            : 'border-transparent text-[#334155] dark:text-[#93a7cc] font-semibold hover:bg-[#f1f5f9] dark:hover:bg-[#0c1220] hover:text-[#0f172a] dark:hover:text-[#f8fafc]')}>
-        <it.icon size={18} strokeWidth={2} className={clsx('shrink-0', on ? 'text-[#0284c7] dark:text-[#38bdf8]' : 'text-[#64748b] dark:text-[#7e90b4]')} aria-hidden />
+        className={clsx('flex items-center gap-[10px] min-h-[36px] px-[12px] py-[6px] rounded-[8px] no-underline text-xs leading-[20px] border-l-4',
+          on ? 'bg-[rgba(2,132,199,.1)] text-sky-700 dark:text-sky-400 font-bold border-[#0284c7] dark:border-[#38bdf8]'
+            : 'border-transparent text-slate-600 dark:text-slate-400 font-semibold hover:bg-[#f1f5f9] dark:hover:bg-[#0c1220] hover:text-slate-900 dark:hover:text-slate-100')}>
+        <it.icon size={18} strokeWidth={2} className={clsx('shrink-0', on ? 'text-sky-700 dark:text-sky-400' : 'text-slate-500 dark:text-slate-400')} aria-hidden />
         {it.label}
       </NavLink>
     </li>
@@ -82,19 +82,19 @@ function SoftSidebar({ nav, open, onClose }) {
   const footer = nav.find((g) => g.group === 'footer');
   return (
     <aside data-testid="app-sidebar" aria-label="Điều hướng" aria-hidden={!open}
-      className={clsx('fixed left-0 top-0 bottom-0 w-[320px] max-w-[85vw] flex flex-col bg-white dark:bg-[#0f1626] border-r border-[#e2e8f0] dark:border-[#1b2740] text-[14px] leading-[20px] transition-transform duration-200 ease-out z-[200000]',
+      className={clsx('fixed left-0 top-0 bottom-0 w-[320px] max-w-[85vw] flex flex-col bg-white dark:bg-[#0f1626] border-r border-[#e2e8f0] dark:border-[#1b2740] text-base leading-[20px] transition-transform duration-200 ease-out z-[200000]',
         open ? 'translate-x-0 shadow-[6px_0_30px_rgba(0,0,0,.35)]' : '-translate-x-full invisible')}>
       <div className="h-[64px] flex items-center justify-between px-[16px] border-b border-[#e2e8f0] dark:border-[#1b2740] shrink-0">
         <img src={assetUrl('/images/atin-time-logo.png')} alt="ATIN Time" className="h-[44px] w-auto max-w-[172px] object-contain dark:bg-white dark:rounded-[8px] dark:px-[6px] dark:py-[2px]" />
         <button type="button" onClick={onClose} title="Đóng menu"
-          className="w-[32px] h-[32px] rounded-[8px] border border-[#e2e8f0] dark:border-[#1b2740] bg-[#f8fafc] dark:bg-[#0c1220] text-[#64748b] dark:text-[#7e90b4] flex items-center justify-center cursor-pointer hover:bg-[#fff1f2] hover:text-[#e11d48] hover:border-[#fecdd3]">
+          className="w-[32px] h-[32px] rounded-[8px] border border-[#e2e8f0] dark:border-[#1b2740] bg-[#f8fafc] dark:bg-[#0c1220] text-slate-500 dark:text-slate-400 flex items-center justify-center cursor-pointer hover:bg-[#fff1f2] hover:text-rose-700 hover:border-[#fecdd3]">
           <X size={16} aria-hidden />
         </button>
       </div>
       <nav className="flex-1 px-[8px] py-[12px] overflow-y-auto">
         {groups.map((g) => (
           <div key={g.group}>
-            <h6 className="m-0 px-[12px] pt-[8px] pb-[2px] font-bold text-[#94a3b8] dark:text-[#7e90b4] tracking-[.1em] uppercase" style={{ fontSize: 9, lineHeight: '20px' }}>{g.group}</h6>
+            <h6 className="m-0 px-[12px] pt-[8px] pb-[2px] font-bold text-slate-500 dark:text-slate-400 tracking-[.1em] uppercase" style={{ fontSize: 11, lineHeight: '20px' }}>{g.group}</h6>
             <ul className="list-none m-0 mb-[10px] p-0 flex flex-col gap-[2px]">
               {g.items.map((it) => <SoftItem key={it.to} it={it} on={isOn(it.to)} onNavigate={onClose} />)}
             </ul>
@@ -107,7 +107,7 @@ function SoftSidebar({ nav, open, onClose }) {
             {footer.items.map((it) => <SoftItem key={it.to} it={it} on={isOn(it.to)} onNavigate={onClose} />)}
           </ul>
         )}
-        <span className="inline-flex items-center gap-[6px] mx-[8px] mt-[8px] px-[10px] py-[4px] border border-[#e2e8f0] dark:border-[#1b2740] rounded-[8px] text-[12px] leading-[20px] font-semibold text-[#334155] dark:text-[#93a7cc]">
+        <span className="inline-flex items-center gap-[6px] mx-[8px] mt-[8px] px-[10px] py-[4px] border border-[#e2e8f0] dark:border-[#1b2740] rounded-[8px] text-xs leading-[20px] font-semibold text-slate-600 dark:text-slate-400">
           <GitBranch size={13} aria-hidden />v2.0.6
         </span>
       </div>
@@ -131,7 +131,7 @@ function OrgSidebar({ nav, open, onClose, hrm }) {
       data-testid="app-sidebar"
       aria-hidden={!open}
       className={clsx(
-        'fixed left-0 top-0 bottom-0 flex flex-col bg-white dark:bg-ioc-panel border-r border-slate-200 dark:border-ioc-border text-slate-800 dark:text-ioc-text transition-all duration-200 ease-out will-change-transform z-[200000] w-[280px] sm:w-[320px] max-w-[85vw]',
+        'fixed left-0 top-0 bottom-0 flex flex-col bg-white dark:bg-ioc-panel border-r border-slate-200 dark:border-ioc-border text-slate-900 dark:text-ioc-text transition-all duration-200 ease-out will-change-transform z-[200000] w-[280px] sm:w-[320px] max-w-[85vw]',
         open ? 'translate-x-0 shadow-[6px_0_30px_rgba(0,0,0,0.35)]' : '-translate-x-full invisible',
       )}
     >
@@ -142,7 +142,7 @@ function OrgSidebar({ nav, open, onClose, hrm }) {
           </div>
         </div>
         <button type="button" onClick={onClose} title="Đóng menu"
-          className="flex w-8 h-8 rounded-lg items-center justify-center cursor-pointer transition-all flex-shrink-0 border border-slate-200 dark:border-ioc-border bg-slate-50 dark:bg-ioc-panel2 text-slate-500 dark:text-ioc-dim hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950 dark:hover:text-rose-400 hover:border-rose-200">
+          className="flex w-8 h-8 rounded-lg items-center justify-center cursor-pointer transition-all flex-shrink-0 border border-slate-200 dark:border-ioc-border bg-slate-50 dark:bg-ioc-panel2 text-slate-500 dark:text-ioc-dim hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950 dark:hover:text-rose-400 hover:border-rose-200">
           <X size={18} aria-hidden />
         </button>
       </div>
@@ -153,7 +153,7 @@ function OrgSidebar({ nav, open, onClose, hrm }) {
             if (!items.length) return null;
             return (
               <div key={g.group} className="flex flex-col gap-0.5">
-                <div className="text-[9px] font-bold text-slate-400 dark:text-ioc-dim px-3 pt-2 pb-0.5 tracking-widest select-none uppercase">{g.group}</div>
+                <div className="text-2xs font-bold text-slate-500 dark:text-ioc-dim px-3 pt-2 pb-0.5 tracking-widest select-none uppercase">{g.group}</div>
                 <ul className="flex flex-col gap-0.5 m-0 p-0 list-none">
                   {items.map((it) => <Item key={it.to} it={it} onNavigate={onClose} isOn={hrm ? isOn : null} />)}
                 </ul>
@@ -168,7 +168,7 @@ function OrgSidebar({ nav, open, onClose, hrm }) {
             {footer.items.map((it) => <Item key={it.to} it={it} onNavigate={onClose} isOn={hrm ? isOn : null} />)}
           </ul>
           <div className="flex justify-start px-1.5">
-            <span className="inline-flex items-center rounded-lg border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 font-mono text-[11px] font-medium select-none gap-1.5 px-2.5 py-1">
+            <span className="inline-flex items-center rounded-lg border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 font-mono text-2xs font-medium select-none gap-1.5 px-2.5 py-1">
               <GitBranch size={12} className="shrink-0 opacity-70" aria-hidden />
               <span className="truncate">{hrm ? 'v2.0.6' : 'v2.0.8'}</span>
             </span>

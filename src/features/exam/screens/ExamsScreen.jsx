@@ -118,20 +118,20 @@ function StageDate({ db, exam, stage }) {
   const message = problem || (draft ? '' : 'Chưa chọn ngày');
   if (locked) {
     return (
-      <p title="Đã có lượt thi, không đổi được ngày" className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-3 text-[13px] text-slate-600 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted">
+      <p title="Đã có lượt thi, không đổi được ngày" className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-600 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-muted">
         <Lock size={13} aria-hidden />Ngày thi<b className="font-semibold tabular-nums text-slate-900 dark:text-ioc-text">{saved ? fmtDate(saved) : 'chưa chọn'}</b><span className="sr-only">Đã có lượt thi, không đổi được ngày</span>
       </p>
     );
   }
   return (
     <div>
-      <label className="flex items-center gap-2.5 text-[13px] font-medium text-ink">
+      <label className="flex items-center gap-2.5 text-sm font-medium text-ink">
         <span className="whitespace-nowrap">Ngày thi</span>
         <TextInput compact type="date" value={draft} min={!oneDay && exam.from > db.date ? exam.from : db.date} max={exam.to || maxDate(db.date)} onChange={(e) => change(e.target.value)} onBlur={() => setDraft(saved)}
           aria-invalid={Boolean(message)} aria-describedby={message ? 'stage-date-note' : undefined}
           className="!w-[11.5rem]" />
       </label>
-      <p id="stage-date-note" role="status" className={clsx('text-right text-[14px] font-medium text-ioc-danger', message && 'mt-1')}>{message}</p>
+      <p id="stage-date-note" role="status" className={clsx('text-right text-sm font-medium text-ioc-danger', message && 'mt-1')}>{message}</p>
     </div>
   );
 }
@@ -175,12 +175,12 @@ function Roster({ rows, actions }) {
             {rows.slice(start, start + PER_PAGE).map(({ reg, person, area, state }, i) => (
               <tr key={reg.id} className={TABLE_ROW}>
                 <td className="tabular-nums text-slate-500 dark:text-ioc-muted">{start + i + 1}</td>
-                <td className="font-mono font-semibold tabular-nums text-slate-700 dark:text-ioc-text">{reg.sbd}</td>
+                <td className="font-mono font-semibold tabular-nums text-slate-600 dark:text-ioc-text">{reg.sbd}</td>
                 <td><Face photo={person.photo} alt={`Ảnh ${person.name}`} className="h-9 w-9" /></td>
                 <td className="min-w-[8.57rem] font-semibold text-slate-900 dark:text-ioc-text">{person.name}</td>
-                <td className={clsx('whitespace-nowrap tabular-nums text-slate-700 dark:text-ioc-text', NARROW_HIDE)}>{person.dob ? fmtDate(person.dob) : '—'}</td>
+                <td className={clsx('whitespace-nowrap tabular-nums text-slate-600 dark:text-ioc-text', NARROW_HIDE)}>{person.dob ? fmtDate(person.dob) : '—'}</td>
                 <td className="font-mono tabular-nums text-slate-600 dark:text-ioc-muted">{person.cccd}</td>
-                <td className="min-w-[7.14rem] text-slate-700 dark:text-ioc-text">{area?.name ?? 'Chưa phân phòng'}</td>
+                <td className="min-w-[7.14rem] text-slate-600 dark:text-ioc-text">{area?.name ?? 'Chưa phân phòng'}</td>
                 <td><Pill tone={state.tone}>{state.label}</Pill></td>
               </tr>
             ))}

@@ -6,8 +6,8 @@ import { ACTION_CELL, ACTION_HEAD, Action, CAMERA_TONE, ExportButton, IconButton
 import { CAMERA_STATUS } from '../data/mockData';
 
 const SOFT = 'text-slate-500 dark:text-ioc-muted';
-const PLAIN = 'text-slate-700 dark:text-ioc-muted';
-const STRONG = 'font-medium text-slate-800 dark:text-ioc-text';
+const PLAIN = 'text-slate-600 dark:text-ioc-muted';
+const STRONG = 'font-medium text-slate-900 dark:text-ioc-text';
 
 export function DeviceList({ icon: Icon, noun, names, rows, page, onPage, lockOf, onOpen, onDelete, onAdd, onImport, onExport, children }) {
   const now = Math.min(page, Math.max(1, Math.ceil(rows.length / PER_PAGE)));
@@ -33,7 +33,7 @@ export function DeviceList({ icon: Icon, noun, names, rows, page, onPage, lockOf
                     <tr key={d.id} className={TABLE_ROW}>
                       <td className={clsx('tabular-nums', SOFT)}>{first + i + 1}</td>
                       <td className={clsx('whitespace-nowrap', center ? STRONG : SOFT)}>{center?.name ?? 'Chưa gán'}</td>
-                      <td className="whitespace-nowrap"><code className="inline-block rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">{d.id}</code></td>
+                      <td className="whitespace-nowrap"><code className="inline-block rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">{d.id}</code></td>
                       <td className="min-w-[8.57rem] font-semibold text-slate-900 dark:text-ioc-text">{d.name}</td>
                       <td className={clsx('min-w-[10rem]', PLAIN)}>{use}</td>
                       <td className={clsx('min-w-[10rem]', area ? STRONG : SOFT)}>{area?.name ?? 'Chưa gán'}</td>

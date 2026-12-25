@@ -86,7 +86,7 @@ export default function AdminPerformance() {
             : <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />Đang cập nhật</span>}
           <span>Trình duyệt đang mở trang Giám sát trực tiếp sẽ tự gửi số liệu trong lúc trang này mở (tối đa 15 giây để xuất hiện).</span>
           {snap && <span className="font-mono">Cập nhật {hms(Number(snap.ts) ? snap.ts * 1000 : Date.now())} · API {latency ?? '—'} ms</span>}
-          {err === 'failed' && <span className="text-rose-600">Không tải được số liệu, đang thử lại...</span>}
+          {err === 'failed' && <span className="text-rose-700 dark:text-rose-300">Không tải được số liệu, đang thử lại...</span>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Select className="h-8 w-auto py-1 text-xs" title="Chu kỳ cập nhật" value={interval} onChange={(v) => setIntervalMs(Number(v))}

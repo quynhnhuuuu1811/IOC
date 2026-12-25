@@ -15,7 +15,7 @@ export function ImportResult({ tone, title, text, stats, columns, issues, issueT
     <>
       <div role="status" className={clsx('flex items-start gap-3 rounded-xl border px-4 py-3.5', box)}>
         <Icon size={20} className="mt-px shrink-0" aria-hidden />
-        <div className="min-w-0"><p className="break-words text-[14px] font-semibold">{title}</p><p className="mt-0.5 break-words text-[14px]">{text}</p></div>
+        <div className="min-w-0"><p className="break-words text-sm font-semibold">{title}</p><p className="mt-0.5 break-words text-sm">{text}</p></div>
       </div>
       {stats && (
         <dl className="grid grid-cols-2 gap-2.5 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
@@ -28,7 +28,7 @@ export function ImportResult({ tone, title, text, stats, columns, issues, issueT
       )}
       {issues.length > 0 && (
         <section aria-label={issueTitle}>
-          <h3 className="mb-2.5 flex items-center gap-2 text-sm font-bold text-ink"><CircleX size={17} className="text-ioc-danger" aria-hidden />{issueTitle}</h3>
+          <h3 className="mb-2.5 flex items-center gap-2 text-base font-bold text-ink"><CircleX size={17} className="text-ioc-danger" aria-hidden />{issueTitle}</h3>
           <div className="max-h-[22.86rem] overflow-auto rounded-xl border border-line">
             <table className={TABLE}>
               <thead className={clsx('sticky top-0 z-10', TABLE_HEAD)}><tr>{columns.map((h) => <th key={h} scope="col" className="whitespace-nowrap">{h}</th>)}</tr></thead>

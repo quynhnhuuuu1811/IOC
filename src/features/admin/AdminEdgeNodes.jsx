@@ -13,7 +13,7 @@ import EdgeNodeAutoBalanceModal from './components/EdgeNodeAutoBalanceModal';
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 const isActive = (a) => String(a.status || 'ACTIVE').toUpperCase() === 'ACTIVE';
-const Lbl = ({ children }) => <span className="pl-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{children}</span>;
+const Lbl = ({ children }) => <span className="pl-0.5 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{children}</span>;
 
 export default function AdminEdgeNodes() {
   const qc = useQueryClient();
@@ -154,17 +154,17 @@ export default function AdminEdgeNodes() {
               </LSelect></div>
           </div>
           <div className="flex w-full items-center gap-2 sm:w-auto xl:mb-[1px] xl:self-end">
-            {filtered && <LBtn icon={RotateCcw} className="text-[13px]" onClick={reset}>Xóa bộ lọc</LBtn>}
+            {filtered && <LBtn icon={RotateCcw} className="text-sm" onClick={reset}>Xóa bộ lọc</LBtn>}
             <LBtn iconOnly icon={RefreshCw} title="Làm mới" onClick={refresh} />
-            <LBtn icon={Shuffle} className="text-[13px]" onClick={() => setBalanceOpen(true)}>Tự chia tải AI</LBtn>
-            <LBtn variant="primary" icon={Plus} className="flex-1 text-[13px] sm:min-w-[140px] sm:flex-initial" onClick={() => setForm({ node: null })}>Thêm Node</LBtn>
+            <LBtn icon={Shuffle} className="text-sm" onClick={() => setBalanceOpen(true)}>Tự chia tải AI</LBtn>
+            <LBtn variant="primary" icon={Plus} className="flex-1 text-sm sm:min-w-[140px] sm:flex-initial" onClick={() => setForm({ node: null })}>Thêm Node</LBtn>
           </div>
         </div>
 
         {workers.length > 0 && (
           <div className="flex flex-col gap-3 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3.5 dark:border-indigo-800/70 dark:bg-indigo-950/30">
             <div className="flex items-start gap-2.5">
-              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400"><Cpu size={16} /></div>
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-700 dark:text-indigo-400"><Cpu size={16} /></div>
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-bold text-indigo-900 dark:text-indigo-200">Phát hiện AI Worker đang kết nối chưa khai báo ({workers.length})</div>
                 <p className="m-0 mt-0.5 text-xs leading-relaxed text-indigo-700/90 dark:text-indigo-300/80">Các thiết bị AI dưới đây đang gửi Heartbeat MQTT lên VMS nhưng chưa có trong danh sách Thiết bị biên. Nhấn Đăng ký ngay để tự điền đúng Mã thiết bị (AI_WORKER_ID).</p>
@@ -175,8 +175,8 @@ export default function AdminEdgeNodes() {
                 <div key={w.worker_id} className="flex flex-wrap items-center gap-2 rounded-lg border border-indigo-200/80 bg-white px-3 py-2 dark:border-indigo-800/60 dark:bg-slate-900/90">
                   <code className="font-mono text-xs font-bold text-slate-900 dark:text-white">{w.worker_id}</code>
                   {(w.hostname || w.soc) && <span className="text-xs text-slate-500 dark:text-slate-400">{[w.hostname, w.soc && String(w.soc).toUpperCase()].filter(Boolean).join(' · ')}</span>}
-                  {(w.modules || []).map((m) => <span key={m} className="inline-flex items-center rounded border border-indigo-500/20 bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">{m}</span>)}
-                  {w.active_cameras > 0 && <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">{w.active_cameras} cam</span>}
+                  {(w.modules || []).map((m) => <span key={m} className="inline-flex items-center rounded border border-indigo-500/20 bg-indigo-500/10 px-1.5 py-0.5 font-mono text-2xs font-semibold text-indigo-700 dark:text-indigo-300">{m}</span>)}
+                  {w.active_cameras > 0 && <span className="font-mono text-2xs text-emerald-700 dark:text-emerald-400">{w.active_cameras} cam</span>}
                   <LBtn size="sm" variant="primary" icon={Plus} onClick={() => registerWorker(w)}>Đăng ký ngay</LBtn>
                 </div>
               ))}
@@ -187,14 +187,14 @@ export default function AdminEdgeNodes() {
         <div className="w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#0f172a]">
           <table className="w-full min-w-[1080px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-100/90 text-[11.5px] font-semibold uppercase tracking-wider text-slate-600 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-400">
+              <tr className="border-b border-slate-200 bg-slate-100/90 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-400">
                 {['Tên', 'Mã', 'Loại', 'IP:Port', 'Trạng Thái', 'Tối đa Camera', 'CPU / GPU', 'Stack', 'Heartbeat cuối'].map((h) => <th key={h} className="p-3 px-4">{h}</th>)}
                 <th className="p-3 px-4 text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody>
               {nodesQ.isLoading ? (
-                <tr><td colSpan={10} className="p-10 text-center text-sm text-slate-500">Đang tải danh sách Edge Node...</td></tr>
+                <tr><td colSpan={10} className="p-10 text-center text-sm text-slate-500 dark:text-slate-400">Đang tải danh sách Edge Node...</td></tr>
               ) : rows.length ? rows.map((n) => (
                 <EdgeNodeRow key={n.id} n={n} orgName={orgName(n)} assignedCount={perNode.count[n.id] || 0} moduleUsage={perNode.usage[n.id]}
                   probing={probing === n.id} menuOpen={menu === n.id} onMenu={() => setMenu(menu === n.id ? null : n.id)}
@@ -203,7 +203,7 @@ export default function AdminEdgeNodes() {
               )) : (
                 <tr><td colSpan={10} className="p-10">
                   <div className="flex flex-col items-center justify-center gap-3 text-center">
-                    <Server size={36} className="text-slate-300 dark:text-slate-600" />
+                    <Server size={36} className="text-slate-300 dark:text-slate-400" />
                     <p className="m-0 text-sm font-medium text-slate-500 dark:text-slate-400">Không tìm thấy edge node</p>
                     <LBtn variant="primary" icon={Plus} onClick={() => setForm({ node: null })}>Thêm Edge Node Đầu Tiên</LBtn>
                   </div>

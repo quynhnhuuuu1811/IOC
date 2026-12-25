@@ -68,12 +68,12 @@ export default function ZoneHistory({ moduleCode = 'ZONE' }) {
             {h.rows.length === 0 ? <EmptyRow colSpan={9} icon={ShieldAlert} title="Chưa có sự kiện vùng cấm nào" /> : h.rows.map((t, n) => (
               <Tr key={`${t.id}-${n}`}>
                 <Td align="center" className="font-mono text-xs text-slate-500 dark:text-slate-400">{h.page.offset + n + 1}</Td>
-                <Td className="font-mono text-xs font-medium text-slate-800 dark:text-slate-100">{dDate(t.event_time)}</Td>
+                <Td className="font-mono text-xs font-medium text-slate-900 dark:text-slate-100">{dDate(t.event_time)}</Td>
                 <Td className="font-mono text-xs text-slate-600 dark:text-slate-300">{dTime(t.event_time)}</Td>
                 <Td className="whitespace-normal break-words text-xs font-semibold text-slate-900 dark:text-slate-100">{cameraOf(t)}</Td>
-                <Td className="whitespace-normal break-words text-xs text-slate-700 dark:text-slate-300">{zoneOf(t)}</Td>
-                <Td className="text-xs text-slate-700 dark:text-slate-300">{entityLabel(t.entity_type)}</Td>
-                <Td className="whitespace-normal break-words text-xs text-slate-700 dark:text-slate-300">{identityOf(t)}</Td>
+                <Td className="whitespace-normal break-words text-xs text-slate-600 dark:text-slate-300">{zoneOf(t)}</Td>
+                <Td className="text-xs text-slate-600 dark:text-slate-300">{entityLabel(t.entity_type)}</Td>
+                <Td className="whitespace-normal break-words text-xs text-slate-600 dark:text-slate-300">{identityOf(t)}</Td>
                 <Td align="center"><SnapshotThumb src={snapshotOf(t)} className="mx-auto h-11 w-16 overflow-hidden rounded-md border border-slate-200 bg-slate-900 dark:border-slate-800" header={`${cameraOf(t)} — ${zoneOf(t)}`} /></Td>
                 <Td align="center"><RowIconButton icon={Eye} title="Xem chi tiết" onClick={() => setDetail(t)} /></Td>
               </Tr>

@@ -23,18 +23,18 @@ const RNG_OPTS = [
 ];
 
 const STATUS_META = {
-  ontime: { label: 'Đúng giờ', dot: 'bg-[#16a34a]', cls: 'border-[#bbf7d0] bg-[#ecfdf5] text-[#0c7237] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300' },
-  late: { label: 'Đi muộn', dot: 'bg-[#d97706]', cls: 'border-[#fde68a] bg-[#fffbeb] text-[#b45309] dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300' },
+  ontime: { label: 'Đúng giờ', dot: 'bg-[#16a34a]', cls: 'border-[#bbf7d0] bg-[#ecfdf5] text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300' },
+  late: { label: 'Đi muộn', dot: 'bg-[#d97706]', cls: 'border-[#fde68a] bg-[#fffbeb] text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300' },
   early: { label: 'Về sớm', dot: 'bg-[#0d9488]', cls: 'border-[#99f6e4] bg-[#f0fdfa] text-[#0f766e] dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300' },
-  late_and_early: { label: 'Muộn & về sớm', dot: 'bg-[#ea580c]', cls: 'border-[#fed7aa] bg-[#fff7ed] text-[#c2410c] dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-300' },
-  off_hours: { label: 'Ngoài giờ', dot: 'bg-[#64748b]', cls: 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300' },
-  leave: { label: 'Nghỉ phép', dot: 'bg-[#8b5cf6]', cls: 'border-[#ddd6fe] bg-[#faf5ff] text-[#7c3aed] dark:border-purple-500/30 dark:bg-purple-500/15 dark:text-purple-300' },
-  business_trip: { label: 'Công tác', dot: 'bg-[#0284c7]', cls: 'border-[#bae6fd] bg-[#f0f9ff] text-[#0369a1] dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300' },
-  pending_request: { label: 'Chờ duyệt đơn', dot: 'bg-[#6366f1]', cls: 'border-[#c7d2fe] bg-[#eef2ff] text-[#4338ca] dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300' },
-  suspended_pending: { label: 'Treo công', dot: 'bg-[#6366f1]', cls: 'border-[#c7d2fe] bg-[#eef2ff] text-[#4338ca] dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300' },
-  absent: { label: 'Vắng mặt', dot: 'bg-[#e11d48]', cls: 'border-[#fecdd3] bg-[#fff1f2] text-[#be123c] dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300' },
+  late_and_early: { label: 'Muộn & về sớm', dot: 'bg-[#ea580c]', cls: 'border-[#fed7aa] bg-[#fff7ed] text-orange-700 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-300' },
+  off_hours: { label: 'Ngoài giờ', dot: 'bg-[#64748b]', cls: 'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300' },
+  leave: { label: 'Nghỉ phép', dot: 'bg-[#8b5cf6]', cls: 'border-[#ddd6fe] bg-[#faf5ff] text-violet-700 dark:border-purple-500/30 dark:bg-purple-500/15 dark:text-purple-300' },
+  business_trip: { label: 'Công tác', dot: 'bg-[#0284c7]', cls: 'border-[#bae6fd] bg-[#f0f9ff] text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300' },
+  pending_request: { label: 'Chờ duyệt đơn', dot: 'bg-[#6366f1]', cls: 'border-[#c7d2fe] bg-[#eef2ff] text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300' },
+  suspended_pending: { label: 'Treo công', dot: 'bg-[#6366f1]', cls: 'border-[#c7d2fe] bg-[#eef2ff] text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300' },
+  absent: { label: 'Vắng mặt', dot: 'bg-[#e11d48]', cls: 'border-[#fecdd3] bg-[#fff1f2] text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300' },
   holiday: { label: 'Nghỉ lễ', dot: 'bg-[#64748b]', cls: 'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400' },
-  weekoff: { label: 'Nghỉ tuần', dot: 'bg-[#94a3b8]', cls: 'border-slate-200 bg-slate-100 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400' },
+  weekoff: { label: 'Nghỉ tuần', dot: 'bg-[#94a3b8]', cls: 'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400' },
 };
 
 const STATUS_OPTS = [
@@ -66,53 +66,53 @@ const KPI_STYLE = {
     Icon: UserCheck,
     idle: 'border-[1.5px] border-[#86efac] bg-[#f7fef9] hover:border-[#22c55e] hover:bg-[#ecfdf5] dark:border-emerald-500/35 dark:bg-emerald-500/[0.06] dark:hover:border-emerald-400/60',
     active: 'border-2 border-[#059669] bg-[#ecfdf5] ring-2 ring-[#059669]/15 dark:border-emerald-400 dark:bg-emerald-500/[0.14] dark:ring-emerald-400/25',
-    iconIdle: 'border-[1.5px] border-[#86efac] bg-[#dcfce7]/80 text-[#059669] dark:border-emerald-500/45 dark:bg-emerald-500/15 dark:text-emerald-400',
-    iconOn: 'border-[1.5px] border-[#059669] bg-[#bbf7d0]/80 text-[#047857] dark:border-emerald-400 dark:bg-emerald-500/25 dark:text-emerald-300',
+    iconIdle: 'border-[1.5px] border-[#86efac] bg-[#dcfce7]/80 text-emerald-700 dark:border-emerald-500/45 dark:bg-emerald-500/15 dark:text-emerald-400',
+    iconOn: 'border-[1.5px] border-[#059669] bg-[#bbf7d0]/80 text-emerald-700 dark:border-emerald-400 dark:bg-emerald-500/25 dark:text-emerald-300',
     bar: 'bg-[#10b981] dark:bg-emerald-400',
-    labelOn: 'text-[#047857] dark:text-emerald-300',
+    labelOn: 'text-emerald-700 dark:text-emerald-300',
   },
   late: {
     Icon: ClockAlert,
     idle: 'border-[1.5px] border-[#fcd34d] bg-[#fffcf5] hover:border-[#f59e0b] hover:bg-[#fffbeb] dark:border-amber-500/35 dark:bg-amber-500/[0.06] dark:hover:border-amber-400/60',
     active: 'border-2 border-[#d97706] bg-[#fffbeb] ring-2 ring-[#d97706]/15 dark:border-amber-400 dark:bg-amber-500/[0.14] dark:ring-amber-400/25',
-    iconIdle: 'border-[1.5px] border-[#fbbf24] bg-[#fef3c7]/80 text-[#d97706] dark:border-amber-500/45 dark:bg-amber-500/15 dark:text-amber-400',
-    iconOn: 'border-[1.5px] border-[#d97706] bg-[#fde68a]/80 text-[#b45309] dark:border-amber-400 dark:bg-amber-500/25 dark:text-amber-200',
+    iconIdle: 'border-[1.5px] border-[#fbbf24] bg-[#fef3c7]/80 text-amber-700 dark:border-amber-500/45 dark:bg-amber-500/15 dark:text-amber-400',
+    iconOn: 'border-[1.5px] border-[#d97706] bg-[#fde68a]/80 text-amber-700 dark:border-amber-400 dark:bg-amber-500/25 dark:text-amber-200',
     bar: 'bg-[#f59e0b] dark:bg-amber-400',
-    labelOn: 'text-[#b45309] dark:text-amber-300',
+    labelOn: 'text-amber-700 dark:text-amber-300',
   },
   early: {
     Icon: LogOut,
     idle: 'border-[1.5px] border-[#7dd3fc] bg-[#f7fcff] hover:border-[#38bdf8] hover:bg-[#ecf8ff] dark:border-sky-500/35 dark:bg-sky-500/[0.06] dark:hover:border-sky-400/60',
     active: 'border-2 border-[#0284c7] bg-[#ecf8ff] ring-2 ring-[#0284c7]/15 dark:border-sky-400 dark:bg-sky-500/[0.14] dark:ring-sky-400/25',
-    iconIdle: 'border-[1.5px] border-[#7dd3fc] bg-[#e0f2fe]/80 text-[#0284c7] dark:border-sky-500/45 dark:bg-sky-500/15 dark:text-sky-400',
-    iconOn: 'border-[1.5px] border-[#0284c7] bg-[#bae6fd]/80 text-[#0369a1] dark:border-sky-400 dark:bg-sky-500/25 dark:text-sky-200',
+    iconIdle: 'border-[1.5px] border-[#7dd3fc] bg-[#e0f2fe]/80 text-sky-700 dark:border-sky-500/45 dark:bg-sky-500/15 dark:text-sky-400',
+    iconOn: 'border-[1.5px] border-[#0284c7] bg-[#bae6fd]/80 text-sky-700 dark:border-sky-400 dark:bg-sky-500/25 dark:text-sky-200',
     bar: 'bg-[#0ea5e9] dark:bg-sky-400',
-    labelOn: 'text-[#0369a1] dark:text-sky-300',
+    labelOn: 'text-sky-700 dark:text-sky-300',
   },
   away: {
     Icon: BriefcaseBusiness,
     idle: 'border-[1.5px] border-[#c4b5fd] bg-[#fcfaff] hover:border-[#a78bfa] hover:bg-[#f5f0ff] dark:border-purple-500/35 dark:bg-purple-500/[0.06] dark:hover:border-purple-400/60',
     active: 'border-2 border-[#7c3aed] bg-[#f5f0ff] ring-2 ring-[#7c3aed]/15 dark:border-purple-400 dark:bg-purple-500/[0.14] dark:ring-purple-400/25',
-    iconIdle: 'border-[1.5px] border-[#c4b5fd] bg-[#f3e8ff]/80 text-[#7c3aed] dark:border-purple-500/45 dark:bg-purple-500/15 dark:text-purple-400',
-    iconOn: 'border-[1.5px] border-[#7c3aed] bg-[#ede9fe] text-[#6d28d9] dark:border-purple-400 dark:bg-purple-500/25 dark:text-purple-200',
+    iconIdle: 'border-[1.5px] border-[#c4b5fd] bg-[#f3e8ff]/80 text-violet-700 dark:border-purple-500/45 dark:bg-purple-500/15 dark:text-purple-400',
+    iconOn: 'border-[1.5px] border-[#7c3aed] bg-[#ede9fe] text-violet-700 dark:border-purple-400 dark:bg-purple-500/25 dark:text-purple-200',
     bar: 'bg-[#8b5cf6] dark:bg-purple-400',
-    labelOn: 'text-[#6d28d9] dark:text-purple-300',
+    labelOn: 'text-violet-700 dark:text-purple-300',
   },
   absent: {
     Icon: UserX,
     idle: 'border-[1.5px] border-[#fda4af] bg-[#fff8f9] hover:border-[#fb7185] hover:bg-[#fff1f2] dark:border-rose-500/35 dark:bg-rose-500/[0.06] dark:hover:border-rose-400/60',
     active: 'border-2 border-[#e11d48] bg-[#fff1f2] ring-2 ring-[#e11d48]/15 dark:border-rose-400 dark:bg-rose-500/[0.14] dark:ring-rose-400/25',
-    iconIdle: 'border-[1.5px] border-[#fda4af] bg-[#ffe4e6]/80 text-[#e11d48] dark:border-rose-500/45 dark:bg-rose-500/15 dark:text-rose-400',
-    iconOn: 'border-[1.5px] border-[#e11d48] bg-[#fecdd3]/80 text-[#be123c] dark:border-rose-400 dark:bg-rose-500/25 dark:text-rose-200',
+    iconIdle: 'border-[1.5px] border-[#fda4af] bg-[#ffe4e6]/80 text-rose-700 dark:border-rose-500/45 dark:bg-rose-500/15 dark:text-rose-400',
+    iconOn: 'border-[1.5px] border-[#e11d48] bg-[#fecdd3]/80 text-rose-700 dark:border-rose-400 dark:bg-rose-500/25 dark:text-rose-200',
     bar: 'bg-[#f43f5e] dark:bg-rose-400',
-    labelOn: 'text-[#be123c] dark:text-rose-300',
+    labelOn: 'text-rose-700 dark:text-rose-300',
   },
 };
 
 const cardCls = 'rounded-[20px] border-[1.5px] border-[#d7e2f0] bg-white shadow-[0_1px_2px_rgba(15,23,42,.04),0_14px_34px_-18px_rgba(15,42,80,.16)] dark:border-[#243454] dark:bg-[#0f1626] dark:shadow-[0_1px_2px_rgba(0,0,0,.35)]';
-const ghostBtn = 'inline-flex h-[36px] cursor-pointer items-center gap-[6px] rounded-[10px] border border-[#e4ebf5] bg-white px-[12px] text-[12.5px] font-semibold text-[#334155] transition-colors hover:border-[#b7c6de] hover:bg-[#f4f7fc] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#1b2740] dark:bg-[#0f1626] dark:text-[#cbd5e1] dark:hover:bg-[#131d33]';
-const thCls = 'sticky top-0 whitespace-nowrap border-b border-[#eef2f8] bg-[#f1f5f9] px-[12px] py-[11px] text-left text-[11.5px] font-bold uppercase tracking-[.05em] text-[#64748b] first:pl-[18px] last:pr-[18px] dark:border-[#162138] dark:bg-[#0c1220] dark:text-[#7e90b4]';
-const tdCls = 'whitespace-nowrap border-b border-[#eef2f8] px-[12px] py-[11px] align-middle text-[13.5px] text-[#334155] first:pl-[18px] last:pr-[18px] group-last:border-b-0 group-hover:bg-[#f4f7fc] dark:border-[#162138] dark:text-[#cbd5e1] dark:group-hover:bg-[#131d33]';
+const ghostBtn = 'inline-flex h-[36px] cursor-pointer items-center gap-[6px] rounded-[10px] border border-[#e4ebf5] bg-white px-[12px] text-sm font-semibold text-slate-600 transition-colors hover:border-[#b7c6de] hover:bg-[#f4f7fc] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#1b2740] dark:bg-[#0f1626] dark:text-slate-300 dark:hover:bg-[#131d33]';
+const thCls = 'sticky top-0 whitespace-nowrap border-b border-[#eef2f8] bg-[#f1f5f9] px-[12px] py-[11px] text-left text-xs font-bold uppercase tracking-[.05em] text-slate-500 first:pl-[18px] last:pr-[18px] dark:border-[#162138] dark:bg-[#0c1220] dark:text-slate-400';
+const tdCls = 'whitespace-nowrap border-b border-[#eef2f8] px-[12px] py-[11px] align-middle text-sm text-slate-600 first:pl-[18px] last:pr-[18px] group-last:border-b-0 group-hover:bg-[#f4f7fc] dark:border-[#162138] dark:text-slate-300 dark:group-hover:bg-[#131d33]';
 
 const fmtTime = (v) => (!v || v === '-' ? '—' : /^\d{2}:\d{2}/.test(v) ? v : fmtHms(v));
 const dmy = (s) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '—');
@@ -312,16 +312,16 @@ export default function HrmAttendance() {
       <section className={clsx(cardCls, 'px-[20px] py-[16px] max-md:p-[14px]')}>
         <header className="flex flex-wrap items-center justify-between gap-[12px]">
           <div className="min-w-0">
-            <div className="mb-[4px] flex flex-wrap items-center gap-[8px] text-[12px] font-medium text-[#64748b] dark:text-[#7e90b4]">
-              <span className="inline-flex items-center gap-[6px] rounded-full border border-[#bbf7d0] bg-[#ecfdf5] px-[8px] py-[2px] text-[11px] font-semibold text-[#0c7237] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
+            <div className="mb-[4px] flex flex-wrap items-center gap-[8px] text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="inline-flex items-center gap-[6px] rounded-full border border-[#bbf7d0] bg-[#ecfdf5] px-[8px] py-[2px] text-2xs font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
                 <i className="h-[6px] w-[6px] rounded-full bg-[#16a34a]" />
                 Smart Face · Đồng bộ trực tuyến
               </span>
               <span>{periodSubtitle}</span>
               <span>· {stats.total} bản ghi chấm công</span>
             </div>
-            <h1 className="m-0 text-[21px] font-bold leading-[27px] tracking-[-.02em] text-[#0f172a] dark:text-[#f8fafc]">
-              Bảng công ngày{dept !== 'all' && <span className="font-semibold text-[#64748b]"> · {dept}</span>}
+            <h1 className="m-0 text-xl font-bold tracking-[-.02em] text-slate-900 dark:text-slate-100">
+              Bảng công ngày{dept !== 'all' && <span className="font-semibold text-slate-500 dark:text-slate-400"> · {dept}</span>}
             </h1>
           </div>
 
@@ -330,21 +330,21 @@ export default function HrmAttendance() {
               className="inline-flex gap-[2px] rounded-[10px] border border-[#e4ebf5] bg-[#f4f7fc] p-[3px] dark:border-[#1b2740] dark:bg-[#131d33]">
               {RNG_OPTS.map(([k, l]) => (
                 <button key={k} type="button" aria-pressed={rng === k} onClick={() => { setRng(k); setPage(1); }}
-                  className={clsx('h-[28px] cursor-pointer rounded-[7px] border-0 px-[11px] text-[12.5px] font-semibold transition-colors',
+                  className={clsx('h-[28px] cursor-pointer rounded-[7px] border-0 px-[11px] text-sm font-semibold transition-colors',
                     rng === k
-                      ? 'bg-white text-[#0270ad] shadow-[0_1px_3px_rgba(15,23,42,.12)] dark:bg-[#0f1626] dark:text-[#7dd3fc]'
-                      : 'bg-transparent text-[#4a5d80] hover:text-[#0f172a] dark:text-[#93a7cc] dark:hover:text-white')}>
+                      ? 'bg-white text-sky-700 shadow-[0_1px_3px_rgba(15,23,42,.12)] dark:bg-[#0f1626] dark:text-sky-300'
+                      : 'bg-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white')}>
                   {l}
                 </button>
               ))}
             </div>
             {rng === 'custom' && (
-              <span className="inline-flex items-center gap-[6px] text-[#64748b]">
+              <span className="inline-flex items-center gap-[6px] text-slate-500 dark:text-slate-400">
                 <input type="date" aria-label="Từ ngày" value={from} onChange={(e) => { if (e.target.value) { setFrom(e.target.value); setPage(1); } }}
-                  className="h-[36px] rounded-[10px] border border-[#e4ebf5] bg-white px-[10px] text-[12.5px] font-medium text-[#0f172a] outline-none focus:border-[#0270ad] dark:border-[#1b2740] dark:bg-[#0f1626] dark:text-[#f8fafc]" />
+                  className="h-[36px] rounded-[10px] border border-[#e4ebf5] bg-white px-[10px] text-sm font-medium text-slate-900 outline-none focus:border-[#0270ad] dark:border-[#1b2740] dark:bg-[#0f1626] dark:text-slate-100" />
                 <span>–</span>
                 <input type="date" aria-label="Đến ngày" value={to} onChange={(e) => { if (e.target.value) { setTo(e.target.value); setPage(1); } }}
-                  className="h-[36px] rounded-[10px] border border-[#e4ebf5] bg-white px-[10px] text-[12.5px] font-medium text-[#0f172a] outline-none focus:border-[#0270ad] dark:border-[#1b2740] dark:bg-[#0f1626] dark:text-[#f8fafc]" />
+                  className="h-[36px] rounded-[10px] border border-[#e4ebf5] bg-white px-[10px] text-sm font-medium text-slate-900 outline-none focus:border-[#0270ad] dark:border-[#1b2740] dark:bg-[#0f1626] dark:text-slate-100" />
               </span>
             )}
             <button type="button" className={ghostBtn} onClick={exportCsv} disabled={!all.length}>
@@ -373,19 +373,19 @@ export default function HrmAttendance() {
                 )}>
                 <div className="flex w-full items-start justify-between gap-[10px]">
                   <div className="min-w-0">
-                    <span className={clsx('block truncate text-[12.5px] font-semibold leading-[17px]', on ? meta.labelOn : 'text-[#334155] dark:text-[#cbd5e1]')}>
+                    <span className={clsx('block truncate text-sm font-semibold leading-[17px]', on ? meta.labelOn : 'text-slate-600 dark:text-slate-300')}>
                       {c.label}
                     </span>
                     <div className="mt-[4px] flex items-baseline gap-[4px]">
-                      <b className={clsx('text-[28px] font-extrabold leading-[32px] tracking-[-.03em] tabular-nums',
-                        c.value ? 'text-[#0f172a] dark:text-[#f8fafc]' : 'text-[#94a3b8] dark:text-[#5d6f94]')}>
+                      <b className={clsx('text-xl font-bold leading-[32px] tracking-[-.03em] tabular-nums',
+                        c.value ? 'text-slate-900 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400')}>
                         {c.value}
                       </b>
                       {stats.total > 0 && (
-                        <small className="text-[13.5px] font-semibold tabular-nums text-[#64748b] dark:text-[#7e90b4]">/{stats.total}</small>
+                        <small className="text-sm font-semibold tabular-nums text-slate-500 dark:text-slate-400">/{stats.total}</small>
                       )}
                     </div>
-                    <span className="mt-[3px] block truncate text-[11.5px] font-medium leading-[15px] text-[#64748b] dark:text-[#7e90b4]">
+                    <span className="mt-[3px] block truncate text-xs font-medium leading-[15px] text-slate-500 dark:text-slate-400">
                       {c.sub}
                     </span>
                   </div>
@@ -404,13 +404,13 @@ export default function HrmAttendance() {
         <div className="flex flex-wrap items-center gap-[10px] border-b border-[#eef2f8] px-[18px] py-[12px] dark:border-[#162138]">
           <label className="relative flex w-full items-center sm:w-[240px] lg:w-[260px]">
             <span className="sr-only">Tìm kiếm nhân viên</span>
-            <Search size={15} className="pointer-events-none absolute left-[11px] text-[#94a3b8]" />
+            <Search size={15} className="pointer-events-none absolute left-[11px] text-slate-500 dark:text-slate-400" />
             <input type="search" autoComplete="off" value={q} onChange={(e) => reset(setQ)(e.target.value)}
               placeholder="Tìm mã, họ tên nhân viên…"
-              className="h-[36px] w-full rounded-[10px] border border-[#e4ebf5] bg-white pl-[34px] pr-[30px] text-[13px] font-medium text-[#0f172a] outline-none placeholder:text-[#94a3b8] hover:border-[#b7c6de] focus:border-[#0270ad] focus:shadow-[0_0_0_3px_#e0f2fe] dark:border-[#1b2740] dark:bg-[#0f1626] dark:text-[#f8fafc]" />
+              className="h-[36px] w-full rounded-[10px] border border-[#e4ebf5] bg-white pl-[34px] pr-[30px] text-sm font-medium text-slate-900 outline-none placeholder:text-slate-500 hover:border-[#b7c6de] focus:border-[#0270ad] focus:shadow-[0_0_0_3px_#e0f2fe] dark:border-[#1b2740] dark:bg-[#0f1626] dark:text-slate-100" />
             {q && (
               <button type="button" aria-label="Xóa tìm kiếm" onClick={() => reset(setQ)('')}
-                className="absolute right-[8px] flex h-[20px] w-[20px] cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[#94a3b8] hover:bg-[#f1f5f9] hover:text-[#334155]">
+                className="absolute right-[8px] flex h-[20px] w-[20px] cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-slate-500 dark:text-slate-400 hover:bg-[#f1f5f9] hover:text-slate-900">
                 <X size={13} />
               </button>
             )}
@@ -430,7 +430,7 @@ export default function HrmAttendance() {
 
           {hasFilter && (
             <button type="button" onClick={clearFilters}
-              className="inline-flex h-[34px] cursor-pointer items-center gap-[5px] rounded-[9px] border-0 bg-transparent px-[10px] text-[12px] font-semibold text-[#0270ad] transition-colors hover:bg-[#e0f2fe] lg:ml-auto dark:text-[#7dd3fc] dark:hover:bg-sky-500/15">
+              className="inline-flex h-[34px] cursor-pointer items-center gap-[5px] rounded-[9px] border-0 bg-transparent px-[10px] text-xs font-semibold text-sky-700 transition-colors hover:bg-[#e0f2fe] lg:ml-auto dark:text-sky-300 dark:hover:bg-sky-500/15">
               <RotateCcw size={13} />Xóa lọc
             </button>
           )}
@@ -456,7 +456,7 @@ export default function HrmAttendance() {
             <tbody>
               {!rows.length ? (
                 <tr>
-                  <td colSpan={11} className="px-4 py-12 text-center text-[13px] text-[#64748b]">
+                  <td colSpan={11} className="px-4 py-12 text-center text-sm text-slate-500 dark:text-slate-400">
                     <CalendarCheck className="mx-auto mb-2 h-6 w-6 text-[#0284c7]" />
                     Không có bản ghi chấm công phù hợp với bộ lọc.
                   </td>
@@ -466,39 +466,39 @@ export default function HrmAttendance() {
                 const cams = [r.check_in_camera, r.check_out_camera].filter(Boolean).filter((v, idx, arr) => arr.indexOf(v) === idx);
                 return (
                   <tr key={`${r.user_code}-${r.rec_date}`} className="group">
-                    <td className={clsx(tdCls, 'text-center tabular-nums text-[#64748b]')}>{(page - 1) * pageSize + i + 1}</td>
-                    <td className={clsx(tdCls, 'font-mono text-[12.5px] font-medium text-[#475569] dark:text-[#94a3b8]')}>{r.user_code}</td>
+                    <td className={clsx(tdCls, 'text-center tabular-nums text-slate-500 dark:text-slate-400')}>{(page - 1) * pageSize + i + 1}</td>
+                    <td className={clsx(tdCls, 'font-mono text-sm font-medium text-slate-600 dark:text-slate-400')}>{r.user_code}</td>
                     <td className={tdCls}>
                       <button type="button" onClick={() => setViewEmpCode(r.user_code)} title="Xem thống kê công tháng của nhân viên này"
                         className="flex cursor-pointer items-center gap-[10px] border-0 bg-transparent p-0 text-left">
-                        <span className="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-[#f4f7fc] text-[#94a3b8] shadow-[inset_0_0_0_1px_#e4ebf5] dark:bg-[#131d33] dark:shadow-[inset_0_0_0_1px_#1b2740]">
+                        <span className="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-[#f4f7fc] text-slate-500 dark:text-slate-400 shadow-[inset_0_0_0_1px_#e4ebf5] dark:bg-[#131d33] dark:shadow-[inset_0_0_0_1px_#1b2740]">
                           <UserRound size={15} />
                         </span>
-                        <span className="font-semibold text-[#0f172a] hover:text-[#0284c7] dark:text-[#f8fafc] dark:hover:text-sky-400">{r.user_name}</span>
+                        <span className="font-semibold text-slate-900 hover:text-sky-700 dark:text-slate-100 dark:hover:text-sky-400">{r.user_name}</span>
                       </button>
                     </td>
-                    <td className={clsx(tdCls, 'text-[#475569] dark:text-[#93a7cc]')}>{r.dep_name || '—'}</td>
-                    <td className={clsx(tdCls, 'text-center font-mono text-[12.5px] tabular-nums text-[#475569] dark:text-[#94a3b8]')}>{dmy(r.rec_date)}</td>
-                    <td className={clsx(tdCls, 'text-center font-mono text-[13px] font-semibold tabular-nums')}>{fmtTime(r.check_in)}</td>
-                    <td className={clsx(tdCls, 'text-center font-mono text-[13px] font-semibold tabular-nums')}>{fmtTime(r.check_out)}</td>
-                    <td className={clsx(tdCls, 'text-center font-mono text-[12.5px] tabular-nums text-[#475569] dark:text-[#cbd5e1]')}>{r.hours && r.hours !== '-' ? r.hours.slice(0, 5) : '—'}</td>
+                    <td className={clsx(tdCls, 'text-slate-600 dark:text-slate-400')}>{r.dep_name || '—'}</td>
+                    <td className={clsx(tdCls, 'text-center font-mono text-sm tabular-nums text-slate-600 dark:text-slate-400')}>{dmy(r.rec_date)}</td>
+                    <td className={clsx(tdCls, 'text-center font-mono text-sm font-semibold tabular-nums')}>{fmtTime(r.check_in)}</td>
+                    <td className={clsx(tdCls, 'text-center font-mono text-sm font-semibold tabular-nums')}>{fmtTime(r.check_out)}</td>
+                    <td className={clsx(tdCls, 'text-center font-mono text-sm tabular-nums text-slate-600 dark:text-slate-300')}>{r.hours && r.hours !== '-' ? r.hours.slice(0, 5) : '—'}</td>
                     <td className={tdCls}>
                       {cams.length ? (
                         <div className="flex items-center gap-[6px]">
-                          <Camera size={13} className="shrink-0 text-[#94a3b8]" />
-                          <span className="max-w-[175px] truncate text-[12.5px] text-[#475569] dark:text-[#93a7cc]" title={cams.join(' · ')}>
+                          <Camera size={13} className="shrink-0 text-slate-500 dark:text-slate-400" />
+                          <span className="max-w-[175px] truncate text-sm text-slate-600 dark:text-slate-400" title={cams.join(' · ')}>
                             {cams.join(' · ')}
                           </span>
                           {r.event_count > 0 && (
-                            <span className="rounded-full bg-[#f1f5f9] px-[6px] py-[1px] text-[10.5px] font-bold tabular-nums text-[#475569] dark:bg-[#1b2740] dark:text-[#93a7cc]">
+                            <span className="rounded-full bg-[#f1f5f9] px-[6px] py-[1px] text-2xs font-bold tabular-nums text-slate-600 dark:bg-[#1b2740] dark:text-slate-400">
                               {r.event_count} lượt
                             </span>
                           )}
                         </div>
-                      ) : <span className="text-[12.5px] text-[#94a3b8]">—</span>}
+                      ) : <span className="text-sm text-slate-500 dark:text-slate-400">—</span>}
                     </td>
                     <td className={clsx(tdCls, 'text-center')}>
-                      <span className={clsx('inline-flex h-[24px] items-center gap-[6px] rounded-full border px-[10px] text-[12px] font-semibold', meta.cls)}>
+                      <span className={clsx('inline-flex h-[24px] items-center gap-[6px] rounded-full border px-[10px] text-xs font-semibold', meta.cls)}>
                         <i className={clsx('h-[6px] w-[6px] rounded-full', meta.dot)} />
                         {meta.label}
                       </span>
@@ -507,12 +507,12 @@ export default function HrmAttendance() {
                       <div className="inline-flex items-center justify-end gap-[4px]">
                         <button type="button" title={`Xem thống kê công tháng của ${r.user_name}`} aria-label={`Xem công tháng ${r.user_name}`}
                           onClick={() => setViewEmpCode(r.user_code)}
-                          className="inline-flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-[9px] border-0 bg-transparent text-[#64748b] transition-colors hover:bg-[#e0f2fe] hover:text-[#0270ad] dark:text-[#93a7cc] dark:hover:bg-sky-500/15 dark:hover:text-sky-300">
+                          className="inline-flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-[9px] border-0 bg-transparent text-slate-500 transition-colors hover:bg-[#e0f2fe] hover:text-sky-700 dark:text-slate-400 dark:hover:bg-sky-500/15 dark:hover:text-sky-300">
                           <Eye size={15} />
                         </button>
                         {canEdit && (
                           <button type="button" title="Sửa công thủ công" aria-label={`Sửa công ${r.user_name}`} onClick={() => openEdit(r)}
-                            className="inline-flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-[9px] border-0 bg-transparent text-[#64748b] transition-colors hover:bg-[#e0f2fe] hover:text-[#0270ad] dark:text-[#93a7cc] dark:hover:bg-sky-500/15 dark:hover:text-sky-300">
+                            className="inline-flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-[9px] border-0 bg-transparent text-slate-500 transition-colors hover:bg-[#e0f2fe] hover:text-sky-700 dark:text-slate-400 dark:hover:bg-sky-500/15 dark:hover:text-sky-300">
                             <Pencil size={15} />
                           </button>
                         )}
@@ -540,7 +540,7 @@ export default function HrmAttendance() {
         }>
         {editing && (
           <form onSubmit={saveManual} className="flex flex-col gap-3">
-            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100">
               {editing.row.user_code} — {editing.row.user_name} · {dmy(editing.row.rec_date)}
             </div>
             <div className="grid grid-cols-2 gap-3">

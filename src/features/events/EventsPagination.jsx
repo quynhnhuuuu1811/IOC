@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { EventsDropdown } from './EventsDropdown';
 
-const NAV = 'inline-flex items-center justify-center w-8 h-8 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-sky-50 hover:text-sky-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-2xs';
+const NAV = 'inline-flex items-center justify-center w-8 h-8 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-2xs';
 const NUM = 'min-w-8 h-8 px-2 inline-flex items-center justify-center text-xs font-semibold rounded-lg border transition-colors cursor-pointer shadow-2xs';
 
 /** 1 … (trang hiện tại ±1) … trang cuối — giống hàm phân trang của bản gốc */
@@ -32,10 +32,10 @@ export function EventsPagination({ page, pageSize, total, onPage, onPageSize }) 
           <button type="button" className={NAV} disabled={page <= 1} onClick={() => onPage(1)} title="Trang đầu" aria-label="Trang đầu"><ChevronsLeft size={16} className="shrink-0" /></button>
           <button type="button" className={NAV} disabled={page <= 1} onClick={() => onPage(page - 1)} title="Trang trước" aria-label="Trang trước"><ChevronLeft size={16} className="shrink-0" /></button>
           {pageList(page, count).map((p) => (typeof p === 'string'
-            ? <span key={p} className="px-1 text-xs font-bold text-slate-400 select-none">…</span>
+            ? <span key={p} className="px-1 text-xs font-bold text-slate-500 select-none">…</span>
             : (
               <button key={p} type="button" aria-label={`Trang ${p}`} aria-current={p === page ? 'page' : undefined} onClick={() => onPage(p)}
-                className={`${NUM} ${p === page ? 'bg-sky-600 text-white border-sky-600' : 'border-slate-200 bg-white text-slate-700 hover:bg-sky-50 hover:text-sky-600'}`}>
+                className={`${NUM} ${p === page ? 'bg-sky-600 text-white border-sky-600' : 'border-slate-200 bg-white text-slate-600 hover:bg-sky-50 hover:text-sky-700'}`}>
                 {p}
               </button>
             )))}

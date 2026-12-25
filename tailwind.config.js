@@ -8,6 +8,14 @@ export default {
   darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
+    /**
+     * Thang chữ duy nhất của dự án, tính theo cỡ gốc 14px nên vẫn đổi theo cỡ chữ người dùng chọn.
+     * 2xs nhãn nhỏ · xs chú thích · sm nội dung, bảng, nút · base tiêu đề khối · lg tiêu đề hộp thoại · xl tên trang, số lớn.
+     * Không viết cỡ tùy ý kiểu text-[13px].
+     */
+    fontSize: Object.fromEntries(Object.entries({
+      '2xs': [11, 15], xs: [12, 16], sm: [13, 18], base: [14, 20], lg: [17, 24], xl: [20, 26], display: [28, 36],
+    }).map(([name, [size, line]]) => [name, [`${+(size / 14).toFixed(5)}rem`, { lineHeight: `${+(line / 14).toFixed(5)}rem` }]])),
     extend: {
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
@@ -145,7 +153,7 @@ export default {
         },
         success: '#0f8540',
         warning: '#f59e0b',
-        danger: '#ef4444',
+        danger: '#e11d48',
         info: '#3b82f6',
       },
       borderRadius: { xl: '0.875rem' },

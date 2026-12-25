@@ -27,7 +27,7 @@ const Box = ({ title, desc, className, children }) => (
 function ImageBox({ title, src, round }) {
   return (
     <Box title={title}>
-      <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white text-slate-400 dark:border-slate-700 dark:bg-slate-900">
+      <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white text-slate-500 dark:text-slate-400 dark:border-slate-700 dark:bg-slate-900">
         {src ? <img src={src} alt={title} className={round ? 'h-28 w-28 rounded-full object-cover shadow-md ring-4 ring-white' : 'h-full w-full object-contain p-4'} />
           : <><span className={clsx('flex h-16 w-16 items-center justify-center bg-slate-100 dark:bg-slate-800', round ? 'rounded-full' : 'rounded-xl')}><Image size={30} /></span><span className="text-sm font-medium">Chưa tải ảnh lên</span></>}
       </div>
@@ -159,7 +159,7 @@ export function CompanySettingsModal({ company, platform, onClose, onSaved, flas
               </div>
               <div className="mt-3 flex items-center justify-between"><span className="text-xs font-semibold">Kênh hỗ trợ vận hành</span>
                 <LButton variant="secondary" icon={Plus} className="h-8" onClick={() => { setBrand((b) => ({ ...b, channels: [...b.channels, { type: 'zalo', name: '', value: '' }] })); mark(); }}>Thêm kênh hỗ trợ</LButton></div>
-              {!brand.channels.length && <p className="mt-2 text-xs italic text-slate-500">Chưa cấu hình kênh hỗ trợ vận hành nào.</p>}
+              {!brand.channels.length && <p className="mt-2 text-xs italic text-slate-500 dark:text-slate-400">Chưa cấu hình kênh hỗ trợ vận hành nào.</p>}
               {brand.channels.map((c, i) => {
                 const upd = (k, v) => { setBrand((b) => ({ ...b, channels: b.channels.map((x, j) => (j === i ? { ...x, [k]: v } : x)) })); mark(); };
                 return (
@@ -197,8 +197,8 @@ export function CompanySettingsModal({ company, platform, onClose, onSaved, flas
             </Box>
           </div>
         )}
-        {(orgQ.isLoading || bizQ.isLoading) && <p className="text-center text-xs italic text-slate-500">Đang tải cấu hình...</p>}
-        {unwrap(orgQ.error) && <p className="text-xs text-red-500">Lỗi tải cấu hình doanh nghiệp</p>}
+        {(orgQ.isLoading || bizQ.isLoading) && <p className="text-center text-xs italic text-slate-500 dark:text-slate-400">Đang tải cấu hình...</p>}
+        {unwrap(orgQ.error) && <p className="text-xs text-rose-700 dark:text-rose-300">Lỗi tải cấu hình doanh nghiệp</p>}
       </div>
     </LModal>
   );

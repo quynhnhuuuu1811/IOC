@@ -36,7 +36,7 @@ export function PeriodBar({ value, today, onChange }) {
   const setFrom = (day) => onChange({ mode, from: day, to: to && day > to ? day : to });
   const setTo = (day) => onChange({ mode, from: from && day && day < from ? day : from, to: day });
   const end = (label, day, set) => (
-    <div className="flex items-center gap-2 text-[13px] text-ink-soft">{label}
+    <div className="flex items-center gap-2 text-sm text-ink-soft">{label}
       <DateBox label={`${label} ngày`} text={day && showDay(day)} onClear={day ? () => set('') : undefined}>
         {(close) => <DayPicker start={day || today} today={today} isOn={(d) => d === day} onPick={(d) => { set(d); close(); }} />}
       </DateBox>
@@ -64,7 +64,7 @@ export function PeriodBar({ value, today, onChange }) {
 }
 
 export const PeriodChip = ({ period, onClear }) => (
-  <span className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-brand/40 bg-brand/10 pl-3 pr-1 text-[13px] font-medium text-brand-primary dark:text-ioc-accent">
+  <span className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-brand/40 bg-brand/10 pl-3 pr-1 text-sm font-medium text-brand-primary dark:text-ioc-accent">
     <CalendarDays size={15} aria-hidden />Có lịch thi {periodText(period).replace('Tháng', 'tháng')}
     <FieldButton label="Bỏ lọc theo ngày thi" brand icon={X} onClick={onClear} />
   </span>

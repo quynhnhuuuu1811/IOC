@@ -32,7 +32,7 @@ export function SourceTag({ event }) {
   const fid = sourceOf(event) === 'faceid';
   return (
     <span title={fid ? 'Thiết bị FaceID' : 'Camera AI'}
-      className={`inline-flex shrink-0 items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-semibold leading-none ${fid
+      className={`inline-flex shrink-0 items-center gap-1 rounded border px-1.5 py-0.5 text-2xs font-semibold leading-none ${fid
         ? 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-300'
         : 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300'}`}>
       {fid ? <Fingerprint size={10} aria-hidden /> : <Camera size={10} aria-hidden />}<span>{fid ? 'FaceID' : 'Camera'}</span>
@@ -109,7 +109,7 @@ export default function FaceHistory() {
   return (
     <Panel>
       <div className="flex flex-col gap-3.5 border-b border-line pb-4">
-        <PanelTitle icon={History} title="Lịch sử nhận diện" iconClass="text-[#0284c7] dark:text-sky-400" />
+        <PanelTitle icon={History} title="Lịch sử nhận diện" iconClass="text-sky-700 dark:text-sky-400" />
         <div className={`grid grid-cols-1 items-end gap-3 sm:grid-cols-2 md:grid-cols-3 ${isHrm ? 'lg:grid-cols-5' : 'lg:grid-cols-6'}`}>
           <FilterField icon={Search} label="Tìm kiếm"><KInput value={q} onChange={set(setQ)} placeholder="Nhập mã / tên nhân viên" /></FilterField>
           <FilterField icon={Building2} label="Phòng ban">
@@ -148,17 +148,17 @@ export default function FaceHistory() {
           ) : rows.map((e, i) => (
             <Tr key={e.id ?? i}>
               <Td align="center" className="text-xs">{(page - 1) * pageSize + i + 1}</Td>
-              <Td className="font-mono text-xs text-slate-700 dark:text-slate-300">{fmtDate(e.access_time)}</Td>
-              <Td className="font-mono text-xs text-slate-700 dark:text-slate-300">{fmtHms(e.access_time)}</Td>
+              <Td className="font-mono text-xs text-slate-600 dark:text-slate-300">{fmtDate(e.access_time)}</Td>
+              <Td className="font-mono text-xs text-slate-600 dark:text-slate-300">{fmtHms(e.access_time)}</Td>
               <Td><div className="flex items-center gap-1.5"><SourceTag event={e} /><span className="truncate text-xs font-semibold">{e.device_label || e.camera_name || e.device_name || '—'}</span></div></Td>
               <Td className="font-mono text-xs font-medium">{e.user_code || '—'}</Td>
               <Td className="text-xs font-semibold text-slate-900 dark:text-slate-100">{e.user_name || '—'}</Td>
               {showDept && <Td className="text-xs">{e.department_name || e.dep_name || '—'}</Td>}
-              <Td align="center"><span className={`font-mono text-xs font-bold ${isMatched(e) ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>{fmtScore(e) || '—'}</span></Td>
+              <Td align="center"><span className={`font-mono text-xs font-bold ${isMatched(e) ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>{fmtScore(e) || '—'}</span></Td>
               <Td align="center"><PhotoThumb src={e.image} alt={e.user_name || 'Ảnh chụp'} title="Ảnh chụp" className="mx-auto h-11 w-16 rounded-md" /></Td>
               <Td align="center">
                 <button type="button" onClick={() => setDetail(e)} title="Xem chi tiết" aria-label="Xem chi tiết"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-white hover:text-blue-600 dark:border-line dark:bg-bg-muted dark:text-ink-soft"><Eye size={14} /></button>
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-white hover:text-blue-700 dark:border-line dark:bg-bg-muted dark:text-ink-soft"><Eye size={14} /></button>
               </Td>
             </Tr>
           ))}
@@ -180,13 +180,13 @@ function FaceEventDetail({ event: e }) {
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="mb-2 text-sm font-bold text-slate-800 dark:text-ink">Đối sánh khuôn mặt (Mẫu đăng ký vs Thực tế)</h3>
+        <h3 className="mb-2 text-base font-bold text-slate-900 dark:text-ink">Đối sánh khuôn mặt (Mẫu đăng ký vs Thực tế)</h3>
         <div className="grid grid-cols-2 gap-3">
           {[['Ảnh mẫu đăng ký', e.registered_image, 'Chưa có ảnh mẫu'], ['Ảnh nhận diện thực tế', e.image, 'Không có ảnh chụp']].map(([label, src, none]) => (
             <figure key={label} className="rounded-xl border border-slate-200 p-2 dark:border-line">
               {src ? <img src={src} alt={label} className="aspect-square w-full rounded-lg bg-slate-900 object-cover" />
-                : <div className="flex aspect-square items-center justify-center rounded-lg bg-slate-100 text-xs text-slate-400 dark:bg-slate-800">{none}</div>}
-              <figcaption className="mt-1.5 text-center text-xs font-semibold text-slate-500">{label}</figcaption>
+                : <div className="flex aspect-square items-center justify-center rounded-lg bg-slate-100 text-xs text-slate-600 dark:text-slate-300 dark:bg-slate-800">{none}</div>}
+              <figcaption className="mt-1.5 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</figcaption>
             </figure>
           ))}
         </div>
@@ -197,7 +197,7 @@ function FaceEventDetail({ event: e }) {
         ['Mã NV', e.user_code], ['Họ tên', e.user_name], ['Phòng ban', e.department_name || '—'],
         ['Đối tượng', PERSON_TYPES.find((p) => p.value === e.person_type_name)?.label ?? e.person_type_name],
         ['Hướng', e.direction === 'IN' ? 'Vào' : e.direction === 'OUT' ? 'Ra' : '—'],
-        ['Độ tương đồng', <span key="s" className={isMatched(e) ? 'font-semibold text-emerald-600' : 'font-semibold text-rose-600'}>{fmtScore(e) || '—'}</span>],
+        ['Độ tương đồng', <span key="s" className={isMatched(e) ? 'font-semibold text-emerald-700 dark:text-emerald-300' : 'font-semibold text-rose-700 dark:text-rose-300'}>{fmtScore(e) || '—'}</span>],
       ]} />
     </div>
   );

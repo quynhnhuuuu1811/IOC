@@ -26,7 +26,7 @@ const YEAR_OPTS = [
 const MONTH_OPTS = Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: `Tháng ${i + 1}` }));
 
 const CLOSURE_META = {
-  open: { label: 'Đang mở kỳ công', cls: 'border-sky-200 bg-sky-50 text-[#0369a1] dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300' },
+  open: { label: 'Đang mở kỳ công', cls: 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300' },
   overdue: { label: 'Quá hạn chốt', cls: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300' },
   closed: { label: 'Đã chốt công', cls: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300' },
   closed_with_exceptions: { label: 'Đã chốt có ngoại lệ', cls: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300' },
@@ -159,11 +159,11 @@ export default function HrmTimesheet() {
       {notice}
 
       <Panel>
-        <PanelTitle icon={CalendarRange} title="Bảng công tháng" iconClass="text-[#0284c7] dark:text-sky-400"
+        <PanelTitle icon={CalendarRange} title="Bảng công tháng" iconClass="text-sky-700 dark:text-sky-400"
           actions={
             <>
               <Btn icon={History} onClick={() => setAuditOpen(true)}>Lịch sử chốt công</Btn>
-              <Btn icon={AlertTriangle} onClick={exportViolations} disabled={!all.length} className="[&_svg]:text-amber-500">Xuất vi phạm</Btn>
+              <Btn icon={AlertTriangle} onClick={exportViolations} disabled={!all.length} className="[&_svg]:text-amber-700">Xuất vi phạm</Btn>
               <Btn icon={Download} onClick={exportTimesheet} disabled={!all.length}>Xuất bảng công</Btn>
               <Btn icon={RefreshCw} onClick={() => tsQ.refetch()} loading={tsQ.isFetching}>Tải lại</Btn>
               {canClose && closure && !closure.locked && (
@@ -196,7 +196,7 @@ export default function HrmTimesheet() {
           </div>
 
           <button type="button" onClick={goLeaveRequests}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-[#0284c7] transition-colors hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-500/10">
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-sky-700 transition-colors hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-500/10">
             <ClipboardList size={14} aria-hidden />
             <span>Quản lý đơn nghỉ / công tác</span>
           </button>
@@ -219,11 +219,11 @@ export default function HrmTimesheet() {
                   {closure.locked ? <Lock size={12} /> : closure.status === 'overdue' ? <ShieldAlert size={12} /> : <CheckCircle2 size={12} />}
                   {cm.label}
                 </span>
-                <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-100">
                   Hạn duyệt: <b className="tabular-nums">{fmtDt(closure.approval_deadline_at)}</b> · Hạn chốt công: <b className="tabular-nums">{fmtDt(closure.close_deadline_at)}</b>
                 </span>
                 {closure.is_late_close && (
-                  <span className="inline-flex rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
+                  <span className="inline-flex rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-2xs font-bold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
                     Chốt muộn
                   </span>
                 )}
@@ -263,7 +263,7 @@ export default function HrmTimesheet() {
 
       <div className="overflow-hidden rounded-[20px] border-[1.5px] border-[#d7e2f0] bg-white shadow-[0_1px_2px_rgba(15,23,42,.04),0_14px_34px_-18px_rgba(15,42,80,.16)] dark:border-[#243454] dark:bg-[#0f1626] dark:shadow-[0_1px_2px_rgba(0,0,0,.35)]">
         <div className="w-full overflow-x-auto">
-          <table className="w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-800 dark:text-slate-100">
+          <table className="w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-900 dark:text-slate-100">
             <thead>
               <tr>
                 <Th align="center" className="w-14">STT</Th>
@@ -289,9 +289,9 @@ export default function HrmTimesheet() {
                 <EmptyRow colSpan={16} icon={CalendarRange} title="Không có dữ liệu bảng công tháng" />
               ) : rows.map((r, i) => (
                 <Tr key={r.user_code} onClick={() => setViewEmpCode(r.user_code)}>
-                  <Td align="center" className="tabular-nums text-slate-500">{(curPage - 1) * pageSize + i + 1}</Td>
+                  <Td align="center" className="tabular-nums text-slate-500 dark:text-slate-400">{(curPage - 1) * pageSize + i + 1}</Td>
                   <Td className="font-mono text-xs text-slate-600 dark:text-slate-300">{r.user_code}</Td>
-                  <Td className="font-bold text-slate-800 hover:text-[#0284c7] dark:text-slate-100">{r.user_name}</Td>
+                  <Td className="font-bold text-slate-900 hover:text-sky-700 dark:text-slate-100">{r.user_name}</Td>
                   <Td className="text-slate-600 dark:text-ink-soft">{r.dep_name}</Td>
                   <Td align="center" className="tabular-nums">{r.ontime}</Td>
                   <Td align="center" className="tabular-nums">{r.late}</Td>
@@ -303,7 +303,7 @@ export default function HrmTimesheet() {
                         className="inline-flex rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-bold text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300">
                         {r.pending_hold}
                       </span>
-                    ) : <span className="text-slate-400">0</span>}
+                    ) : <span className="text-slate-500 dark:text-slate-400">0</span>}
                   </Td>
                   <Td align="center" className="tabular-nums">{r.leave}</Td>
                   <Td align="center" className="tabular-nums">{r.business_trip}</Td>
@@ -314,7 +314,7 @@ export default function HrmTimesheet() {
                   <Td align="center">
                     <button type="button" title={`Xem chi tiết công tháng của ${r.user_name}`}
                       onClick={(e) => { e.stopPropagation(); setViewEmpCode(r.user_code); }}
-                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-slate-500 transition-colors hover:bg-sky-50 hover:text-[#0284c7] dark:text-slate-400 dark:hover:bg-sky-500/15 dark:hover:text-sky-300">
+                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-slate-500 transition-colors hover:bg-sky-50 hover:text-sky-700 dark:text-slate-400 dark:hover:bg-sky-500/15 dark:hover:text-sky-300">
                       <Eye size={15} />
                     </button>
                   </Td>
@@ -331,7 +331,7 @@ export default function HrmTimesheet() {
 
       {/* Khu vực Bản ghi điều chỉnh công phát sinh sau khi chốt công */}
       <Panel>
-        <PanelTitle icon={FileDiff} title={`Bản ghi điều chỉnh công liên quan tháng ${month}/${year} (${adjustments.length})`} iconClass="text-[#0284c7] dark:text-sky-400" />
+        <PanelTitle icon={FileDiff} title={`Bản ghi điều chỉnh công liên quan tháng ${month}/${year} (${adjustments.length})`} iconClass="text-sky-700 dark:text-sky-400" />
         <p className="m-0 -mt-2 text-xs text-slate-500 dark:text-ink-soft">
           Mọi đơn được duyệt, từ chối hoặc hủy sau khi kỳ công đã chốt sẽ sinh bản ghi điều chỉnh riêng tại đây để bù công/truy lĩnh sang kỳ kế tiếp — tuyệt đối không ghi đè dữ liệu bảng công đã chốt.
         </p>
@@ -351,7 +351,7 @@ export default function HrmTimesheet() {
           <tbody>
             {!adjustments.length ? (
               <tr>
-                <td colSpan={8} className="px-4 py-8 text-center text-xs text-slate-500">
+                <td colSpan={8} className="px-4 py-8 text-center text-xs text-slate-500 dark:text-slate-400">
                   Chưa có bản ghi điều chỉnh công nào cho kỳ {String(month).padStart(2, '0')}/{year}.
                 </td>
               </tr>
@@ -359,11 +359,11 @@ export default function HrmTimesheet() {
               const am = ADJ_TYPE_META[a.adjustment_type] || ADJ_TYPE_META.credit_workday;
               return (
                 <Tr key={a.id}>
-                  <Td align="center" className="tabular-nums text-slate-500">{idx + 1}</Td>
-                  <Td className="font-mono text-xs font-bold text-[#0284c7] dark:text-sky-400">{a.id}</Td>
+                  <Td align="center" className="tabular-nums text-slate-500 dark:text-slate-400">{idx + 1}</Td>
+                  <Td className="font-mono text-xs font-bold text-sky-700 dark:text-sky-400">{a.id}</Td>
                   <Td>
                     <div className="font-semibold">{a.employee_name}</div>
-                    <div className="font-mono text-[11px] text-slate-400">{a.user_code} · {a.department_name}</div>
+                    <div className="font-mono text-2xs text-slate-500 dark:text-slate-400">{a.user_code} · {a.department_name}</div>
                   </Td>
                   <Td className="font-mono text-xs tabular-nums">{a.target_dates}</Td>
                   <Td align="center" className="font-mono text-xs tabular-nums">{a.source_period} → {a.apply_to_period}</Td>
@@ -371,11 +371,11 @@ export default function HrmTimesheet() {
                     <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${am.cls}`}>{am.label}</span>
                   </Td>
                   <Td align="center" className="font-bold tabular-nums">
-                    {a.delta_work_days > 0 ? <span className="text-emerald-600 dark:text-emerald-400">+{a.delta_work_days} công</span> : '0 công'}
+                    {a.delta_work_days > 0 ? <span className="text-emerald-700 dark:text-emerald-400">+{a.delta_work_days} công</span> : '0 công'}
                   </Td>
                   <Td className="max-w-[320px] whitespace-normal text-xs">
-                    <div className="font-medium text-slate-800 dark:text-slate-100">{a.summary}</div>
-                    <div className="mt-0.5 text-[11px] text-slate-500">
+                    <div className="font-medium text-slate-900 dark:text-slate-100">{a.summary}</div>
+                    <div className="mt-0.5 text-2xs text-slate-500 dark:text-slate-400">
                       {a.actor_name} ({a.actor_role}) · {fmtDt(a.created_at)}
                     </div>
                   </Td>
@@ -409,7 +409,7 @@ export default function HrmTimesheet() {
         }>
         {closure && (
           <div className="flex flex-col gap-3">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700 dark:border-line dark:bg-bg-muted/40 dark:text-slate-200">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600 dark:border-line dark:bg-bg-muted/40 dark:text-slate-100">
               Kỳ công <b>Tháng {month}/{year}</b> · Hạn duyệt: <b className="tabular-nums">{fmtDt(closure.approval_deadline_at)}</b> · Hạn chốt: <b className="tabular-nums">{fmtDt(closure.close_deadline_at)}</b>
             </div>
 
@@ -432,9 +432,9 @@ export default function HrmTimesheet() {
                 {pendingReqs.length > 0 && (
                   <div className="mt-1 flex max-h-[150px] flex-col gap-1 overflow-y-auto rounded-lg border border-amber-200/80 bg-white/80 p-2 dark:border-amber-500/20 dark:bg-slate-900/40">
                     {pendingReqs.map((p) => (
-                      <div key={p.id} className="flex items-center justify-between gap-2 text-[11.5px]">
-                        <span className="truncate font-semibold text-slate-800 dark:text-slate-100">
-                          {p.employee_name} <span className="font-normal text-slate-500">({p.department_name})</span>
+                      <div key={p.id} className="flex items-center justify-between gap-2 text-xs">
+                        <span className="truncate font-semibold text-slate-900 dark:text-slate-100">
+                          {p.employee_name} <span className="font-normal text-slate-500 dark:text-slate-400">({p.department_name})</span>
                         </span>
                         <span className="shrink-0 font-mono text-slate-600 dark:text-slate-300">
                           {REQ_TYPE_LABEL[p.request_type] || p.request_type} · {p.start_date}
@@ -470,16 +470,16 @@ export default function HrmTimesheet() {
           <div className="flex flex-col gap-2">
             {closure.audit_logs.map((a, idx) => (
               <div key={a.id || idx} className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs dark:border-line dark:bg-bg-muted/40">
-                <div className="font-semibold text-slate-800 dark:text-slate-100">{a.detail}</div>
-                <div className="mt-0.5 text-[11px] text-slate-500">
+                <div className="font-semibold text-slate-900 dark:text-slate-100">{a.detail}</div>
+                <div className="mt-0.5 text-2xs text-slate-500 dark:text-slate-400">
                   {a.actor_name} ({a.actor_role}) · {fmtDt(a.at)}
                 </div>
-                {a.note && <div className="mt-1 text-[11.5px] text-slate-600 dark:text-slate-300">{a.note}</div>}
+                {a.note && <div className="mt-1 text-xs text-slate-600 dark:text-slate-300">{a.note}</div>}
               </div>
             ))}
           </div>
         ) : (
-          <p className="m-0 py-6 text-center text-xs text-slate-500">Chưa có lịch sử chốt công cho kỳ này.</p>
+          <p className="m-0 py-6 text-center text-xs text-slate-500 dark:text-slate-400">Chưa có lịch sử chốt công cho kỳ này.</p>
         )}
       </Modal>
       {/* Modal Chi tiết công tháng theo nhân viên */}

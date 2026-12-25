@@ -70,7 +70,7 @@ export function RowActions({ onEdit, onDelete, children }) {
 
 export const IconBtn = ({ title, icon: Icon, onClick, danger, disabled }) => (
   <button type="button" title={title} aria-label={title} onClick={onClick} disabled={disabled}
-    className={clsx('rounded-md p-1.5 transition-colors disabled:opacity-40', danger ? 'text-ink-soft hover:bg-red-50 hover:text-danger dark:hover:bg-red-900/30' : 'text-ink-soft hover:bg-bg-muted hover:text-ink')}>
+    className={clsx('rounded-md p-1.5 transition-colors disabled:opacity-40', danger ? 'text-ink-soft hover:bg-rose-50 hover:text-danger dark:hover:bg-rose-900/30' : 'text-ink-soft hover:bg-bg-muted hover:text-ink')}>
     <Icon className="h-4 w-4" aria-hidden />
   </button>
 );
@@ -94,7 +94,7 @@ export function FormModal({ open, title, onClose, onSubmit, loading, submitLabel
     <Modal open={open} onClose={onClose} title={title} size={size}
       footer={<><Button variant="secondary" onClick={onClose}>Hủy</Button><Button loading={loading} onClick={onSubmit}>{submitLabel}</Button></>}>
       <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); onSubmit(); }}>
-        {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-danger dark:bg-red-900/30">{String(error.message ?? error)}</p>}
+        {error && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-danger dark:bg-rose-900/30">{String(error.message ?? error)}</p>}
         {children}
       </form>
     </Modal>

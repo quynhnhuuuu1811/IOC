@@ -12,10 +12,10 @@ const TabBar = ({ label, tabs, value, onChange, className }) => (
       const on = key === value;
       return (
         <button key={key} type="button" aria-current={on ? 'page' : undefined} onClick={() => onChange(key)}
-          className={clsx(FOCUS, 'header-tab ioc-tab inline-flex min-h-[2.14rem] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] transition-all duration-150',
-            on ? 'border-sky-400/80 bg-sky-50/90 font-semibold !text-[#0284c7] shadow-xs dark:border-sky-500/40 dark:bg-sky-500/15 dark:!text-sky-400'
+          className={clsx(FOCUS, 'header-tab ioc-tab inline-flex min-h-[2.14rem] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-sm transition-all duration-150',
+            on ? 'border-sky-400/80 bg-sky-50/90 font-semibold !text-sky-700 shadow-xs dark:border-sky-500/40 dark:bg-sky-500/15 dark:!text-sky-400'
               : 'border-transparent font-semibold text-slate-600 hover:!bg-white hover:!text-slate-900 hover:shadow-2xs dark:text-ioc-muted dark:hover:!bg-ioc-panel dark:hover:!text-ioc-text')}>
-          <Icon size={13} className={clsx('shrink-0', on ? 'text-[#0284c7] dark:text-sky-400' : 'text-slate-400 dark:text-ioc-muted')} aria-hidden />
+          <Icon size={13} className={clsx('shrink-0', on ? 'text-[#0284c7] dark:text-sky-400' : 'text-slate-500 dark:text-ioc-muted')} aria-hidden />
           {text}
         </button>
       );

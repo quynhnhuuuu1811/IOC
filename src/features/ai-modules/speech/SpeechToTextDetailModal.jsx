@@ -38,15 +38,15 @@ export default function SpeechToTextDetailModal({ item, onClose }) {
       <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand"><FileAudio size={18} /></div>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-sky-700 dark:text-sky-400"><FileAudio size={18} /></div>
             <div className="min-w-0">
-              <h3 className="m-0 truncate text-base font-bold text-slate-900 dark:text-slate-100">{item.title || item.file_name || item.original_filename || 'Chi tiết audio'}</h3>
+              <h3 className="m-0 truncate text-lg font-bold text-slate-900 dark:text-slate-100">{item.title || item.file_name || item.original_filename || 'Chi tiết audio'}</h3>
               <p className="m-0 text-xs text-slate-500 dark:text-slate-400">{item.staff_name || 'Chưa rõ nhân viên'} · {item.branch_name || 'Chưa rõ cửa hàng'}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <Pill tone={statusPill(item.status)}>{STATUS_LABEL[item.status] ?? item.status ?? '—'}</Pill>
-            <button type="button" onClick={onClose} aria-label="Đóng" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"><X size={18} /></button>
+            <button type="button" onClick={onClose} aria-label="Đóng" className="rounded-lg p-1.5 text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100"><X size={18} /></button>
           </div>
         </div>
 
@@ -82,8 +82,8 @@ export default function SpeechToTextDetailModal({ item, onClose }) {
                   ['Thời gian tạo', item.created_at ? `${dDate(item.created_at)} ${dTime(item.created_at)}` : '—'],
                 ].map(([k, v]) => (
                   <div key={k} className="rounded-xl border border-slate-200/80 bg-slate-50/50 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-800/40">
-                    <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{k}</div>
-                    <div className="mt-0.5 truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{v}</div>
+                    <div className="text-2xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{k}</div>
+                    <div className="mt-0.5 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{v}</div>
                   </div>
                 ))}
               </div>
@@ -96,17 +96,17 @@ export default function SpeechToTextDetailModal({ item, onClose }) {
                 {segments.map((seg, i) => (
                   <div key={i} className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 dark:border-slate-800 dark:bg-slate-800/40">
                     <div className="mb-1 flex items-center justify-between text-xs">
-                      <span className="font-bold text-brand">{seg.speaker || `SPEAKER ${i % 2 + 1}`}</span>
-                      <span className="font-mono text-slate-400">{fmtDuration(seg.start)} – {fmtDuration(seg.end)}</span>
+                      <span className="font-bold text-sky-700 dark:text-sky-400">{seg.speaker || `SPEAKER ${i % 2 + 1}`}</span>
+                      <span className="font-mono text-slate-500 dark:text-slate-400">{fmtDuration(seg.start)} – {fmtDuration(seg.end)}</span>
                     </div>
-                    <p className="m-0 text-sm leading-relaxed text-slate-700 dark:text-slate-200">{seg.text}</p>
+                    <p className="m-0 text-sm leading-relaxed text-slate-600 dark:text-slate-100">{seg.text}</p>
                   </div>
                 ))}
               </div>
             ) : transcriptText ? (
-              <div className="whitespace-pre-wrap rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 text-sm leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-200">{transcriptText}</div>
+              <div className="whitespace-pre-wrap rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 text-sm leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-100">{transcriptText}</div>
             ) : (
-              <div className="py-12 text-center text-sm text-slate-500">Chưa có nội dung transcript cho bản ghi này.</div>
+              <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">Chưa có nội dung transcript cho bản ghi này.</div>
             )
           )}
 
@@ -114,17 +114,17 @@ export default function SpeechToTextDetailModal({ item, onClose }) {
             <div className="flex flex-col gap-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
-                  <div className="text-xs font-semibold text-slate-400">Cảm xúc chung</div>
-                  <div className="mt-1 text-base font-bold text-slate-800 dark:text-slate-100">{SENTIMENT[sentiment] ?? sentiment ?? 'Chưa đánh giá'}</div>
+                  <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Cảm xúc chung</div>
+                  <div className="mt-1 text-base font-bold text-slate-900 dark:text-slate-100">{SENTIMENT[sentiment] ?? sentiment ?? 'Chưa đánh giá'}</div>
                 </div>
                 <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
-                  <div className="text-xs font-semibold text-slate-400">Tổng điểm chất lượng</div>
-                  <div className="mt-1 font-mono text-base font-bold text-brand">{totalScore != null ? `${totalScore} / ${maxScore}` : 'Chưa chấm'}</div>
+                  <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Tổng điểm chất lượng</div>
+                  <div className="mt-1 font-mono text-base font-bold text-sky-700 dark:text-sky-400">{totalScore != null ? `${totalScore} / ${maxScore}` : 'Chưa chấm'}</div>
                 </div>
               </div>
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-                <div className="mb-1.5 text-xs font-bold uppercase tracking-wide text-slate-500">Tóm tắt hội thoại</div>
-                <p className="m-0 text-sm leading-relaxed text-slate-700 dark:text-slate-200">{analysis.summary || item.summary || 'Chưa có tóm tắt phân tích AI.'}</p>
+                <div className="mb-1.5 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Tóm tắt hội thoại</div>
+                <p className="m-0 text-sm leading-relaxed text-slate-600 dark:text-slate-100">{analysis.summary || item.summary || 'Chưa có tóm tắt phân tích AI.'}</p>
               </div>
             </div>
           )}
@@ -135,15 +135,15 @@ export default function SpeechToTextDetailModal({ item, onClose }) {
                 {scores.map((sc, i) => (
                   <div key={i} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40">
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">{sc.name || sc.criteria_name || `Tiêu chí ${i + 1}`}</div>
-                      {sc.note && <div className="mt-0.5 text-xs text-slate-500">{sc.note}</div>}
+                      <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">{sc.name || sc.criteria_name || `Tiêu chí ${i + 1}`}</div>
+                      {sc.note && <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{sc.note}</div>}
                     </div>
-                    <span className="shrink-0 font-mono text-sm font-bold text-brand">{sc.score ?? 0} / {sc.max_score ?? '—'}</span>
+                    <span className="shrink-0 font-mono text-sm font-bold text-sky-700 dark:text-sky-400">{sc.score ?? 0} / {sc.max_score ?? '—'}</span>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="py-12 text-center text-sm text-slate-500">Chưa có bảng điểm chi tiết cho bản ghi này.</div>
+              <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">Chưa có bảng điểm chi tiết cho bản ghi này.</div>
             )
           )}
         </div>

@@ -42,7 +42,7 @@ export function GridCell({ camera, index = -1, gridSize, fit, nonce, active, onP
         <button type="button" onClick={(e) => { e.stopPropagation(); onPick(); }} title="Chọn Camera" aria-label="Chọn Camera"
           className="flex h-full w-full flex-col items-center justify-center gap-1 text-white/70 transition-colors hover:text-white">
           <Plus size={iconSize} />
-          {gridSize < 64 && <span className={gridSize >= 36 ? 'text-[10px]' : ''}>Chọn Camera</span>}
+          {gridSize < 64 && <span className={gridSize >= 36 ? 'text-2xs' : ''}>Chọn Camera</span>}
         </button>
       )}
     </div>

@@ -52,9 +52,9 @@ export default function ImportPhotos({ exam: initial, exams, onClose, onDone }) 
       <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}
         className={clsx('relative flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 text-center transition-colors focus-within:ring-2 focus-within:ring-brand/50', files.length ? 'py-5' : 'py-10', over ? 'border-brand bg-brand/10' : error ? 'border-ioc-danger' : 'border-line-strong hover:border-brand hover:bg-brand/5')}>
         <FileInput cover multiple accept={PHOTO_ACCEPT} aria-label="Chọn nhiều ảnh" onFiles={add} />
-        {!files.length && <span className="grid h-14 w-14 place-items-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-900/40 dark:text-sky-300"><Images size={28} aria-hidden /></span>}
+        {!files.length && <span className="grid h-14 w-14 place-items-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300"><Images size={28} aria-hidden /></span>}
         <span>
-          <span className="block text-[13.5px] font-semibold text-ink">{busy ? 'Đang đọc ảnh...' : files.length ? 'Kéo thêm ảnh hoặc bấm để chọn' : 'Kéo nhiều ảnh vào đây hoặc bấm để chọn'}</span>
+          <span className="block text-sm font-semibold text-ink">{busy ? 'Đang đọc ảnh...' : files.length ? 'Kéo thêm ảnh hoặc bấm để chọn' : 'Kéo nhiều ảnh vào đây hoặc bấm để chọn'}</span>
           <span className="mt-0.5 block text-xs font-medium text-ink-soft">JPG hoặc PNG, mỗi ảnh tối đa 5 MB, tối đa {MAX_FILES} ảnh</span>
         </span>
       </label>

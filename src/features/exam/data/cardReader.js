@@ -13,8 +13,6 @@ const KEYS = {
   photo: ['photo', 'faceImage', 'portrait', 'image', 'anh'],
 };
 
-export const SAMPLE_CARD = { cccd: '046095120345', name: 'Trần Minh Khang', dob: '1995-08-17', gender: 'Nam', address: 'Phường Thuận Hóa, TP Huế', photo: 45 };
-
 function isoDate(text) {
   const value = String(text ?? '').trim();
   const [, d, m, y] = value.match(/^(\d{2})[/.-]?(\d{2})[/.-]?(\d{4})$/) ?? [];

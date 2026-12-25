@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, IdCard, ScanLine } from 'lucide-react';
 import clsx from 'clsx';
 import { Action, TextButton } from './parts';
-import { SAMPLE_CARD, listenReader, parseQr } from '../data/cardReader';
+import { listenReader, parseQr } from '../data/cardReader';
 
 const QUIET = 500;
 
@@ -51,14 +51,11 @@ function Waiting({ onCard, onStop }) {
         <input ref={input} aria-label="Dữ liệu từ máy quét CCCD" autoComplete="off" onInput={typing} onKeyDown={endKey} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} className="sr-only" />
         <Icon size={22} className={clsx('shrink-0', !failed && focused && 'animate-pulse motion-reduce:animate-none')} aria-hidden />
         <span className="min-w-0">
-          <span role="status" className="block text-[13px] font-semibold">{text}</span>
+          <span role="status" className="block text-sm font-semibold">{text}</span>
           <span className="mt-0.5 block text-xs font-medium opacity-80">Máy đọc chip: {online ? 'đã kết nối' : 'chưa kết nối'}</span>
         </span>
       </label>
-      <span className="flex items-center gap-1">
-        {SAMPLE_CARD && <TextButton onClick={() => onCard(SAMPLE_CARD)}>Dùng thẻ mẫu</TextButton>}
-        <TextButton onClick={onStop}>Nhập tay</TextButton>
-      </span>
+      <TextButton onClick={onStop}>Nhập tay</TextButton>
     </div>
   );
 }
@@ -70,7 +67,7 @@ export function CardScan({ scanning, card, note, onScan, onCard }) {
     <div className={clsx(BOX, BOX_TONE.success)}>
       <CircleCheck size={22} className="shrink-0" aria-hidden />
       <span role="status" className="min-w-0 flex-[1_1_16rem]">
-        <span className="block text-[13px] font-semibold">Đã đọc thẻ của {card.name}</span>
+        <span className="block text-sm font-semibold">Đã đọc thẻ của {card.name}</span>
         {note && <span className="mt-0.5 block text-xs font-medium opacity-80">{note}</span>}
       </span>
       <TextButton onClick={() => onScan(true)}>Quét lại</TextButton>

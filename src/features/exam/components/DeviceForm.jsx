@@ -31,7 +31,7 @@ export function DevicePage({ noun, title, device, adding, editing, onBack, onEdi
         {missing ? <EmptyState title={`Không tìm thấy ${noun}`} description="Thiết bị này đã bị xóa hoặc không còn trên hệ thống." /> : (
           <>
             <header className="flex min-h-[3.25rem] flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-2">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-ioc-text">Thông tin {noun}</h2>
+              <h2 className="text-base font-bold text-slate-900 dark:text-ioc-text">Thông tin {noun}</h2>
               {device && <Pill tone={CAMERA_TONE[device.status]}>{CAMERA_STATUS[device.status]}</Pill>}
             </header>
             {children}

@@ -304,7 +304,7 @@ export function PlaybackTimeline({ currentTime = 0, maxAllowed = DAY, segments =
             <div className="absolute bottom-0 h-[50px] border-y-2 border-[#38bdf8] border-x-2 border-[#0284c7] pointer-events-none flex items-center justify-center overflow-visible z-[25]"
               style={{ left: `${(clipIn - view.start) * pps}px`, width: `${Math.max(4, (clipOut - clipIn) * pps)}px`, backgroundColor: 'rgba(2, 132, 199, 0.45)', boxShadow: 'inset 0 0 14px rgba(2, 132, 199, 0.35), 0 0 10px rgba(56, 189, 248, 0.3)' }}>
               <div className="absolute -left-[4px] top-0 bottom-0 w-[8px] bg-[#0284c7] rounded-l-sm flex items-center justify-center shadow-md"><div className="w-[2px] h-5 bg-white/95 rounded-full shadow-xs" /></div>
-              <div className="bg-white text-slate-900 border border-slate-300 shadow-xl px-2 py-0.5 rounded font-mono text-[11px] font-extrabold flex items-center gap-1.5 whitespace-nowrap z-30 select-none">
+              <div className="bg-white text-slate-900 border border-slate-300 shadow-xl px-2 py-0.5 rounded font-mono text-2xs font-bold flex items-center gap-1.5 whitespace-nowrap z-30 select-none">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#0284c7] animate-pulse" />
                 <span>{clipDur >= 60 ? `${clipDur}s (${Math.floor(clipDur / 60)}m${clipDur % 60 > 0 ? ` ${clipDur % 60}s` : ''})` : `${clipDur}s`}</span>
               </div>
@@ -315,13 +315,13 @@ export function PlaybackTimeline({ currentTime = 0, maxAllowed = DAY, segments =
         {width > 0 && (
           <div className="absolute top-0 bottom-0 flex items-center z-30 pointer-events-none -translate-x-1/2 will-change-[left]" style={{ left: `${headX}px` }}>
             <div className="w-[2px] h-full bg-white shadow-xs" />
-            <div className="w-[2px] h-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.9)]" />
+            <div className="w-[2px] h-full bg-rose-500 shadow-[0_0_8px_rgba(239,68,68,0.9)]" />
           </div>
         )}
         {hover && (
           <div className="timeline-preview-card absolute -top-[64px] bg-white border-2 border-[#94A3B8] rounded-2xl p-2.5 shadow-2xl z-50 pointer-events-none flex flex-col items-center justify-center -translate-x-1/2 whitespace-nowrap overflow-visible"
             style={{ left: `${hover.x}px` }}>
-            <div className="preview-time text-[17px] font-mono font-bold tracking-wider text-[#0F172A] bg-[#F1F5F9] px-5 py-3 rounded-xl border border-[#CBD5E1] shadow-xs">{fmtClock(hover.t)}</div>
+            <div className="preview-time text-lg font-mono font-bold tracking-wider text-slate-900 bg-[#F1F5F9] px-5 py-3 rounded-xl border border-[#CBD5E1] shadow-xs">{fmtClock(hover.t)}</div>
             <div className="absolute -bottom-[9px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[9px] border-l-transparent border-r-[9px] border-r-transparent border-t-[9px] border-t-[#94A3B8] pointer-events-none z-50" />
             <div className="absolute -bottom-[7px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[7px] border-t-white pointer-events-none z-50" />
           </div>

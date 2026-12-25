@@ -36,20 +36,20 @@ export function PhotoSearchModal({ open, onClose, endpoint, title, subtitle, ext
   return (
     <Modal open={open} onClose={onClose} title={title} size="md"
       footer={<><Btn size="md" onClick={onClose}>Hủy</Btn><Btn size="md" variant="primary" icon={Search} loading={busy} onClick={submit}>Tìm kiếm</Btn></>}>
-      <p className="mb-3 text-xs text-slate-500">{subtitle}</p>
+      <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
       <label onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); pick(e.dataTransfer.files?.[0]); }}
         className="flex min-h-[180px] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center hover:border-blue-400 dark:border-slate-700 dark:bg-slate-800/50">
         {preview ? <img src={preview} alt="Ảnh dùng để tìm" className="max-h-48 rounded-lg object-contain" /> : (
           <><ImageUp size={28} className="text-blue-500" aria-hidden />
-            <span className="text-sm font-semibold text-slate-700 dark:text-ink">Kéo và thả ảnh vào đây, hoặc click để chọn tệp</span>
-            <span className="text-xs text-slate-400">Hỗ trợ định dạng JPG, JPEG, PNG, WEBP (Tối đa 10MB)</span></>
+            <span className="text-sm font-semibold text-slate-600 dark:text-ink">Kéo và thả ảnh vào đây, hoặc click để chọn tệp</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Hỗ trợ định dạng JPG, JPEG, PNG, WEBP (Tối đa 10MB)</span></>
         )}
         <input type="file" accept="image/*" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
       </label>
       <label className="mt-4 block text-xs font-semibold text-slate-600 dark:text-ink-soft">Tỷ lệ nhận diện tối thiểu: {threshold}%
         <input type="range" min={50} max={95} step={5} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="mt-2 w-full accent-blue-600" />
       </label>
-      {error && <p className="mt-2 text-xs font-medium text-red-600">{error}</p>}
+      {error && <p className="mt-2 text-xs font-medium text-rose-700 dark:text-rose-300">{error}</p>}
     </Modal>
   );
 }

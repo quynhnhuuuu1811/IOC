@@ -86,13 +86,13 @@ export default function FaceEmployees() {
   return (
     <Panel>
       <div className="flex flex-col gap-4 border-b border-line pb-4">
-        <PanelTitle icon={Users} title="Danh Sách Nhân Viên" iconClass="text-[#0284c7] dark:text-sky-400" />
+        <PanelTitle icon={Users} title="Danh Sách Nhân Viên" iconClass="text-sky-700 dark:text-sky-400" />
         <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-3">
-          <FilterField icon={Search} label="Tìm kiếm" iconClass="text-[#0284c7]"><KInput value={q} onChange={first(setQ)} placeholder="Tìm theo tên, mã nhân viên, SĐT..." /></FilterField>
-          <FilterField icon={Building2} label="Phòng ban" iconClass="text-[#0284c7]">
+          <FilterField icon={Search} label="Tìm kiếm" iconClass="text-sky-700"><KInput value={q} onChange={first(setQ)} placeholder="Tìm theo tên, mã nhân viên, SĐT..." /></FilterField>
+          <FilterField icon={Building2} label="Phòng ban" iconClass="text-sky-700">
             <KSelect value={dept} onChange={first(setDept)} options={[{ value: 'all', label: 'Tất cả phòng ban' }, ...depts.map((d) => ({ value: String(d.id), label: d.name }))]} />
           </FilterField>
-          <FilterField icon={ScanFace} label="Trạng thái khuôn mặt" iconClass="text-[#0284c7]"><KSelect value={face} onChange={first(setFace)} options={FACE_STATUS} /></FilterField>
+          <FilterField icon={ScanFace} label="Trạng thái khuôn mặt" iconClass="text-sky-700"><KSelect value={face} onChange={first(setFace)} options={FACE_STATUS} /></FilterField>
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -103,7 +103,7 @@ export default function FaceEmployees() {
           <Btn icon={Download} onClick={exportCsv} disabled={!all.length}>Xuất Excel</Btn>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Btn icon={CreditCard} disabled title="Chưa kết nối">Quét CCCD<span className="inline-flex items-center rounded-full bg-slate-200 px-1.5 text-[10px] font-medium text-slate-500 dark:bg-slate-700">Chưa kết nối</span></Btn>
+          <Btn icon={CreditCard} disabled title="Chưa kết nối">Quét CCCD<span className="inline-flex items-center rounded-full bg-slate-200 px-1.5 text-2xs font-medium text-slate-600 dark:text-slate-300 dark:bg-slate-700">Chưa kết nối</span></Btn>
           {matches ? <Btn variant="soft" icon={Camera} onClick={() => setMatches(null)}>Bỏ tìm theo ảnh</Btn>
             : <Btn icon={Camera} onClick={() => setPhoto(true)} title="Tìm nhân viên bằng ảnh khuôn mặt">Tìm theo ảnh</Btn>}
           <Btn icon={RefreshCw} onClick={() => list.refetch()}>Làm mới</Btn>
@@ -125,17 +125,17 @@ export default function FaceEmployees() {
               <Td className="font-mono text-xs font-medium">{e.code ?? '—'}</Td>
               <Td className="min-w-[200px]"><div className="flex items-center gap-2.5">
                 {e.snapshot_url ? <PhotoThumb src={e.snapshot_url} alt={e.full_name ?? e.name} round className="h-8 w-8" title={`${e.code ? `${e.code} - ` : ''}${e.full_name ?? ''}`} />
-                  : <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800"><UserRound size={15} className="text-slate-400" /></div>}
-                <strong className="truncate text-xs font-bold text-slate-800 dark:text-ink">{e.full_name ?? e.name ?? '—'}</strong>
+                  : <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800"><UserRound size={15} className="text-slate-500 dark:text-slate-400" /></div>}
+                <strong className="truncate text-xs font-bold text-slate-900 dark:text-ink">{e.full_name ?? e.name ?? '—'}</strong>
               </div></Td>
               <Td className="min-w-[140px] text-xs text-ink-soft">{deptName(e)}</Td>
               <Td className="min-w-[120px] text-xs text-ink-soft">{e.position ?? '—'}</Td>
-              <Td align="center" className="w-[120px] font-mono text-xs text-ink-soft">{maskPhone(e.phone_number) ?? <span className="text-slate-400">—</span>}</Td>
-              <Td className="w-[180px] text-xs text-ink-soft">{e.email ? <span className="block max-w-[170px] truncate" title={e.email}>{e.email}</span> : <div className="text-center text-slate-400">—</div>}</Td>
+              <Td align="center" className="w-[120px] font-mono text-xs text-ink-soft">{maskPhone(e.phone_number) ?? <span className="text-slate-500 dark:text-slate-400">—</span>}</Td>
+              <Td className="w-[180px] text-xs text-ink-soft">{e.email ? <span className="block max-w-[170px] truncate" title={e.email}>{e.email}</span> : <div className="text-center text-slate-500 dark:text-slate-400">—</div>}</Td>
               <Td align="center" className="w-[140px]">
                 <span className={`inline-flex items-center justify-center whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold ${e.face_registered
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-400'
-                  : 'border-slate-200 bg-slate-100 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'}`}>{e.face_registered ? '✓ Đã đăng ký' : 'Chưa có dữ liệu'}</span>
+                  : 'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'}`}>{e.face_registered ? '✓ Đã đăng ký' : 'Chưa có dữ liệu'}</span>
               </Td>
               <Td align="center" className="w-[80px]"><div className="flex items-center justify-center gap-1.5">
                 <RowAction icon={Pencil} title="Sửa" onClick={() => setForm(e)} />

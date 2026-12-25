@@ -25,7 +25,7 @@ export function useFlowState() {
   return { nodes, edges, setNodes, setEdges, onNodesChange, onEdgesChange, snapshot, undo, load, canUndo: () => history.current.length > 0 };
 }
 
-const TOOL = 'flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800';
+const TOOL = 'flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800';
 
 export default function FlowCanvas({ flow, canEdit, reportTemplates }) {
   const { nodes, edges, setNodes, setEdges, onNodesChange, onEdgesChange, snapshot, undo } = flow;
@@ -85,14 +85,14 @@ export default function FlowCanvas({ flow, canEdit, reportTemplates }) {
       </div>
 
       {!selected && (
-        <button type="button" onClick={() => setPanel(true)} className="absolute right-3 top-3 z-10 inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+        <button type="button" onClick={() => setPanel(true)} className="absolute right-3 top-3 z-10 inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-600 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
           <SlidersHorizontal className="h-4 w-4" />Cấu hình
         </button>
       )}
 
       <div className="absolute bottom-3 right-3 z-10 flex items-center rounded-lg border border-slate-200 bg-white text-sm shadow-sm dark:border-slate-700 dark:bg-slate-900">
         <button type="button" aria-label="Thu nhỏ" onClick={() => rf.zoomOut({ duration: 150 })} className="h-9 w-9 text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800">−</button>
-        <span className="w-14 text-center text-xs tabular-nums text-slate-500">{Math.round(zoom * 100)}%</span>
+        <span className="w-14 text-center text-xs tabular-nums text-slate-500 dark:text-slate-400">{Math.round(zoom * 100)}%</span>
         <button type="button" aria-label="Phóng to" onClick={() => rf.zoomIn({ duration: 150 })} className="h-9 w-9 text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800">+</button>
       </div>
 

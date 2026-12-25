@@ -29,7 +29,7 @@ export function DateTimeField({ label, value, onChange, invalid, error, today, d
       <FilterBox label={label} labelIcon={Clock} icon={value ? undefined : CalendarDays} invalid={invalid} error={error} onClear={value ? () => { onChange(''); setOpen(false); } : undefined}>
         {(id) => (
           <button id={id} type="button" aria-haspopup="dialog" aria-expanded={open} aria-label={`${label}: ${value ? show(value) : 'chưa chọn'}`} onClick={toggle}
-            className={clsx('h-full min-w-0 flex-1 truncate text-left tabular-nums outline-none before:absolute before:inset-0', value ? 'font-medium text-slate-900 dark:text-ioc-text' : 'font-normal text-slate-400 dark:text-ioc-dim')}>
+            className={clsx('h-full min-w-0 flex-1 truncate text-left tabular-nums outline-none before:absolute before:inset-0', value ? 'font-medium text-slate-900 dark:text-ioc-text' : 'font-normal text-slate-500 dark:text-ioc-dim')}>
             {value ? show(value) : 'Chọn ngày giờ'}
           </button>
         )}
@@ -37,7 +37,7 @@ export function DateTimeField({ label, value, onChange, invalid, error, today, d
       {open && (
         <Popover anchor={ref} align="right" role="dialog" aria-label={`Chọn ${label.toLowerCase()}`} onClose={() => setOpen(false)} className="w-[21.43rem] p-3">
           <Calendar month={month} onMonth={setMonth} today={today} isOn={(d) => d === day} onPick={pick} />
-          <div className="mt-3 flex items-center gap-1.5 border-t border-slate-200 pt-3 text-[13px] dark:border-ioc-border">
+          <div className="mt-3 flex items-center gap-1.5 border-t border-slate-200 pt-3 text-sm dark:border-ioc-border">
             <span className="mr-1 text-slate-500 dark:text-ioc-muted">Giờ</span>
             {select('Giờ', numbers(24), hour, (h) => `${h}:${minute}`)}<span aria-hidden>:</span>{select('Phút', numbers(60), minute, (m) => `${hour}:${m}`)}
             <Action tone="primary" className="ml-auto" onClick={() => setOpen(false)}>Xong</Action>

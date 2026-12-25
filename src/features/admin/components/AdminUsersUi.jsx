@@ -14,7 +14,7 @@ export const Panel = ({ className, children }) => (
 
 export const FilterField = ({ label, className, children }) => (
   <div className={clsx('flex flex-col justify-end', className)}>
-    <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">{label}</label>
+    <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">{label}</label>
     {children}
   </div>
 );
@@ -24,11 +24,11 @@ const ctrl = 'h-9 w-full rounded-lg border border-slate-200 bg-white text-sm tex
 export function LSearch({ value, onChange, placeholder, className }) {
   return (
     <div className={clsx('relative w-full', className)}>
-      <Search size={16} className="pointer-events-none absolute left-[10px] top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
+      <Search size={16} className="pointer-events-none absolute left-[10px] top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" aria-hidden />
       <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder}
-        className={clsx(ctrl, 'pl-9 pr-8 font-medium placeholder-slate-400')} />
+        className={clsx(ctrl, 'pl-9 pr-8 font-medium placeholder-slate-500')} />
       {value && (
-        <button type="button" aria-label="Xóa" onClick={() => onChange('')} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-600">
+        <button type="button" aria-label="Xóa" onClick={() => onChange('')} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-500 dark:text-slate-400 hover:text-slate-900">
           <X size={14} />
         </button>
       )}
@@ -49,14 +49,14 @@ export function LSelect({ value, onChange, options, className, disabled, ...rest
 }
 
 export const LInput = ({ className, invalid, ...rest }) => (
-  <input className={clsx(ctrl, 'px-3', invalid && 'border-red-400 focus:border-red-500 focus:ring-red-500/15', className)} {...rest} />
+  <input className={clsx(ctrl, 'px-3', invalid && 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15', className)} {...rest} />
 );
 
 const VARIANT = {
   primary: 'bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white border-transparent shadow-sm',
-  secondary: 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 shadow-sm dark:bg-slate-900 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-800',
+  secondary: 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200 shadow-sm dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:hover:bg-slate-800',
   ghost: 'bg-transparent border-transparent text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
-  danger: 'bg-red-600 hover:bg-red-700 text-white border-transparent shadow-sm',
+  danger: 'bg-rose-600 hover:bg-rose-700 text-white border-transparent shadow-sm',
   warning: 'bg-amber-500 hover:bg-amber-600 text-white border-transparent shadow-sm',
 };
 export function LButton({ variant = 'primary', icon: Icon, loading, className, children, ...rest }) {
@@ -94,7 +94,7 @@ export function StatusPill({ active, activeLabel = 'Đang hoạt động', inact
 /* ---------- Bảng ---------- */
 export const LTable = ({ className, tableClassName, children }) => (
   <div className={clsx('w-full min-w-0 max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#0f172a]', className)}>
-    <table className={clsx('w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-800 dark:text-slate-100', tableClassName)}>{children}</table>
+    <table className={clsx('w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-900 dark:text-slate-100', tableClassName)}>{children}</table>
   </div>
 );
 export const THead = ({ children }) => <thead className="bg-slate-100/90 dark:bg-[#1e293b]"><tr>{children}</tr></thead>;
@@ -102,11 +102,11 @@ export function Th({ children, align = 'left', sortable, dir, onSort, className 
   const j = align === 'center' ? 'text-center justify-center' : align === 'right' ? 'text-right justify-end' : 'text-left justify-start';
   return (
     <th scope="col" onClick={sortable ? onSort : undefined}
-      className={clsx('select-none whitespace-nowrap border-b border-slate-200 bg-slate-100/90 px-4 py-3 text-sm font-semibold uppercase tracking-wider text-slate-700 transition-colors dark:border-slate-800 dark:bg-[#1e293b] dark:text-slate-200', sortable && 'cursor-pointer hover:bg-slate-200/80 dark:hover:bg-slate-800', className)}>
+      className={clsx('select-none whitespace-nowrap border-b border-slate-200 bg-slate-100/90 px-4 py-3 text-sm font-semibold uppercase tracking-wider text-slate-600 transition-colors dark:border-slate-800 dark:bg-[#1e293b] dark:text-slate-100', sortable && 'cursor-pointer hover:bg-slate-200/80 dark:hover:bg-slate-800', className)}>
       <div className={clsx('inline-flex w-full items-center gap-1.5', j)}>
         <span>{children}</span>
         {sortable && (
-          <span className="shrink-0 text-slate-400">
+          <span className="shrink-0 text-slate-500 dark:text-slate-400">
             {dir === 'asc' ? <ChevronUp size={13} className="text-blue-600 dark:text-blue-400" /> : dir === 'desc' ? <ChevronDown size={13} className="text-blue-600 dark:text-blue-400" /> : <ChevronsUpDown size={13} className="opacity-60" />}
           </span>
         )}
@@ -119,14 +119,14 @@ export const Tr = ({ children, onClick }) => (
   <tr onClick={onClick} className={clsx('border-b border-slate-200/80 transition-colors hover:bg-slate-100/70 dark:border-slate-800 dark:hover:bg-[#1e293b]', onClick && 'cursor-pointer')}>{children}</tr>
 );
 export const Td = ({ children, align = 'left', className }) => (
-  <td className={clsx('whitespace-nowrap px-4 py-3.5 text-sm font-normal text-slate-800 dark:text-slate-100', align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left', className)}>{children}</td>
+  <td className={clsx('whitespace-nowrap px-4 py-3.5 text-sm font-normal text-slate-900 dark:text-slate-100', align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left', className)}>{children}</td>
 );
 export const MessageRow = ({ colSpan, children }) => (
   <tr><td colSpan={colSpan} className="whitespace-nowrap px-4 py-8 text-center text-sm italic text-slate-500 dark:text-slate-400">{children}</td></tr>
 );
 
 /* ---------- Phân trang (TablePagination) ---------- */
-const pgBtn = 'w-8 h-8 flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:border-slate-200 dark:disabled:border-slate-800 disabled:bg-slate-50 dark:disabled:bg-slate-800/40 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors shadow-sm cursor-pointer';
+const pgBtn = 'w-8 h-8 flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:border-slate-200 dark:disabled:border-slate-800 disabled:bg-slate-50 dark:disabled:bg-slate-800/40 disabled:text-slate-500 disabled:cursor-not-allowed transition-colors shadow-sm cursor-pointer';
 export function Pager({ page, pageSize, total, unit, onPage, onPageSize, sizes = [10, 20, 50, 100] }) {
   const pages = Math.max(1, Math.ceil((total || 0) / pageSize));
   const from = total ? (page - 1) * pageSize + 1 : 0;
@@ -135,12 +135,12 @@ export function Pager({ page, pageSize, total, unit, onPage, onPageSize, sizes =
   for (let i = Math.max(1, page - 2); i <= Math.min(pages, page + 2); i++) nums.push(i);
   return (
     <div className="flex select-none flex-col items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-[#0f172a] sm:flex-row">
-      <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-700 dark:text-slate-200">
+      <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-100">
         <span>Hiển thị {from} – {to} trên tổng số {total || 0} {unit}</span>
         <div className="ml-1 flex items-center gap-1.5 sm:ml-2">
           <span className="text-slate-600 dark:text-slate-400">Hiển thị mỗi trang</span>
           <select value={pageSize} onChange={(e) => onPageSize(Number(e.target.value))} aria-label="Số dòng mỗi trang"
-            className="cursor-pointer rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+            className="cursor-pointer rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
             {sizes.map((s) => <option key={s} value={s}>{s} / trang</option>)}
           </select>
         </div>
@@ -150,7 +150,7 @@ export function Pager({ page, pageSize, total, unit, onPage, onPageSize, sizes =
         <button type="button" aria-label="Trang trước" className={pgBtn} disabled={page <= 1} onClick={() => onPage(page - 1)}><ChevronLeft size={14} /></button>
         {nums.map((n) => (
           <button key={n} type="button" onClick={() => onPage(n)}
-            className={clsx('flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-lg px-2 text-xs font-bold transition-all', n === page ? 'border border-blue-600 bg-blue-600 text-white shadow-sm' : 'border border-slate-300 bg-white text-slate-800 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200')}>{n}</button>
+            className={clsx('flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-lg px-2 text-xs font-bold transition-all', n === page ? 'border border-blue-600 bg-blue-600 text-white shadow-sm' : 'border border-slate-300 bg-white text-slate-900 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100')}>{n}</button>
         ))}
         <button type="button" aria-label="Trang sau" className={pgBtn} disabled={page >= pages} onClick={() => onPage(page + 1)}><ChevronRight size={14} /></button>
         <button type="button" aria-label="Trang cuối" className={pgBtn} disabled={page >= pages} onClick={() => onPage(pages)}><ChevronsRight size={14} /></button>
@@ -174,14 +174,14 @@ export function LModal({ open, onClose, title, description, icon: Icon, iconClas
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-6 font-sans text-slate-900 backdrop-blur-[6px] dark:bg-slate-950/85 dark:text-slate-100 max-sm:items-end max-sm:p-0">
       <div className={clsx('relative flex max-h-[88vh] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-[#0f172a] dark:text-slate-100', SIZES[size])}>
         <div className="flex items-center gap-3 border-b border-slate-200 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
-          {Icon && <div className={clsx('grid h-9 w-9 shrink-0 place-items-center rounded-xl', iconClass ?? 'bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400')}><Icon size={18} /></div>}
+          {Icon && <div className={clsx('grid h-9 w-9 shrink-0 place-items-center rounded-xl', iconClass ?? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400')}><Icon size={18} /></div>}
           <div className="min-w-0 flex-1">
-            <h2 className="m-0 text-base font-bold leading-snug text-slate-900 dark:text-white sm:text-lg">{title}</h2>
+            <h2 className="m-0 text-lg font-bold leading-snug text-slate-900 dark:text-white">{title}</h2>
             {description && <p className="m-0 mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{description}</p>}
           </div>
           <button type="button" aria-label="Đóng" onClick={onClose} className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"><X size={18} /></button>
         </div>
-        <div className={clsx('flex-1 overflow-auto bg-white p-4 text-slate-800 dark:bg-[#0f172a] dark:text-slate-100', bodyClassName)}>{children}</div>
+        <div className={clsx('flex-1 overflow-auto bg-white p-4 text-slate-900 dark:bg-[#0f172a] dark:text-slate-100', bodyClassName)}>{children}</div>
         {footer && <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0c1220]">{footer}</div>}
       </div>
     </div>
@@ -195,7 +195,7 @@ export function LConfirm({ open, title, description, confirmLabel = 'Xóa', tone
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-[6px] dark:bg-slate-950/85">
       <div className="flex w-full max-w-[440px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-[#0f172a] dark:text-slate-100">
         <div className="flex items-center gap-3 border-b border-slate-200 p-4 dark:border-slate-800">
-          <div className={clsx('grid h-10 w-10 shrink-0 place-items-center rounded-xl', tone === 'warning' ? 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400' : 'bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400')}><AlertTriangle size={20} /></div>
+          <div className={clsx('grid h-10 w-10 shrink-0 place-items-center rounded-xl', tone === 'warning' ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400' : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400')}><AlertTriangle size={20} /></div>
           <div className="min-w-0 flex-1">
             <h2 className="m-0 text-lg font-bold leading-[1.4] text-slate-900 dark:text-white">{title}</h2>
             <p className="m-0 mt-1 text-xs leading-[1.5] text-slate-500 dark:text-slate-400">{description}</p>
@@ -213,10 +213,10 @@ export function LConfirm({ open, title, description, confirmLabel = 'Xóa', tone
 /** Nhãn + ô nhập trong biểu mẫu modal. */
 export const FormRow = ({ label, required, error, hint, children, className }) => (
   <div className={clsx('flex flex-col gap-1.5', className)}>
-    <label className="flex items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-300">{label}{required && <span className="text-red-500">*</span>}</label>
+    <label className="flex items-center gap-1 text-xs font-bold text-slate-600 dark:text-slate-300">{label}{required && <span className="text-rose-700 dark:text-rose-300">*</span>}</label>
     {children}
-    {hint && !error && <span className="text-[11px] text-slate-400 dark:text-slate-500">{hint}</span>}
-    {error && <span className="flex items-center gap-1.5 text-xs font-semibold text-red-500 dark:text-red-400"><AlertTriangle size={13} />{error}</span>}
+    {hint && !error && <span className="text-2xs text-slate-500 dark:text-slate-400">{hint}</span>}
+    {error && <span className="flex items-center gap-1.5 text-xs font-semibold text-rose-700 dark:text-rose-400"><AlertTriangle size={13} />{error}</span>}
   </div>
 );
 

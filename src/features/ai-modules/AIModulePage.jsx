@@ -56,8 +56,8 @@ function ModuleTabs({ tabs, value, onChange }) {
         return (
           <button key={t.id} type="button" role="tab" aria-selected={on} onClick={() => onChange(t.id)}
             className={clsx('flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm transition-all',
-              on ? 'border-brand bg-sky-50 font-semibold text-brand shadow-sm dark:bg-sky-500/10' : 'border-transparent font-medium text-slate-500 hover:bg-slate-200/50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700/50 dark:hover:text-slate-100')}>
-            <t.icon size={15} className={on ? 'text-brand' : 'text-slate-400'} />{t.label}
+              on ? 'border-brand bg-sky-50 font-semibold text-sky-700 dark:text-sky-400 shadow-sm dark:bg-sky-500/10' : 'border-transparent font-medium text-slate-500 hover:bg-slate-200/50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700/50 dark:hover:text-slate-100')}>
+            <t.icon size={15} className={on ? 'text-sky-700 dark:text-sky-400' : 'text-slate-500 dark:text-slate-400'} />{t.label}
           </button>
         );
       })}

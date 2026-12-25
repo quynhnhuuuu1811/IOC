@@ -27,14 +27,14 @@ export function Dialog({ icon: Icon, title, description, tone = 'brand', size = 
       className={clsx('m-auto w-[calc(100%-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/65 backdrop:backdrop-blur-[4px] dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text', WIDTH[size])}>
       <Shell {...(onSubmit && { noValidate: true, onSubmit: (e) => { e.preventDefault(); onSubmit(e.currentTarget); focusInvalid(ref.current); } })} className="flex max-h-[88vh] flex-col">
         <header className="flex items-center gap-3 border-b border-slate-200 bg-slate-50/70 px-5 py-4 dark:border-ioc-border dark:bg-ioc-panel2">
-          <span className={clsx('grid h-10 w-10 shrink-0 place-items-center rounded-xl border', danger ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-400' : 'border-sky-200 bg-sky-50 text-[#0284c7] dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-ioc-accent')}><Icon size={20} aria-hidden /></span>
+          <span className={clsx('grid h-10 w-10 shrink-0 place-items-center rounded-xl border', danger ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-400' : 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-ioc-accent')}><Icon size={20} aria-hidden /></span>
           <div className="min-w-0 flex-1">
-            <h2 id={id} className="text-[17px] font-bold leading-snug text-slate-900 dark:text-ioc-text">{title}</h2>
+            <h2 id={id} className="text-lg font-bold leading-snug text-slate-900 dark:text-ioc-text">{title}</h2>
             {description && <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-ioc-muted">{description}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Đóng" className={clsx(FOCUS, 'grid h-8 w-8 shrink-0 cursor-pointer place-items-center self-start rounded-lg text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 dark:text-ioc-muted dark:hover:bg-slate-800 dark:hover:text-white')}><X size={18} aria-hidden /></button>
         </header>
-        <div data-body className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-5 text-[13.5px] sm:px-6">{children}</div>
+        <div data-body className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-5 text-sm sm:px-6">{children}</div>
         {onSubmit && (
           <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-50/80 px-5 py-3.5 dark:border-ioc-border dark:bg-ioc-panel2 sm:px-6">
             <Action data-cancel onClick={onCancel}>{cancelLabel}</Action>
@@ -47,7 +47,7 @@ export function Dialog({ icon: Icon, title, description, tone = 'brand', size = 
   );
 }
 
-export const LABEL = 'block text-[13px] font-bold !leading-4 text-slate-700 dark:text-ioc-text';
+export const LABEL = 'block text-sm font-bold !leading-4 text-slate-600 dark:text-ioc-text';
 const Hint = ({ id, children }) => (children ? <span id={id} className="mt-1.5 block text-xs font-medium text-ink-soft">{children}</span> : null);
 
 export function Field({ label, hint, error, required, className, children }) {
@@ -72,7 +72,7 @@ export const SelectField = ({ label, hint, error, required, className, options, 
 
 export const SwitchField = ({ label, checked, onChange, disabled }) => (
   <label className={clsx('flex min-h-10 items-center justify-between gap-4 rounded-lg border border-line px-3 py-1', disabled ? 'bg-bg-muted' : 'cursor-pointer hover:bg-bg-muted')}>
-    <span className="text-[13px] text-ink">{label}</span>
+    <span className="text-sm text-ink">{label}</span>
     <input type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
     <span aria-hidden className={clsx('relative h-6 w-11 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brand/50', checked ? 'bg-[#0284c7]' : 'bg-line-strong', disabled && 'opacity-60')}>
       <span className={clsx('absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform motion-reduce:transition-none', checked && 'translate-x-5')} />
@@ -81,5 +81,5 @@ export const SwitchField = ({ label, checked, onChange, disabled }) => (
 );
 
 export const Note = ({ tone = 'brand', children }) => (
-  <p className={clsx('rounded-lg px-4 py-3 text-[14px] leading-relaxed', tone === 'warning' ? 'bg-amber-50 text-amber-900 dark:bg-amber-900/30 dark:text-amber-200' : 'bg-sky-50 text-sky-900 dark:bg-sky-900/30 dark:text-sky-200')}>{children}</p>
+  <p className={clsx('rounded-lg px-4 py-3 text-sm leading-relaxed', tone === 'warning' ? 'bg-amber-50 text-amber-900 dark:bg-amber-900/30 dark:text-amber-200' : 'bg-sky-50 text-sky-900 dark:bg-sky-900/30 dark:text-sky-200')}>{children}</p>
 );

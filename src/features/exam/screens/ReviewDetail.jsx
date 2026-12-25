@@ -15,7 +15,7 @@ import { LIMIT, needText } from '../data/rules';
 import { PASS_SCORE, cameraOf, isBlurred, isLowScore, placeOf, scoreText } from '../data/turns';
 
 const FILE_TYPES = ['application/pdf', 'image/png', 'image/jpeg'];
-const HEADING = 'text-sm font-bold text-slate-900 dark:text-ioc-text';
+const HEADING = 'text-base font-bold text-slate-900 dark:text-ioc-text';
 
 const RESULT_BOX = {
   thu_cong: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300',
@@ -35,7 +35,7 @@ function Shot({ caption, hint, onZoom, children, ...face }) {
           <IconButton icon={Maximize2} label={`Phóng to ${caption.toLowerCase()}`} title="Phóng to ảnh" onClick={onZoom} className="absolute right-2 top-2 z-10" />
         )}
       </div>
-      <figcaption className="mt-2.5 text-center text-[13px] font-medium text-slate-700 dark:text-ioc-text">{caption}</figcaption>
+      <figcaption className="mt-2.5 text-center text-sm font-medium text-slate-600 dark:text-ioc-text">{caption}</figcaption>
       {hint}
     </figure>
   );
@@ -74,7 +74,7 @@ function CaptureShot({ row, locked, onZoom }) {
           <div role="alert">{error && <FieldError className="justify-center">{error}</FieldError>}</div>
         </>
       )}>
-      {next && <span role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-slate-900/60 text-[13px] font-semibold text-white"><LoaderCircle size={28} className="animate-spin motion-reduce:animate-none" aria-hidden />Đang nhận diện lại</span>}
+      {next && <span role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-slate-900/60 text-sm font-semibold text-white"><LoaderCircle size={28} className="animate-spin motion-reduce:animate-none" aria-hidden />Đang nhận diện lại</span>}
       {!locked && !next && (
         <span className={OVERLAY}>
           <Action icon={ImageUp} onClick={() => input.current.click()}>Thay ảnh</Action>
@@ -184,9 +184,9 @@ export default function ReviewDetail({ row, backLabel, onBack }) {
             <h2 className={clsx(HEADING, 'mb-4')}>Kết quả hậu kiểm</h2>
             {closed ? (
               <div className="flex flex-col items-start gap-4">
-                <div className={clsx('w-full rounded-lg border px-3.5 py-2.5 text-[13px]', RESULT_BOX[turn.status])}>
+                <div className={clsx('w-full rounded-lg border px-3.5 py-2.5 text-sm', RESULT_BOX[turn.status])}>
                   <p className="font-semibold">{file.result}</p>
-                  {file.note && <p className="mt-1 break-words text-slate-700 dark:text-ioc-text">{file.note}</p>}
+                  {file.note && <p className="mt-1 break-words text-slate-600 dark:text-ioc-text">{file.note}</p>}
                 </div>
                 <Action icon={RotateCcw} onClick={() => setDialog('reopen')}>Mở lại hồ sơ</Action>
               </div>
@@ -194,7 +194,7 @@ export default function ReviewDetail({ row, backLabel, onBack }) {
           </section>
           <section className={clsx(PANEL, 'p-5')}>
             <h2 className={clsx(HEADING, 'mb-3')}>Lịch sử xử lý</h2>
-            <ol className="flex flex-col gap-4 border-l border-line pl-4 text-[13px]">
+            <ol className="flex flex-col gap-4 border-l border-line pl-4 text-sm">
               {file.log.map((l, i) => (
                 <li key={file.log.length - i}>
                   <p className="break-words text-ink">{l.text}</p>

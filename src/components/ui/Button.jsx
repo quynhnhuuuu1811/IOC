@@ -6,7 +6,7 @@ const VARIANTS = {
   primary: 'bg-brand text-white hover:bg-brand-hover',
   secondary: 'bg-bg-card text-ink border border-line hover:bg-bg-muted',
   ghost: 'text-ink-soft hover:bg-bg-muted hover:text-ink',
-  danger: 'bg-danger text-white hover:bg-red-600',
+  danger: 'bg-danger text-white hover:bg-rose-600',
 };
 const SIZES = { sm: 'h-8 px-3 text-xs', md: 'h-9 px-4 text-sm', icon: 'h-9 w-9 justify-center' };
 

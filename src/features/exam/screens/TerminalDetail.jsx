@@ -84,7 +84,7 @@ export default function TerminalDetail({ device, adding, startEditing, onBack, o
           {text('host', 'Địa chỉ máy chủ', { placeholder: 'Ví dụ: http://10.0.10.5:8080' })}
           {text('note', 'Mô tả', { placeholder: 'Ví dụ: Lắp cạnh cửa vào' })}
         </div>
-        <h3 className="border-t border-line pt-4 text-sm font-bold text-slate-900 dark:text-ioc-text">Cấu hình nhận diện</h3>
+        <h3 className="border-t border-line pt-4 text-base font-bold text-slate-900 dark:text-ioc-text">Cấu hình nhận diện</h3>
         <div className={FORM_GRID}>
           {text('threshold', 'Ngưỡng điểm nhận diện', { placeholder: 'Ví dụ: 0.8', inputMode: 'decimal' })}
           {text('distance', 'Khoảng cách nhận diện (cm)', { placeholder: 'Ví dụ: 80', inputMode: 'numeric' })}

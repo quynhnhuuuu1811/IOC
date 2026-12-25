@@ -99,7 +99,7 @@ export default function FaceIdTab({ notify }) {
       <div className="w-full overflow-x-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-primary)]">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="whitespace-nowrap border-b border-[var(--color-border)] bg-[var(--color-bg-tertiary)] text-[11.5px] font-semibold uppercase tracking-wider text-[var(--color-text-secondary)]">
+            <tr className="whitespace-nowrap border-b border-[var(--color-border)] bg-[var(--color-bg-tertiary)] text-xs font-semibold uppercase tracking-wider text-[var(--color-text-secondary)]">
               <th className="p-3 px-4">Mã máy</th>
               <th className="p-3 px-4">Tên hiển thị</th>
               <th className="p-3 px-4">Vai trò cổng</th>
@@ -114,7 +114,7 @@ export default function FaceIdTab({ notify }) {
             ) : rows.length === 0 ? (
               <tr>
                 <td colSpan={6} className="p-10 text-center">
-                  <div className="mx-auto flex flex-col items-center gap-2 text-slate-500">
+                  <div className="mx-auto flex flex-col items-center gap-2 text-slate-500 dark:text-slate-400">
                     <Fingerprint size={28} className="text-blue-500" />
                     <span className="text-sm font-semibold">Chưa có máy chấm công FaceID nào</span>
                   </div>
@@ -124,23 +124,23 @@ export default function FaceIdTab({ notify }) {
               const online = String(d.status || 'ONLINE').toUpperCase() === 'ONLINE';
               return (
                 <tr key={d.id} className="border-b border-[var(--color-border)] transition-colors hover:bg-[var(--color-bg-card-hover)]">
-                  <td className="whitespace-nowrap p-3 px-4 font-semibold text-xs text-slate-800 dark:text-slate-200">{d.code}</td>
+                  <td className="whitespace-nowrap p-3 px-4 font-semibold text-xs text-slate-900 dark:text-slate-100">{d.code}</td>
                   <td className="whitespace-nowrap p-3 px-4 font-bold text-slate-900 dark:text-slate-100">{d.name}</td>
-                  <td className="whitespace-nowrap p-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <td className="whitespace-nowrap p-3 px-4 text-xs font-semibold text-slate-600 dark:text-slate-100">
                     {ROLE_LABEL[d.meta?.attendance_role] || d.meta?.attendance_role || 'Vào và Ra'}
                   </td>
-                  <td className="whitespace-nowrap p-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <td className="whitespace-nowrap p-3 px-4 text-xs font-semibold text-slate-600 dark:text-slate-100">
                     {online ? 'ONLINE' : 'OFFLINE'}
                   </td>
                   <td className="p-3 px-4 text-xs text-[var(--color-text-secondary)]">{d.meta?.note || '—'}</td>
                   <td className="whitespace-nowrap p-3 px-4">
                     <div className="flex items-center justify-center gap-2">
                       <button type="button" title="Chỉnh sửa" onClick={() => openEdit(d)}
-                        className="inline-flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-sky-50 hover:text-[#0284c7]">
+                        className="inline-flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-slate-500 dark:text-slate-400 transition-colors hover:bg-sky-50 hover:text-sky-700">
                         <SquarePen size={15} />
                       </button>
                       <button type="button" title="Xóa" onClick={() => setToDelete(d)}
-                        className="inline-flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-rose-500 transition-colors hover:bg-rose-50">
+                        className="inline-flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-rose-700 dark:text-rose-300 transition-colors hover:bg-rose-50">
                         <Trash2 size={15} />
                       </button>
                     </div>
@@ -162,11 +162,11 @@ export default function FaceIdTab({ notify }) {
         {form && (
           <form onSubmit={handleSave} className="flex flex-col gap-3">
             <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
-              <span>Mã máy <span className="text-rose-500">*</span></span>
+              <span>Mã máy <span className="text-rose-700 dark:text-rose-300">*</span></span>
               <input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="VD: FaceID01" className={INPUT_CLS} required />
             </label>
             <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
-              <span>Tên hiển thị <span className="text-rose-500">*</span></span>
+              <span>Tên hiển thị <span className="text-rose-700 dark:text-rose-300">*</span></span>
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="VD: Máy FaceID 01" className={INPUT_CLS} required />
             </label>
             <div className="grid grid-cols-2 gap-3">

@@ -84,7 +84,7 @@ function useToast() {
 }
 
 const uniqOpts = (cams, key) => [...new Set(cams.map((c) => c[key]).filter(Boolean))].map((v) => ({ value: v, label: v }));
-const selCls = 'w-full h-7 px-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded text-[11px] text-slate-800 dark:text-slate-100 truncate focus:outline-none focus:border-blue-500 cursor-pointer';
+const selCls = 'w-full h-7 px-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded text-2xs text-slate-900 dark:text-slate-100 truncate focus:outline-none focus:border-blue-500 cursor-pointer';
 const ctlBtn = 'w-8 h-8 p-0 rounded-lg hover:bg-white/15 text-white/80 hover:text-white transition-all border-0 flex items-center justify-center cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed hover:scale-105 active:scale-95';
 
 export default function PlaybackPage() {
@@ -278,9 +278,9 @@ export default function PlaybackPage() {
                       )}
                     </div>
                     {filtering && (
-                      <div className="flex items-center justify-between text-[11px] px-0.5">
-                        <span className="text-blue-600 dark:text-blue-400 font-medium">{shown.length} camera</span>
-                        <button type="button" onClick={() => { setSite('all'); setArea('all'); setZone('all'); }} className="text-slate-500 hover:text-red-500 dark:text-slate-400 dark:hover:text-red-400 flex items-center gap-1 cursor-pointer">
+                      <div className="flex items-center justify-between text-2xs px-0.5">
+                        <span className="text-blue-700 dark:text-blue-400 font-medium">{shown.length} camera</span>
+                        <button type="button" onClick={() => { setSite('all'); setArea('all'); setZone('all'); }} className="text-slate-500 hover:text-rose-700 dark:text-slate-400 dark:hover:text-rose-400 flex items-center gap-1 cursor-pointer">
                           <X size={11} /> Xóa bộ lọc
                         </button>
                       </div>
@@ -288,7 +288,7 @@ export default function PlaybackPage() {
                   </div>
                 )}
                 <div className="relative">
-                  <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
                   <input type="text" placeholder="Tìm kiếm camera..." value={search} onChange={(e) => setSearch(e.target.value)} autoFocus
                     className="w-full pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500" />
                 </div>
@@ -298,20 +298,20 @@ export default function PlaybackPage() {
                     if (next && !hasRec(camera)) { const c = hierCams.find(hasRec) || cameras.find(hasRec); if (c) setCamId(c.id); }
                     setOnlyRec(next);
                   }}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer border ${onlyRec ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-semibold' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'}`}>
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-2xs font-medium transition-all cursor-pointer border ${onlyRec ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-semibold' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'}`}>
                     <span className={`w-2 h-2 rounded-full shrink-0 ${onlyRec ? 'bg-emerald-500 ring-2 ring-emerald-500/30' : 'bg-slate-400'}`} />
                     <span>Chỉ có bản ghi</span>
-                    <span className={`text-[10px] font-mono px-1.5 rounded-full font-bold ${onlyRec ? 'bg-emerald-500/25 text-emerald-700 dark:text-emerald-300' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}`}>{recCount}</span>
+                    <span className={`text-2xs font-mono px-1.5 rounded-full font-bold ${onlyRec ? 'bg-emerald-500/25 text-emerald-700 dark:text-emerald-300' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'}`}>{recCount}</span>
                   </button>
-                  <span className="text-[11px] text-slate-400">{shown.length} camera</span>
+                  <span className="text-2xs text-slate-500 dark:text-slate-400">{shown.length} camera</span>
                 </div>
                 <div className="max-h-64 overflow-y-auto flex flex-col gap-1 pr-1">
                   {shown.length === 0 ? (
                     <div className="py-6 px-3 text-center flex flex-col items-center gap-2">
-                      <Film size={24} className="text-slate-400 opacity-60" />
+                      <Film size={24} className="text-slate-500 dark:text-slate-400 opacity-60" />
                       <p className="text-xs text-slate-500 dark:text-slate-400">{onlyRec ? 'Không có camera nào có bản ghi trong ngày này' : 'Không tìm thấy camera'}</p>
                       {onlyRec && (
-                        <button type="button" onClick={() => setOnlyRec(false)} className="mt-1 px-3 py-1 bg-blue-50 hover:bg-blue-100 dark:bg-blue-600/20 dark:hover:bg-blue-600/30 text-blue-600 dark:text-blue-400 text-xs rounded-lg transition-all cursor-pointer font-medium">
+                        <button type="button" onClick={() => setOnlyRec(false)} className="mt-1 px-3 py-1 bg-blue-50 hover:bg-blue-100 dark:bg-blue-600/20 dark:hover:bg-blue-600/30 text-blue-700 dark:text-blue-400 text-xs rounded-lg transition-all cursor-pointer font-medium">
                           Xem tất cả camera ({hierCams.length})
                         </button>
                       )}
@@ -321,16 +321,16 @@ export default function PlaybackPage() {
                     const loc = [c.site_name, c.area_name, c.zone_name].filter(Boolean).join(' › ') || c.zone_name || c.site_name || c.admin_area_name || '';
                     return (
                       <div key={c.id} onClick={() => { setCamId(c.id); setMenuOpen(false); setSearch(''); }}
-                        className={`flex items-center gap-2.5 p-2 rounded-lg cursor-pointer transition-all ${camera?.id === c.id ? 'bg-blue-50 dark:bg-blue-600/20 text-blue-900 dark:text-white font-semibold border border-blue-200 dark:border-blue-500/30' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'}`}>
+                        className={`flex items-center gap-2.5 p-2 rounded-lg cursor-pointer transition-all ${camera?.id === c.id ? 'bg-blue-50 dark:bg-blue-600/20 text-blue-900 dark:text-white font-semibold border border-blue-200 dark:border-blue-500/30' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-100'}`}>
                         <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${rec ? 'bg-emerald-500 shadow-xs shadow-emerald-500/50 ring-2 ring-emerald-500/20' : 'bg-slate-400 opacity-40'}`} title={rec ? 'Có bản ghi trong ngày' : 'Không có bản ghi trong ngày'} />
                         <div className="flex flex-col min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-1 leading-[14px]">
                             <span className="text-xs truncate font-medium">{c.name || c.code}</span>
-                            <span className="text-[10px] font-mono text-slate-400 shrink-0">{c.code}</span>
+                            <span className="text-2xs font-mono text-slate-500 dark:text-slate-400 shrink-0">{c.code}</span>
                           </div>
                           {loc && (
-                            <span className="text-[10px] leading-[14px] text-slate-500 dark:text-slate-400 truncate flex items-center gap-1" title={loc}>
-                              <MapPin size={10} className="shrink-0 text-slate-400" /><span className="truncate">{loc}</span>
+                            <span className="text-2xs leading-[14px] text-slate-500 dark:text-slate-400 truncate flex items-center gap-1" title={loc}>
+                              <MapPin size={10} className="shrink-0 text-slate-500 dark:text-slate-400" /><span className="truncate">{loc}</span>
                             </span>
                           )}
                         </div>
@@ -403,7 +403,7 @@ export default function PlaybackPage() {
             <div className="flex items-center gap-2">
               {hasClip && (
                 <button type="button" onClick={() => { setClipIn(null); setClipOut(null); }} title="Hủy vùng chọn"
-                  className="px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-400 text-xs font-semibold border border-red-500/30 cursor-pointer transition-all">
+                  className="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 text-xs font-semibold border border-rose-500/30 cursor-pointer transition-all">
                   <span>Hủy chọn</span>
                 </button>
               )}
@@ -424,7 +424,7 @@ export default function PlaybackPage() {
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[210000] flex items-center justify-center p-4">
           <div className="bg-ioc-panel border border-ioc-border p-6 rounded-2xl flex flex-col items-center gap-4 text-center max-w-sm w-full shadow-2xl text-ioc-text">
             <Loader2 className="animate-spin text-brand" size={48} />
-            <h3 className="text-base font-semibold m-0">Đang xuất và chuẩn bị tải xuống clip...</h3>
+            <h3 className="text-lg font-bold m-0">Đang xuất và chuẩn bị tải xuống clip...</h3>
             <p className="text-xs text-ink-soft m-0 mb-2">Vui lòng đợi trong giây lát</p>
             <button type="button" onClick={() => abortRef.current?.abort()}
               className="px-4 py-2 rounded-lg bg-[#c81e1e]/20 hover:bg-[#c81e1e]/30 text-ioc-danger text-xs font-semibold border border-[#c81e1e]/40 cursor-pointer transition-all">Hủy xuất</button>

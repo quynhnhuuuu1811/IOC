@@ -20,7 +20,7 @@ function Row({ label, required, note, error, wide, children }) {
   const id = useId();
   return (
     <div className={clsx('grid items-start gap-x-4 gap-y-1.5 2xl:grid-cols-[8rem_minmax(0,1fr)]', wide && 'sm:col-span-2')}>
-      <label htmlFor={id} className={clsx('text-[13px] font-medium text-ink-soft 2xl:pt-2.5', required && REQUIRED)}>{label}</label>
+      <label htmlFor={id} className={clsx('text-sm font-medium text-ink-soft 2xl:pt-2.5', required && REQUIRED)}>{label}</label>
       <div className="min-w-0">{children(id, error ? { 'aria-invalid': true, 'aria-describedby': `${id}-error` } : undefined)}{error ? <FieldError id={`${id}-error`}>{error}</FieldError> : note && <p className="mt-1 text-xs font-medium text-ink-soft">{note}</p>}</div>
     </div>
   );
@@ -55,7 +55,7 @@ function Profile({ person, current, startEditing, hidden }) {
   return (
     <section hidden={hidden} className={PANEL} aria-label="Thông tin cá nhân">
       <header className="flex min-h-[4.57rem] flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-3">
-        <h2 className="text-[16px] font-semibold text-ink">{editing ? 'Chỉnh sửa thông tin thí sinh' : 'Thông tin thí sinh'}</h2>
+        <h2 className="text-lg font-bold text-ink">{editing ? 'Chỉnh sửa thông tin thí sinh' : 'Thông tin thí sinh'}</h2>
         {!editing && <Action icon={Pencil} tone="primary" onClick={() => begin({})}>Chỉnh sửa</Action>}
       </header>
       <form ref={form} noValidate onSubmit={save} className="grid items-start gap-8 p-6 md:grid-cols-[17.14rem_minmax(0,1fr)] xl:grid-cols-[19.29rem_minmax(0,1fr)]">
@@ -104,7 +104,7 @@ function History({ joined }) {
             <section className={clsx(PANEL, 'min-w-0 flex-1 overflow-hidden')} aria-label={exam.name}>
               <header className="flex flex-wrap items-start justify-between gap-3 px-6 py-5">
                 <div>
-                  <h2 className="text-[16px] font-semibold text-ink">{exam.name}</h2>
+                  <h2 className="text-lg font-bold text-ink">{exam.name}</h2>
                   <p className="mt-1 text-xs font-medium text-ink-soft">{center.name}, số báo danh <b className="font-semibold tabular-nums text-ink">{reg.sbd}</b></p>
                 </div>
                 <Pill tone={EXAM_TONE[exam.status]}>{EXAM_STATUS[exam.status]}</Pill>
@@ -117,9 +117,9 @@ function History({ joined }) {
                     <li key={t.id} className="flex flex-col gap-4 px-6 py-5">
                       <div className="flex items-center gap-3">
                         <span className={clsx('grid h-9 w-9 shrink-0 place-items-center rounded-lg', ICON_TONE[STAGE_TONE[t.stage]])}><Stage size={18} aria-hidden /></span>
-                        <h3 className="text-sm font-bold text-ink">{STAGES[t.stage].name}</h3>
+                        <h3 className="text-base font-bold text-ink">{STAGES[t.stage].name}</h3>
                       </div>
-                      <div className="flex flex-col gap-2 text-[13px]">
+                      <div className="flex flex-col gap-2 text-sm">
                         <p className={clsx('flex items-center gap-2.5', date ? 'text-ink' : 'text-ink-soft')}><CalendarDays size={16} className="shrink-0 text-ink-soft" aria-hidden />{date ? fmtDate(date) : 'Chưa chọn ngày'}</p>
                         <p className={clsx('flex items-center gap-2.5', t.area ? 'text-ink' : 'text-ink-soft')}><MapPin size={16} className="shrink-0 text-ink-soft" aria-hidden />{t.area?.name ?? 'Chưa phân phòng'}</p>
                       </div>

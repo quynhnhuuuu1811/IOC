@@ -30,7 +30,7 @@ export function Calendar({ month, onMonth, isOn, today, onPick }) {
         {WEEKDAYS.map((w) => <span key={w} className="py-1 text-xs text-ink-soft">{w}</span>)}
         {daysOf(month).map((d) => {
           const iso = isoDay(d);
-          return <button key={iso} type="button" aria-label={showDay(iso)} aria-pressed={isOn(iso)} onClick={() => onPick(iso)} className={clsx(FOCUS, 'h-9 rounded-md text-[13px] tabular-nums', tone(isOn(iso), iso === today, !iso.startsWith(month)))}>{d.getDate()}</button>;
+          return <button key={iso} type="button" aria-label={showDay(iso)} aria-pressed={isOn(iso)} onClick={() => onPick(iso)} className={clsx(FOCUS, 'h-9 rounded-md text-sm tabular-nums', tone(isOn(iso), iso === today, !iso.startsWith(month)))}>{d.getDate()}</button>;
         })}
       </div>
     </>
@@ -42,7 +42,7 @@ export function MonthCalendar({ year, onYear, value, today, onPick }) {
     <>
       <Head before="Năm trước" after="Năm sau" onMove={(by) => onYear(year + by)}>{year}</Head>
       <div className="mt-2 grid grid-cols-3 gap-1">
-        {Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`).map((m, i) => <button key={m} type="button" aria-pressed={m === value} onClick={() => onPick(m)} className={clsx(FOCUS, 'h-11 rounded-md text-[13px]', tone(m === value, m === today))}>Tháng {i + 1}</button>)}
+        {Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`).map((m, i) => <button key={m} type="button" aria-pressed={m === value} onClick={() => onPick(m)} className={clsx(FOCUS, 'h-11 rounded-md text-sm', tone(m === value, m === today))}>Tháng {i + 1}</button>)}
       </div>
     </>
   );

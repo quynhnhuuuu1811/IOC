@@ -47,7 +47,7 @@ function Toast({ id, text, tone }) {
     <div ref={box} onMouseEnter={() => timer.current.pause()} onMouseLeave={() => { if (timer.current.playState === 'paused') timer.current.play(); }}
       className={clsx('pointer-events-auto relative flex min-w-[21.43rem] items-center gap-3.5 overflow-hidden rounded-xl border py-4 pl-4 pr-3 shadow-xl', color.box)}>
       <span ref={badge} className={clsx('grid h-9 w-9 shrink-0 place-items-center rounded-full text-white', color.badge)}><Icon size={21} aria-hidden /></span>
-      <p className="min-w-0 flex-1 break-words text-[14px] font-medium leading-snug">{text}</p>
+      <p className="min-w-0 flex-1 break-words text-sm font-medium leading-snug">{text}</p>
       <button type="button" aria-label="Đóng thông báo" onClick={leave} className={clsx(FOCUS, 'grid h-8 w-8 shrink-0 place-items-center rounded-lg opacity-70 hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10')}><X size={16} aria-hidden /></button>
       <span ref={bar} aria-hidden className={clsx('absolute inset-x-0 bottom-0 h-[0.21rem] origin-left', color.bar)} />
     </div>

@@ -75,12 +75,12 @@ export default function AdminFaceIdApiKeys() {
   };
 
   return (
-    <div className="flex w-full flex-col gap-4 font-sans text-slate-800 dark:text-slate-100">
+    <div className="flex w-full flex-col gap-4 font-sans text-slate-900 dark:text-slate-100">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#0f172a]">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <KeyRound className="h-5 w-5 text-brand" />
-            <h1 className="m-0 text-base font-bold text-slate-900 dark:text-white">API Key FaceID</h1>
+            <h1 className="m-0 text-lg font-bold text-slate-900 dark:text-white">API Key FaceID</h1>
           </div>
           <SearchBox value={q} onChange={setQ} placeholder="Tìm tên khóa, prefix, doanh nghiệp..." className="w-60" />
           <div className="w-56">
@@ -110,17 +110,17 @@ export default function AdminFaceIdApiKeys() {
                     <Tr key={k.id}>
                       <Td>
                         <div className="font-bold text-slate-900 dark:text-white">{k.name}</div>
-                        <div className="font-mono text-xs text-slate-500">{k.key_prefix || k.prefix || 'fk_••••••••'}</div>
+                        <div className="font-mono text-xs text-slate-500 dark:text-slate-400">{k.key_prefix || k.prefix || 'fk_••••••••'}</div>
                       </Td>
                       <Td className="text-xs font-semibold">{oName}</Td>
                       <Td>
                         <div className="flex flex-wrap gap-1">
-                          {(k.scopes || []).map((s) => <span key={s} className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">{s}</span>)}
+                          {(k.scopes || []).map((s) => <span key={s} className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-2xs text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">{s}</span>)}
                         </div>
                       </Td>
                       <Td className="font-mono text-xs">{k.rate_limit_per_min || 300} req/m</Td>
                       <Td><FaceIdStatus status={k.status || (k.is_active === false ? 'disabled' : 'active')} /></Td>
-                      <Td className="font-mono text-xs text-slate-500">{k.expires_at ? fmtDate(k.expires_at) : 'Không hết hạn'}</Td>
+                      <Td className="font-mono text-xs text-slate-500 dark:text-slate-400">{k.expires_at ? fmtDate(k.expires_at) : 'Không hết hạn'}</Td>
                       <Td align="right">
                         <div className="flex items-center justify-end gap-1">
                           <LBtn size="xs" icon={BookOpen} title="Hướng dẫn tích hợp" onClick={() => setGuide(k)} />

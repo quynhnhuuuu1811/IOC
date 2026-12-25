@@ -32,8 +32,8 @@ function summaryOf(body) {
   return d && typeof d === 'object' && !Array.isArray(d) ? d : {};
 }
 
-const BTN = 'inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-white dark:bg-ioc-panel border border-slate-200/90 dark:border-ioc-border text-xs font-semibold text-slate-700 dark:text-ioc-text hover:bg-slate-50 dark:hover:bg-ioc-panel2 shadow-2xs transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50';
-const CHIP = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-ioc-panel border border-slate-200/80 dark:border-ioc-border text-xs font-semibold text-slate-700 dark:text-ioc-text tabular-nums';
+const BTN = 'inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-white dark:bg-ioc-panel border border-slate-200/90 dark:border-ioc-border text-xs font-semibold text-slate-600 dark:text-ioc-text hover:bg-slate-50 dark:hover:bg-ioc-panel2 shadow-2xs transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50';
+const CHIP = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-ioc-panel border border-slate-200/80 dark:border-ioc-border text-xs font-semibold text-slate-600 dark:text-ioc-text tabular-nums';
 const LABEL = 'text-xs font-semibold text-slate-600 dark:text-ioc-muted flex items-center gap-1.5';
 const TOAST = { info: 'border-sky-200 text-sky-800 bg-sky-50', success: 'border-emerald-200 text-emerald-800 bg-emerald-50', error: 'border-rose-200 text-rose-800 bg-rose-50' };
 
@@ -109,7 +109,7 @@ export default function ReportsPage() {
         {header}
         <div className="w-full max-w-full min-w-0 flex flex-col gap-4">
           <div className="flex flex-col items-center justify-center min-h-[300px] gap-4 p-6 rounded-2xl bg-white dark:bg-ioc-panel border border-slate-200/90 dark:border-ioc-border shadow-xs text-center">
-            <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-ioc-danger-bg text-rose-600 dark:text-rose-400 flex items-center justify-center"><AlertTriangle size={24} /></div>
+            <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-ioc-danger-bg text-rose-700 dark:text-rose-400 flex items-center justify-center"><AlertTriangle size={24} /></div>
             <div className="space-y-1">
               <h3 className="text-base font-bold text-slate-900 dark:text-ioc-text m-0">Không tải được báo cáo</h3>
               <p className="text-xs text-slate-500 dark:text-ioc-muted m-0">{sumQ.error?.message}</p>
@@ -126,7 +126,7 @@ export default function ReportsPage() {
   return (
     <>
       {header}
-      <div className="w-full max-w-full min-w-0 flex flex-col gap-4 font-sans text-slate-800 dark:text-ioc-text">
+      <div className="w-full max-w-full min-w-0 flex flex-col gap-4 font-sans text-slate-900 dark:text-ioc-text">
         <section data-testid="general-report-control-bar" className="rounded-2xl bg-white dark:bg-ioc-panel border border-slate-200/90 dark:border-ioc-border shadow-xs print:hidden">
           <div className="px-4 py-3 rounded-t-2xl bg-slate-50/70 dark:bg-ioc-panel2 border-b border-slate-200/80 dark:border-ioc-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">

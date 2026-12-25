@@ -128,7 +128,7 @@ export function ExamLayout({ children }) {
 
       <aside
         className={clsx(
-          "fixed bottom-0 left-0 top-0 z-[156] flex w-[20rem] max-w-[85vw] flex-col border-r border-slate-200 bg-white text-slate-800 transition-[width,transform] duration-200 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text motion-reduce:transition-none",
+          "fixed bottom-0 left-0 top-0 z-[156] flex w-[20rem] max-w-[85vw] flex-col border-r border-slate-200 bg-white text-slate-900 transition-[width,transform] duration-200 dark:border-ioc-border dark:bg-ioc-panel dark:text-ioc-text motion-reduce:transition-none",
           "lg:visible lg:top-16 lg:z-[140] lg:translate-x-0",
           collapsed ? "lg:w-16" : "lg:w-[16.86rem]",
           open ? "translate-x-0" : "invisible -translate-x-full",
@@ -158,7 +158,7 @@ export function ExamLayout({ children }) {
                 )}
                 <div
                   className={clsx(
-                    "select-none px-3 pb-0.5 pt-2 text-[11px] font-bold uppercase tracking-widest text-slate-600 dark:text-ioc-muted",
+                    "select-none px-3 pb-0.5 pt-2 text-2xs font-bold uppercase tracking-widest text-slate-600 dark:text-ioc-muted",
                     hideText,
                   )}
                 >
@@ -203,7 +203,7 @@ export function ExamLayout({ children }) {
                               {count > 0 && (
                                 <span
                                   className={clsx(
-                                    "ml-auto flex h-[1.29rem] min-w-[1.29rem] items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-bold tabular-nums text-white",
+                                    "ml-auto flex h-[1.29rem] min-w-[1.29rem] items-center justify-center rounded-full bg-rose-600 px-1 text-2xs font-bold tabular-nums text-white",
                                     collapsed &&
                                       "lg:absolute lg:-right-0.5 lg:-top-1",
                                   )}

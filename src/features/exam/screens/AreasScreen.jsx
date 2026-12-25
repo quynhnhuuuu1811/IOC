@@ -100,7 +100,7 @@ function CameraForm({ area, onClose, onSaved }) {
           <li key={c.id}>
             <label className={clsx('flex cursor-pointer items-center gap-4 px-4 py-3.5', ids.includes(c.id) ? 'bg-brand/5' : 'hover:bg-bg-muted')}>
               <CheckBox checked={ids.includes(c.id)} onChange={() => set(ids.includes(c.id) ? ids.filter((x) => x !== c.id) : [...ids, c.id])} />
-              <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">{c.id}, {c.name.toLowerCase()}</span><span className="block text-xs font-medium text-ink-soft">{!c.areaId ? 'Chưa gán' : c.areaId === area.id ? 'Đang ở khu vực này' : `Đang ở ${byId[c.areaId].name}`}</span></span>
+              <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{c.id}, {c.name.toLowerCase()}</span><span className="block text-xs font-medium text-ink-soft">{!c.areaId ? 'Chưa gán' : c.areaId === area.id ? 'Đang ở khu vực này' : `Đang ở ${byId[c.areaId].name}`}</span></span>
               <Pill tone={CAMERA_TONE[c.status]}>{CAMERA_STATUS[c.status]}</Pill>
             </label>
           </li>
@@ -113,7 +113,7 @@ function CameraForm({ area, onClose, onSaved }) {
 export function ConfirmDelete({ title, text, label, onClose, onConfirm }) {
   return (
     <Dialog icon={Trash2} tone="danger" size="md" title={title} description="Không hoàn tác được thao tác này." onClose={onClose} onSubmit={onConfirm} submitLabel={label} cancelLabel="Giữ lại">
-      <p className="text-[13.5px] leading-relaxed text-ink">{text}</p>
+      <p className="text-sm leading-relaxed text-ink">{text}</p>
     </Dialog>
   );
 }
@@ -121,16 +121,16 @@ export function ConfirmDelete({ title, text, label, onClose, onConfirm }) {
 function DeleteBlocked({ item, reason, onClose, onStop }) {
   return (
     <Dialog icon={Lock} size="md" title={`Chưa xóa được ${item.name}`} description={reason} onClose={onClose} onSubmit={item.active ? onStop : onClose} submitLabel={item.active ? 'Ngừng hoạt động' : 'Đã hiểu'} cancelLabel="Đóng">
-      <p className="text-[13.5px] leading-relaxed text-ink">{item.active ? 'Dữ liệu thi cần được giữ lại để tra cứu. Nếu không dùng nữa, bạn có thể chuyển sang Ngừng hoạt động.' : 'Dữ liệu thi cần được giữ lại để tra cứu. Mục này đã ngừng hoạt động.'}</p>
+      <p className="text-sm leading-relaxed text-ink">{item.active ? 'Dữ liệu thi cần được giữ lại để tra cứu. Nếu không dùng nữa, bạn có thể chuyển sang Ngừng hoạt động.' : 'Dữ liệu thi cần được giữ lại để tra cứu. Mục này đã ngừng hoạt động.'}</p>
     </Dialog>
   );
 }
 
-const Info = ({ label, children }) => <div><dt className="text-xs font-medium text-ink-soft">{label}</dt><dd className="mt-0.5 text-[13px] text-ink">{children}</dd></div>;
+const Info = ({ label, children }) => <div><dt className="text-xs font-medium text-ink-soft">{label}</dt><dd className="mt-0.5 text-sm text-ink">{children}</dd></div>;
 
 function CameraTable({ cameras, areaName, showArea }) {
   const [page, setPage] = useState(1);
-  if (!cameras.length) return <p className="px-4 pb-6 pt-1 text-[13px] text-slate-500 dark:text-ioc-muted">{showArea ? 'Chưa gắn camera nào. Chọn một phòng, sân hoặc xe trên cây để gán camera.' : 'Chưa gắn camera nào. Bấm biểu tượng camera ở góc trên để gán.'}</p>;
+  if (!cameras.length) return <p className="px-4 pb-6 pt-1 text-sm text-slate-500 dark:text-ioc-muted">{showArea ? 'Chưa gắn camera nào. Chọn một phòng, sân hoặc xe trên cây để gán camera.' : 'Chưa gắn camera nào. Bấm biểu tượng camera ở góc trên để gán.'}</p>;
   const now = Math.min(page, Math.ceil(cameras.length / PER_PAGE));
   const start = (now - 1) * PER_PAGE;
   return (
@@ -142,9 +142,9 @@ function CameraTable({ cameras, areaName, showArea }) {
             {cameras.slice(start, start + PER_PAGE).map((c, i) => (
               <tr key={c.id} className={TABLE_ROW}>
                 <td className="tabular-nums text-slate-500 dark:text-ioc-muted">{start + i + 1}</td>
-                <td className="whitespace-nowrap"><code className="inline-block rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">{c.id}</code></td>
+                <td className="whitespace-nowrap"><code className="inline-block rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">{c.id}</code></td>
                 {showArea && <td className="font-semibold text-slate-900 dark:text-ioc-text">{areaName(c.areaId)}</td>}
-                <td className="text-slate-700 dark:text-ioc-muted">{c.name}</td>
+                <td className="text-slate-600 dark:text-ioc-muted">{c.name}</td>
                 <td className="text-slate-600 dark:text-ioc-muted">{CAMERA_USES[c.use]}</td>
                 <td><Pill tone={CAMERA_TONE[c.status]}>{CAMERA_STATUS[c.status]}</Pill></td>
               </tr>
@@ -165,8 +165,8 @@ function ChildTable({ title, noun, columns, rows, empty, onOpen, onEdit, onDelet
   const start = (now - 1) * PER_PAGE;
   return (
     <div className="flex flex-1 flex-col border-t border-slate-200 dark:border-ioc-border">
-      <h3 className="px-4 py-3 text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-ioc-muted">{title} ({rows.length})</h3>
-      {!rows.length ? <p className="px-4 pb-6 pt-1 text-[13px] text-slate-500 dark:text-ioc-muted">{empty}</p> : (
+      <h3 className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-ioc-muted">{title} ({rows.length})</h3>
+      {!rows.length ? <p className="px-4 pb-6 pt-1 text-sm text-slate-500 dark:text-ioc-muted">{empty}</p> : (
         <div className="overflow-x-auto border-t border-slate-200 dark:border-ioc-border">
           <table className={TABLE}>
             <thead className={TABLE_HEAD}><tr>{['STT', ...columns, 'Trạng thái', 'Thao tác'].map((h) => <th key={h} scope="col" className={clsx('whitespace-nowrap', narrowHide(h), h === 'Thao tác' && ACTION_HEAD)}>{h}</th>)}</tr></thead>
@@ -246,7 +246,7 @@ function Detail({ db, center, area, onSelect, open }) {
       )}
       {item && (
         <div className="flex flex-1 flex-col border-t border-slate-200 dark:border-ioc-border">
-          <h3 className="px-4 py-3 text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-ioc-muted">Camera đang gắn ({cameras.length})</h3>
+          <h3 className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-ioc-muted">Camera đang gắn ({cameras.length})</h3>
           <CameraTable key={item.id} cameras={cameras} showArea={!area} areaName={(id) => areas.find((a) => a.id === id).name} />
         </div>
       )}

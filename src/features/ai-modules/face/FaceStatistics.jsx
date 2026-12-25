@@ -27,12 +27,12 @@ export default function FaceStatistics() {
   ], [t]);
 
   const kpis = [
-    { label: 'Tổng nhân viên', value: s.total_employees ?? 0, icon: Users, tone: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-500/15' },
-    { label: 'Đã đăng ký khuôn mặt', value: s.face_registered ?? 0, icon: ScanFace, tone: 'text-indigo-600 dark:text-indigo-400', bg: 'bg-indigo-50 dark:bg-indigo-500/15' },
-    { label: 'Tỷ lệ đúng giờ', value: `${s.ontime_percent ?? 0}%`, icon: CheckCircle2, tone: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-500/15' },
-    { label: 'Tỷ lệ đi muộn', value: `${s.late_percent ?? 0}%`, icon: AlertTriangle, tone: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-500/15' },
-    { label: 'Lượt điểm danh tháng', value: (s.attendance_count_this_month ?? 0).toLocaleString('vi-VN'), icon: BarChart3, tone: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-500/15' },
-    { label: 'Khách hôm nay', value: s.visitors_today ?? 0, icon: UserRoundCheck, tone: 'text-purple-600 dark:text-purple-400', bg: 'bg-purple-50 dark:bg-purple-500/15' },
+    { label: 'Tổng nhân viên', value: s.total_employees ?? 0, icon: Users, tone: 'text-blue-700 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-500/15' },
+    { label: 'Đã đăng ký khuôn mặt', value: s.face_registered ?? 0, icon: ScanFace, tone: 'text-indigo-700 dark:text-indigo-400', bg: 'bg-indigo-50 dark:bg-indigo-500/15' },
+    { label: 'Tỷ lệ đúng giờ', value: `${s.ontime_percent ?? 0}%`, icon: CheckCircle2, tone: 'text-emerald-700 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-500/15' },
+    { label: 'Tỷ lệ đi muộn', value: `${s.late_percent ?? 0}%`, icon: AlertTriangle, tone: 'text-amber-700 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-500/15' },
+    { label: 'Lượt điểm danh tháng', value: (s.attendance_count_this_month ?? 0).toLocaleString('vi-VN'), icon: BarChart3, tone: 'text-teal-700 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-500/15' },
+    { label: 'Khách hôm nay', value: s.visitors_today ?? 0, icon: UserRoundCheck, tone: 'text-purple-700 dark:text-purple-400', bg: 'bg-purple-50 dark:bg-purple-500/15' },
   ];
 
   return (
@@ -44,7 +44,7 @@ export default function FaceStatistics() {
               <span className="text-xs font-semibold text-slate-500 dark:text-ink-soft">{k.label}</span>
               <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${k.bg} ${k.tone}`}><k.icon size={15} /></span>
             </div>
-            <div className={`text-2xl font-extrabold tabular-nums ${k.tone}`}>{k.value}</div>
+            <div className={`text-xl font-bold tabular-nums ${k.tone}`}>{k.value}</div>
           </div>
         ))}
       </div>

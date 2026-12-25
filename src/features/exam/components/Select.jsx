@@ -32,8 +32,8 @@ function Options({ id, label, anchor, list, value, onPick, onClose }) {
         const on = same(v, value);
         return (
           <div key={v} id={`${id}-${i}`} role="option" aria-selected={on} data-value={v} onMouseMove={() => i !== at && setAt(i)} onClick={() => onPick(v)}
-            className={clsx('flex min-h-[2.14rem] cursor-pointer items-center gap-3 rounded-lg px-2.5 py-1 text-xs leading-snug', on ? 'font-semibold text-sky-700 dark:text-ioc-accent' : 'font-medium text-slate-800 dark:text-ioc-text', i === at ? 'bg-sky-50 dark:bg-ioc-accent-bg' : on && 'bg-sky-50/60 dark:bg-ioc-accent-bg')}>
-            <span className="min-w-0 flex-1">{text}{note && <span className="block text-[11px] font-medium text-slate-500 dark:text-ioc-muted">{note}</span>}</span>
+            className={clsx('flex min-h-[2.14rem] cursor-pointer items-center gap-3 rounded-lg px-2.5 py-1 text-xs leading-snug', on ? 'font-semibold text-sky-700 dark:text-ioc-accent' : 'font-medium text-slate-900 dark:text-ioc-text', i === at ? 'bg-sky-50 dark:bg-ioc-accent-bg' : on && 'bg-sky-50/60 dark:bg-ioc-accent-bg')}>
+            <span className="min-w-0 flex-1">{text}{note && <span className="block text-2xs font-medium text-slate-500 dark:text-ioc-muted">{note}</span>}</span>
             <Check size={15} className={clsx('shrink-0 text-[#0284c7] dark:text-ioc-accent', !on && 'invisible')} aria-hidden />
           </div>
         );

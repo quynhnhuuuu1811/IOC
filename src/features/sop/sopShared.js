@@ -21,7 +21,7 @@ export const WF_GROUPS = [
   { id: 'TECHNICAL', label: 'Hạ tầng kỹ thuật', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800/40' },
 ];
 export const groupOf = (id) => WF_GROUPS.find((g) => g.id === id && id !== 'ALL') ?? {
-  id, label: id || 'Chung', cls: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700',
+  id, label: id || 'Chung', cls: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700',
 };
 
 export const WF_STATUSES = [
@@ -40,12 +40,12 @@ export const wfStatusLabel = (s) => WF_STATUSES.find((x) => x.id === s)?.label ?
 /** Bộ lọc loại sự cố ở tab lịch sử chạy. */
 export const RUN_GROUPS = [
   { id: 'ALL', label: 'Tất cả loại sự cố', icon: Layers, color: '', active: 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900' },
-  { id: 'PCCC', label: 'PCCC & Cháy nổ', icon: Flame, color: 'text-rose-600 dark:text-rose-400', active: 'bg-rose-500 text-white' },
-  { id: 'SECURITY', label: 'An ninh trật tự', icon: Shield, color: 'text-sky-600 dark:text-sky-400', active: 'bg-sky-500 text-white' },
-  { id: 'TRAFFIC', label: 'Giao thông & Barrier', icon: Car, color: 'text-amber-600 dark:text-amber-400', active: 'bg-amber-500 text-white' },
-  { id: 'ENVIRONMENT', label: 'Môi trường & Xả thải', icon: Leaf, color: 'text-emerald-600 dark:text-emerald-400', active: 'bg-emerald-500 text-white' },
-  { id: 'TECHNICAL', label: 'Hạ tầng kỹ thuật', icon: Wrench, color: 'text-indigo-600 dark:text-indigo-400', active: 'bg-indigo-500 text-white' },
-  { id: 'SIMULATION', label: 'Chạy thử nghiệm', icon: FlaskConical, color: 'text-purple-600 dark:text-purple-400', active: 'bg-purple-500 text-white' },
+  { id: 'PCCC', label: 'PCCC & Cháy nổ', icon: Flame, color: 'text-rose-700 dark:text-rose-400', active: 'bg-rose-500 text-white' },
+  { id: 'SECURITY', label: 'An ninh trật tự', icon: Shield, color: 'text-sky-700 dark:text-sky-400', active: 'bg-sky-500 text-white' },
+  { id: 'TRAFFIC', label: 'Giao thông & Barrier', icon: Car, color: 'text-amber-700 dark:text-amber-400', active: 'bg-amber-500 text-white' },
+  { id: 'ENVIRONMENT', label: 'Môi trường & Xả thải', icon: Leaf, color: 'text-emerald-700 dark:text-emerald-400', active: 'bg-emerald-500 text-white' },
+  { id: 'TECHNICAL', label: 'Hạ tầng kỹ thuật', icon: Wrench, color: 'text-indigo-700 dark:text-indigo-400', active: 'bg-indigo-500 text-white' },
+  { id: 'SIMULATION', label: 'Chạy thử nghiệm', icon: FlaskConical, color: 'text-purple-700 dark:text-purple-400', active: 'bg-purple-500 text-white' },
 ];
 export const RUN_STATUSES = [
   { id: 'ALL', label: 'Tất cả trạng thái' },
@@ -57,14 +57,14 @@ export const RUN_STATUSES = [
 
 /** Lớp nút dùng chung (lấy nguyên từ bản gốc, ioc-* đổi sang slate/sky). */
 export const BTN = {
-  base: 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:bg-slate-50 active:scale-95 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700',
+  base: 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm transition-all hover:bg-slate-50 active:scale-95 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700',
   soft: 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 shadow-sm transition-all hover:brightness-105 active:scale-95 disabled:opacity-50 dark:border-sky-400/30 dark:bg-sky-900/30 dark:text-sky-400',
   primary: 'inline-flex items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white shadow-md transition-all hover:brightness-110 active:scale-95 disabled:opacity-50 dark:bg-sky-400 dark:text-slate-900',
-  icon: 'rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100',
+  icon: 'rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100',
 };
 export const PANEL = 'rounded-xl border border-slate-200 bg-slate-50/80 shadow-sm dark:border-slate-800 dark:bg-slate-800/60';
-export const SELECT = 'cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
-export const SEARCH = 'w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-800 placeholder-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-500';
+export const SELECT = 'cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-600 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
+export const SEARCH = 'w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder-slate-500 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-500';
 
 export function downloadJson(data, name) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));

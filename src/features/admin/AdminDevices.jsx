@@ -53,7 +53,7 @@ export default function AdminDevices() {
   const filterOn = search || org !== 'all' || status !== 'all';
 
   return (
-    <div className="grid w-full grid-cols-12 gap-4 text-slate-800 dark:text-slate-100">
+    <div className="grid w-full grid-cols-12 gap-4 text-slate-900 dark:text-slate-100">
       <Panel className="col-span-12 flex flex-col gap-3">
         <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800 lg:flex-row lg:items-end">
           <div className="flex flex-1 flex-wrap items-end gap-2">
@@ -95,17 +95,17 @@ export default function AdminDevices() {
                     const ip = c.ip_address ? (show ? `${c.ip_address}:${c.rtsp_port || 554}` : maskIp(c.ip_address, c.rtsp_port || 554)) : '—';
                     return (
                       <Tr key={key}>
-                        <Td className="font-mono text-xs font-bold text-slate-800 dark:text-slate-200"><div>#{c.id}</div><div className="font-mono text-[11px] font-normal text-slate-500">{c.code}</div></Td>
+                        <Td className="font-mono text-xs font-bold text-slate-900 dark:text-slate-100"><div>#{c.id}</div><div className="font-mono text-2xs font-normal text-slate-500 dark:text-slate-400">{c.code}</div></Td>
                         <Td>
                           <div className="text-xs font-bold text-slate-900 dark:text-white">{c.name || c.code}</div>
-                          {stream && <div className={clsx('max-w-48 truncate font-mono text-[10px] text-slate-400', !show && 'select-none tracking-wider')} title={show ? stream : 'Thông tin nhạy cảm đang được ẩn để bảo vệ tài khoản và địa chỉ camera'}>{stream}</div>}
+                          {stream && <div className={clsx('max-w-48 truncate font-mono text-2xs text-slate-500 dark:text-slate-400', !show && 'select-none tracking-wider')} title={show ? stream : 'Thông tin nhạy cảm đang được ẩn để bảo vệ tài khoản và địa chỉ camera'}>{stream}</div>}
                         </Td>
                         <Td>{name
                           ? <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300"><Building2 className="h-3 w-3" />{name}</span>
-                          : <span className="text-xs italic text-slate-400">Tổ chức #{c.organization_id || '—'}</span>}</Td>
+                          : <span className="text-xs italic text-slate-500 dark:text-slate-400">Tổ chức #{c.organization_id || '—'}</span>}</Td>
                         <Td className={clsx('font-mono text-xs text-slate-600 dark:text-slate-300', !show && c.ip_address && 'select-none tracking-wider')}>{ip}</Td>
                         <Td>
-                          <span className={clsx('inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-bold', online ? 'border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400' : 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-400')}>
+                          <span className={clsx('inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-bold', online ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400' : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-400')}>
                             {online ? <CheckCircle2 className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}{online ? 'Trực tuyến' : 'Ngoại tuyến'}
                           </span>
                         </Td>
@@ -113,14 +113,14 @@ export default function AdminDevices() {
                           <div className="flex items-center justify-end gap-1.5">
                             {hideSensitive && (c.main_stream || c.ip_address) && (
                               <Btn size="sm" aria-label={show ? 'Ẩn thông tin nhạy cảm của camera này' : 'Hiện thông tin nhạy cảm của camera này'} title={show ? 'Ẩn thông tin nhạy cảm của camera này' : 'Hiện thông tin nhạy cảm của camera này'}
-                                className={clsx('text-[11px]', show && 'border-amber-500/30 bg-amber-500/10 text-amber-600')}
+                                className={clsx('text-2xs', show && 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300')}
                                 onClick={() => setRevealed((p) => { const n = new Set(p); n.has(key) ? n.delete(key) : n.add(key); return n; })}>
                                 {show ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                               </Btn>
                             )}
-                            <Btn size="sm" icon={Cpu} className="text-[11px] text-purple-600 hover:bg-purple-50 dark:text-purple-400" title="Gán phân hệ AI Module" onClick={() => setAiCam(c)}>Gán AI</Btn>
-                            <Btn size="sm" className="text-[11px] text-blue-600 hover:bg-blue-50 dark:text-blue-400" title="Chỉnh sửa" aria-label="Chỉnh sửa" onClick={() => setForm({ camera: c })}><Pencil className="h-3.5 w-3.5" /></Btn>
-                            <Btn size="sm" className="text-[11px] text-rose-600 hover:bg-rose-50 dark:text-rose-400" title="Xóa" aria-label="Xóa" onClick={() => setDel(c)}><Trash2 className="h-3.5 w-3.5" /></Btn>
+                            <Btn size="sm" icon={Cpu} className="text-2xs text-purple-700 hover:bg-purple-50 dark:text-purple-400" title="Gán phân hệ AI Module" onClick={() => setAiCam(c)}>Gán AI</Btn>
+                            <Btn size="sm" className="text-2xs text-blue-700 hover:bg-blue-50 dark:text-blue-400" title="Chỉnh sửa" aria-label="Chỉnh sửa" onClick={() => setForm({ camera: c })}><Pencil className="h-3.5 w-3.5" /></Btn>
+                            <Btn size="sm" className="text-2xs text-rose-700 hover:bg-rose-50 dark:text-rose-400" title="Xóa" aria-label="Xóa" onClick={() => setDel(c)}><Trash2 className="h-3.5 w-3.5" /></Btn>
                           </div>
                         </Td>
                       </Tr>

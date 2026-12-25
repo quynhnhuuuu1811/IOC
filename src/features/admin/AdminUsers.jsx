@@ -72,7 +72,7 @@ export default function AdminUsers() {
   };
 
   return (
-    <div className="grid w-full select-none grid-cols-12 gap-4 font-sans text-slate-800 dark:text-[#e8eefb]">
+    <div className="grid w-full select-none grid-cols-12 gap-4 font-sans text-slate-900 dark:text-slate-100">
       <Panel className="col-span-12">
         <div className="relative z-20 grid grid-cols-1 gap-3 border-b border-slate-100 pb-3 dark:border-slate-800 sm:grid-cols-2 lg:grid-cols-4">
           <FilterField label="Tìm kiếm"><LSearch value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Tìm username, họ tên, email, doanh nghiệp hoặc vai trò..." /></FilterField>
@@ -108,10 +108,10 @@ export default function AdminUsers() {
                     <Td className="font-mono text-xs font-bold text-slate-500 dark:text-slate-400">#{u.id}</Td>
                     <Td className="text-xs font-bold text-slate-900 dark:text-white">{uname(u) || '—'}</Td>
                     <Td className="font-mono text-xs text-slate-600 dark:text-slate-300">{u.keycloak_email || u.email || '—'}</Td>
-                    <Td className="text-xs font-semibold text-slate-800 dark:text-slate-200">{u.full_name || u.display_name || '—'}</Td>
-                    <Td className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <Td className="text-xs font-semibold text-slate-900 dark:text-slate-100">{u.full_name || u.display_name || '—'}</Td>
+                    <Td className="text-xs font-medium text-slate-600 dark:text-slate-300">
                       <div>{u.company_name || u.organization_name || orgName.get(String(u.organization_id)) || (Number(u.organization_id) === 0 || u.organization_id == null ? 'Toàn hệ thống' : `Tổ chức ${u.organization_id}`)}</div>
-                      {(u.site_name || u.area_name || u.zone_name) && <div className="mt-0.5 text-[11px] font-normal text-slate-400">{[u.site_name, u.area_name, u.zone_name].filter(Boolean).join(' › ')}</div>}
+                      {(u.site_name || u.area_name || u.zone_name) && <div className="mt-0.5 text-2xs font-normal text-slate-500 dark:text-slate-400">{[u.site_name, u.area_name, u.zone_name].filter(Boolean).join(' › ')}</div>}
                     </Td>
                     <Td>
                       <div className="flex max-w-[260px] flex-wrap items-center gap-1 whitespace-normal">

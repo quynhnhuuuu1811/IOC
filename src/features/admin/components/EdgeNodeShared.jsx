@@ -44,7 +44,7 @@ const DISPATCH_TONE = {
   MANUAL: 'border-slate-400/30 bg-slate-500/15 text-slate-600 dark:text-slate-300',
 };
 export const Chip = ({ className, children, title }) => (
-  <span title={title} className={clsx('inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[11px] font-semibold', className)}>{children}</span>
+  <span title={title} className={clsx('inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-2xs font-semibold', className)}>{children}</span>
 );
 export const DispatchChip = ({ mode }) => {
   const m = String(mode || 'MANUAL').toUpperCase();

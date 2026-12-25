@@ -33,13 +33,13 @@ function TrafficTip({ active, payload, label }) {
   );
   return (
     <div className="pointer-events-none min-w-[216px] rounded-xl border border-slate-200 bg-white/95 p-3 text-xs shadow-xl backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/95">
-      <div className="mb-2 flex items-center justify-between gap-3 border-b border-slate-100 pb-1.5 font-bold text-slate-900 dark:border-slate-800 dark:text-white"><span>{label}</span>{rate != null && <span className="font-mono text-emerald-600">{rate}% thành công</span>}</div>
+      <div className="mb-2 flex items-center justify-between gap-3 border-b border-slate-100 pb-1.5 font-bold text-slate-900 dark:border-slate-800 dark:text-white"><span>{label}</span>{rate != null && <span className="font-mono text-emerald-700 dark:text-emerald-300">{rate}% thành công</span>}</div>
       <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between gap-3"><span className="text-slate-500">Tổng yêu cầu:</span><span className="font-mono font-bold text-slate-900 dark:text-white">{Number(r.requests || 0).toLocaleString('vi-VN')} req</span></div>
-        {row(COLOR.status_2xx, '2xx Thành công:', r.status_2xx, 'text-emerald-600')}
-        {row(COLOR.status_4xx, '4xx Lỗi Client:', r.status_4xx, 'text-amber-600')}
-        {row(COLOR.status_5xx, '5xx Lỗi Server:', r.status_5xx, 'text-rose-600')}
-        <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-1.5 dark:border-slate-800"><span className="text-blue-600">Độ trễ trung bình:</span><span className="font-mono font-bold text-blue-600">{Number(r.avg_duration_ms || 0).toLocaleString('vi-VN')} ms</span></div>
+        <div className="flex items-center justify-between gap-3"><span className="text-slate-500 dark:text-slate-400">Tổng yêu cầu:</span><span className="font-mono font-bold text-slate-900 dark:text-white">{Number(r.requests || 0).toLocaleString('vi-VN')} req</span></div>
+        {row(COLOR.status_2xx, '2xx Thành công:', r.status_2xx, 'text-emerald-700 dark:text-emerald-300')}
+        {row(COLOR.status_4xx, '4xx Lỗi Client:', r.status_4xx, 'text-amber-700 dark:text-amber-300')}
+        {row(COLOR.status_5xx, '5xx Lỗi Server:', r.status_5xx, 'text-rose-700 dark:text-rose-300')}
+        <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-1.5 dark:border-slate-800"><span className="text-blue-700 dark:text-blue-300">Độ trễ trung bình:</span><span className="font-mono font-bold text-blue-700 dark:text-blue-300">{Number(r.avg_duration_ms || 0).toLocaleString('vi-VN')} ms</span></div>
       </div>
     </div>
   );
@@ -62,7 +62,7 @@ export function TrafficCard({ mode, days, data, loading, error, onDaily, onRealt
           </div>
           <div className={SEG}>
             {[7, 14, 30].map((d) => <button key={d} type="button" onClick={() => onDaily(d)} className={segBtn(daily && days === d)}>{d}d</button>)}
-            <button type="button" onClick={onRealtime} className={segBtn(!daily, 'text-emerald-600')}>60m Realtime</button>
+            <button type="button" onClick={onRealtime} className={segBtn(!daily, 'text-emerald-700 dark:text-emerald-300')}>60m Realtime</button>
           </div>
         </div>
       </div>
@@ -70,7 +70,7 @@ export function TrafficCard({ mode, days, data, loading, error, onDaily, onRealt
         <div className="flex flex-wrap items-center gap-1.5">
           {SERIES.map((s) => (
             <button key={s.key} type="button" aria-pressed={visible[s.key]} title="Nhấn để ẩn hoặc hiện chuỗi dữ liệu" onClick={() => setVisible((v) => ({ ...v, [s.key]: !v[s.key] }))}
-              className={clsx('inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-medium transition-all', visible[s.key] ? 'border-slate-200 bg-slate-50 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200' : 'border-dashed border-slate-200 bg-transparent text-slate-400 line-through opacity-70')}>
+              className={clsx('inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-medium transition-all', visible[s.key] ? 'border-slate-200 bg-slate-50 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100' : 'border-dashed border-slate-200 bg-transparent text-slate-500 dark:text-slate-400 line-through opacity-70')}>
               {s.kind === 'line'
                 ? <span className="inline-flex items-center"><span className="h-0.5 w-3 rounded-full" style={{ backgroundColor: COLOR[s.key] }} /><span className="-ml-2 h-2 w-2 rounded-full border border-white" style={{ backgroundColor: COLOR[s.key] }} /></span>
                 : <Dot color={COLOR[s.key]} />}
@@ -80,7 +80,7 @@ export function TrafficCard({ mode, days, data, loading, error, onDaily, onRealt
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {outlier && scale === 'linear' && <button type="button" onClick={() => setScale('sqrt')} className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 font-semibold text-amber-700 hover:bg-amber-100"><TrendingUp className="h-3 w-3" />Phát hiện đột biến lưu lượng</button>}
-          <span className="font-mono text-xs text-slate-500">Trục trái: Yêu cầu (req) · Trục phải: Độ trễ (ms)</span>
+          <span className="font-mono text-xs text-slate-500 dark:text-slate-400">Trục trái: Yêu cầu (req) · Trục phải: Độ trễ (ms)</span>
         </div>
       </div>
       <div className="h-72 w-full">
@@ -108,7 +108,7 @@ export function TrafficCard({ mode, days, data, loading, error, onDaily, onRealt
             </ComposedChart>
           </ResponsiveContainer>
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-xs text-slate-400">{daily ? 'Chưa có dữ liệu thống kê lưu lượng theo ngày' : 'Đang nạp dữ liệu lưu lượng thời gian thực...'}</div>
+          <div className="flex h-full w-full items-center justify-center text-xs text-slate-500 dark:text-slate-400">{daily ? 'Chưa có dữ liệu thống kê lưu lượng theo ngày' : 'Đang nạp dữ liệu lưu lượng thời gian thực...'}</div>
         )}
       </div>
     </section>
@@ -143,26 +143,26 @@ export function StatusCard({ mode, days, totals, rpm5m, p95, loading, error }) {
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="font-mono text-lg font-black leading-tight text-slate-900 dark:text-white">{compact(total)}</span><span className="text-xs text-slate-500">yêu cầu</span>
+                  <span className="font-mono text-lg font-bold leading-tight text-slate-900 dark:text-white">{compact(total)}</span><span className="text-xs text-slate-500 dark:text-slate-400">yêu cầu</span>
                 </div>
               </>
-            ) : <div className="flex h-full w-full items-center justify-center text-xs text-slate-400">Chưa có dữ liệu phản hồi</div>}
+            ) : <div className="flex h-full w-full items-center justify-center text-xs text-slate-500 dark:text-slate-400">Chưa có dữ liệu phản hồi</div>}
           </div>
           <div className="flex flex-col gap-1.5">
             {rows.map(([k, label, value, color]) => (
               <div key={k} className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-1.5 text-xs dark:border-slate-800 dark:bg-slate-900/60">
-                <span className="flex min-w-0 items-center gap-2 font-medium text-slate-700 dark:text-slate-300"><Dot color={color} /><span className="truncate">{label}</span></span>
-                <span className="flex shrink-0 items-center gap-2 font-mono"><span className="text-slate-500">{value.toLocaleString('vi-VN')}</span><span className="min-w-[42px] text-right font-bold text-slate-900 dark:text-white">{share(value, total)}</span></span>
+                <span className="flex min-w-0 items-center gap-2 font-medium text-slate-600 dark:text-slate-300"><Dot color={color} /><span className="truncate">{label}</span></span>
+                <span className="flex shrink-0 items-center gap-2 font-mono"><span className="text-slate-500 dark:text-slate-400">{value.toLocaleString('vi-VN')}</span><span className="min-w-[42px] text-right font-bold text-slate-900 dark:text-white">{share(value, total)}</span></span>
               </div>
             ))}
           </div>
         </div>
       )}
       <div className="flex flex-col gap-1.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
-        <span className="text-xs font-semibold text-slate-500">Nhịp 5 phút gần nhất</span>
+        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Nhịp 5 phút gần nhất</span>
         <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-100 bg-slate-50 p-2.5 text-center dark:border-slate-800 dark:bg-slate-900/60">
-          <div><span className="text-xs font-medium text-slate-500">Tốc độ (5m)</span><div className="mt-0.5 font-mono text-sm font-black text-slate-900 dark:text-white">{rpm5m} req/m</div></div>
-          <div><span className="text-xs font-medium text-slate-500">Độ trễ P95 (5m)</span><div className="mt-0.5 font-mono text-sm font-black text-brand">{p95} ms</div></div>
+          <div><span className="text-xs font-medium text-slate-500 dark:text-slate-400">Tốc độ (5m)</span><div className="mt-0.5 font-mono text-sm font-bold text-slate-900 dark:text-white">{rpm5m} req/m</div></div>
+          <div><span className="text-xs font-medium text-slate-500 dark:text-slate-400">Độ trễ P95 (5m)</span><div className="mt-0.5 font-mono text-sm font-bold text-sky-700 dark:text-sky-400">{p95} ms</div></div>
         </div>
       </div>
     </section>

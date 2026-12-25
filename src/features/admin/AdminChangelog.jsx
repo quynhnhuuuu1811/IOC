@@ -15,13 +15,13 @@ const STAGE = {
   staging_verified: ['Staging Verified', 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300'],
   dev: ['Dev', 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300'],
 };
-const StageBadge = ({ stage }) => { const [l, c] = STAGE[stage] ?? STAGE.dev; return <span className={clsx('rounded-md border px-2 py-0.5 text-[11px] font-bold', c)}>{l}</span>; };
+const StageBadge = ({ stage }) => { const [l, c] = STAGE[stage] ?? STAGE.dev; return <span className={clsx('rounded-md border px-2 py-0.5 text-2xs font-bold', c)}>{l}</span>; };
 
 function Kpi({ label, value, icon: Icon, valueClass, iconClass }) {
   return (
     <div className={clsx(box, 'flex items-center justify-between p-3.5')}>
       <div className="flex flex-col gap-0.5">
-        <span className="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">{label}</span>
+        <span className="text-2xs font-semibold uppercase text-slate-500 dark:text-slate-400">{label}</span>
         <span className={clsx('text-lg font-bold', valueClass)}>{value}</span>
       </div>
       <Icon className={clsx('h-5 w-5 shrink-0', iconClass)} aria-hidden />
@@ -32,13 +32,13 @@ function Kpi({ label, value, icon: Icon, valueClass, iconClass }) {
 const Section = ({ icon: Icon, color, title, items }) => items.length > 0 && (
   <div className="flex flex-col gap-1.5">
     <div className={clsx('flex items-center gap-1.5 text-xs font-bold', color)}><Icon className="h-3.5 w-3.5" />{title}</div>
-    <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-xs text-slate-700 dark:text-slate-200">{items.map((x, i) => <li key={i}>{x}</li>)}</ul>
+    <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-xs text-slate-600 dark:text-slate-100">{items.map((x, i) => <li key={i}>{x}</li>)}</ul>
   </div>
 );
 const SubTitle = ({ icon: Icon, color, children }) => (
-  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100"><Icon className={clsx('h-3.5 w-3.5', color)} />{children}</div>
+  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-slate-100"><Icon className={clsx('h-3.5 w-3.5', color)} />{children}</div>
 );
-const Chip = ({ children, tone }) => <span className={clsx('rounded border px-2 py-0.5 font-mono text-[11px] font-semibold', tone)}>{children}</span>;
+const Chip = ({ children, tone }) => <span className={clsx('rounded border px-2 py-0.5 font-mono text-2xs font-semibold', tone)}>{children}</span>;
 
 export default function AdminChangelog() {
   const { isSuperAdmin } = useAuth();
@@ -74,7 +74,7 @@ export default function AdminChangelog() {
   if (denied) {
     return (
       <div className={clsx(box, 'flex flex-col items-center justify-center gap-4 p-8 text-center')}>
-        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-amber-500/20 bg-amber-500/10 text-amber-500"><Shield className="h-6 w-6" /></div>
+        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300"><Shield className="h-6 w-6" /></div>
         <h2 className="m-0 text-base font-bold text-slate-900 dark:text-white">Quyền truy cập bị từ chối</h2>
         <Button variant="secondary" size="sm" onClick={() => navigate('/')}>Quay lại</Button>
       </div>
@@ -83,7 +83,7 @@ export default function AdminChangelog() {
 
   const tabBtn = (key, Icon, label) => (
     <button type="button" onClick={() => setTab(key)}
-      className={clsx('inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition-colors', tab === key ? 'bg-white text-blue-600 shadow-sm dark:bg-slate-900 dark:text-blue-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white')}>
+      className={clsx('inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition-colors', tab === key ? 'bg-white text-blue-700 shadow-sm dark:bg-slate-900 dark:text-blue-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white')}>
       <Icon className="h-3.5 w-3.5" />{label}
     </button>
   );
@@ -92,10 +92,10 @@ export default function AdminChangelog() {
   return (
     <div className="flex w-full flex-col gap-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="Phiên bản hiện tại" value={o.tag || 'v1.0.0'} icon={GitBranch} valueClass="font-mono text-blue-600 dark:text-blue-400" iconClass="text-blue-600 dark:text-blue-400" />
+        <Kpi label="Phiên bản hiện tại" value={o.tag || 'v1.0.0'} icon={GitBranch} valueClass="font-mono text-blue-700 dark:text-blue-400" iconClass="text-blue-700 dark:text-blue-400" />
         <Kpi label="Môi trường" value={o.environment || 'DEV'} icon={Server} valueClass="uppercase text-slate-900 dark:text-white" iconClass="text-slate-500 dark:text-slate-400" />
-        <Kpi label="Bản sẵn sàng Prod" value={o.prod_ready_count ?? 0} icon={ShieldCheck} valueClass="text-emerald-600 dark:text-emerald-400" iconClass="text-emerald-600 dark:text-emerald-400" />
-        <Kpi label="Tổng phiên bản" value={o.total_releases ?? 0} icon={Layers} valueClass="text-slate-900 dark:text-white" iconClass="text-indigo-600 dark:text-indigo-400" />
+        <Kpi label="Bản sẵn sàng Prod" value={o.prod_ready_count ?? 0} icon={ShieldCheck} valueClass="text-emerald-700 dark:text-emerald-400" iconClass="text-emerald-700 dark:text-emerald-400" />
+        <Kpi label="Tổng phiên bản" value={o.total_releases ?? 0} icon={Layers} valueClass="text-slate-900 dark:text-white" iconClass="text-indigo-700 dark:text-indigo-400" />
       </div>
 
       <div className={clsx(box, 'flex flex-col justify-between gap-3 p-3 lg:flex-row lg:items-center')}>
@@ -110,7 +110,7 @@ export default function AdminChangelog() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 sm:w-64">
-            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
             <input type="text" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo phiên bản, tính năng, mã SHA, biến ENV..."
               className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-3 text-xs text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" />
           </div>
@@ -124,9 +124,9 @@ export default function AdminChangelog() {
       </div>
 
       {query.isLoading ? (
-        <div className={clsx(box, 'flex items-center justify-center gap-2 p-8 text-xs text-slate-500')}><Loader2 className="h-4 w-4 animate-spin text-blue-500" />Đang tải dữ liệu phiên bản...</div>
+        <div className={clsx(box, 'flex items-center justify-center gap-2 p-8 text-xs text-slate-500 dark:text-slate-400')}><Loader2 className="h-4 w-4 animate-spin text-blue-500" />Đang tải dữ liệu phiên bản...</div>
       ) : releases.length === 0 ? (
-        <div className={clsx(box, 'p-8 text-center text-xs font-semibold text-slate-500')}>Không tìm thấy phiên bản phù hợp</div>
+        <div className={clsx(box, 'p-8 text-center text-xs font-semibold text-slate-500 dark:text-slate-400')}>Không tìm thấy phiên bản phù hợp</div>
       ) : (
         <div className="flex flex-col gap-3">
           {releases.map((r) => {
@@ -139,7 +139,7 @@ export default function AdminChangelog() {
                     <span className="rounded-lg bg-blue-600 px-2.5 py-0.5 font-mono text-xs font-bold text-white">{`v${v}`}</span>
                     <StageBadge stage={r.stage} />
                     <span className="font-mono text-xs text-slate-500 dark:text-slate-400">{r.date}</span>
-                    <h3 className="m-0 text-sm font-bold text-slate-900 dark:text-white">{r.title}</h3>
+                    <h3 className="m-0 text-base font-bold text-slate-900 dark:text-white">{r.title}</h3>
                   </div>
                   <Button variant="ghost" size="sm" className="h-7 self-start px-2.5 sm:self-auto" onClick={() => copy(key, tab === 'product' ? r.prod_markdown : r.technical_markdown)}>
                     <CopyIcon k={key} />{copied === key ? 'Đã sao chép' : tab === 'product' ? 'Sao chép bản Prod' : 'Sao chép Checklist'}
@@ -147,48 +147,48 @@ export default function AdminChangelog() {
                 </div>
                 {tab === 'product' ? (
                   <div className="flex flex-col gap-3">
-                    <Section icon={Sparkles} color="text-emerald-600 dark:text-emerald-400" title="Tính năng mới" items={c.features || []} />
-                    <Section icon={Bug} color="text-rose-600 dark:text-rose-400" title="Sửa lỗi" items={c.fixes || []} />
-                    <Section icon={Zap} color="text-blue-600 dark:text-blue-400" title="Tối ưu & Nâng cấp" items={c.improvements || []} />
+                    <Section icon={Sparkles} color="text-emerald-700 dark:text-emerald-400" title="Tính năng mới" items={c.features || []} />
+                    <Section icon={Bug} color="text-rose-700 dark:text-rose-400" title="Sửa lỗi" items={c.fixes || []} />
+                    <Section icon={Zap} color="text-blue-700 dark:text-blue-400" title="Tối ưu & Nâng cấp" items={c.improvements || []} />
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                     <div className={sub}>
-                      <SubTitle icon={GitBranch} color="text-blue-500">Commit SHA 5 Phân hệ</SubTitle>
+                      <SubTitle icon={GitBranch} color="text-blue-700 dark:text-blue-300">Commit SHA 5 Phân hệ</SubTitle>
                       <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                         {Object.entries(t.submodules || {}).map(([name, sha]) => (
                           <button key={name} type="button" onClick={() => copy(`sha-${v}-${name}`, sha)}
                             className="flex items-center justify-between rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-left hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900">
-                            <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{name}</span>
-                            <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-blue-600 dark:text-blue-400">{sha}<CopyIcon k={`sha-${v}-${name}`} size="h-3 w-3" /></span>
+                            <span className="text-2xs font-semibold text-slate-600 dark:text-slate-300">{name}</span>
+                            <span className="inline-flex items-center gap-1 font-mono text-2xs font-bold text-blue-700 dark:text-blue-400">{sha}<CopyIcon k={`sha-${v}-${name}`} size="h-3 w-3" /></span>
                           </button>
                         ))}
                       </div>
                     </div>
                     <div className={clsx(sub, 'justify-between')}>
                       <div className="flex flex-col gap-1.5">
-                        <SubTitle icon={Server} color="text-indigo-500">Dịch vụ ảnh hưởng</SubTitle>
+                        <SubTitle icon={Server} color="text-indigo-700 dark:text-indigo-300">Dịch vụ ảnh hưởng</SubTitle>
                         <div className="flex flex-wrap gap-1.5">
                           {(t.services_impacted || []).length ? t.services_impacted.map((s) => <Chip key={s} tone="border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">{s}</Chip>)
-                            : <span className="text-xs text-slate-500">Không có</span>}
+                            : <span className="text-xs text-slate-500 dark:text-slate-400">Không có</span>}
                         </div>
                       </div>
                       {t.staging_sync?.verified && (
-                        <div className="flex items-center justify-between border-t border-slate-200/60 pt-2 text-[11px] dark:border-slate-800">
+                        <div className="flex items-center justify-between border-t border-slate-200/60 pt-2 text-2xs dark:border-slate-800">
                           <span className="font-semibold text-slate-500 dark:text-slate-400">Staging xác thực</span>
-                          <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">{t.staging_sync.synced_at}</span>
+                          <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">{t.staging_sync.synced_at}</span>
                         </div>
                       )}
                     </div>
                     <div className={sub}>
-                      <SubTitle icon={Database} color="text-amber-500">SQL Migrations</SubTitle>
-                      {(t.migrations || []).length ? <ul className="m-0 flex list-disc flex-col gap-1 pl-4 font-mono text-[11px] text-slate-700 dark:text-slate-200">{t.migrations.map((m) => <li key={m}>{m}</li>)}</ul>
-                        : <span className="text-xs text-slate-500">Không có migration mới</span>}
+                      <SubTitle icon={Database} color="text-amber-700 dark:text-amber-300">SQL Migrations</SubTitle>
+                      {(t.migrations || []).length ? <ul className="m-0 flex list-disc flex-col gap-1 pl-4 font-mono text-2xs text-slate-600 dark:text-slate-100">{t.migrations.map((m) => <li key={m}>{m}</li>)}</ul>
+                        : <span className="text-xs text-slate-500 dark:text-slate-400">Không có migration mới</span>}
                     </div>
                     <div className={sub}>
-                      <SubTitle icon={KeyRound} color="text-emerald-500">Biến .env mới</SubTitle>
+                      <SubTitle icon={KeyRound} color="text-emerald-700 dark:text-emerald-300">Biến .env mới</SubTitle>
                       {(t.env_keys || []).length ? <div className="flex flex-wrap gap-1.5">{t.env_keys.map((k) => <Chip key={k} tone="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">{k}</Chip>)}</div>
-                        : <span className="text-xs text-slate-500">Không có biến .env mới</span>}
+                        : <span className="text-xs text-slate-500 dark:text-slate-400">Không có biến .env mới</span>}
                     </div>
                   </div>
                 )}

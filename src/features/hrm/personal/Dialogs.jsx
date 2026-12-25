@@ -77,7 +77,7 @@ export function RequestModal({ req: r, onClose, hint = '', actions = [] }) {
             <div className="rq-sent"><span className="rq-l">Ngày gửi</span><span>{when(r.created_at) || '—'}</span></div>
           </div>
           <div className="rq-g" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-            <div><span className="rq-l">Thời gian</span><b>{dmy(r.start_date)}{r.end_date && r.end_date !== r.start_date ? ` – ${dmy(r.end_date)}` : ''}</b><small style={{ display: 'block', color: 'var(--ink-muted)', fontSize: 11.5 }}>{r.days_count ?? '—'} ngày</small></div>
+            <div><span className="rq-l">Thời gian</span><b>{dmy(r.start_date)}{r.end_date && r.end_date !== r.start_date ? ` – ${dmy(r.end_date)}` : ''}</b><small style={{ display: 'block', color: 'var(--ink-muted)', fontSize: 12 }}>{r.days_count ?? '—'} ngày</small></div>
             <div><span className="rq-l">Trạng thái duyệt</span>{RqTag(RST[r.status] || [r.status, '#64748b'])}</div>
             <div>
               <span className="rq-l">Trạng thái thời hạn</span>
@@ -181,11 +181,11 @@ export function DayModal({ rec: r, reqs = [], onClose, onOpenReq }) {
                   return (
                     <div key={idx} className="rq-why" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', marginTop: 0 }}>
                       <b className="tnum" style={{ minWidth: 64 }}>{p.time?.slice(11, 19) || '—'}</b>
-                      <span className="rq-tag" style={{ '--sc': isIn ? '#16a34a' : '#0284c7', padding: '2px 8px', fontSize: 11.5 }}>
+                      <span className="rq-tag" style={{ '--sc': isIn ? '#16a34a' : '#0284c7', padding: '2px 8px', fontSize: 12 }}>
                         <i />{isIn ? 'Vào' : 'Ra'}
                       </span>
                       <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.camera}</span>
-                      <span style={{ fontSize: 11.5, color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>{p.source === 'faceid' ? 'FaceID' : 'Camera'}</span>
+                      <span style={{ fontSize: 12, color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>{p.source === 'faceid' ? 'FaceID' : 'Camera'}</span>
                       {p.score_match != null && (
                         <b className="tnum" style={{ fontSize: 12, color: '#0369a1', whiteSpace: 'nowrap' }}>{p.score_match}%</b>
                       )}

@@ -96,7 +96,7 @@ export default function FloorplanPage() {
       {/* Cột trái: Cây khu vực & Danh sách vùng */}
       <aside className="flex flex-col gap-4 rounded-2xl border border-line bg-bg-card p-4 shadow-sm lg:col-span-3">
         <div>
-          <h2 className="m-0 mb-2 flex items-center gap-2 text-sm font-bold text-ink"><Layers size={15} className="text-brand" />Khu vực / Mặt bằng</h2>
+          <h2 className="m-0 mb-2 flex items-center gap-2 text-base font-bold text-ink"><Layers size={15} className="text-brand" />Khu vực / Mặt bằng</h2>
           <div className="flex max-h-56 flex-col gap-1 overflow-y-auto pr-1">
             {areas.length === 0 ? <div className="py-4 text-center text-xs text-ink-soft">Chưa có dữ liệu khu vực.</div>
               : areas.map((a) => {
@@ -105,7 +105,7 @@ export default function FloorplanPage() {
                   <button key={a.id} type="button" onClick={() => { setSelectedAreaId(a.id); setDrawing(false); setDraftPoints([]); }}
                     style={{ paddingLeft: `${12 + a.depth * 12}px` }}
                     className={clsx('shrink-0 cursor-pointer truncate rounded-lg border px-3 py-1.5 text-left text-xs font-semibold transition-all',
-                      on ? 'border-brand bg-brand/10 text-brand' : 'border-transparent text-ink-soft hover:bg-bg-muted hover:text-ink')}>
+                      on ? 'border-brand bg-brand/10 text-sky-700 dark:text-sky-400' : 'border-transparent text-ink-soft hover:bg-bg-muted hover:text-ink')}>
                     {a.name}
                   </button>
                 );
@@ -123,7 +123,7 @@ export default function FloorplanPage() {
           {drawing && (
             <div className="mb-2 space-y-2 rounded-xl border border-brand/30 bg-brand/5 p-2.5 text-xs">
               <input value={zoneName} onChange={(e) => setZoneName(e.target.value)} placeholder="Tên vùng giám sát..." className="h-8 w-full rounded-lg border border-line bg-bg px-2.5 text-xs outline-none focus:border-brand" />
-              <div className="text-[11px] text-ink-soft">Nhấp lên sơ đồ để thêm đỉnh ({draftPoints.length} đỉnh, tối thiểu 3).</div>
+              <div className="text-2xs text-ink-soft">Nhấp lên sơ đồ để thêm đỉnh ({draftPoints.length} đỉnh, tối thiểu 3).</div>
               <div className="flex gap-1.5">
                 <Button size="sm" disabled={draftPoints.length < 3} onClick={finishPolygon}><Check size={13} />Hoàn tất</Button>
                 <Button size="sm" variant="secondary" onClick={() => setDraftPoints([])}>Xóa điểm</Button>
@@ -139,7 +139,7 @@ export default function FloorplanPage() {
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: p.color }} />
                   <span className="truncate">{p.name}</span>
                 </span>
-                <button type="button" onClick={(e) => { e.stopPropagation(); deletePolygon(p.id); }} className="rounded p-1 text-ink-mute hover:bg-rose-50 hover:text-rose-500"><Trash2 size={13} /></button>
+                <button type="button" onClick={(e) => { e.stopPropagation(); deletePolygon(p.id); }} className="rounded p-1 text-ink-mute hover:bg-rose-50 hover:text-rose-700"><Trash2 size={13} /></button>
               </div>
             ))}
           </div>
@@ -151,7 +151,7 @@ export default function FloorplanPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
           <div className="flex items-center gap-2">
             <Map size={18} className="text-brand" />
-            <h1 className="m-0 text-base font-bold text-ink">Sơ đồ mặt bằng: {activeArea?.name || 'Toàn khu'}</h1>
+            <h1 className="m-0 text-lg font-bold text-ink">Sơ đồ mặt bằng: {activeArea?.name || 'Toàn khu'}</h1>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <Button variant="secondary" size="sm" onClick={() => setShowGrid((g) => !g)} title="Bật/tắt lưới"><Grid3X3 size={14} /></Button>

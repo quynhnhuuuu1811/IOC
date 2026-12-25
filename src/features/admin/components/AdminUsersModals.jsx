@@ -65,7 +65,7 @@ export function UserFormModal({ open, user, companies, onClose, onSuccess }) {
       title={editing ? 'Chỉnh sửa người dùng' : 'Thêm người dùng'} description={editing ? 'Cập nhật thông tin tài khoản trong hệ thống' : 'Tạo tài khoản mới trong hệ thống'}
       footer={<><LButton variant="ghost" onClick={onClose} disabled={busy}>Hủy</LButton><LButton loading={busy} onClick={submit}>{editing ? 'Cập nhật người dùng' : 'Tạo người dùng'}</LButton></>}>
       <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        {err && <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-600 dark:border-red-800 dark:bg-red-950/40 dark:text-red-400">{err}</p>}
+        {err && <p className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-400">{err}</p>}
         <div className="grid gap-4 sm:grid-cols-2">
           <FormRow label="Tên đăng nhập" required={editing} error={errs.username} hint={editing ? 'Tên đăng nhập dùng để định danh tài khoản trong hệ thống' : 'Để trống hệ thống sẽ tự động lấy theo Email'}>
             <LInput value={f.username ?? ''} onChange={set('username')} disabled={editing} invalid={!!errs.username} placeholder={editing ? 'Nhập tên đăng nhập' : 'Nhập tên đăng nhập (tùy chọn)'} />
@@ -87,7 +87,7 @@ export function UserFormModal({ open, user, companies, onClose, onSuccess }) {
           </FormRow>
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-          <p className="mb-3 flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300"><Building2 size={14} className="text-blue-500" />Vị trí Phân cấp &amp; Phân vùng Quản lý</p>
+          <p className="mb-3 flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300"><Building2 size={14} className="text-blue-500" />Vị trí Phân cấp &amp; Phân vùng Quản lý</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <FormRow label="Tổ chức" required error={errs.organization_id}>
               <LSelect value={f.organization_id} onChange={(v) => setF((p) => ({ ...p, organization_id: v, role_id: '' }))}
@@ -118,7 +118,7 @@ export function ResetPasswordModal({ user, onClose, onSuccess }) {
     catch (e) { setErr(errMsg(e, 'Không thể đặt lại mật khẩu')); } finally { setBusy(false); }
   };
   return (
-    <LModal open={!!user} onClose={onClose} size="sm" icon={KeyRound} iconClass="bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400"
+    <LModal open={!!user} onClose={onClose} size="sm" icon={KeyRound} iconClass="bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400"
       title="Đặt lại mật khẩu" description={`Admin đặt mật khẩu mới cho user: ${name}`}
       footer={<><LButton variant="ghost" onClick={onClose}>Hủy</LButton><LButton loading={busy} onClick={submit}>Đặt lại mật khẩu</LButton></>}>
       <FormRow label="Mật khẩu mới" required error={err}>
@@ -151,13 +151,13 @@ export function UserRolesModal({ user, companies, onClose, onSuccess }) {
       description={`${user?.keycloak_username || user?.username || ''} · ${org?.name ?? 'Hệ thống'}`}
       footer={<><LButton variant="ghost" onClick={onClose}>Hủy</LButton><LButton loading={busy} onClick={save}>Lưu Phân Quyền</LButton></>}>
       <div className="flex flex-col gap-3">
-        {err && <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-600 dark:border-red-800 dark:bg-red-950/40 dark:text-red-400">{err}</p>}
+        {err && <p className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-400">{err}</p>}
         <div className="flex items-center justify-between text-xs">
-          <span className="font-bold text-slate-700 dark:text-slate-300">Vai trò</span>
-          <span className="font-semibold text-blue-600 dark:text-blue-400">Đã chọn: {sel.length} vai trò</span>
+          <span className="font-bold text-slate-600 dark:text-slate-300">Vai trò</span>
+          <span className="font-semibold text-blue-700 dark:text-blue-400">Đã chọn: {sel.length} vai trò</span>
         </div>
-        {loading && <p className="py-6 text-center text-sm italic text-slate-500">Đang tải vai trò...</p>}
-        {!loading && !roles.length && <p className="py-6 text-center text-sm italic text-slate-500">Không có vai trò</p>}
+        {loading && <p className="py-6 text-center text-sm italic text-slate-500 dark:text-slate-400">Đang tải vai trò...</p>}
+        {!loading && !roles.length && <p className="py-6 text-center text-sm italic text-slate-500 dark:text-slate-400">Không có vai trò</p>}
         <div className="flex flex-col gap-2">
           {roles.map((r) => {
             const on = sel.includes(r.id);
@@ -167,14 +167,14 @@ export function UserRolesModal({ user, companies, onClose, onSuccess }) {
                 <span className={clsx('grid h-5 w-5 shrink-0 place-items-center rounded border', on ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-300 dark:border-slate-600')}>{on && <Check size={13} />}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-bold text-slate-900 dark:text-white">{r.name}</span>
-                  <code className="text-[11px] text-slate-500">{r.code}</code>
+                  <code className="text-2xs text-slate-500 dark:text-slate-400">{r.code}</code>
                 </span>
-                <span className="text-[11px] text-slate-400">{r.scope}</span>
+                <span className="text-2xs text-slate-500 dark:text-slate-400">{r.scope}</span>
               </button>
             );
           })}
         </div>
-        <p className="text-[11px] text-slate-400">Chỉ định phạm vi áp dụng cho các vai trò đã chọn: {org?.name ?? 'Hệ thống'}</p>
+        <p className="text-2xs text-slate-500 dark:text-slate-400">Chỉ định phạm vi áp dụng cho các vai trò đã chọn: {org?.name ?? 'Hệ thống'}</p>
       </div>
     </LModal>
   );

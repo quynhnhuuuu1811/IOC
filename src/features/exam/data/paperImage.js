@@ -1,7 +1,3 @@
-/**
- * Vẽ một trang giấy đang có trên màn hình thành ảnh, dùng cho file PDF, PowerPoint và TIFF.
- * Chỉ hiểu những gì trang báo cáo có: nền, đường kẻ và chữ. Trang phải đang được dàn trang (không display: none).
- */
 export const SHARPNESS = 2;
 
 const SIDES = {
@@ -22,7 +18,6 @@ function drawBox(ctx, el, style) {
   });
 }
 
-/** Vẽ từng từ đúng chỗ trình duyệt đã đặt, nên xuống dòng và căn lề giống hệt trên màn hình */
 function drawText(ctx, node, style) {
   ctx.fillStyle = style.color;
   ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;

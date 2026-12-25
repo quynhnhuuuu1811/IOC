@@ -59,8 +59,8 @@ export function EmployeeFormModal({ employee, depts, onClose, notify }) {
             {preview ? <img src={preview} alt="Ảnh khuôn mặt nhận diện" className="h-full w-full object-cover" /> : <ImageUp size={28} className="text-blue-500" aria-hidden />}
             <input type="file" accept="image/*" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
           </label>
-          <span className="text-center text-[11px] font-semibold text-slate-500">{file ? 'Đã chọn ảnh mới' : employee?.face_registered ? '✓ Đã đăng ký' : '○ Chưa đăng ký'}</span>
-          <span className="text-center text-[10px] text-slate-400">Định dạng hỗ trợ: JPG, PNG, WEBP</span>
+          <span className="text-center text-2xs font-semibold text-slate-500 dark:text-slate-400">{file ? 'Đã chọn ảnh mới' : employee?.face_registered ? '✓ Đã đăng ký' : '○ Chưa đăng ký'}</span>
+          <span className="text-center text-2xs text-slate-500 dark:text-slate-400">Định dạng hỗ trợ: JPG, PNG, WEBP</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField label="Mã NV" required><input className={inputCls} value={f.code ?? ''} onChange={set('code')} placeholder="VD: NV001" /></FormField>
@@ -89,7 +89,7 @@ export function EmployeeFormModal({ employee, depts, onClose, notify }) {
           <FormField label="Ghi chú" className="sm:col-span-2"><input className={inputCls} value={f.notes ?? ''} onChange={set('notes')} placeholder="Ghi chú nội bộ" /></FormField>
         </div>
       )}
-      {err && <p className="mt-3 text-xs font-medium text-red-600">{err}</p>}
+      {err && <p className="mt-3 text-xs font-medium text-rose-700 dark:text-rose-300">{err}</p>}
     </Modal>
   );
 }

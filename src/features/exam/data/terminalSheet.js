@@ -3,8 +3,6 @@ import { macOf, onlyErrors, terminalErrors } from './examStore';
 import { downloadTemplate, fileName, findRepeats, fold, issuesOf, readTable, tidy } from './sheetTable';
 import { downloadWorkbook } from './xlsx';
 
-/** Danh sách Face Terminal dưới dạng Excel. Nhập chỉ thêm thiết bị mới, mã do hệ thống cấp; logo thêm trong form. */
-
 const SWITCHES = Object.values(ON_OFF);
 const onOff = (key, title) => ({ key, title, names: [fold(title)], sample: ON_OFF.off, list: SWITCHES, note: 'Bật hoặc Tắt' });
 const FIELDS = [
@@ -28,7 +26,6 @@ const FIELDS = [
 const FLAGS = ['antiSpoof', 'autoStart', 'light'];
 const word = (value) => ON_OFF[value === true ? 'on' : value || 'off'];
 
-/** rows: các dòng đang hiện trên màn hình */
 export const exportTerminals = (rows) => downloadWorkbook(fileName('Danh sach face terminal'), [{
   name: 'Face Terminal',
   columns: ['Mã thiết bị', ...FIELDS.map((f) => f.title), 'Trạng thái'],
@@ -42,7 +39,6 @@ export const downloadTerminalTemplate = (db) => {
 };
 
 const keyOf = (names, text) => Object.keys(names).find((k) => fold(names[k]) === fold(text)) ?? '';
-/** Trả về { rows: [{ line, text, terminal, issues }], issues } */
 export async function readTerminals(file, db) {
   const table = await readTable(file, FIELDS, 'Face Terminal');
   const repeated = findRepeats();
@@ -59,7 +55,6 @@ export async function readTerminals(file, db) {
         threshold: number('threshold'), distance: number('distance'), interval: number('interval'), startTimer: state('startTimer'), screensaver: state('screensaver'),
         ...Object.fromEntries(FLAGS.map((key) => [key, state(key) === 'on'])), status: 'online',
       };
-      // Ô có chữ nhưng không khớp danh mục thì nói rõ là không khớp. Cơ sở đã sai thì chưa xét được khu vực.
       const unknown = {
         center: !center && `Cơ sở "${text.center}" chưa có trên hệ thống.`,
         area: center && !area && `${center.name} chưa có khu vực "${text.area}".`,

@@ -29,13 +29,13 @@ const NAME_PH = { site: 'Nhập tên cơ sở...', area: 'Nhập tên khu vực.
 const CODE_PH = { site: 'site-01', area: 'area-a', zone: 'zone-z01' };
 const ENDPOINT = { organization: 'organizations', site: 'sites', area: 'areas', zone: 'zones' };
 
-const BADGE = 'text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap shrink-0';
+const BADGE = 'text-2xs font-bold px-2 py-0.5 rounded-full border whitespace-nowrap shrink-0';
 const ACTIVE_BADGE = 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-800';
 const INACTIVE_BADGE = 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/80 dark:text-rose-400 dark:border-rose-800';
-const DEFAULT_BADGE = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 whitespace-nowrap shrink-0';
+const DEFAULT_BADGE = 'text-2xs font-bold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 whitespace-nowrap shrink-0';
 const CODE_CHIP = 'inline-block max-w-full truncate align-middle font-mono text-xs font-bold text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700';
-const SELECT = 'h-8 px-2 py-1 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer';
-const GEN_BTN = 'absolute right-2 p-1 text-blue-600 hover:text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/60 rounded-md transition-colors cursor-pointer';
+const SELECT = 'h-8 px-2 py-1 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer';
+const GEN_BTN = 'absolute right-2 p-1 text-blue-700 hover:text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/60 rounded-md transition-colors cursor-pointer';
 const CARD = 'bg-white dark:bg-bg-card border border-slate-200 dark:border-line rounded-2xl shadow-xs';
 
 const CAM_STATUS = {
@@ -300,7 +300,7 @@ export default function HierarchyPage() {
     }
   };
 
-  const TREE_BTN = 'px-2 py-0.5 rounded text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer';
+  const TREE_BTN = 'px-2 py-0.5 rounded text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer';
 
   return (
     <div className="flex-1 flex flex-col gap-4 w-full min-h-full">
@@ -323,7 +323,7 @@ export default function HierarchyPage() {
               <div className="relative flex-1">
                 <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
                 <input type="text" placeholder="Tìm kiếm cơ sở, khu vực, phân khu..." value={search} onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                  className="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
               </div>
               <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} title="Lọc theo trạng thái" className={`${SELECT} shrink-0`}>
                 <option value="all">Tất cả trạng thái</option>
@@ -342,12 +342,12 @@ export default function HierarchyPage() {
           </div>
           <div className="p-2 flex-1 overflow-y-auto min-h-0 space-y-1 bg-white dark:bg-bg-card">
             {treeQ.isLoading ? (
-              <div className="flex flex-col items-center justify-center py-12 text-slate-700 dark:text-slate-300 gap-2">
-                <Spin size={20} className="text-blue-600 dark:text-blue-400" />
+              <div className="flex flex-col items-center justify-center py-12 text-slate-600 dark:text-slate-300 gap-2">
+                <Spin size={20} className="text-blue-700 dark:text-blue-400" />
                 <span className="text-sm font-bold">Đang tải cây cấu trúc...</span>
               </div>
             ) : flat.length === 0 ? (
-              <div className="flex flex-col items-center justify-center p-6 text-center text-sm text-slate-700 dark:text-slate-300 space-y-3">
+              <div className="flex flex-col items-center justify-center p-6 text-center text-sm text-slate-600 dark:text-slate-300 space-y-3">
                 <AlertCircle className="text-amber-500" size={28} />
                 <span className="font-bold">Chưa có Cấu trúc nào</span>
                 <p className="text-xs text-slate-600 dark:text-slate-400 max-w-[200px] font-medium">Doanh nghiệp của bạn chưa tạo Tổ chức gốc. Hãy tạo Tổ chức gốc để bắt đầu phân cấp Cơ sở, Khu vực và Phân vùng.</p>
@@ -360,10 +360,10 @@ export default function HierarchyPage() {
               const open = expanded.has(n.key);
               return (
                 <div key={n.key} onClick={() => setSelectedKey(n.key)} style={{ paddingLeft: `${n.depth * 16 + 8}px` }}
-                  className={`flex items-center gap-2 py-2 pr-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer select-none group border min-w-0 ${isSel ? 'bg-blue-50 text-blue-900 border-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800/80 shadow-2xs font-extrabold' : 'text-slate-800 dark:text-slate-200 border-transparent hover:bg-slate-100/80 dark:hover:bg-slate-800/60'}`}>
+                  className={`flex items-center gap-2 py-2 pr-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer select-none group border min-w-0 ${isSel ? 'bg-blue-50 text-blue-900 border-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800/80 shadow-2xs font-bold' : 'text-slate-900 dark:text-slate-100 border-transparent hover:bg-slate-100/80 dark:hover:bg-slate-800/60'}`}>
                   {hasKids ? (
                     <button type="button" onClick={(e) => { e.stopPropagation(); toggleExpand(n.key); }} aria-label={open ? 'Thu gọn' : 'Mở rộng'}
-                      className="w-5 h-5 rounded flex items-center justify-center text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer shrink-0">
+                      className="w-5 h-5 rounded flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer shrink-0">
                       {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                     </button>
                   ) : <span className="w-5 shrink-0" />}
@@ -371,9 +371,9 @@ export default function HierarchyPage() {
                   <span className="truncate flex-1 min-w-0 font-bold text-sm text-slate-900 dark:text-white" title={n.name}>{n.name}</span>
                   {n.type === 'site' && isDefaultSite(n) && <span className={DEFAULT_BADGE}>Mặc định</span>}
                   {n.type === 'zone' && aiFilter !== 'all' && (
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 whitespace-nowrap shrink-0">{camsPerZone.get(String(n.id)) || 0} cam AI</span>
+                    <span className="text-2xs font-bold px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 whitespace-nowrap shrink-0">{camsPerZone.get(String(n.id)) || 0} cam AI</span>
                   )}
-                  {isInactive(n) && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/80 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 whitespace-nowrap shrink-0">Ngừng hoạt động</span>}
+                  {isInactive(n) && <span className="text-2xs font-bold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/80 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 whitespace-nowrap shrink-0">Ngừng hoạt động</span>}
                 </div>
               );
             })}
@@ -394,7 +394,7 @@ export default function HierarchyPage() {
                       <StatusBadge inactive={isInactive(selected)} className="" />
                       {selected.type === 'site' && isDefaultSite(selected) && <span className={`${BADGE} bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-800`}>Mặc định</span>}
                     </div>
-                    <div className="flex items-center gap-3 flex-wrap mt-1 text-xs font-mono text-slate-700 dark:text-slate-300 font-bold min-w-0">
+                    <div className="flex items-center gap-3 flex-wrap mt-1 text-xs font-mono text-slate-600 dark:text-slate-300 font-bold min-w-0">
                       <span className="min-w-0 break-all" title={selected.code}>Mã: <strong className="text-slate-900 dark:text-white font-bold break-all">{selected.code}</strong></span>
                     </div>
                   </div>
@@ -419,12 +419,12 @@ export default function HierarchyPage() {
               {meta.childType && (
                 <div className="bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
                   <div className="flex items-center justify-between gap-3 flex-wrap min-w-0">
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 shrink-0">
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 shrink-0">
                       <Plus size={16} className="text-blue-600 dark:text-blue-400 shrink-0" />Tạo thêm {meta.childLabel} trực thuộc
                     </h3>
-                    <span className="text-xs font-bold text-slate-700 dark:text-slate-400 flex items-center gap-1 min-w-0 max-w-full">
+                    <span className="text-xs font-bold text-slate-600 dark:text-slate-400 flex items-center gap-1 min-w-0 max-w-full">
                       <span className="whitespace-nowrap shrink-0">Trực thuộc:</span>
-                      <strong className="text-slate-900 dark:text-slate-200 truncate min-w-0 max-w-[260px]" title={selected.name}>{selected.name}</strong>
+                      <strong className="text-slate-900 dark:text-slate-100 truncate min-w-0 max-w-[260px]" title={selected.name}>{selected.name}</strong>
                     </span>
                   </div>
                   <form onSubmit={submitChild} className="grid grid-cols-1 sm:grid-cols-12 gap-4">
@@ -461,8 +461,8 @@ export default function HierarchyPage() {
                     <span>Danh sách Camera trực thuộc ({zoneCams.length})</span>
                   </h4>
                   {zoneCams.length === 0 ? (
-                    <div className="p-6 text-center text-xs font-bold text-slate-700 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/30 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col items-center gap-2">
-                      <Camera size={24} className="text-slate-400 dark:text-slate-600" />
+                    <div className="p-6 text-center text-xs font-bold text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/30 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col items-center gap-2">
+                      <Camera size={24} className="text-slate-500 dark:text-slate-400" />
                       <span>Chưa có camera nào thuộc phân vùng này.</span>
                     </div>
                   ) : (
@@ -482,7 +482,7 @@ export default function HierarchyPage() {
                                   <span className="font-bold text-slate-900 dark:text-white truncate min-w-0" title={c.name}>{c.name}</span>
                                 </div>
                               </Td>
-                              <Td className="whitespace-nowrap"><span className="font-mono text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap">{c.ip}</span></Td>
+                              <Td className="whitespace-nowrap"><span className="font-mono text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">{c.ip}</span></Td>
                               <Td className="whitespace-nowrap"><span className={`inline-block ${BADGE} ${cls}`}>{label}</span></Td>
                               <Td align="right" className="whitespace-nowrap">
                                 <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap shrink-0">
@@ -504,7 +504,7 @@ export default function HierarchyPage() {
                     Danh sách {meta.childLabel || 'phân cấp'} trực thuộc ({children.length})
                   </h4>
                   {children.length === 0 ? (
-                    <div className="p-6 text-center text-xs font-bold text-slate-700 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/30 border border-slate-200 dark:border-slate-800 rounded-xl">
+                    <div className="p-6 text-center text-xs font-bold text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/30 border border-slate-200 dark:border-slate-800 rounded-xl">
                       Chưa có {meta.childLabel ? meta.childLabel.toLowerCase() : 'phân cấp'} nào trực thuộc.
                     </div>
                   ) : (
@@ -557,8 +557,8 @@ export default function HierarchyPage() {
               )}
             </div>
           ) : (
-            <div className={`${CARD} p-12 text-center text-slate-700 dark:text-slate-300 flex flex-col items-center justify-center flex-1 h-full min-h-[400px] space-y-3`}>
-              <Layers size={40} className="text-slate-400 dark:text-slate-600" />
+            <div className={`${CARD} p-12 text-center text-slate-600 dark:text-slate-300 flex flex-col items-center justify-center flex-1 h-full min-h-[400px] space-y-3`}>
+              <Layers size={40} className="text-slate-500 dark:text-slate-400" />
               <div className="text-sm font-bold text-slate-900 dark:text-slate-100">Vui lòng chọn một vị trí phân cấp từ Cây sơ đồ bên trái</div>
               <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm font-medium">Chọn phân cấp để xem thông tin chi tiết, quản lý danh sách phân vùng / khu vực trực thuộc hoặc thực hiện phân quyền.</p>
             </div>
@@ -570,7 +570,7 @@ export default function HierarchyPage() {
       <Dialog open={!!editing} onClose={() => setEditing(null)} busy={saving} title={editing ? `Chỉnh sửa ${typeOf(editing.type).label}` : ''}>
         {editing && (
           <form onSubmit={submitEdit} className="space-y-4 pt-2">
-            <div className="flex items-center gap-2 text-xs font-mono text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/60 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+            <div className="flex items-center gap-2 text-xs font-mono text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/60 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
               <span>Cấp: <strong className="text-slate-900 dark:text-white uppercase font-bold">{editing.type}</strong></span>
             </div>
             <FormField label="Tên (Name)" required error={editErr.name}>

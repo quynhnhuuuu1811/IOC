@@ -4,7 +4,7 @@ import { AlertCircle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, Line } from 'recharts';
 import { EmptyState } from '@/components/ui/EmptyState';
 
-export const LEVEL = { ok: 'text-emerald-600 dark:text-emerald-400', warn: 'text-amber-600 dark:text-amber-400', bad: 'text-rose-600 dark:text-rose-400' };
+export const LEVEL = { ok: 'text-emerald-700 dark:text-emerald-400', warn: 'text-amber-700 dark:text-amber-400', bad: 'text-rose-700 dark:text-rose-400' };
 const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444'];
 
 /** Mức cảnh báo theo ngưỡng; higherWorse=false khi giá trị thấp là xấu (FPS). */
@@ -29,7 +29,7 @@ export function Panel({ title, icon: Icon, actions, children, className }) {
   return (
     <section className={clsx('card', className)}>
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
-        <h2 className="flex items-center gap-2 text-sm font-bold text-ink">{Icon && <Icon className="h-4 w-4 text-brand" aria-hidden />}{title}</h2>
+        <h2 className="flex items-center gap-2 text-base font-bold text-ink">{Icon && <Icon className="h-4 w-4 text-brand" aria-hidden />}{title}</h2>
         {actions}
       </header>
       <div className="p-4">{children}</div>
@@ -44,7 +44,7 @@ export function Kpi({ icon: Icon, label, value, sub, lv }) {
         <span className="text-xs font-bold text-ink-soft">{label}</span>
         <Icon className="h-4 w-4 text-brand" aria-hidden />
       </div>
-      <div className={clsx('text-xl font-black', lv ? LEVEL[lv] : 'text-ink')}>{value}</div>
+      <div className={clsx('text-xl font-bold', lv ? LEVEL[lv] : 'text-ink')}>{value}</div>
       {sub && <div className="text-xs text-ink-soft">{sub}</div>}
     </div>
   );
@@ -83,8 +83,8 @@ export function SeriesChart({ data, series, unit }) {
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#94a3b8" opacity={0.25} />
-          <XAxis dataKey="ts" tickFormatter={hms} tick={{ fontSize: 10 }} minTickGap={40} stroke="#94a3b8" />
-          <YAxis tick={{ fontSize: 10 }} stroke="#94a3b8" unit={unit} width={56} />
+          <XAxis dataKey="ts" tickFormatter={hms} tick={{ fontSize: 11 }} minTickGap={40} stroke="#94a3b8" />
+          <YAxis tick={{ fontSize: 11 }} stroke="#94a3b8" unit={unit} width={56} />
           <Tooltip labelFormatter={hms} contentStyle={{ fontSize: 12 }} />
           <Legend wrapperStyle={{ fontSize: 11 }} />
           {series.map((s, i) => <Line key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={COLORS[i % COLORS.length]} dot={false} strokeWidth={2} isAnimationActive={false} connectNulls />)}

@@ -35,7 +35,7 @@ export function PtzPad({ cameraId }) {
       <div className="flex flex-col items-center gap-1.5">
         <button type="button" title="Giữ để phóng to" aria-label="Phóng To" {...hold('zoom_in')} className={clsx(BTN, active === 'zoom_in' && 'bg-blue-600')}><ZoomIn size={16} /></button>
         <button type="button" title="Giữ để thu nhỏ" aria-label="Thu Nhỏ" {...hold('zoom_out')} className={clsx(BTN, active === 'zoom_out' && 'bg-blue-600')}><ZoomOut size={16} /></button>
-        <label className="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-white/70">
+        <label className="flex flex-col items-center gap-0.5 text-2xs font-semibold text-white/70">
           Tốc Độ
           <input type="range" min="0.1" max="1" step="0.1" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="h-1 w-16 cursor-pointer accent-blue-500" />
         </label>

@@ -1,15 +1,17 @@
 import { useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Building2, Camera, FileDown, FileUp, Landmark, Lock, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Building2, Camera, FileUp, Landmark, Lock, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import { OrgTree } from '../components/OrgTree';
 import { PER_PAGE, Pager } from '../components/Pager';
 import { Dialog, Note, SelectField, SwitchField, TextField } from '../components/Dialog';
-import { ACTION_CELL, ACTION_HEAD, Action, CAMERA_TONE, FOCUS, ICON_TONE, IconButton, KIND_ICON, KIND_TONE, PANEL, Pill, SPLIT, SPLIT_SIDE, SPLIT_TOP, TABLE_HEAD } from '../components/parts';
+import { ACTION_CELL, ACTION_HEAD, Action, CAMERA_TONE, DetailHeader, ExportButton, ICON_TONE, IconButton, KIND_ICON, KIND_TONE, ListHeader, NameLink, PANEL, Pill, SPLIT, SPLIT_SIDE, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW } from '../components/parts';
+import { CheckBox } from '../components/inputs';
 import { notify } from '../components/Toast';
 import { useErrors } from '../components/useErrors';
 import { AREA_KINDS, CAMERA_STATUS, CAMERA_USES, STAGES, STAGE_ORDER, VEHICLES, stageOf } from '../data/mockData';
 import { areaLock, areaErrors, assignCameras, centerLock, deleteArea, deleteCenter, logExport, runningExams, saveArea, saveCenter, useExamData } from '../data/examStore';
+import { LIMIT, needText, sameText, tidyText } from '../data/rules';
 import { exportAreas } from '../data/areaSheet';
 import ImportAreas from './ImportAreas';
 
@@ -20,10 +22,8 @@ const statusOf = (x) => ({ status: x.active ? 'active' : 'stopped', badge: x.act
 const vehicleText = (list) => list.map((v) => VEHICLES[v].name).join(' và ');
 const byStage = (a, b) => STAGE_ORDER.indexOf(a.stage) - STAGE_ORDER.indexOf(b.stage) || a.name.localeCompare(b.name, 'vi');
 
-/* ---------- Hộp thoại ---------- */
-
 const VEHICLE_SETS = [['oto'], ['moto'], ['oto', 'moto']].map((ids) => [ids.join(), vehicleText(ids)]);
-const ActiveSwitch = ({ v, set }) => <SwitchField label={v.active ? ACTIVE.label : STOPPED.label} note="Tắt khi tạm ngừng sử dụng, dữ liệu cũ vẫn được giữ." checked={v.active} onChange={(active) => set({ ...v, active })} />;
+const ActiveSwitch = ({ v, set }) => <SwitchField label={v.active ? ACTIVE.label : STOPPED.label} checked={v.active} onChange={(active) => set({ ...v, active })} />;
 
 function CenterForm({ center, onClose, onSaved }) {
   const { centers, areas, exams } = useExamData();
@@ -31,18 +31,18 @@ function CenterForm({ center, onClose, onSaved }) {
   const { errors, incomplete, clear, check } = useErrors([v.name]);
   const edit = (values) => { clear(...Object.keys(values)); set({ ...v, ...values }); };
   const submit = () => {
-    const name = v.name.trim();
+    const name = tidyText(v.name);
     const removed = (center?.vehicles ?? []).filter((k) => !v.vehicles.includes(k));
     const inUse = removed.some((k) => areas.some((a) => a.centerId === center.id && a.vehicle === k) || exams.some((x) => x.centerId === center.id && x.vehicles.includes(k)));
     const ok = check({
-      name: !name ? 'Vui lòng nhập tên cơ sở.' : centers.some((c) => c.id !== center?.id && c.name.toLowerCase() === name.toLowerCase()) && 'Tên cơ sở này đã có.',
+      name: needText(name, LIMIT.name, 'Tên cơ sở', 'Vui lòng nhập tên cơ sở.') || (centers.some((c) => c.id !== center?.id && sameText(c.name, name)) && 'Tên cơ sở này đã có.'),
       vehicles: inUse && 'Loại xe vừa bỏ đang có khu vực hoặc kỳ thi tại cơ sở này.',
     });
     if (ok) onSaved(saveCenter(center?.id, { ...v, name }));
   };
   return (
-    <Dialog icon={Building2} title={center ? 'Sửa cơ sở' : 'Thêm cơ sở'} description="Thuộc Đơn vị quản lý" onClose={onClose} onSubmit={submit} submitLabel={center ? 'Lưu thay đổi' : 'Thêm cơ sở'} incomplete={incomplete}>
-      <TextField label="Tên cơ sở" required error={errors.name} value={v.name} onChange={(e) => edit({ name: e.target.value })} maxLength={60} />
+    <Dialog icon={Building2} title={center ? 'Sửa cơ sở' : 'Thêm cơ sở'} onClose={onClose} onSubmit={submit} submitLabel={center ? 'Lưu thay đổi' : 'Thêm cơ sở'} incomplete={incomplete}>
+      <TextField label="Tên cơ sở" required error={errors.name} value={v.name} onChange={(e) => edit({ name: e.target.value })} maxLength={LIMIT.name[1]} />
       <SelectField label="Loại xe sát hạch" required error={errors.vehicles} value={v.vehicles.join()} onChange={(value) => edit({ vehicles: value.split(',') })} options={VEHICLE_SETS} />
       <ActiveSwitch v={v} set={set} />
     </Dialog>
@@ -51,7 +51,6 @@ function CenterForm({ center, onClose, onSaved }) {
 
 const KIND_EXAMPLE = { phong: 'Phòng lý thuyết 02', san: 'Sân thi 02', xe: 'Xe sát hạch 03' };
 
-/** area: khu vực đang sửa. Thêm mới thì chọn được cơ sở, centerId là cơ sở điền sẵn. */
 function AreaForm({ area, centerId, onClose, onSaved }) {
   const db = useExamData();
   const locked = Boolean(area && areaLock(db, area.id));
@@ -59,21 +58,19 @@ function AreaForm({ area, centerId, onClose, onSaved }) {
   const { errors, incomplete, clear, check } = useErrors([v.name, v.capacity]);
   const edit = (values) => { clear(...Object.keys(values), ...(values.centerId ? ['name', 'vehicle'] : [])); set({ ...v, ...values }); };
   const center = db.centers.find((c) => c.id === v.centerId);
-  // Cơ sở chỉ có xe máy thì không có xe đường trường
   const kinds = Object.keys(AREA_KINDS).filter((k) => k !== 'xe' || center.vehicles.includes('oto'));
   const kind = kinds.includes(v.kind) ? v.kind : kinds[0];
   const vehicle = kind === 'phong' ? null : kind === 'xe' ? 'oto' : center.vehicles.includes(v.vehicle) ? v.vehicle : center.vehicles[0];
-  // Bài thi của từng loại khu vực; sân tùy theo loại xe cơ sở có
   const stagesAt = (k) => [...new Set((k === 'san' ? center.vehicles : [null]).map((x) => STAGES[stageOf(k, x)].name.toLowerCase()))].join(' hoặc ');
   const twoYards = kind === 'san' && center.vehicles.length > 1;
   const submit = () => {
-    const values = { centerId: center.id, name: v.name.trim(), kind, stage: stageOf(kind, vehicle), vehicle, capacity: Number(v.capacity), active: v.active };
+    const values = { centerId: center.id, name: tidyText(v.name), kind, stage: stageOf(kind, vehicle), vehicle, capacity: Number(v.capacity), active: v.active };
     if (check(areaErrors(db, values, area?.id))) onSaved(saveArea(area?.id, values));
   };
   return (
-    <Dialog icon={MapPin} title={area ? 'Sửa khu vực' : 'Thêm khu vực'} description={area ? `Thuộc ${center.name}` : 'Phòng, sân hoặc xe thuộc một cơ sở'} onClose={onClose} onSubmit={submit} submitLabel={area ? 'Lưu thay đổi' : 'Thêm khu vực'} incomplete={incomplete}>
+    <Dialog icon={MapPin} title={area ? 'Sửa khu vực' : 'Thêm khu vực'} description={area && `Thuộc ${center.name}`} onClose={onClose} onSubmit={submit} submitLabel={area ? 'Lưu thay đổi' : 'Thêm khu vực'} incomplete={incomplete}>
       {!area && <SelectField label="Cơ sở" required error={errors.centerId} value={v.centerId} onChange={(value) => edit({ centerId: value })} options={db.centers.map((c) => [c.id, c.name])} />}
-      <div className={clsx('grid gap-5', twoYards && 'sm:grid-cols-2')}>
+      <div className={clsx('grid gap-x-5 gap-y-4', twoYards && 'sm:grid-cols-2')}>
         <SelectField label="Loại khu vực" required disabled={locked} value={kind} onChange={(value) => edit({ kind: value })} hint={locked && 'Khu vực đã được xếp lượt thi nên không đổi được loại.'}
           options={kinds.map((k) => [k, `${AREA_KINDS[k]} (thi ${stagesAt(k)})`])} />
         {twoYards && (
@@ -81,9 +78,9 @@ function AreaForm({ area, centerId, onClose, onSaved }) {
             options={center.vehicles.map((k) => [k, `${VEHICLES[k].name} (thi ${STAGES[stageOf('san', k)].name.toLowerCase()})`])} />
         )}
       </div>
-      <div className="grid gap-5 sm:grid-cols-[2fr_1fr]">
-        <TextField label="Tên khu vực" required error={errors.name} value={v.name} onChange={(e) => edit({ name: e.target.value })} maxLength={60} placeholder={`Ví dụ: ${KIND_EXAMPLE[kind]}`} />
-        <TextField label="Sức chứa (thí sinh)" required error={errors.capacity} type="number" min="1" value={v.capacity} onChange={(e) => edit({ capacity: e.target.value })} />
+      <div className="grid gap-x-5 gap-y-4 sm:grid-cols-[2fr_1fr]">
+        <TextField label="Tên khu vực" required error={errors.name} value={v.name} onChange={(e) => edit({ name: e.target.value })} maxLength={LIMIT.name[1]} placeholder={`Ví dụ: ${KIND_EXAMPLE[kind]}`} />
+        <TextField label="Sức chứa (thí sinh)" required error={errors.capacity} inputMode="numeric" maxLength={4} autoComplete="off" value={v.capacity} onChange={(e) => edit({ capacity: e.target.value.replace(/\D/g, '') })} />
       </div>
       <ActiveSwitch v={v} set={set} />
     </Dialog>
@@ -93,7 +90,6 @@ function AreaForm({ area, centerId, onClose, onSaved }) {
 function CameraForm({ area, onClose, onSaved }) {
   const { cameras, areas } = useExamData();
   const byId = Object.fromEntries(areas.map((a) => [a.id, a]));
-  // Camera chưa gán hoặc đang ở cùng cơ sở
   const list = cameras.filter((c) => !c.areaId || byId[c.areaId].centerId === area.centerId);
   const [ids, set] = useState(() => cameras.filter((c) => c.areaId === area.id).map((c) => c.id));
   return (
@@ -103,8 +99,8 @@ function CameraForm({ area, onClose, onSaved }) {
         {list.map((c) => (
           <li key={c.id}>
             <label className={clsx('flex cursor-pointer items-center gap-4 px-4 py-3.5', ids.includes(c.id) ? 'bg-brand/5' : 'hover:bg-bg-muted')}>
-              <input type="checkbox" className="h-[18px] w-[18px] accent-brand-primary" checked={ids.includes(c.id)} onChange={() => set(ids.includes(c.id) ? ids.filter((x) => x !== c.id) : [...ids, c.id])} />
-              <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">{c.id}, {c.name.toLowerCase()}</span><span className="block text-[13px] text-ink-soft">{!c.areaId ? 'Chưa gán' : c.areaId === area.id ? 'Đang ở khu vực này' : `Đang ở ${byId[c.areaId].name}`}</span></span>
+              <CheckBox checked={ids.includes(c.id)} onChange={() => set(ids.includes(c.id) ? ids.filter((x) => x !== c.id) : [...ids, c.id])} />
+              <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{c.id}, {c.name.toLowerCase()}</span><span className="block text-xs font-medium text-ink-soft">{!c.areaId ? 'Chưa gán' : c.areaId === area.id ? 'Đang ở khu vực này' : `Đang ở ${byId[c.areaId].name}`}</span></span>
               <Pill tone={CAMERA_TONE[c.status]}>{CAMERA_STATUS[c.status]}</Pill>
             </label>
           </li>
@@ -117,41 +113,38 @@ function CameraForm({ area, onClose, onSaved }) {
 export function ConfirmDelete({ title, text, label, onClose, onConfirm }) {
   return (
     <Dialog icon={Trash2} tone="danger" size="md" title={title} description="Không hoàn tác được thao tác này." onClose={onClose} onSubmit={onConfirm} submitLabel={label} cancelLabel="Giữ lại">
-      <p className="text-[15px] leading-relaxed text-ink">{text}</p>
+      <p className="text-sm leading-relaxed text-ink">{text}</p>
     </Dialog>
   );
 }
 
-/** Chưa xóa được thì nói rõ lý do và cho chuyển sang ngừng hoạt động */
 function DeleteBlocked({ item, reason, onClose, onStop }) {
   return (
     <Dialog icon={Lock} size="md" title={`Chưa xóa được ${item.name}`} description={reason} onClose={onClose} onSubmit={item.active ? onStop : onClose} submitLabel={item.active ? 'Ngừng hoạt động' : 'Đã hiểu'} cancelLabel="Đóng">
-      <p className="text-[15px] leading-relaxed text-ink">{item.active ? 'Dữ liệu thi cần được giữ lại để tra cứu. Nếu không dùng nữa, bạn có thể chuyển sang Ngừng hoạt động.' : 'Dữ liệu thi cần được giữ lại để tra cứu. Mục này đã ngừng hoạt động.'}</p>
+      <p className="text-sm leading-relaxed text-ink">{item.active ? 'Dữ liệu thi cần được giữ lại để tra cứu. Nếu không dùng nữa, bạn có thể chuyển sang Ngừng hoạt động.' : 'Dữ liệu thi cần được giữ lại để tra cứu. Mục này đã ngừng hoạt động.'}</p>
     </Dialog>
   );
 }
 
-/* ---------- Chi tiết bên phải ---------- */
-
-const Info = ({ label, children }) => <div><dt className="text-[12.5px] text-ink-soft">{label}</dt><dd className="mt-0.5 text-[14px] font-medium text-ink">{children}</dd></div>;
+const Info = ({ label, children }) => <div><dt className="text-xs font-medium text-ink-soft">{label}</dt><dd className="mt-0.5 text-sm text-ink">{children}</dd></div>;
 
 function CameraTable({ cameras, areaName, showArea }) {
   const [page, setPage] = useState(1);
-  if (!cameras.length) return <p className="px-4 pb-6 pt-1 text-[13px] text-slate-500 dark:text-ioc-muted">{showArea ? 'Chưa gắn camera nào. Chọn một phòng, sân hoặc xe trên cây để gán camera.' : 'Chưa gắn camera nào. Bấm Gán camera để thêm.'}</p>;
+  if (!cameras.length) return <p className="px-4 pb-6 pt-1 text-sm text-slate-500 dark:text-ioc-muted">{showArea ? 'Chưa gắn camera nào. Chọn một phòng, sân hoặc xe trên cây để gán camera.' : 'Chưa gắn camera nào. Bấm biểu tượng camera ở góc trên để gán.'}</p>;
   const now = Math.min(page, Math.ceil(cameras.length / PER_PAGE));
   const start = (now - 1) * PER_PAGE;
   return (
     <>
       <div className="overflow-x-auto border-t border-slate-200 dark:border-ioc-border">
-        <table className="w-full text-left text-[13px]">
+        <table className={TABLE}>
           <thead className={TABLE_HEAD}><tr>{['STT', 'Mã camera', ...(showArea ? ['Khu vực'] : []), 'Tên camera', 'Chức năng', 'Trạng thái'].map((h) => <th key={h} scope="col" className="whitespace-nowrap">{h}</th>)}</tr></thead>
-          <tbody className="divide-y divide-slate-200/80 dark:divide-ioc-border">
+          <tbody className={TABLE_BODY}>
             {cameras.slice(start, start + PER_PAGE).map((c, i) => (
-              <tr key={c.id} className="transition-colors hover:bg-slate-50/90 dark:hover:bg-ioc-panel2 [&>*]:px-3 [&>*]:py-2.5 [&>*:first-child]:pl-4 [&>*:last-child]:pr-4">
+              <tr key={c.id} className={TABLE_ROW}>
                 <td className="tabular-nums text-slate-500 dark:text-ioc-muted">{start + i + 1}</td>
-                <td className="whitespace-nowrap"><code className="inline-block rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">{c.id}</code></td>
+                <td className="whitespace-nowrap"><code className="inline-block rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">{c.id}</code></td>
                 {showArea && <td className="font-semibold text-slate-900 dark:text-ioc-text">{areaName(c.areaId)}</td>}
-                <td className="text-slate-700 dark:text-ioc-muted">{c.name}</td>
+                <td className="text-slate-600 dark:text-ioc-muted">{c.name}</td>
                 <td className="text-slate-600 dark:text-ioc-muted">{CAMERA_USES[c.use]}</td>
                 <td><Pill tone={CAMERA_TONE[c.status]}>{CAMERA_STATUS[c.status]}</Pill></td>
               </tr>
@@ -164,29 +157,27 @@ function CameraTable({ cameras, areaName, showArea }) {
   );
 }
 
-/** Từ 1280 đến 1399px bảng nằm cạnh cây nên hẹp, ẩn Loại xe (đã có trên cây) để không phải cuộn ngang */
 const narrowHide = (column) => column === 'Loại xe' && 'min-[1280px]:max-[1399px]:hidden';
 
-/** Danh sách cơ sở ở cấp gốc. rows: [{ item, icon, tone, cells }] */
 function ChildTable({ title, noun, columns, rows, empty, onOpen, onEdit, onDelete }) {
   const [page, setPage] = useState(1);
   const now = Math.min(page, Math.max(1, Math.ceil(rows.length / PER_PAGE)));
   const start = (now - 1) * PER_PAGE;
   return (
     <div className="flex flex-1 flex-col border-t border-slate-200 dark:border-ioc-border">
-      <h3 className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-ioc-muted">{title} ({rows.length})</h3>
-      {!rows.length ? <p className="px-4 pb-6 pt-1 text-[13px] text-slate-500 dark:text-ioc-muted">{empty}</p> : (
+      <h3 className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-ioc-muted">{title} ({rows.length})</h3>
+      {!rows.length ? <p className="px-4 pb-6 pt-1 text-sm text-slate-500 dark:text-ioc-muted">{empty}</p> : (
         <div className="overflow-x-auto border-t border-slate-200 dark:border-ioc-border">
-          <table className="w-full text-left text-[13px]">
+          <table className={TABLE}>
             <thead className={TABLE_HEAD}><tr>{['STT', ...columns, 'Trạng thái', 'Thao tác'].map((h) => <th key={h} scope="col" className={clsx('whitespace-nowrap', narrowHide(h), h === 'Thao tác' && ACTION_HEAD)}>{h}</th>)}</tr></thead>
-            <tbody className="divide-y divide-slate-200/80 dark:divide-ioc-border">
+            <tbody className={TABLE_BODY}>
               {rows.slice(start, start + PER_PAGE).map(({ item, icon: Icon, tone, cells }, n) => (
-                <tr key={item.id} className="group transition-colors hover:bg-slate-50/90 dark:hover:bg-ioc-panel2 [&>*]:px-3 [&>*]:py-2.5 [&>*:first-child]:pl-4 [&>*:last-child]:pr-4">
+                <tr key={item.id} className={TABLE_ROW}>
                   <td className="tabular-nums text-slate-500 dark:text-ioc-muted">{start + n + 1}</td>
-                  <td className="min-w-[120px] font-semibold">
-                    <button type="button" onClick={() => onOpen(item.id)} className={clsx(FOCUS, 'flex cursor-pointer items-center gap-2.5 rounded text-left text-slate-900 hover:text-sky-700 dark:text-ioc-text dark:hover:text-ioc-accent')}>
+                  <td className="min-w-[8.57rem] font-semibold">
+                    <NameLink onClick={() => onOpen(item.id)} className="flex items-center gap-2.5">
                       <span className={clsx('grid h-8 w-8 shrink-0 place-items-center rounded-lg', ICON_TONE[tone])}><Icon size={16} aria-hidden /></span>{item.name}
-                    </button>
+                    </NameLink>
                   </td>
                   {cells.map((text, i) => <td key={columns[i + 1]} className={clsx('whitespace-nowrap tabular-nums text-slate-600 dark:text-ioc-muted', narrowHide(columns[i + 1]))}>{text}</td>)}
                   <td><Pill tone={statusOf(item).badge.tone}>{statusOf(item).badge.label}</Pill></td>
@@ -212,7 +203,6 @@ function Detail({ db, center, area, onSelect, open }) {
   const ids = new Set(areas.map((a) => a.id));
   const cameras = db.cameras.filter((c) => ids.has(c.areaId));
   const item = area ?? center;
-  const Icon = area ? KIND_ICON[area.kind] : center ? Building2 : Landmark;
   const isRoot = !item;
   const type = area ? 'area' : 'center';
   const online = (list) => `${list.filter((c) => c.status === 'online').length}/${list.length}`;
@@ -220,27 +210,17 @@ function Detail({ db, center, area, onSelect, open }) {
 
   return (
     <section className="flex min-w-0 flex-col" aria-label="Chi tiết khu vực">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-sky-200/80 bg-sky-50 text-[#0284c7] dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-ioc-accent"><Icon size={20} aria-hidden /></span>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <h2 className="text-[16px] font-semibold leading-6 text-ink">{item?.name ?? 'Đơn vị quản lý'}</h2>
-              <Pill tone={!item || item.active ? 'success' : 'neutral'} className="!py-0">{!item || item.active ? ACTIVE.label : STOPPED.label}</Pill>
-            </div>
-            <p className="text-[12.5px] text-ink-soft">{area ? `Đơn vị quản lý / ${center.name}` : center ? 'Đơn vị quản lý' : 'Cấp gốc'}</p>
-          </div>
-        </div>
+      <DetailHeader title={item?.name ?? 'Đơn vị quản lý'} {...(!item || item.active ? { tone: ACTIVE.tone, status: ACTIVE.label } : { tone: STOPPED.tone, status: STOPPED.label })} sub={area && center.name}>
         {item && (
-          <div className="flex flex-wrap items-center gap-2">
-            {area && <Action icon={Camera} iconClassName="text-[#0284c7] dark:text-ioc-accent" onClick={() => open({ type: 'camera', item })}>Gán camera</Action>}
-            <Action icon={Pencil} tone="softBrand" aria-label={`Sửa ${item.name}`} onClick={() => open({ type, item })}>Sửa</Action>
-            <Action icon={Trash2} tone="softDanger" aria-label={`Xóa ${item.name}`} onClick={() => open({ type: 'delete', item })}>Xóa</Action>
-          </div>
+          <>
+            {area && <IconButton icon={Camera} label={`Gán camera cho ${item.name}`} onClick={() => open({ type: 'camera', item })} />}
+            <IconButton icon={Pencil} label={`Sửa ${item.name}`} onClick={() => open({ type, item })} />
+            <IconButton icon={Trash2} label={`Xóa ${item.name}`} danger onClick={() => open({ type: 'delete', item })} />
+          </>
         )}
-      </header>
+      </DetailHeader>
 
-      <dl className="grid grid-cols-2 gap-x-5 gap-y-3 border-t border-slate-200 px-4 py-3 dark:border-ioc-border lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-x-5 gap-y-3 px-4 py-3 lg:grid-cols-4">
         {area ? (
           <>
             <Info label="Loại khu vực">{AREA_KINDS[area.kind]}</Info>
@@ -266,7 +246,7 @@ function Detail({ db, center, area, onSelect, open }) {
       )}
       {item && (
         <div className="flex flex-1 flex-col border-t border-slate-200 dark:border-ioc-border">
-          <h3 className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-ioc-muted">Camera đang gắn ({cameras.length})</h3>
+          <h3 className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-ioc-muted">Camera đang gắn ({cameras.length})</h3>
           <CameraTable key={item.id} cameras={cameras} showArea={!area} areaName={(id) => areas.find((a) => a.id === id).name} />
         </div>
       )}
@@ -274,14 +254,12 @@ function Detail({ db, center, area, onSelect, open }) {
   );
 }
 
-/* ---------- Trang ---------- */
-
 export default function AreasScreen({ page }) {
   const db = useExamData();
   const { state } = useLocation();
-  const [selected, setSelected] = useState(state?.focus?.areaId ?? 'CS1'); // mở từ thông báo thì chọn sẵn khu vực
+  const [selected, setSelected] = useState(state?.focus?.areaId ?? 'CS1');
   const [status, setStatus] = useState('');
-  const [dialog, setDialog] = useState(null); // { type: 'center' | 'area' | 'camera' | 'delete' | 'import', item? }
+  const [dialog, setDialog] = useState(null);
 
   const nodes = useMemo(() => [{
     id: ROOT, label: 'Đơn vị quản lý', sub: `${db.centers.length} cơ sở`, icon: Landmark, tone: 'root', status: 'active', badge: ACTIVE,
@@ -324,27 +302,14 @@ export default function AreasScreen({ page }) {
   return (
     <>
       <div className={clsx(PANEL, 'overflow-hidden')}>
-        <section className={clsx(SPLIT_TOP, 'flex flex-wrap items-center justify-between gap-3 px-4 py-3')} aria-label="Thao tác khu vực">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-text">
-              <Building2 size={13} className="text-[#0284c7] dark:text-ioc-accent" aria-hidden />{db.centers.length} cơ sở
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-text">
-              <MapPin size={13} className="text-[#0284c7] dark:text-ioc-accent" aria-hidden />{db.areas.length} phòng, sân, xe
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-text">
-              <Camera size={13} className="text-[#0284c7] dark:text-ioc-accent" aria-hidden />{db.cameras.length} camera
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Action icon={FileUp} iconClassName="text-slate-500 dark:text-ioc-muted" reason={noCenter} onClick={() => setDialog({ type: 'import' })}>Import Excel</Action>
-            <Action icon={FileDown} iconClassName="text-[#0284c7] dark:text-ioc-accent" reason={db.areas.length ? null : 'Chưa có khu vực để xuất.'} onClick={download}>Xuất Excel</Action>
-            <Action icon={Building2} onClick={() => setDialog({ type: 'center' })}>Thêm cơ sở</Action>
-            <Action icon={Plus} tone="primary" reason={noCenter} onClick={() => setDialog({ type: 'area' })}>Thêm khu vực</Action>
-          </div>
-        </section>
+        <ListHeader icon={MapPin} title={`Danh sách khu vực (${db.areas.length})`}>
+          <Action icon={FileUp} iconClassName="text-slate-500 dark:text-ioc-muted" reason={noCenter} onClick={() => setDialog({ type: 'import' })}>Import Excel</Action>
+          <ExportButton empty={db.areas.length ? null : 'Chưa có khu vực để xuất.'} onClick={download} />
+          <Action icon={Building2} onClick={() => setDialog({ type: 'center' })}>Thêm cơ sở</Action>
+          <Action icon={Plus} tone="primary" reason={noCenter} onClick={() => setDialog({ type: 'area' })}>Thêm khu vực</Action>
+        </ListHeader>
         <div className={SPLIT}>
-          <OrgTree className={SPLIT_SIDE} title="Cây sơ đồ khu vực" nodes={nodes} selected={selected} onSelect={setSelected} searchPlaceholder="Tìm cơ sở, phòng, sân, xe"
+          <OrgTree className={SPLIT_SIDE} title="Cây sơ đồ khu vực" nodes={nodes} selected={selected} onSelect={setSelected} searchPlaceholder="Tìm khu vực"
             status={status} onStatus={setStatus} statusOptions={[['active', ACTIVE.label], ['stopped', STOPPED.label]]} initialOpen={[ROOT, center?.id]} noun="cơ sở" underRoot />
           <Detail db={db} center={center} area={area} onSelect={setSelected} open={setDialog} />
         </div>

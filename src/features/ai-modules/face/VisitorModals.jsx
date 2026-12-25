@@ -54,7 +54,7 @@ export function VisitorFormModal({ visitor, depts, purposes, onClose, notify }) 
         <FormField label="Số thẻ đeo / Thẻ khách phát"><input className={inputCls} value={f.badge_number ?? ''} onChange={set('badge_number')} placeholder="Nhập mã thẻ cấp phát..." /></FormField>
         <FormField label="Ghi chú của trực ban" className="sm:col-span-2"><textarea rows={3} className={`${inputCls} h-auto py-2`} value={f.notes ?? ''} onChange={set('notes')} placeholder="Ghi chú thêm về đồ đạc mang theo, bàn giao thiết bị..." /></FormField>
       </div>
-      {err && <p className="mt-3 text-xs font-medium text-red-600">{err}</p>}
+      {err && <p className="mt-3 text-xs font-medium text-rose-700 dark:text-rose-300">{err}</p>}
     </Modal>
   );
 }
@@ -72,14 +72,14 @@ export function VisitorDetailModal({ visitor: v, onClose, onCheckout, busy }) {
         {inside && <Btn size="md" variant="primary" icon={LogOut} loading={busy} onClick={() => onCheckout(v)}>Ghi nhận ra (Check-out)</Btn>}
         <Btn size="md" onClick={onClose}>Đóng</Btn>
       </>}>
-      <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Lịch trình vào / ra & Lưu trú</h3>
+      <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Lịch trình vào / ra & Lưu trú</h3>
       <DetailList className="mb-4" items={[
         ['Thời gian vào', fmtDateTime(v.check_in_time)], ['Thời gian ra', inside ? 'Chưa rời tòa nhà' : fmtDateTime(v.check_out_time)],
         ['Thời gian lưu trú', `${durationText(mins)}${inside ? ' — Đang tính theo thời gian thực' : ''}`],
         ['Bộ phận / Phòng ban đến làm việc', v.department_name || 'Chung'], ['Lý do đến / Mục đích', v.visit_purpose],
         ['Biển số xe & Số thẻ đeo', `${v.license_plate || '—'} · Thẻ: ${v.badge_number || '—'}`],
       ]} />
-      <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Thông tin nhân thân khách (CCCD)</h3>
+      <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Thông tin nhân thân khách (CCCD)</h3>
       <DetailList items={[
         ['Họ và tên', v.full_name], ['Số CCCD / CMND', v.citizen_id], ['Ngày sinh', v.birthday ? fmtDate(v.birthday) : '—'],
         ['Số điện thoại', v.phone_number], ['Nơi thường trú', v.address], ['Ghi chú / Thông tin bổ sung', v.notes],

@@ -31,14 +31,14 @@ function StepNode({ data, selected }) {
         <p className="line-clamp-2 text-xs leading-snug text-slate-500 dark:text-slate-400">{summarize(data.type, data.ps)}</p>
         {(sla || ts) && (
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            {sla ? <span className="inline-flex items-center gap-0.5 rounded border border-amber-700/25 bg-amber-500/10 px-1.5 font-mono text-xs text-amber-600 dark:text-amber-400"><Timer className="h-3 w-3" />{sla}′</span> : null}
+            {sla ? <span className="inline-flex items-center gap-0.5 rounded border border-amber-700/25 bg-amber-500/10 px-1.5 font-mono text-xs text-amber-700 dark:text-amber-400"><Timer className="h-3 w-3" />{sla}′</span> : null}
             {ts && <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700 dark:bg-sky-900/30 dark:text-sky-400"><ArrowRight className="h-3 w-3" />{ts}</span>}
           </div>
         )}
         {ports.length > 1 && (
           <div className="mt-2 space-y-1">
             {ports.map((p) => (
-              <div key={p.id} className="relative flex items-center justify-end gap-1.5 pr-1 text-[11px] font-medium" style={{ color: p.color }}>
+              <div key={p.id} className="relative flex items-center justify-end gap-1.5 pr-1 text-2xs font-medium" style={{ color: p.color }}>
                 <span className="truncate">{p.label}</span>
                 <Handle type="source" id={p.id} position={Position.Right} className={HANDLE} style={{ top: '50%', right: -16, borderColor: p.color }} />
               </div>

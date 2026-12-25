@@ -30,7 +30,7 @@ const ST_META = {
   suspended_pending: { label: 'Treo công', color: '#6366f1', cls: 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300' },
   absent: { label: 'Vắng mặt', color: '#e11d48', cls: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300' },
   holiday: { label: 'Nghỉ lễ', color: '#64748b', cls: 'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400' },
-  weekoff: { label: 'Nghỉ tuần', color: '#94a3b8', cls: 'border-slate-200 bg-slate-100 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400' },
+  weekoff: { label: 'Nghỉ tuần', color: '#94a3b8', cls: 'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400' },
 };
 const REQ_TYPE = { leave: 'Nghỉ phép', business_trip: 'Công tác', late: 'Đi muộn', early: 'Về sớm' };
 const REQ_ST = {
@@ -128,23 +128,23 @@ export default function EmployeeMonthlyModal({ open, userCode, initialYear = DEM
         </>
       }>
       {!data || data.success === false ? (
-        <div className="py-10 text-center text-sm text-rose-600">{data?.message || 'Không thể tải dữ liệu nhân viên.'}</div>
+        <div className="py-10 text-center text-sm text-rose-700 dark:text-rose-300">{data?.message || 'Không thể tải dữ liệu nhân viên.'}</div>
       ) : (
         <div className="flex flex-col gap-4">
           {/* Header nhân viên + chuyển tháng */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 dark:border-line dark:bg-bg-muted/40">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-sky-200 bg-sky-50 text-[#0284c7] dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300">
                 <UserRound size={20} />
               </span>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <b className="text-base text-slate-900 dark:text-slate-50">{emp.full_name}</b>
+                  <b className="text-base text-slate-900 dark:text-slate-100">{emp.full_name}</b>
                   <span className="rounded-md bg-white px-2 py-0.5 font-mono text-xs font-semibold text-slate-600 shadow-2xs ring-1 ring-slate-200 dark:bg-bg-card dark:text-slate-300 dark:ring-line">
                     {emp.code}
                   </span>
                   {closure?.locked && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-2xs font-bold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
                       <Lock size={11} /> Kỳ đã chốt
                     </span>
                   )}
@@ -160,7 +160,7 @@ export default function EmployeeMonthlyModal({ open, userCode, initialYear = DEM
                 className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
                 <ChevronLeft size={16} />
               </button>
-              <span className="min-w-[116px] text-center text-xs font-bold tabular-nums text-slate-800 dark:text-slate-100">
+              <span className="min-w-[116px] text-center text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100">
                 Tháng {pad(month)}/{year}
               </span>
               <button type="button" onClick={() => moveMonth(1)} disabled={!canNext} aria-label="Tháng sau"
@@ -173,33 +173,33 @@ export default function EmployeeMonthlyModal({ open, userCode, initialYear = DEM
           {/* 5 KPI tổng hợp tháng */}
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
             <div className="rounded-xl border border-sky-200 bg-sky-50/50 px-3.5 py-2.5 dark:border-sky-500/30 dark:bg-sky-500/10">
-              <div className="text-[11.5px] font-semibold text-sky-800 dark:text-sky-300">Ngày công</div>
-              <div className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">{sum.work_days ?? 0}</div>
-              <div className="text-[11px] text-slate-500 dark:text-ink-soft">{sum.total_work_hours ?? 0} giờ · OT {sum.ot_hours || 0}h</div>
+              <div className="text-xs font-semibold text-sky-800 dark:text-sky-300">Ngày công</div>
+              <div className="mt-1 text-xl font-bold tabular-nums text-slate-900 dark:text-white">{sum.work_days ?? 0}</div>
+              <div className="text-2xs text-slate-500 dark:text-ink-soft">{sum.total_work_hours ?? 0} giờ · OT {sum.ot_hours || 0}h</div>
             </div>
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 px-3.5 py-2.5 dark:border-emerald-500/30 dark:bg-emerald-500/10">
-              <div className="text-[11.5px] font-semibold text-emerald-800 dark:text-emerald-300">Đúng giờ</div>
-              <div className="mt-1 text-2xl font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">{sum.ontime ?? 0}</div>
-              <div className="text-[11px] text-slate-500 dark:text-ink-soft">Tỷ lệ {ontimeRate}% ngày làm</div>
+              <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Đúng giờ</div>
+              <div className="mt-1 text-xl font-bold tabular-nums text-emerald-700 dark:text-emerald-300">{sum.ontime ?? 0}</div>
+              <div className="text-2xs text-slate-500 dark:text-ink-soft">Tỷ lệ {ontimeRate}% ngày làm</div>
             </div>
             <div className="rounded-xl border border-amber-200 bg-amber-50/50 px-3.5 py-2.5 dark:border-amber-500/30 dark:bg-amber-500/10">
-              <div className="text-[11.5px] font-semibold text-amber-800 dark:text-amber-300">Đi muộn · Về sớm</div>
-              <div className="mt-1 text-2xl font-extrabold tabular-nums text-amber-700 dark:text-amber-300">{(sum.late || 0) + (sum.early || 0)}</div>
-              <div className="text-[11px] text-slate-500 dark:text-ink-soft">{sum.late || 0} muộn · {sum.early || 0} về sớm</div>
+              <div className="text-xs font-semibold text-amber-800 dark:text-amber-300">Đi muộn · Về sớm</div>
+              <div className="mt-1 text-xl font-bold tabular-nums text-amber-700 dark:text-amber-300">{(sum.late || 0) + (sum.early || 0)}</div>
+              <div className="text-2xs text-slate-500 dark:text-ink-soft">{sum.late || 0} muộn · {sum.early || 0} về sớm</div>
             </div>
             <div className="rounded-xl border border-purple-200 bg-purple-50/50 px-3.5 py-2.5 dark:border-purple-500/30 dark:bg-purple-500/10">
-              <div className="text-[11.5px] font-semibold text-purple-800 dark:text-purple-300">Nghỉ · CT · Treo công</div>
-              <div className="mt-1 text-2xl font-extrabold tabular-nums text-purple-700 dark:text-purple-300">
+              <div className="text-xs font-semibold text-purple-800 dark:text-purple-300">Nghỉ · CT · Treo công</div>
+              <div className="mt-1 text-xl font-bold tabular-nums text-purple-700 dark:text-purple-300">
                 {(sum.leave || 0) + (sum.business_trip || 0) + (sum.pending_hold || 0)}
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-ink-soft">
+              <div className="text-2xs text-slate-500 dark:text-ink-soft">
                 {sum.leave || 0} phép · {sum.business_trip || 0} CT{sum.pending_hold ? ` · ${sum.pending_hold} treo` : ''}
               </div>
             </div>
             <div className="rounded-xl border border-rose-200 bg-rose-50/50 px-3.5 py-2.5 dark:border-rose-500/30 dark:bg-rose-500/10">
-              <div className="text-[11.5px] font-semibold text-rose-800 dark:text-rose-300">Vắng mặt</div>
-              <div className="mt-1 text-2xl font-extrabold tabular-nums text-rose-700 dark:text-rose-300">{sum.absent ?? 0}</div>
-              <div className="text-[11px] text-slate-500 dark:text-ink-soft">Không gồm đơn chờ duyệt</div>
+              <div className="text-xs font-semibold text-rose-800 dark:text-rose-300">Vắng mặt</div>
+              <div className="mt-1 text-xl font-bold tabular-nums text-rose-700 dark:text-rose-300">{sum.absent ?? 0}</div>
+              <div className="text-2xs text-slate-500 dark:text-ink-soft">Không gồm đơn chờ duyệt</div>
             </div>
           </div>
 
@@ -215,7 +215,7 @@ export default function EmployeeMonthlyModal({ open, userCode, initialYear = DEM
                   className={clsx(
                     'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border-0 px-3 text-xs font-semibold transition-all',
                     tab === k
-                      ? 'bg-white text-[#0284c7] shadow-xs dark:bg-bg-card dark:text-sky-400'
+                      ? 'bg-white text-sky-700 shadow-xs dark:bg-bg-card dark:text-sky-400'
                       : 'bg-transparent text-slate-600 hover:text-slate-900 dark:text-ink-soft dark:hover:text-white',
                   )}>
                   <Icon size={14} />{label}
@@ -227,9 +227,9 @@ export default function EmployeeMonthlyModal({ open, userCode, initialYear = DEM
               <div className="flex flex-wrap items-center gap-1">
                 {[['all', 'Tất cả'], ['ontime', 'Đúng giờ'], ['late', 'Đi muộn'], ['early', 'Về sớm'], ['leave', 'Nghỉ phép'], ['business_trip', 'Công tác'], ['pending', 'Chờ duyệt/Treo'], ['absent', 'Vắng']].map(([k, l]) => (
                   <button key={k} type="button" onClick={() => setStFilter(k)}
-                    className={clsx('h-7 cursor-pointer rounded-lg border px-2.5 text-[11.5px] font-semibold transition-colors',
+                    className={clsx('h-7 cursor-pointer rounded-lg border px-2.5 text-xs font-semibold transition-colors',
                       stFilter === k
-                        ? 'border-[#0284c7] bg-sky-50 text-[#0369a1] dark:border-sky-400 dark:bg-sky-500/15 dark:text-sky-300'
+                        ? 'border-[#0284c7] bg-sky-50 text-sky-700 dark:border-sky-400 dark:bg-sky-500/15 dark:text-sky-300'
                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-line dark:bg-bg-card dark:text-ink-soft')}>
                     {l}
                   </button>
@@ -241,7 +241,7 @@ export default function EmployeeMonthlyModal({ open, userCode, initialYear = DEM
           {/* TAB 1: Lịch tháng T2-CN */}
           {tab === 'cal' && (
             <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-line dark:bg-bg-card">
-              <div className="mb-2 grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase tracking-wide text-slate-500">
+              <div className="mb-2 grid grid-cols-7 gap-1.5 text-center text-2xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((w) => <span key={w}>{w}</span>)}
               </div>
               <div className="grid grid-cols-7 gap-1.5">
@@ -251,7 +251,7 @@ export default function EmployeeMonthlyModal({ open, userCode, initialYear = DEM
                   const r = byDay[d];
                   if (!r) {
                     return (
-                      <div key={d} className="flex h-[68px] flex-col rounded-lg border border-dashed border-slate-200 bg-slate-50/40 p-1.5 text-slate-400 dark:border-line dark:bg-bg-muted/20">
+                      <div key={d} className="flex h-[68px] flex-col rounded-lg border border-dashed border-slate-200 bg-slate-50/40 p-1.5 text-slate-500 dark:text-slate-400 dark:border-line dark:bg-bg-muted/20">
                         <span className="text-xs font-bold tabular-nums">{idx + 1}</span>
                       </div>
                     );
@@ -262,11 +262,11 @@ export default function EmployeeMonthlyModal({ open, userCode, initialYear = DEM
                     <div key={d} style={{ '--c': m.color }}
                       className="flex h-[68px] flex-col justify-between rounded-lg border border-[color:color-mix(in_srgb,var(--c)_28%,transparent)] bg-[color:color-mix(in_srgb,var(--c)_7%,white)] p-1.5 dark:bg-[color:color-mix(in_srgb,var(--c)_12%,#0f1626)]">
                       <div className="flex items-center justify-between gap-1">
-                        <span className="text-xs font-extrabold tabular-nums text-slate-800 dark:text-slate-100">{idx + 1}</span>
+                        <span className="text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100">{idx + 1}</span>
                         <span className="h-2 w-2 rounded-full" style={{ background: m.color }} />
                       </div>
-                      <div className="truncate text-[10.5px] font-bold" style={{ color: m.color }}>{m.label}</div>
-                      <div className="truncate font-mono text-[10px] tabular-nums text-slate-600 dark:text-slate-300">
+                      <div className="truncate text-2xs font-bold" style={{ color: m.color }}>{m.label}</div>
+                      <div className="truncate font-mono text-2xs tabular-nums text-slate-600 dark:text-slate-300">
                         {hasIo ? `${hm(r.check_in)}–${hm(r.check_out)}` : (r.status === 'weekoff' || r.status === 'holiday' ? '—' : 'Không chấm')}
                       </div>
                     </div>
@@ -280,7 +280,7 @@ export default function EmployeeMonthlyModal({ open, userCode, initialYear = DEM
           {tab === 'tbl' && (
             <div className="max-h-[340px] overflow-auto rounded-xl border border-slate-200 dark:border-line">
               <table className="w-full min-w-[680px] border-collapse text-left text-xs">
-                <thead className="sticky top-0 bg-slate-100 text-[11px] font-bold uppercase text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <thead className="sticky top-0 bg-slate-100 text-2xs font-bold uppercase text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                   <tr>
                     <th className="px-3 py-2.5 text-center">STT</th>
                     <th className="px-3 py-2.5">Ngày</th>
@@ -294,23 +294,23 @@ export default function EmployeeMonthlyModal({ open, userCode, initialYear = DEM
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-line">
                   {!filteredDaily.length ? (
-                    <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-500">Không có ngày công phù hợp.</td></tr>
+                    <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">Không có ngày công phù hợp.</td></tr>
                   ) : filteredDaily.map((r, i) => {
                     const m = ST_META[r.status] || ST_META.weekoff;
                     const cams = [r.check_in_camera, r.check_out_camera].filter(Boolean).filter((v, idx, a) => a.indexOf(v) === idx).join(' · ');
                     return (
                       <tr key={r.rec_date} className="hover:bg-slate-50 dark:hover:bg-bg-muted/30">
-                        <td className="px-3 py-2 text-center tabular-nums text-slate-500">{i + 1}</td>
+                        <td className="px-3 py-2 text-center tabular-nums text-slate-500 dark:text-slate-400">{i + 1}</td>
                         <td className="px-3 py-2 font-mono font-semibold tabular-nums">{dmy(r.rec_date)}</td>
-                        <td className="px-3 py-2 text-center text-slate-500">{wd(r.rec_date)}</td>
+                        <td className="px-3 py-2 text-center text-slate-500 dark:text-slate-400">{wd(r.rec_date)}</td>
                         <td className="px-3 py-2 text-center font-mono font-semibold tabular-nums">{hm(r.check_in)}</td>
                         <td className="px-3 py-2 text-center font-mono font-semibold tabular-nums">{hm(r.check_out)}</td>
                         <td className="px-3 py-2 text-center font-mono tabular-nums">{r.hours && r.hours !== '-' ? r.hours.slice(0, 5) : '—'}</td>
                         <td className="px-3 py-2 text-slate-600 dark:text-ink-soft">
-                          {cams ? <span className="inline-flex items-center gap-1"><Camera size={12} className="text-slate-400" />{cams}{r.event_count ? ` (${r.event_count} lượt)` : ''}</span> : '—'}
+                          {cams ? <span className="inline-flex items-center gap-1"><Camera size={12} className="text-slate-500 dark:text-slate-400" />{cams}{r.event_count ? ` (${r.event_count} lượt)` : ''}</span> : '—'}
                         </td>
                         <td className="px-3 py-2 text-center">
-                          <span className={clsx('inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold', m.cls)}>{m.label}</span>
+                          <span className={clsx('inline-flex rounded-full border px-2 py-0.5 text-2xs font-semibold', m.cls)}>{m.label}</span>
                         </td>
                       </tr>
                     );
@@ -324,9 +324,9 @@ export default function EmployeeMonthlyModal({ open, userCode, initialYear = DEM
           {tab === 'reqs' && (
             <div className="flex flex-col gap-3">
               <div>
-                <div className="mb-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">Đơn từ trong tháng {pad(month)}/{year} ({requests.length})</div>
+                <div className="mb-1.5 text-xs font-bold text-slate-600 dark:text-slate-100">Đơn từ trong tháng {pad(month)}/{year} ({requests.length})</div>
                 {!requests.length ? (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-5 text-center text-xs text-slate-500 dark:border-line dark:bg-bg-muted/30">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-5 text-center text-xs text-slate-500 dark:text-slate-400 dark:border-line dark:bg-bg-muted/30">
                     Không có đơn nghỉ phép, công tác hoặc đi muộn/về sớm trong tháng này.
                   </div>
                 ) : (
@@ -337,16 +337,16 @@ export default function EmployeeMonthlyModal({ open, userCode, initialYear = DEM
                       return (
                         <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs dark:border-line dark:bg-bg-card">
                           <div>
-                            <div className="flex flex-wrap items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100">
+                            <div className="flex flex-wrap items-center gap-1.5 font-bold text-slate-900 dark:text-slate-100">
                               <span>{REQ_TYPE[r.request_type] || r.request_type}</span>
-                              <span className="font-mono font-normal text-slate-500">· {dmy(r.start_date)}{r.end_date !== r.start_date ? ` – ${dmy(r.end_date)}` : ''}</span>
-                              {r.is_late_submission && <span className="rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-[10.5px] font-bold text-orange-700">Gửi muộn</span>}
+                              <span className="font-mono font-normal text-slate-500 dark:text-slate-400">· {dmy(r.start_date)}{r.end_date !== r.start_date ? ` – ${dmy(r.end_date)}` : ''}</span>
+                              {r.is_late_submission && <span className="rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-2xs font-bold text-orange-700">Gửi muộn</span>}
                             </div>
                             <div className="mt-0.5 text-slate-600 dark:text-ink-soft">{r.reason}</div>
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <span className={clsx('rounded-full border px-2 py-0.5 text-[11px] font-semibold', sm.cls)}>{sm.label}</span>
-                            <span className={clsx('rounded-full border px-2 py-0.5 text-[11px] font-semibold', dm.cls)}>{dm.label}</span>
+                            <span className={clsx('rounded-full border px-2 py-0.5 text-2xs font-semibold', sm.cls)}>{sm.label}</span>
+                            <span className={clsx('rounded-full border px-2 py-0.5 text-2xs font-semibold', dm.cls)}>{dm.label}</span>
                           </div>
                         </div>
                       );
@@ -356,9 +356,9 @@ export default function EmployeeMonthlyModal({ open, userCode, initialYear = DEM
               </div>
 
               <div>
-                <div className="mb-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">Bản ghi điều chỉnh công liên quan ({adjustments.length})</div>
+                <div className="mb-1.5 text-xs font-bold text-slate-600 dark:text-slate-100">Bản ghi điều chỉnh công liên quan ({adjustments.length})</div>
                 {!adjustments.length ? (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-4 text-center text-xs text-slate-500 dark:border-line dark:bg-bg-muted/30">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-4 text-center text-xs text-slate-500 dark:text-slate-400 dark:border-line dark:bg-bg-muted/30">
                     Không có bản ghi điều chỉnh công phát sinh cho tháng này.
                   </div>
                 ) : (
@@ -369,7 +369,7 @@ export default function EmployeeMonthlyModal({ open, userCode, initialYear = DEM
                           <span>{a.id} · {a.target_dates} ({a.source_period} → {a.apply_to_period})</span>
                           <span>{a.delta_work_days > 0 ? `+${a.delta_work_days} công` : '0 công'}</span>
                         </div>
-                        <div className="mt-0.5 text-slate-700 dark:text-slate-300">{a.summary}</div>
+                        <div className="mt-0.5 text-slate-600 dark:text-slate-300">{a.summary}</div>
                       </div>
                     ))}
                   </div>

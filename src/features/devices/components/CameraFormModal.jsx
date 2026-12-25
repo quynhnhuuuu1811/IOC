@@ -8,10 +8,10 @@ import { AI_CATEGORIES, categoryOf } from '../cameraMeta';
 const TAB_BTN = 'flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer';
 const TAB_ON = 'bg-blue-600 text-white shadow-xs';
 const TAB_OFF = 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
-const LABEL = 'text-xs font-bold text-slate-700 dark:text-[var(--color-text-secondary)]';
-const SECTION = 'font-bold text-[var(--color-text-muted)] dark:text-[var(--color-text-secondary)] uppercase tracking-wider text-[11px]';
-const Req = () => <span className="text-[10px] text-red-500 font-semibold">*</span>;
-const Err = ({ children }) => (children ? <p className="m-0 text-[11px] font-medium text-red-500">{children}</p> : null);
+const LABEL = 'text-xs font-bold text-slate-600 dark:text-[var(--color-text-secondary)]';
+const SECTION = 'font-bold text-[var(--color-text-muted)] dark:text-[var(--color-text-secondary)] uppercase tracking-wider text-2xs';
+const Req = () => <span className="text-2xs text-rose-700 dark:text-rose-300 font-semibold">*</span>;
+const Err = ({ children }) => (children ? <p className="m-0 text-2xs font-medium text-rose-700 dark:text-rose-300">{children}</p> : null);
 
 const slugCode = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd')
   .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
@@ -21,14 +21,14 @@ function StreamInput({ label, required, value, onChange, show, onToggle, testid,
     <div className="flex flex-col gap-1.5">
       <label className={clsx(LABEL, 'flex items-center justify-between')}>
         <span>{label}</span>
-        {required ? <Req /> : <span className="text-[10px] text-[var(--color-text-secondary)] font-normal">(Tùy chọn)</span>}
+        {required ? <Req /> : <span className="text-2xs text-[var(--color-text-secondary)] font-normal">(Tùy chọn)</span>}
       </label>
       <div className="relative flex items-center">
         <IconInput icon={Zap} type={show ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)}
           placeholder="rtsp://tên người dùng:password@ip:port/h264" autoComplete="off" spellCheck={false} data-testid={testid}
           inputClassName={clsx('pr-10 font-mono text-xs', error && '!border-rose-500')} />
         <button type="button" onClick={onToggle} title={show ? 'Ẩn giá trị' : 'Hiện giá trị'} aria-label={show ? 'Ẩn giá trị' : 'Hiện giá trị'}
-          className="absolute right-2.5 p-1 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer z-10">
+          className="absolute right-2.5 p-1 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer z-10">
           {show ? <EyeOff size={15} /> : <Eye size={15} />}
         </button>
       </div>
@@ -64,7 +64,7 @@ function BasicTab({ form, set, errors, hierarchy, isEdit }) {
           <IconInput icon={Hash} type="text" placeholder="Nhập mã camera..." value={form.code} onChange={(e) => set({ code: e.target.value })}
             inputClassName={clsx('pr-9', errors.code && '!border-rose-500')} />
           <button type="button" title="Tạo mã từ tên" aria-label="Tạo mã từ tên" onClick={() => set({ code: slugCode(form.name) })}
-            className="absolute right-2 p-1 text-blue-600 hover:text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/60 rounded-md transition-colors cursor-pointer">
+            className="absolute right-2 p-1 text-blue-700 hover:text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/60 rounded-md transition-colors cursor-pointer">
             <Sparkles size={15} />
           </button>
         </div>
@@ -100,13 +100,13 @@ function BasicTab({ form, set, errors, hierarchy, isEdit }) {
         <div className="flex items-center justify-between gap-2">
           <div className={SECTION}>Luồng RTSP / HLS Stream</div>
           <button type="button" onClick={toggleAll} data-testid="camera-modal-toggle-streams-btn"
-            className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-semibold border border-slate-200 dark:border-[var(--color-border)] bg-slate-50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-blue-500 transition-colors cursor-pointer">
+            className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-2xs font-semibold border border-slate-200 dark:border-[var(--color-border)] bg-slate-50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-blue-500 transition-colors cursor-pointer">
             {bothShown ? <EyeOff size={13} /> : <Eye size={13} />}
             <span>{bothShown ? 'Ẩn đường dẫn' : 'Hiện đường dẫn'}</span>
           </button>
         </div>
         {isEdit && !bothShown && (
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 m-0">Đường dẫn luồng RTSP được ẩn mặc định để bảo vệ mật khẩu và địa chỉ IP camera.</p>
+          <p className="text-2xs text-slate-500 dark:text-slate-400 m-0">Đường dẫn luồng RTSP được ẩn mặc định để bảo vệ mật khẩu và địa chỉ IP camera.</p>
         )}
         <StreamInput label="Luồng chính" required value={form.main_stream} onChange={(v) => set({ main_stream: v })}
           show={showMain} onToggle={() => setShowMain((s) => !s)} testid="camera-modal-main-stream-input" error={errors.main_stream} />
@@ -140,22 +140,22 @@ function ModulesTab({ modules, selected, toggle }) {
   const rows = modules.filter((m) => (cat === 'all' || categoryOf(m.code) === cat)
     && (filter === 'all' || (filter === 'on') === selected.has(m.code))
     && (!q || `${m.name} ${m.code}`.toLowerCase().includes(q.toLowerCase())));
-  const chip = (active) => clsx('px-2.5 py-1 text-[11px] font-bold rounded-lg border transition-all cursor-pointer',
+  const chip = (active) => clsx('px-2.5 py-1 text-2xs font-bold rounded-lg border transition-all cursor-pointer',
     active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800');
 
   return (
     <div className="flex flex-col gap-3 min-h-[300px]">
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400"><Brain size={18} /></div>
+          <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400"><Brain size={18} /></div>
           <div>
-            <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100 m-0">Cấu hình Module AI</h4>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">{on} / {modules.length} Đã bật</span>
+            <h4 className="text-base font-bold text-slate-900 dark:text-slate-100 m-0">Cấu hình Module AI</h4>
+            <span className="text-2xs text-slate-500 dark:text-slate-400">{on} / {modules.length} Đã bật</span>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-full sm:w-56">
-            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
             <input type="text" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm kiếm Module AI..." aria-label="Tìm kiếm Module AI"
               className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500 transition-colors" />
           </div>
@@ -174,7 +174,7 @@ function ModulesTab({ modules, selected, toggle }) {
               className={clsx('px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer',
                 active ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800')}>
               <span>{c.label}</span>
-              <span className={clsx('px-1.5 py-0.5 rounded-full text-[10px] font-bold', active ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400')}>{counts[c.key] ?? 0}</span>
+              <span className={clsx('px-1.5 py-0.5 rounded-full text-2xs font-bold', active ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400')}>{counts[c.key] ?? 0}</span>
             </button>
           );
         })}
@@ -190,16 +190,16 @@ function ModulesTab({ modules, selected, toggle }) {
               <div className="flex items-center justify-between gap-2">
                 <label className="flex items-center gap-3 min-w-0 cursor-pointer flex-1 select-none">
                   <input type="checkbox" checked={p} onChange={() => toggle(m.code)}
-                    className="w-4 h-4 rounded text-blue-600 border-slate-300 dark:border-slate-700 accent-blue-600 cursor-pointer" />
+                    className="w-4 h-4 rounded text-blue-700 dark:text-blue-300 border-slate-300 dark:border-slate-700 accent-blue-600 cursor-pointer" />
                   <div className="flex items-center gap-2 min-w-0">
-                    <Brain size={15} className={clsx('shrink-0', p ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500')} />
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{m.name}</span>
-                    <code className={clsx('text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0',
-                      p ? 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300 font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400')}>{m.code}</code>
+                    <Brain size={15} className={clsx('shrink-0', p ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')} />
+                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{m.name}</span>
+                    <code className={clsx('text-2xs font-mono px-1.5 py-0.5 rounded shrink-0',
+                      p ? 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300 font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400')}>{m.code}</code>
                   </div>
                 </label>
                 <div className="flex items-center gap-2 shrink-0">
-                  <div className={p ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-600'}>
+                  <div className={p ? 'text-blue-700 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}>
                     {p ? <CheckCircle size={18} /> : <XCircle size={18} />}
                   </div>
                 </div>
@@ -217,8 +217,8 @@ function ScheduleTab({ modules, selected, goModules }) {
   if (!on.length) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-10 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center">
-        <div className="grid place-items-center w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400"><Brain size={22} /></div>
-        <p className="m-0 text-xs font-semibold text-slate-700 dark:text-slate-200">Chưa bật chức năng AI nào cho camera này</p>
+        <div className="grid place-items-center w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400"><Brain size={22} /></div>
+        <p className="m-0 text-xs font-semibold text-slate-600 dark:text-slate-100">Chưa bật chức năng AI nào cho camera này</p>
         <button type="button" onClick={goModules}
           className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer transition-colors">
           <Brain size={13} /> Chọn Module AI
@@ -232,10 +232,10 @@ function ScheduleTab({ modules, selected, goModules }) {
         <div key={m.code} className="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80">
           <div className="flex items-center gap-2 min-w-0">
             <Brain size={15} className="shrink-0 text-blue-600 dark:text-blue-400" />
-            <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{m.name}</span>
-            <code className="text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">{m.code}</code>
+            <span className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{m.name}</span>
+            <code className="text-2xs font-mono px-1.5 py-0.5 rounded shrink-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">{m.code}</code>
           </div>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold border bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-2xs font-semibold border bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
             <Clock size={11} /><span>24/7</span>
           </span>
         </div>
@@ -282,7 +282,7 @@ export default function CameraFormModal({ open, camera, initialTab = 'basic', hi
     <AppDialog open={open} onClose={onClose} maxWidth="max-w-[880px]"
       title={isEdit ? 'Chỉnh sửa Camera' : 'Thêm Camera Mới'}
       description={isEdit ? 'Cập nhật cấu hình camera' : 'Cấu hình camera mới để giám sát'}
-      icon={<Camera size={22} />} iconClassName="bg-slate-100 dark:bg-slate-800 text-blue-600 dark:text-blue-400"
+      icon={<Camera size={22} />} iconClassName="bg-slate-100 dark:bg-slate-800 text-blue-700 dark:text-blue-400"
       footer={<>
         <Btn onClick={onClose} disabled={saving}>Hủy</Btn>
         <Btn variant="primary" type="submit" form="camera-form" loading={saving}>

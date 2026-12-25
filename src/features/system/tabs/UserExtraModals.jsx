@@ -64,14 +64,14 @@ export function AssignRolesModal({ open, user, roles, orgId, onClose, onSaved })
     <Dialog open={open} onClose={onClose} title={`Gán vai trò: ${user?.keycloak_username || ''}`}
       footer={<><Button variant="secondary" onClick={onClose}>Hủy</Button><Button loading={saving} onClick={submit}><Shield size={14} /><span>Lưu vai trò</span></Button></>}>
       <div className="space-y-2">
-        {roles.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">Chưa có vai trò nào trong tổ chức.</p> : roles.map((r) => {
+        {roles.length === 0 ? <p className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">Chưa có vai trò nào trong tổ chức.</p> : roles.map((r) => {
           const id = String(r.id);
           const on = selected.includes(id);
           return (
             <label key={id} className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2.5 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/60">
               <div className="min-w-0">
                 <div className="text-sm font-semibold text-slate-900 dark:text-white">{r.name}</div>
-                {r.description && <div className="truncate text-xs text-slate-500">{r.description}</div>}
+                {r.description && <div className="truncate text-xs text-slate-500 dark:text-slate-400">{r.description}</div>}
               </div>
               <input type="checkbox" checked={on} onChange={() => toggle(id)} className="h-4 w-4 accent-blue-600" />
             </label>
@@ -113,7 +113,7 @@ export function UserAiModulesModal({ open, user, orgId, onClose }) {
           return (
             <label key={m.id || m.code} className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2 text-xs hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/60">
               <input type="checkbox" checked={on} onChange={() => toggle(m.code)} className="h-4 w-4 accent-blue-600" />
-              <span className="flex min-w-0 items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-100"><Brain size={13} className="shrink-0 text-violet-500" /><span className="truncate">{m.name}</span></span>
+              <span className="flex min-w-0 items-center gap-1.5 font-semibold text-slate-900 dark:text-slate-100"><Brain size={13} className="shrink-0 text-violet-500" /><span className="truncate">{m.name}</span></span>
             </label>
           );
         })}

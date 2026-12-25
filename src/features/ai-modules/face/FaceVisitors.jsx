@@ -20,15 +20,15 @@ function Kpi({ icon: Icon, label, value, unit, tone }) {
   const green = tone === 'green';
   return (
     <div className={clsx('flex items-center gap-4 rounded-xl border p-4 shadow-sm', green ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-line bg-bg-card')}>
-      <div className={clsx('relative flex h-12 w-12 items-center justify-center rounded-xl', green ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : tone === 'indigo' ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400' : 'bg-blue-500/10 text-blue-600 dark:text-blue-400')}>
+      <div className={clsx('relative flex h-12 w-12 items-center justify-center rounded-xl', green ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : tone === 'indigo' ? 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400' : 'bg-blue-500/10 text-blue-700 dark:text-blue-400')}>
         <Icon size={24} aria-hidden />
         {green && <span className="absolute right-2 top-2 flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" /></span>}
       </div>
       <div className="flex min-w-0 flex-col">
         <span className={clsx('text-xs', green ? 'font-semibold text-emerald-700 dark:text-emerald-300' : 'font-medium text-ink-soft')}>{label}</span>
         <div className="mt-0.5 flex items-baseline gap-2">
-          <span className={clsx('text-2xl tracking-tight', green ? 'font-black text-emerald-600 dark:text-emerald-400' : 'font-bold text-ink')}>{value ?? 0}</span>
-          <span className={clsx('text-[11px]', green ? 'font-medium text-emerald-600/80 dark:text-emerald-400/80' : 'text-ink-mute')}>{unit}</span>
+          <span className={clsx('text-xl tracking-tight', green ? 'font-bold text-emerald-700 dark:text-emerald-400' : 'font-bold text-ink')}>{value ?? 0}</span>
+          <span className={clsx('text-2xs', green ? 'font-medium text-emerald-600/80 dark:text-emerald-400/80' : 'text-ink-mute')}>{unit}</span>
         </div>
       </div>
     </div>
@@ -107,8 +107,8 @@ export default function FaceVisitors() {
             <Btn icon={Download} onClick={exportCsv} disabled={!rows.length} className="font-medium">Xuất Excel</Btn>
             <Btn icon={Camera} onClick={() => setPhoto(true)} title="Tìm khách bằng ảnh khuôn mặt" className="font-medium">Tìm theo ảnh</Btn>
             <Btn iconOnly icon={RefreshCw} onClick={() => list.refetch()} title="Làm mới danh sách" />
-            <Btn icon={CreditCard} disabled title="Chưa kết nối máy đọc thẻ CCCD" className="border-slate-300 bg-slate-100 text-slate-600 dark:bg-slate-800">
-              Quét CCCD<span className="inline-flex items-center rounded-full bg-slate-200 px-1.5 text-[10px] font-medium text-slate-500 dark:bg-slate-700">Chưa kết nối</span>
+            <Btn icon={CreditCard} disabled title="Chưa kết nối máy đọc thẻ CCCD" className="border-slate-300 bg-slate-100 text-slate-600 dark:text-slate-300 dark:bg-slate-800">
+              Quét CCCD<span className="inline-flex items-center rounded-full bg-slate-200 px-1.5 text-2xs font-medium text-slate-600 dark:text-slate-300 dark:bg-slate-700">Chưa kết nối</span>
             </Btn>
             <Btn variant="primary" icon={Plus} onClick={() => setForm({})} className="shadow-md shadow-blue-500/20">Đón tiếp khách</Btn>
           </div>
@@ -135,16 +135,16 @@ export default function FaceVisitors() {
             <Tr key={v.id ?? i} onClick={() => setDetail(v)}>
               <Td className="text-xs">{(page - 1) * pageSize + i + 1}</Td>
               <Td><PhotoThumb src={v.snapshot_url} alt={v.full_name} round className="h-9 w-9" /></Td>
-              <Td><div className="flex flex-col"><span className="text-xs font-semibold">{v.full_name}</span><span className="font-mono text-[11px] text-slate-500">{v.citizen_id || v.phone_number || '—'}</span></div></Td>
-              <Td><div className="flex flex-col text-xs"><span className="font-medium">{v.department_name || 'Chung'}</span>{v.host_name && <span className="text-[11px] text-slate-500">Gặp: {v.host_name}</span>}</div></Td>
+              <Td><div className="flex flex-col"><span className="text-xs font-semibold">{v.full_name}</span><span className="font-mono text-2xs text-slate-500 dark:text-slate-400">{v.citizen_id || v.phone_number || '—'}</span></div></Td>
+              <Td><div className="flex flex-col text-xs"><span className="font-medium">{v.department_name || 'Chung'}</span>{v.host_name && <span className="text-2xs text-slate-500 dark:text-slate-400">Gặp: {v.host_name}</span>}</div></Td>
               <Td className="max-w-[200px] truncate text-xs">{v.visit_purpose || 'Liên hệ công tác'}</Td>
               <Td className="font-mono text-xs">{fmtTime(v.check_in_time)}</Td>
-              <Td className="text-xs">{v.check_out_time ? <div className="flex flex-col"><span className="font-mono">{fmtTime(v.check_out_time)}</span><span className="text-[11px] text-slate-500">Lưu trú: {minutes(v)} phút</span></div>
-                : <div className="flex flex-col"><span className="text-amber-600">Chưa rời đi</span><span className="text-[11px] text-slate-500">Đã ở {minutes(v)} phút</span></div>}</Td>
-              <Td className="text-xs"><div className="flex flex-col"><span className="font-mono">{v.license_plate || '—'}</span>{v.badge_number && <span className="text-[11px] text-slate-500">Thẻ: {v.badge_number}</span>}</div></Td>
+              <Td className="text-xs">{v.check_out_time ? <div className="flex flex-col"><span className="font-mono">{fmtTime(v.check_out_time)}</span><span className="text-2xs text-slate-500 dark:text-slate-400">Lưu trú: {minutes(v)} phút</span></div>
+                : <div className="flex flex-col"><span className="text-amber-700 dark:text-amber-300">Chưa rời đi</span><span className="text-2xs text-slate-500 dark:text-slate-400">Đã ở {minutes(v)} phút</span></div>}</Td>
+              <Td className="text-xs"><div className="flex flex-col"><span className="font-mono">{v.license_plate || '—'}</span>{v.badge_number && <span className="text-2xs text-slate-500 dark:text-slate-400">Thẻ: {v.badge_number}</span>}</div></Td>
               <Td align="center">{isIn(v)
-                ? <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Đang trong tòa nhà</span>
-                : <span className="inline-flex items-center rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800">Đã rời tòa nhà</span>}</Td>
+                ? <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-2xs font-semibold text-emerald-700 dark:text-emerald-300">Đang trong tòa nhà</span>
+                : <span className="inline-flex items-center rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-2xs font-semibold text-slate-600 dark:text-slate-300 dark:border-slate-700 dark:bg-slate-800">Đã rời tòa nhà</span>}</Td>
               <Td align="right"><div className="inline-flex items-center gap-1.5">
                 {isIn(v) && <Btn size="xs" variant="soft" icon={LogOut} onClick={(e) => { e.stopPropagation(); doCheckout(v); }}>Ghi nhận ra</Btn>}
                 <RowAction icon={Eye} title="Xem chi tiết phiếu khách" onClick={() => setDetail(v)} />

@@ -84,15 +84,15 @@ export default function AdminFeatures() {
   };
 
   return (
-    <div className="flex w-full flex-col gap-4 font-sans text-slate-800 dark:text-slate-100">
+    <div className="flex w-full flex-col gap-4 font-sans text-slate-900 dark:text-slate-100">
       <Panel className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <ToggleRight className="h-5 w-5 text-brand" />
-            <h1 className="m-0 text-base font-bold text-slate-900 dark:text-white">Phân quyền Tính năng Tổ chức</h1>
+            <h1 className="m-0 text-lg font-bold text-slate-900 dark:text-white">Phân quyền Tính năng Tổ chức</h1>
           </div>
           <div className="flex items-center gap-2">
-            <Building2 className="h-4 w-4 text-slate-400" />
+            <Building2 className="h-4 w-4 text-slate-500 dark:text-slate-400" />
             <SelectBox
               className="w-64"
               value={orgId}

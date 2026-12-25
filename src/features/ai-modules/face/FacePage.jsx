@@ -46,9 +46,9 @@ function FaceHeaderTabs({ tabs, value, onChange }) {
             <span key={key} className="inline-flex items-center">
               <button type="button" data-tab-id={key} aria-pressed={on} onClick={() => onChange(key)}
                 className={`header-tab ioc-tab relative z-[1] min-h-[30px] px-3 text-xs rounded-lg cursor-pointer whitespace-nowrap transition-all duration-150 inline-flex items-center gap-1.5 ${on
-                  ? 'font-bold !text-[#0284c7] dark:!text-sky-400 bg-sky-50/90 dark:bg-sky-500/15 shadow-xs border border-sky-400/80 dark:border-sky-500/40'
+                  ? 'font-bold !text-sky-700 dark:!text-sky-400 bg-sky-50/90 dark:bg-sky-500/15 shadow-xs border border-sky-400/80 dark:border-sky-500/40'
                   : 'font-semibold text-slate-600 dark:text-ioc-muted border border-transparent hover:!bg-white dark:hover:!bg-ioc-panel2 hover:!text-slate-900 dark:hover:!text-ioc-text hover:shadow-2xs'}`}>
-                <Icon size={13} className={`shrink-0 transition-colors ${on ? 'text-[#0284c7] dark:text-sky-400' : 'text-slate-400 dark:text-ioc-muted'}`} />
+                <Icon size={13} className={`shrink-0 transition-colors ${on ? 'text-[#0284c7] dark:text-sky-400' : 'text-slate-500 dark:text-ioc-muted'}`} />
                 <span>{label}</span>
               </button>
             </span>

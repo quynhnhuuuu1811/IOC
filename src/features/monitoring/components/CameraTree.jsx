@@ -5,10 +5,10 @@ import { buildTree, isOnline, offlineSubtitle } from '../utils';
 
 const CHECKBOX = 'h-4 w-4 shrink-0 cursor-pointer rounded border-slate-400 accent-blue-600 dark:border-slate-500 disabled:cursor-not-allowed disabled:opacity-40';
 const LEVEL_ICON = { site: Building2, area: MapPin, zone: Layers };
-const LEVEL_TONE = { site: 'text-blue-600 dark:text-blue-400', area: 'text-emerald-600 dark:text-emerald-400', zone: 'text-amber-600 dark:text-amber-400' };
+const LEVEL_TONE = { site: 'text-blue-700 dark:text-blue-400', area: 'text-emerald-700 dark:text-emerald-400', zone: 'text-amber-700 dark:text-amber-400' };
 const LABEL_TONE = [
-  'text-xs font-extrabold uppercase tracking-wide text-slate-800 dark:text-slate-100',
-  'text-xs font-bold text-slate-700 dark:text-slate-200',
+  'text-xs font-bold uppercase tracking-wide text-slate-900 dark:text-slate-100',
+  'text-xs font-bold text-slate-600 dark:text-slate-100',
   'text-xs font-semibold text-slate-600 dark:text-slate-300',
 ];
 
@@ -37,14 +37,14 @@ export function CameraTree({ collapsed, cameras, hierarchy, selectedIds, onToggl
       <div key={c.id} title={sub ? `${c.name || c.code} — ${sub}` : c.name || c.code}
         onClick={(e) => { if (e.detail <= 1) onToggle(c.id); }} onDoubleClick={() => onOpen(c)}
         className={clsx('group relative flex min-w-0 cursor-pointer select-none items-center gap-1.5 overflow-hidden rounded-r-lg py-1.5 pl-3.5 pr-2 text-xs transition-colors',
-          sel ? 'bg-blue-50/80 font-semibold text-slate-900 dark:bg-blue-950/40 dark:text-white' : 'font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/50')}>
+          sel ? 'bg-blue-50/80 font-semibold text-slate-900 dark:bg-blue-950/40 dark:text-white' : 'font-medium text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/50')}>
         <span aria-hidden className={clsx('pointer-events-none absolute left-0 top-0 w-px bg-slate-200 dark:bg-slate-700', i === n - 1 ? 'h-1/2' : 'bottom-0')} />
         <span aria-hidden className="pointer-events-none absolute left-0 top-1/2 h-px w-2.5 bg-slate-200 dark:bg-slate-700" />
         <input type="checkbox" checked={sel} onClick={(e) => e.stopPropagation()} onChange={() => onToggle(c.id)} className={CHECKBOX} aria-label={c.name || c.code} />
-        <Video size={14} className={clsx('pointer-events-none shrink-0', sel ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500')} />
+        <Video size={14} className={clsx('pointer-events-none shrink-0', sel ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')} />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="block truncate leading-tight">{c.name || c.code}</span>
-          {sub && <span className="mt-0.5 block truncate text-[10px] font-medium tabular-nums leading-tight text-slate-500 dark:text-slate-400">{sub}</span>}
+          {sub && <span className="mt-0.5 block truncate text-2xs font-medium tabular-nums leading-tight text-slate-500 dark:text-slate-400">{sub}</span>}
         </div>
         <span className={clsx('pointer-events-none h-2 w-2 shrink-0 rounded-full', dot)} />
       </div>
@@ -63,12 +63,12 @@ export function CameraTree({ collapsed, cameras, hierarchy, selectedIds, onToggl
         <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center overflow-hidden transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
           <button type="button" aria-expanded={open} onClick={() => setClosed((s) => ({ ...s, [g.key]: !s[g.key] }))}
             style={{ paddingLeft: `${8 + depth * 10}px` }} className="flex w-full min-w-0 cursor-pointer items-start gap-1 overflow-hidden py-2 pr-0.5 text-left">
-            <span aria-hidden className={clsx('mt-0.5 flex w-2.5 shrink-0 items-center justify-center text-[10px] text-slate-600 transition-transform duration-200 dark:text-slate-300', open ? 'rotate-0' : '-rotate-90')}>▼</span>
+            <span aria-hidden className={clsx('mt-0.5 flex w-2.5 shrink-0 items-center justify-center text-2xs text-slate-600 transition-transform duration-200 dark:text-slate-300', open ? 'rotate-0' : '-rotate-90')}>▼</span>
             {Icon && <Icon size={13} className={clsx('mt-0.5 shrink-0', LEVEL_TONE[g.level])} />}
             <div className="flex min-w-0 flex-1 flex-col gap-0.5 overflow-hidden">
               <span className={clsx('block w-full min-w-0 whitespace-normal break-words leading-snug', LABEL_TONE[Math.min(depth, 2)], g.level === 'unassigned' && 'uppercase')}>{g.label} ({g.total})</span>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-semibold tabular-nums leading-tight">
-                <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"><span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />{g.online} Online</span>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs font-semibold tabular-nums leading-tight">
+                <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400"><span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />{g.online} Online</span>
                 <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400"><span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400" />{g.offline} Offline</span>
               </div>
             </div>
@@ -107,22 +107,22 @@ export function CameraTree({ collapsed, cameras, hierarchy, selectedIds, onToggl
           <div className="mt-2 grid grid-cols-3 gap-1 rounded-lg border border-slate-200/70 bg-slate-100 p-0.5 dark:border-slate-700/70 dark:bg-slate-800/80">
             {[{ v: 'all', l: 'Tất cả', n: counts.all }, { v: 'online', l: 'Online', n: counts.online, dot: 'bg-emerald-500' }, { v: 'offline', l: 'Offline', n: counts.offline, dot: 'bg-slate-400' }].map((o) => (
               <button key={o.v} type="button" aria-pressed={status === o.v} onClick={() => setStatus(o.v)}
-                className={clsx('inline-flex h-7 cursor-pointer items-center justify-center gap-1 truncate rounded-md px-1.5 text-[11px] font-semibold transition-all',
-                  status === o.v ? 'bg-white text-blue-600 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-900 dark:text-blue-400 dark:ring-slate-700' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200')}>
+                className={clsx('inline-flex h-7 cursor-pointer items-center justify-center gap-1 truncate rounded-md px-1.5 text-2xs font-semibold transition-all',
+                  status === o.v ? 'bg-white text-blue-700 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-900 dark:text-blue-400 dark:ring-slate-700' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100')}>
                 {o.dot && <span className={clsx('h-1.5 w-1.5 shrink-0 rounded-full', o.dot)} />}
                 <span className="truncate">{o.l}</span>
-                <span className="text-[10px] tabular-nums opacity-75">({o.n})</span>
+                <span className="text-2xs tabular-nums opacity-75">({o.n})</span>
               </button>
             ))}
           </div>
         </div>
         <div className="flex shrink-0 items-center justify-between gap-1.5 border-b border-line bg-bg-muted px-3 py-2">
-          <span className="truncate text-[11px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">Danh sách camera ({visible.length})</span>
+          <span className="truncate text-2xs font-bold uppercase tracking-tight text-slate-600 dark:text-slate-300">Danh sách camera ({visible.length})</span>
           {nodes.length > 0 && (
             <div className="flex shrink-0 items-center gap-1">
-              <button type="button" onClick={() => setClosed({})} disabled={allOpen} className="cursor-pointer rounded px-1.5 py-0.5 text-[11px] font-semibold text-blue-600 transition-colors hover:bg-blue-50 disabled:pointer-events-none disabled:opacity-40 dark:text-blue-400 dark:hover:bg-blue-950/50">Mở hết</button>
-              <span className="text-[10px] text-slate-300 dark:text-slate-700">|</span>
-              <button type="button" onClick={() => setClosed(Object.fromEntries(branchKeys.map((k) => [k, true])))} disabled={allClosed} className="cursor-pointer rounded px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 transition-colors hover:bg-slate-200/70 disabled:pointer-events-none disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800">Thu gọn</button>
+              <button type="button" onClick={() => setClosed({})} disabled={allOpen} className="cursor-pointer rounded px-1.5 py-0.5 text-2xs font-semibold text-blue-700 transition-colors hover:bg-blue-50 disabled:pointer-events-none disabled:opacity-40 dark:text-blue-400 dark:hover:bg-blue-950/50">Mở hết</button>
+              <span className="text-2xs text-slate-300 dark:text-slate-700">|</span>
+              <button type="button" onClick={() => setClosed(Object.fromEntries(branchKeys.map((k) => [k, true])))} disabled={allClosed} className="cursor-pointer rounded px-1.5 py-0.5 text-2xs font-semibold text-slate-600 transition-colors hover:bg-slate-200/70 disabled:pointer-events-none disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800">Thu gọn</button>
             </div>
           )}
         </div>

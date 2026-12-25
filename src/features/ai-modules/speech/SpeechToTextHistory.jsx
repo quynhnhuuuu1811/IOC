@@ -90,7 +90,7 @@ export default function SpeechToTextHistory() {
         </Field>
       </div>
 
-      {notice && <div className="rounded-xl border border-brand/20 bg-brand/5 px-3.5 py-2 text-xs font-semibold text-brand">{notice}</div>}
+      {notice && <div className="rounded-xl border border-brand/20 bg-brand/5 px-3.5 py-2 text-xs font-semibold text-sky-700 dark:text-sky-400">{notice}</div>}
 
       <TableWrap minWidth="880px">
         <THead>
@@ -109,15 +109,15 @@ export default function SpeechToTextHistory() {
             <EmptyRow colSpan={9} icon={AudioLines} title="Chưa có lịch sử nhận dạng âm thanh" description="Thử thay đổi bộ lọc hoặc tải lên file audio mới ở tab Phân tích hội thoại." />
           ) : rows.map((r, i) => (
             <Tr key={r.id ?? i} onClick={() => setDetail(r)}>
-              <Td align="center" className="font-mono text-xs text-slate-500">{offset + i + 1}</Td>
+              <Td align="center" className="font-mono text-xs text-slate-500 dark:text-slate-400">{offset + i + 1}</Td>
               <Td className="max-w-[240px] truncate font-semibold">{r.title || r.file_name || r.original_filename || '—'}</Td>
               <Td>{r.staff_name || '—'}</Td>
               <Td>{r.branch_name || '—'}</Td>
               <Td><Pill tone={statusPill(r.status)}>{STATUS_LABEL[r.status] ?? r.status ?? '—'}</Pill></Td>
               <Td className="font-mono text-xs">{fmtDuration(r.duration_seconds ?? r.duration)}</Td>
               <Td className="text-xs">
-                {r.total_score != null ? <span className="font-mono font-bold text-brand">{r.total_score}đ</span> : null}
-                {r.sentiment ? <span className="ml-1.5 text-slate-500">{SENTIMENT[r.sentiment] ?? r.sentiment}</span> : (r.total_score == null ? '—' : null)}
+                {r.total_score != null ? <span className="font-mono font-bold text-sky-700 dark:text-sky-400">{r.total_score}đ</span> : null}
+                {r.sentiment ? <span className="ml-1.5 text-slate-500 dark:text-slate-400">{SENTIMENT[r.sentiment] ?? r.sentiment}</span> : (r.total_score == null ? '—' : null)}
               </Td>
               <Td className="font-mono text-xs">{r.created_at ? `${dDate(r.created_at)} ${dTime(r.created_at)}` : '—'}</Td>
               <Td align="center" onClick={(e) => e.stopPropagation()}>

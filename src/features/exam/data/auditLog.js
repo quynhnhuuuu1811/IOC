@@ -2,8 +2,6 @@ import { indexBy } from './examStore';
 import { fileName, fold } from './sheetTable';
 import { downloadWorkbook } from './xlsx';
 
-/** Phân nhóm nhật ký theo tên thao tác, tên này do các hàm ghi trong examStore.js đặt */
-
 export const LOG_GROUPS = {
   auth: { label: 'Đăng nhập, đăng xuất', tone: 'neutral' },
   data: { label: 'Thay đổi dữ liệu', tone: 'neutral' },
@@ -57,7 +55,6 @@ export function lengthText(ms) {
   return [minutes >= 60 && `${Math.floor(minutes / 60)} giờ`, (minutes % 60 > 0 || minutes < 60) && `${minutes % 60} phút`].filter(Boolean).join(' ');
 }
 
-/** Mỗi dòng là một thao tác kèm phiên làm việc và người thực hiện, mới nhất ở trên */
 export function logsOf(db) {
   const sessions = indexBy(db.sessions, 'id');
   const accounts = indexBy(db.accounts, 'username');
@@ -68,7 +65,6 @@ export function logsOf(db) {
   }).sort((a, b) => b.at - a.at || b.id - a.id);
 }
 
-/** Lọc theo mọi ô trừ nhóm thao tác, vì số trên từng nhóm phải đếm trước khi chọn nhóm */
 export function logFilter(view) {
   const from = view.from ? new Date(view.from).getTime() : -Infinity;
   const to = view.to ? new Date(view.to).getTime() + 59_999 : Infinity;
@@ -78,7 +74,6 @@ export function logFilter(view) {
     && (!words || fold(`${account.name} ${session.username} ${session.ip} ${session.device} ${session.id} ${action} ${target}`).includes(words));
 }
 
-/** Gom các thao tác về phiên của chúng, giữ thứ tự mới nhất ở trên */
 export function sessionsOf(logs) {
   const groups = new Map();
   for (const log of logs) {

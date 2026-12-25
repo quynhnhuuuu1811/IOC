@@ -8,9 +8,9 @@ import { STATUS_LABEL, statusOf } from '../cameraMeta';
 const HEAD_BTN = 'w-8 h-8 flex items-center justify-center bg-slate-100 dark:bg-white/10 border border-slate-200/80 dark:border-transparent rounded-md text-slate-600 dark:text-white/80 cursor-pointer transition-all duration-150 hover:bg-slate-200 dark:hover:bg-white/20 hover:text-slate-900 dark:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed';
 
 const BADGE = {
-  ONLINE: ['bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20', 'bg-emerald-500'],
-  OFFLINE: ['bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20', 'bg-rose-500'],
-  MAINTENANCE: ['bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20', 'bg-amber-500'],
+  ONLINE: ['bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20', 'bg-emerald-500'],
+  OFFLINE: ['bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20', 'bg-rose-500'],
+  MAINTENANCE: ['bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20', 'bg-amber-500'],
 };
 
 export default function CameraLiveViewModal({ camera, onClose }) {
@@ -41,10 +41,10 @@ export default function CameraLiveViewModal({ camera, onClose }) {
         <div role="dialog" aria-modal="true" aria-label={camera.name}
           className="dev-dialog bg-white dark:bg-ioc-panel border border-slate-200 dark:border-ioc-border shadow-2xl rounded-xl overflow-hidden flex flex-col w-[90%] max-w-[900px] max-h-[85vh]">
           <div className="flex justify-between items-center px-4 py-2.5 sm:py-3 bg-white dark:bg-ioc-panel border-b border-slate-200 dark:border-ioc-border">
-            <div className="flex items-center gap-2 text-slate-800 dark:text-white min-w-0 mr-3">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white min-w-0 mr-3">
               <Camera size={16} className="text-slate-500 dark:text-white/80 shrink-0" />
-              <span className="text-sm font-semibold tracking-tight text-slate-800 dark:text-white truncate" title={camera.name}>{camera.name}</span>
-              <span className={clsx('inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider shrink-0', badge)}>
+              <span className="text-sm font-semibold tracking-tight text-slate-900 dark:text-white truncate" title={camera.name}>{camera.name}</span>
+              <span className={clsx('inline-flex items-center gap-1.5 text-2xs font-bold px-2 py-0.5 rounded border uppercase tracking-wider shrink-0', badge)}>
                 <span className={clsx('w-1.5 h-1.5 rounded-full shrink-0', dot)} />
                 {STATUS_LABEL[st] ?? st}
               </span>
@@ -55,7 +55,7 @@ export default function CameraLiveViewModal({ camera, onClose }) {
               <button type="button" title="Phát lại" aria-label="Phát lại" className={HEAD_BTN}><PlayCircle size={16} /></button>
               <button type="button" title="Toàn màn hình" aria-label="Toàn màn hình" className={HEAD_BTN}><Maximize2 size={16} /></button>
               <button type="button" title="Đóng" aria-label="Đóng" onClick={onClose}
-                className="w-8 h-8 flex items-center justify-center bg-slate-100 dark:bg-white/10 border border-slate-200/80 dark:border-transparent rounded-md text-slate-600 dark:text-white/80 cursor-pointer transition-all duration-150 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/40 dark:hover:text-red-200">
+                className="w-8 h-8 flex items-center justify-center bg-slate-100 dark:bg-white/10 border border-slate-200/80 dark:border-transparent rounded-md text-slate-600 dark:text-white/80 cursor-pointer transition-all duration-150 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-500/40 dark:hover:text-rose-200">
                 <X size={16} />
               </button>
             </div>
@@ -80,9 +80,9 @@ export default function CameraLiveViewModal({ camera, onClose }) {
           <div className="flex items-center gap-4 p-2.5 px-4 bg-slate-50 dark:bg-ioc-panel border-t border-slate-200 dark:border-ioc-border text-xs text-slate-600 dark:text-ioc-muted">
             <span className="flex items-center gap-1">
               Mã:
-              <code className="bg-slate-200/80 dark:bg-white/10 text-slate-800 dark:text-white p-0.5 px-1.5 rounded text-[11px] font-mono">{camera.code}</code>
+              <code className="bg-slate-200/80 dark:bg-white/10 text-slate-900 dark:text-white p-0.5 px-1.5 rounded text-2xs font-mono">{camera.code}</code>
             </span>
-            <span className="ml-auto text-slate-400 dark:text-white/40">{now.toLocaleString('en-US')}</span>
+            <span className="ml-auto text-slate-500 dark:text-white/40">{now.toLocaleString('en-US')}</span>
           </div>
         </div>
       </div>

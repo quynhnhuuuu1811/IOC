@@ -47,12 +47,12 @@ export default function AdminSystemLogs() {
   const avgMs = filtered.length ? Math.round(filtered.reduce((s, n) => s + Number(n.duration_ms || 0), 0) / filtered.length) : 0;
 
   return (
-    <div className="flex w-full flex-col gap-4 font-sans text-slate-800 dark:text-slate-100">
+    <div className="flex w-full flex-col gap-4 font-sans text-slate-900 dark:text-slate-100">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard icon={Activity} iconClass="text-brand" label="Tổng yêu cầu ghi nhận" value={(sum.total_requests ?? raw.length).toLocaleString('vi-VN')} />
-        <MetricCard icon={CheckCircle2} iconClass="text-emerald-600" label="Tỷ lệ thành công" value={sum.success_rate != null ? `${sum.success_rate}%` : `${filtered.length ? Math.round(((filtered.length - errCount) / filtered.length) * 100) : 100}%`} />
-        <MetricCard icon={ShieldAlert} iconClass="text-rose-500" label="Yêu cầu lỗi (≥400)" value={errCount.toLocaleString('vi-VN')} />
-        <MetricCard icon={Clock} iconClass="text-blue-600" label="Độ trễ trung bình" value={`${Math.round(Number(sum.avg_duration_ms ?? avgMs))} ms`} />
+        <MetricCard icon={Activity} iconClass="text-sky-700 dark:text-sky-400" label="Tổng yêu cầu ghi nhận" value={(sum.total_requests ?? raw.length).toLocaleString('vi-VN')} />
+        <MetricCard icon={CheckCircle2} iconClass="text-emerald-700 dark:text-emerald-300" label="Tỷ lệ thành công" value={sum.success_rate != null ? `${sum.success_rate}%` : `${filtered.length ? Math.round(((filtered.length - errCount) / filtered.length) * 100) : 100}%`} />
+        <MetricCard icon={ShieldAlert} iconClass="text-rose-700 dark:text-rose-300" label="Yêu cầu lỗi (≥400)" value={errCount.toLocaleString('vi-VN')} />
+        <MetricCard icon={Clock} iconClass="text-blue-700 dark:text-blue-300" label="Độ trễ trung bình" value={`${Math.round(Number(sum.avg_duration_ms ?? avgMs))} ms`} />
       </div>
 
       <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#0f172a]">
@@ -61,7 +61,7 @@ export default function AdminSystemLogs() {
             <label className={LBL}><Search size={14} className="text-blue-500" /> Tìm kiếm</label>
             <div className="relative">
               <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Tìm đường dẫn API, IP, người dùng..." className={clsx(FIELD, 'pr-8')} />
-              {search && <ClearX onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" />}
+              {search && <ClearX onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 hover:text-slate-900" />}
             </div>
           </div>
           <div className="w-36">
@@ -87,7 +87,7 @@ export default function AdminSystemLogs() {
           <DateRangePills value={range} onChange={(r) => { setRange(r); setPage(1); }} from={from} to={to} setFrom={setFrom} setTo={setTo} />
           <div className="flex flex-wrap items-center gap-1">
             {QUICK_CODES.map((c) => (
-              <button key={c} type="button" onClick={() => toggleCode(c)} className={clsx('cursor-pointer rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold transition-all', quickTone(c, codes.includes(c)))}>{c}</button>
+              <button key={c} type="button" onClick={() => toggleCode(c)} className={clsx('cursor-pointer rounded-md border px-2 py-0.5 font-mono text-2xs font-bold transition-all', quickTone(c, codes.includes(c)))}>{c}</button>
             ))}
           </div>
         </div>
@@ -101,18 +101,18 @@ export default function AdminSystemLogs() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-              {logsQ.isLoading ? <tr><td colSpan={6} className="py-10 text-center text-xs text-slate-500">Đang tải nhật ký hệ thống...</td></tr>
-                : !rows.length ? <tr><td colSpan={6} className="py-10 text-center text-xs text-slate-500">Không có bản ghi nhật ký nào phù hợp.</td></tr>
+              {logsQ.isLoading ? <tr><td colSpan={6} className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">Đang tải nhật ký hệ thống...</td></tr>
+                : !rows.length ? <tr><td colSpan={6} className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">Không có bản ghi nhật ký nào phù hợp.</td></tr>
                   : rows.map((n, i) => (
                     <tr key={n.request_id || i} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-slate-500">{n.time || n.created_at || '—'}</td>
+                      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">{n.time || n.created_at || '—'}</td>
                       <td className="px-4 py-2.5 text-center font-mono text-xs font-bold">{n.method || 'GET'}</td>
-                      <td className="max-w-[380px] truncate px-4 py-2.5 font-mono text-xs text-slate-800 dark:text-slate-200" title={n.path}>{n.path || '—'}</td>
+                      <td className="max-w-[380px] truncate px-4 py-2.5 font-mono text-xs text-slate-900 dark:text-slate-100" title={n.path}>{n.path || '—'}</td>
                       <td className="px-4 py-2.5 text-center"><span className={clsx('inline-block rounded-full border px-2 py-0.5 font-mono text-xs font-bold', statusTone(Number(n.status || 200)))}>{n.status || 200}</span></td>
                       <td className="whitespace-nowrap px-4 py-2.5 text-center font-mono text-xs">{n.duration_ms ?? 0} ms</td>
                       <td className="px-4 py-2.5 text-xs">
                         <div className="font-mono font-semibold text-slate-900 dark:text-white">{n.client_ip || '—'}</div>
-                        {n.user_label && <div className="max-w-[200px] truncate text-slate-500">{n.user_label}</div>}
+                        {n.user_label && <div className="max-w-[200px] truncate text-slate-500 dark:text-slate-400">{n.user_label}</div>}
                       </td>
                     </tr>
                   ))}

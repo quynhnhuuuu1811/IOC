@@ -65,11 +65,11 @@ export function RangeTabs({ tr, className }) {
               <span className="shrink-0 select-none text-xs font-semibold text-slate-600 dark:text-slate-400">{l}</span>
               <input type="datetime-local" value={range[k]} aria-label={k === 'from' ? 'Từ ngày' : 'Đến ngày'}
                 onChange={(e) => setRange((r) => ({ ...r, [k]: e.target.value }))}
-                className={clsx('h-9 rounded-lg border bg-white px-2.5 text-xs font-semibold text-slate-800 shadow-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 dark:bg-slate-900 dark:text-slate-100',
+                className={clsx('h-9 rounded-lg border bg-white px-2.5 text-xs font-semibold text-slate-900 shadow-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 dark:bg-slate-900 dark:text-slate-100',
                   invalid ? 'border-rose-500' : 'border-slate-200 dark:border-slate-700')} />
             </div>
           ))}
-          {invalid && <span className="text-xs font-medium text-rose-500">Thời gian bắt đầu không được lớn hơn thời gian kết thúc</span>}
+          {invalid && <span className="text-xs font-medium text-rose-700 dark:text-rose-300">Thời gian bắt đầu không được lớn hơn thời gian kết thúc</span>}
         </div>
       )}
     </div>

@@ -9,8 +9,8 @@ import { Check, ChevronDown, Loader2, Search, TriangleAlert, X } from 'lucide-re
 const BTN_BASE = 'inline-flex items-center justify-center border font-semibold transition-all duration-150 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 shrink-0';
 const BTN_VARIANT = {
   primary: 'bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white border-transparent shadow-xs focus-visible:ring-blue-500',
-  secondary: 'bg-white dark:bg-ioc-panel border-slate-200 dark:border-ioc-border text-slate-700 dark:text-ioc-text hover:bg-slate-50 dark:hover:bg-ioc-panel2 shadow-2xs focus-visible:ring-slate-400',
-  danger: 'bg-red-600 hover:bg-red-700 active:bg-red-800 text-white border-transparent shadow-xs focus-visible:ring-red-500',
+  secondary: 'bg-white dark:bg-ioc-panel border-slate-200 dark:border-ioc-border text-slate-600 dark:text-ioc-text hover:bg-slate-50 dark:hover:bg-ioc-panel2 shadow-2xs focus-visible:ring-slate-400',
+  danger: 'bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white border-transparent shadow-xs focus-visible:ring-rose-500',
 };
 const BTN_SIZE = { sm: 'h-8 px-2.5 text-xs gap-1.5 rounded-lg', md: 'h-9 px-3.5 text-sm gap-2 rounded-lg' };
 
@@ -30,13 +30,13 @@ export function SearchInput({ value, onChange, placeholder, size = 'md', classNa
   return (
     <div className={clsx('flex flex-col', className)}>
       <div className="relative w-full">
-        <Search size={sm ? 14 : 15} className="pointer-events-none absolute left-[10px] top-1/2 -translate-y-1/2 text-slate-400 dark:text-ioc-dim" />
+        <Search size={sm ? 14 : 15} className="pointer-events-none absolute left-[10px] top-1/2 -translate-y-1/2 text-slate-500 dark:text-ioc-dim" />
         <input type="text" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} {...rest}
-          className={clsx('w-full font-medium bg-white dark:bg-ioc-panel border border-slate-200 dark:border-ioc-border text-slate-900 dark:text-ioc-text placeholder-slate-400 dark:placeholder-ioc-dim/70 outline-none transition-all duration-150 focus:border-blue-600 dark:focus:border-ioc-accent focus:ring-2 focus:ring-blue-600/15 shadow-xs hover:border-slate-300 dark:hover:border-ioc-border2',
+          className={clsx('w-full font-medium bg-white dark:bg-ioc-panel border border-slate-200 dark:border-ioc-border text-slate-900 dark:text-ioc-text placeholder-slate-500 dark:placeholder-ioc-dim/70 outline-none transition-all duration-150 focus:border-blue-600 dark:focus:border-ioc-accent focus:ring-2 focus:ring-blue-600/15 shadow-xs hover:border-slate-300 dark:hover:border-ioc-border2',
             sm ? 'h-8 text-xs rounded-lg pl-[30px] pr-7' : 'h-9 text-sm rounded-lg pl-[34px] pr-8')} />
         {value && (
           <button type="button" onClick={() => onChange('')} aria-label="Xóa" title="Xóa"
-            className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded p-0.5 text-slate-400 transition-colors hover:text-slate-600 dark:hover:text-ioc-text">
+            className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded p-0.5 text-slate-500 dark:text-slate-400 transition-colors hover:text-slate-900 dark:hover:text-ioc-text">
             <X size={14} />
           </button>
         )}
@@ -66,8 +66,8 @@ export function Dropdown({ value, onChange, options, placeholder, disabled, clas
           style={open ? { borderColor: 'var(--color-primary, #0284c7)', boxShadow: '0 0 0 3px var(--color-primary-light, rgba(2, 132, 199, 0.15))' } : undefined}
           className={clsx('flex items-center bg-white dark:bg-ioc-panel border border-slate-200 dark:border-ioc-border transition-all duration-200 w-full text-left shadow-xs hover:border-slate-300 dark:hover:border-ioc-border2 h-9 px-3 text-sm rounded-lg gap-2.5 !min-w-0',
             disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'cursor-pointer')}>
-          <span className="flex-1 min-w-0 font-semibold text-slate-800 dark:text-ioc-text truncate block">{current?.label ?? placeholder}</span>
-          <ChevronDown size={15} className={clsx('transition-transform duration-200 flex-shrink-0 text-slate-400 dark:text-ioc-dim', open && 'rotate-180')}
+          <span className="flex-1 min-w-0 font-semibold text-slate-900 dark:text-ioc-text truncate block">{current?.label ?? placeholder}</span>
+          <ChevronDown size={15} className={clsx('transition-transform duration-200 flex-shrink-0 text-slate-500 dark:text-ioc-dim', open && 'rotate-180')}
             style={open ? { color: 'var(--color-primary, #0284c7)' } : undefined} />
         </button>
         {open && (
@@ -79,8 +79,8 @@ export function Dropdown({ value, onChange, options, placeholder, disabled, clas
                   <button key={String(o.value)} type="button" role="option" aria-selected={sel}
                     onClick={() => { onChange(o.value); setOpen(false); }}
                     style={sel ? { backgroundColor: 'var(--color-primary-light, rgba(2, 132, 199, 0.12))' } : undefined}
-                    className="flex items-center gap-2.5 w-full py-2 px-2.5 bg-transparent border-none rounded-lg transition-all duration-150 text-left text-xs sm:text-sm text-slate-800 dark:text-ioc-text cursor-pointer hover:bg-slate-100 dark:hover:bg-ioc-panel2 whitespace-nowrap">
-                    <span className="flex-1 text-sm font-medium text-slate-800 dark:text-[#e8eefb]"
+                    className="flex items-center gap-2.5 w-full py-2 px-2.5 bg-transparent border-none rounded-lg transition-all duration-150 text-left text-xs sm:text-sm text-slate-900 dark:text-ioc-text cursor-pointer hover:bg-slate-100 dark:hover:bg-ioc-panel2 whitespace-nowrap">
+                    <span className="flex-1 text-sm font-medium text-slate-900 dark:text-slate-100"
                       style={sel ? { color: 'var(--color-primary, #0284c7)', fontWeight: 600 } : undefined}>{o.label}</span>
                     {sel && <Check size={16} className="flex-shrink-0" style={{ color: 'var(--color-primary, #0284c7)' }} />}
                   </button>
@@ -98,9 +98,9 @@ export function Dropdown({ value, onChange, options, placeholder, disabled, clas
 export function IconInput({ icon: Icon, className, inputClassName, children, ...rest }) {
   return (
     <div className={clsx('relative w-full', className)}>
-      {Icon && <Icon size={15} className="absolute left-[10px] top-1/2 -translate-y-1/2 text-slate-400 dark:text-ioc-dim pointer-events-none z-[1]" />}
+      {Icon && <Icon size={15} className="absolute left-[10px] top-1/2 -translate-y-1/2 text-slate-500 dark:text-ioc-dim pointer-events-none z-[1]" />}
       <input {...rest}
-        className={clsx('w-full font-sans font-medium bg-white dark:bg-ioc-panel border text-slate-900 dark:text-ioc-text outline-none transition-colors duration-150 placeholder-slate-400 dark:placeholder-ioc-dim/70 shadow-xs hover:border-slate-300 dark:hover:border-ioc-border2 disabled:opacity-50 disabled:cursor-not-allowed border-slate-200 dark:border-ioc-border focus:border-blue-600 dark:focus:border-ioc-accent focus:ring-2 focus:ring-blue-600/15 h-9 text-sm rounded-lg px-3',
+        className={clsx('w-full font-sans font-medium bg-white dark:bg-ioc-panel border text-slate-900 dark:text-ioc-text outline-none transition-colors duration-150 placeholder-slate-500 dark:placeholder-ioc-dim/70 shadow-xs hover:border-slate-300 dark:hover:border-ioc-border2 disabled:opacity-50 disabled:cursor-not-allowed border-slate-200 dark:border-ioc-border focus:border-blue-600 dark:focus:border-ioc-accent focus:ring-2 focus:ring-blue-600/15 h-9 text-sm rounded-lg px-3',
           Icon && 'pl-[34px]', inputClassName)} />
       {children}
     </div>
@@ -135,7 +135,7 @@ export function AppDialog({ open, onClose, title, description, icon, iconClassNa
           <header className="flex items-center gap-3 border-b border-slate-200 p-4 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/60">
             {icon && <div className={clsx('grid place-items-center w-9 h-9 rounded-xl shrink-0', iconClassName)} aria-hidden="true">{icon}</div>}
             <div className="min-w-0 flex-1">
-              <h2 className="m-0 text-base font-bold leading-snug text-slate-900 sm:text-lg dark:text-white">{title}</h2>
+              <h2 className="m-0 text-lg font-bold leading-snug text-slate-900 dark:text-white">{title}</h2>
               {description && <p className="m-0 mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{description}</p>}
             </div>
             <button type="button" onClick={onClose} aria-label="Đóng"
@@ -143,7 +143,7 @@ export function AppDialog({ open, onClose, title, description, icon, iconClassNa
               <X size={18} />
             </button>
           </header>
-          <div className={clsx('flex-1 overflow-auto bg-white dark:bg-[#0f172a] text-slate-800 dark:text-slate-100', bodyClassName)}>{children}</div>
+          <div className={clsx('flex-1 overflow-auto bg-white dark:bg-[#0f172a] text-slate-900 dark:text-slate-100', bodyClassName)}>{children}</div>
           {footer && <footer className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#0c1220]">{footer}</footer>}
         </section>
       </div>
@@ -156,7 +156,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel 
   return (
     <AppDialog open={open} onClose={onClose} title={title} maxWidth="max-w-[440px]"
       icon={<TriangleAlert size={20} />}
-      iconClassName="bg-red-50 text-red-600 border border-red-200 dark:bg-red-950/40 dark:text-red-400 dark:border-red-900/50"
+      iconClassName="bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900/50"
       footer={<>
         <Btn variant="secondary" onClick={onClose} disabled={loading}>{cancelLabel}</Btn>
         <Btn variant="danger" onClick={onConfirm} loading={loading}>{confirmLabel}</Btn>

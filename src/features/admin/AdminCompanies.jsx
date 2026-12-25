@@ -92,7 +92,7 @@ export default function AdminCompanies() {
   };
 
   return (
-    <div className="grid w-full grid-cols-12 gap-4 font-sans text-slate-800 dark:text-slate-100">
+    <div className="grid w-full grid-cols-12 gap-4 font-sans text-slate-900 dark:text-slate-100">
       <Panel className="col-span-12">
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
           <div className="flex flex-1 flex-wrap items-end gap-2">
@@ -104,7 +104,7 @@ export default function AdminCompanies() {
             </FilterField>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500">Hiển thị {rows.length} / {filtered.length} tổ chức</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Hiển thị {rows.length} / {filtered.length} tổ chức</span>
             <LButton variant="secondary" icon={RefreshCw} onClick={() => listQ.refetch()}>Làm mới</LButton>
             <LButton variant="primary" icon={Plus} onClick={() => setEditing({})}>Thêm tổ chức</LButton>
           </div>
@@ -121,23 +121,23 @@ export default function AdminCompanies() {
                   const active = !(o.status === 'inactive' || o.is_active === false);
                   return (
                     <Tr key={o.id}>
-                      <Td className="font-mono text-xs font-bold text-slate-500">#{o.id}</Td>
+                      <Td className="font-mono text-xs font-bold text-slate-500 dark:text-slate-400">#{o.id}</Td>
                       <Td>
                         <div className="flex items-center gap-2">
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-brand dark:bg-blue-950/60"><Building2 size={15} /></span>
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sky-700 dark:text-sky-400 dark:bg-blue-950/60"><Building2 size={15} /></span>
                           <div className="min-w-0">
                             <div className="truncate font-bold text-slate-900 dark:text-white">{o.name}</div>
-                            {o.address && <div className="max-w-xs truncate text-xs text-slate-500">{o.address}</div>}
+                            {o.address && <div className="max-w-xs truncate text-xs text-slate-500 dark:text-slate-400">{o.address}</div>}
                           </div>
                         </div>
                       </Td>
                       <Td className="font-mono text-xs text-slate-600 dark:text-slate-300">{o.code || '—'}</Td>
                       <Td className="text-xs text-slate-600 dark:text-slate-300">
                         <div>{o.email || '—'}</div>
-                        {o.phone && <div className="font-mono text-slate-400">{o.phone}</div>}
+                        {o.phone && <div className="font-mono text-slate-500 dark:text-slate-400">{o.phone}</div>}
                       </Td>
                       <Td><StatusPill active={active} /></Td>
-                      <Td className="font-mono text-xs text-slate-500">{o.created_at ? fmtDate(o.created_at) : '—'}</Td>
+                      <Td className="font-mono text-xs text-slate-500 dark:text-slate-400">{o.created_at ? fmtDate(o.created_at) : '—'}</Td>
                       <Td align="right">
                         <div className="flex items-center justify-end gap-1">
                           <ActionBtn icon={Settings} title="Cấu hình tổ chức" onClick={() => setSettingsFor(o)} />

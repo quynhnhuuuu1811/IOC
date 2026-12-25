@@ -82,7 +82,7 @@ export default function SopPage() {
             {TABS.map((t) => (
               <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
                 className={clsx('inline-flex cursor-pointer items-center gap-2 whitespace-nowrap border-b-2 px-1 pb-3 text-sm font-bold transition-all',
-                  tab === t.key ? 'border-sky-600 text-sky-600 dark:border-sky-400 dark:text-sky-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100')}>
+                  tab === t.key ? 'border-sky-600 text-sky-700 dark:border-sky-400 dark:text-sky-400' : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100')}>
                 <t.icon className="h-4 w-4" /><span>{t.label}</span>
                 {t.key === 'workflows' && (
                   <span className={clsx('rounded-full px-2 py-0.5 font-mono text-xs', tab === t.key ? 'bg-sky-100 font-semibold text-sky-700 dark:bg-sky-900/40 dark:text-sky-400' : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400')}>{workflows.length}</span>

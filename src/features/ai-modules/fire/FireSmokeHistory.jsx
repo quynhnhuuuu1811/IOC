@@ -12,11 +12,11 @@ const LEVEL = { CRITICAL: 'Nghiêm trọng', HIGH: 'Khẩn cấp', MEDIUM: 'Cả
 const STATUS = { NEW: 'Chờ xử lý', OPEN: 'Chờ xử lý', PENDING: 'Chờ xử lý', IN_PROGRESS: 'Đang xử lý', ACKNOWLEDGED: 'Đang xử lý', RESOLVED: 'Đã xử lý', CLOSED: 'Đã xử lý', REJECTED: 'Báo động giả', FALSE_ALARM: 'Báo động giả' };
 const typeOf = (e) => String(e.entity_type || e.event_type || e.payload?.type || '').toUpperCase();
 const levelOf = (e) => String(e.alert_level || e.payload?.alert_level || e.severity || '').toUpperCase();
-const TYPE_CLS = { FIRE: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/20', SMOKE: 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/20' };
-const LEVEL_CLS = { HIGH: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/20', MEDIUM: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20', LOW: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/20' };
+const TYPE_CLS = { FIRE: 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/20', SMOKE: 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/20' };
+const LEVEL_CLS = { HIGH: 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/20', MEDIUM: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/20', LOW: 'bg-sky-500/15 text-sky-700 dark:text-sky-400 border-sky-500/20' };
 const OTHER_CLS = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
 const NUM = 'w-16 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-bold dark:border-slate-700 dark:bg-slate-800';
-const LBL = 'flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200';
+const LBL = 'flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-100';
 const DEFAULT_CFG = { sensitivityThreshold: 85, confirmDelaySec: 5, requireBothFireAndSmoke: false, notifyEmail: true, notifyMobile: true };
 
 /** Cấu hình FALSE_ALARM_REDUCTION: đọc /alerts/ai-modules/<code>/config, ghi ngay khi đổi. */
@@ -74,7 +74,7 @@ export default function FireSmokeHistory({ moduleCode = 'FIRE' }) {
   return (
     <Panel>
       <div className="flex flex-col gap-4 border-b border-line pb-3">
-        <PanelTitle icon={Flame} iconClass="text-rose-500" title="Lịch Sử Cảnh Báo Cháy & Khói"
+        <PanelTitle icon={Flame} iconClass="text-rose-700 dark:text-rose-300" title="Lịch Sử Cảnh Báo Cháy & Khói"
           actions={<Btn variant="secondary" size="sm" onClick={() => setShowCfg((v) => !v)}><SlidersHorizontal size={14} /><span>Giảm cảnh báo sai</span></Btn>} />
         {showCfg && <FalseAlarmConfig code={moduleCode} />}
         <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
@@ -112,9 +112,9 @@ export default function FireSmokeHistory({ moduleCode = 'FIRE' }) {
               return (
                 <Tr key={`${e.id}-${a}`}>
                   <Td align="center" className="font-mono text-xs text-slate-500 dark:text-slate-400">{h.page.offset + a + 1}</Td>
-                  <Td className="font-mono text-xs font-medium text-slate-800 dark:text-slate-100">{dDate(e.event_time)}</Td>
+                  <Td className="font-mono text-xs font-medium text-slate-900 dark:text-slate-100">{dDate(e.event_time)}</Td>
                   <Td className="font-mono text-xs text-slate-600 dark:text-slate-300">{dTime(e.event_time)}</Td>
-                  <Td className="text-xs font-semibold text-slate-900 dark:text-slate-100"><div className="flex items-center gap-1.5"><Camera size={13} className="shrink-0 text-slate-400 dark:text-slate-500" /><span>{cameraOf(e)}</span></div></Td>
+                  <Td className="text-xs font-semibold text-slate-900 dark:text-slate-100"><div className="flex items-center gap-1.5"><Camera size={13} className="shrink-0 text-slate-500 dark:text-slate-400" /><span>{cameraOf(e)}</span></div></Td>
                   <Td><span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${TYPE_CLS[t] ?? OTHER_CLS}`}>{t === 'FIRE' ? <Flame size={12} className="text-rose-500" /> : t === 'SMOKE' ? <span className="text-xs">💨</span> : null}<span>{TYPE[t] ?? (t || '—')}</span></span></Td>
                   <Td align="center"><span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${LEVEL_CLS[l] ?? OTHER_CLS}`}>{LEVEL[l] ?? (l || '—')}</span></Td>
                   <Td align="center"><SnapshotThumb src={snapshotOf(e)} alt="Ảnh" className="mx-auto h-11 w-16 overflow-hidden rounded-md border border-slate-200 bg-slate-900 dark:border-slate-800" header={cameraOf(e)} /></Td>

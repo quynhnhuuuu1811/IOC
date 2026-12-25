@@ -220,7 +220,7 @@ export default function WeeklyReportPage() {
           <div className="flex items-start gap-2.5">
             <FileText size={22} className="mt-0.5 shrink-0 text-[#0284c7] dark:text-sky-400" aria-hidden />
             <div>
-              <h2 className="m-0 text-xl font-bold text-slate-800 dark:text-slate-100">Báo cáo tuần – ATIN</h2>
+              <h2 className="m-0 text-lg font-bold text-slate-900 dark:text-slate-100">Báo cáo tuần – ATIN</h2>
               <p className="m-0 mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">{roleLine}</p>
             </div>
           </div>
@@ -228,11 +228,11 @@ export default function WeeklyReportPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Btn iconOnly icon={ChevronLeft} title="Tuần trước" onClick={() => setWeek((w) => shiftIsoWeek(w, -1))} />
             <input type="week" value={week} onChange={(e) => e.target.value && setWeek(e.target.value)} aria-label="Chọn tuần"
-              className="h-8 rounded-lg border border-slate-200 bg-slate-100/90 px-2.5 text-sm font-semibold tabular-nums text-slate-800 outline-none focus:border-[#0284c7] dark:border-line dark:bg-slate-800 dark:text-ink" />
+              className="h-8 rounded-lg border border-slate-200 bg-slate-100/90 px-2.5 text-sm font-semibold tabular-nums text-slate-900 outline-none focus:border-[#0284c7] dark:border-line dark:bg-slate-800 dark:text-ink" />
             <Btn iconOnly icon={ChevronRight} title="Tuần sau" onClick={() => setWeek((w) => shiftIsoWeek(w, 1))} />
             {data?.can_config_deadline && <Btn icon={SlidersHorizontal} onClick={() => setDeadlineOpen(true)}>Hạn nộp</Btn>}
             {(roleMode === 'boss' || roleMode === 'lead') && (
-              <Btn icon={Sparkles} onClick={() => setAskAiOpen(true)} className="[&_svg]:text-indigo-500">Hỏi AI</Btn>
+              <Btn icon={Sparkles} onClick={() => setAskAiOpen(true)} className="[&_svg]:text-indigo-700">Hỏi AI</Btn>
             )}
             <Btn icon={RefreshCw} onClick={() => q.refetch()} loading={q.isFetching}>Làm mới</Btn>
           </div>
@@ -250,7 +250,7 @@ export default function WeeklyReportPage() {
                       'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-all',
                       on
                         ? 'bg-[#0284c7] text-white shadow-xs'
-                        : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-line dark:bg-bg-card dark:text-ink-soft',
+                        : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-line dark:bg-bg-card dark:text-ink-soft',
                     )}>
                     <Icon size={14} aria-hidden />
                     <span>{label}</span>
@@ -264,7 +264,7 @@ export default function WeeklyReportPage() {
               <label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-ink-soft">
                 <span>Phòng ban:</span>
                 <select value={bossActiveDept?.code ?? ''} onChange={(e) => setSelectedDepCode(e.target.value)}
-                  className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-800 outline-none focus:border-[#0284c7] dark:border-line dark:bg-bg-card dark:text-ink">
+                  className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-900 outline-none focus:border-[#0284c7] dark:border-line dark:bg-bg-card dark:text-ink">
                   {bossDepts.map((d) => (
                     <option key={d.code} value={d.code}>{d.name} ({d.submitted_members}/{d.total_members} NS)</option>
                   ))}
@@ -273,7 +273,7 @@ export default function WeeklyReportPage() {
             )}
 
             {subTab === 'department' && roleMode === 'lead' && data?.my_dept && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-[#0284c7] dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300">
                 <Lock size={12} /> Phòng ban: {data.my_dept.name}
               </span>
             )}
@@ -284,7 +284,7 @@ export default function WeeklyReportPage() {
       {/* CHẾ ĐỘ QUẢN TRỊ HỆ THỐNG (admin): chỉ cấu hình hạn nộp tuần */}
       {roleMode === 'admin' && (
         <div className={clsx(CARD, 'flex max-w-xl flex-col gap-3.5')}>
-          <h3 className="m-0 text-sm font-bold text-slate-800 dark:text-slate-100">Cấu hình hạn nộp báo cáo tuần</h3>
+          <h3 className="m-0 text-base font-bold text-slate-900 dark:text-slate-100">Cấu hình hạn nộp báo cáo tuần</h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <FormField label="Ngày hạn nộp">
               <select value={deadlineForm.day} onChange={(e) => setDeadlineForm({ ...deadlineForm, day: e.target.value })} className={inputCls}>
@@ -313,25 +313,25 @@ export default function WeeklyReportPage() {
             <div className="grid flex-1 grid-cols-2 gap-3 lg:grid-cols-4">
               <div className={CARD}>
                 <span className="text-xs font-medium text-slate-500 dark:text-ink-soft">Phòng ban đã gửi</span>
-                <div className="mt-1.5 text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">
+                <div className="mt-1.5 text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
                   {bossStats.pushedDepts} / {bossStats.totalDepts}
                 </div>
               </div>
               <div className={CARD}>
                 <span className="text-xs font-medium text-slate-500 dark:text-ink-soft">Nhân sự đã nộp</span>
-                <div className="mt-1.5 text-xl font-extrabold tabular-nums text-[#0284c7] dark:text-sky-400">
+                <div className="mt-1.5 text-xl font-bold tabular-nums text-sky-700 dark:text-sky-400">
                   {bossStats.submittedStaff} / {bossStats.totalStaff}
                 </div>
               </div>
               <div className={CARD}>
                 <span className="text-xs font-medium text-slate-500 dark:text-ink-soft">Tỷ lệ hoàn thành</span>
-                <div className="mt-1.5 text-xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+                <div className="mt-1.5 text-xl font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
                   {bossStats.totalDepts ? Math.round((bossStats.pushedDepts / bossStats.totalDepts) * 100) : 0}%
                 </div>
               </div>
               <div className={CARD}>
                 <span className="text-xs font-medium text-slate-500 dark:text-ink-soft">Khó khăn cần lưu ý</span>
-                <div className="mt-1.5 text-xl font-extrabold tabular-nums text-amber-600 dark:text-amber-400">
+                <div className="mt-1.5 text-xl font-bold tabular-nums text-amber-700 dark:text-amber-400">
                   {bossStats.issuesCount}
                 </div>
               </div>
@@ -344,7 +344,7 @@ export default function WeeklyReportPage() {
 
           <div className="flex flex-col justify-between gap-3 rounded-xl border border-indigo-200/80 bg-indigo-50/40 px-4 py-3.5 dark:border-indigo-500/30 dark:bg-indigo-950/30 sm:flex-row sm:items-center">
             <div>
-              <h3 className="m-0 flex items-center gap-1.5 text-sm font-bold text-indigo-950 dark:text-indigo-100">
+              <h3 className="m-0 flex items-center gap-1.5 text-base font-bold text-indigo-950 dark:text-indigo-100">
                 <Sparkles size={15} className="text-indigo-500" />
                 <span>Tóm tắt cho Giám đốc ({week})</span>
               </h3>
@@ -365,17 +365,17 @@ export default function WeeklyReportPage() {
                   className="flex cursor-pointer flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-xs transition-all hover:border-sky-300 hover:shadow-sm dark:border-line dark:bg-bg-card dark:hover:border-sky-500/50">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="text-sm font-bold text-slate-800 dark:text-slate-100">{d.name}</div>
-                      <div className="mt-0.5 text-xs text-slate-400">Trưởng phòng: {d.lead_name}</div>
+                      <div className="text-sm font-bold text-slate-900 dark:text-slate-100">{d.name}</div>
+                      <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Trưởng phòng: {d.lead_name}</div>
                     </div>
-                    <span className={clsx('shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                    <span className={clsx('shrink-0 rounded-full border px-2.5 py-0.5 text-2xs font-semibold',
                       pushed ? STATUS_BADGE.submitted.cls : STATUS_BADGE.empty.cls)}>
                       {pushed ? 'Đã gửi Giám đốc' : 'Chưa gửi'}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-xs text-slate-500 dark:text-ink-soft">
-                    <span>Nhân sự nộp: <strong className="tabular-nums text-slate-800 dark:text-slate-200">{d.submitted_members}/{d.total_members}</strong></span>
-                    {d.issues_count > 0 && <span className="font-semibold text-amber-600">{d.issues_count} vướng mắc</span>}
+                    <span>Nhân sự nộp: <strong className="tabular-nums text-slate-900 dark:text-slate-100">{d.submitted_members}/{d.total_members}</strong></span>
+                    {d.issues_count > 0 && <span className="font-semibold text-amber-700 dark:text-amber-300">{d.issues_count} vướng mắc</span>}
                   </div>
                 </button>
               );
@@ -389,14 +389,14 @@ export default function WeeklyReportPage() {
         <div className="flex flex-col gap-4">
           <div className={clsx(CARD, 'flex flex-wrap items-center justify-between gap-3')}>
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 {data.my_dept.name} — {week}
               </span>
               <span className={clsx('rounded-full border px-2.5 py-0.5 text-xs font-semibold', (STATUS_BADGE[deptDraft.status] || STATUS_BADGE.empty).cls)}>
                 {deptDraft.status === 'submitted' ? 'Đã gửi Giám đốc' : (STATUS_BADGE[deptDraft.status] || STATUS_BADGE.empty).label}
               </span>
-              <span className="text-xs text-slate-500">
-                Đã nộp cá nhân: <strong className="text-slate-800 dark:text-slate-100">{data.my_dept.submitted_members}/{data.my_dept.total_members}</strong>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                Đã nộp cá nhân: <strong className="text-slate-900 dark:text-slate-100">{data.my_dept.submitted_members}/{data.my_dept.total_members}</strong>
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -410,10 +410,10 @@ export default function WeeklyReportPage() {
 
           <div className={clsx(CARD, 'flex flex-col gap-3')}>
             <div className="flex items-center justify-between">
-              <h3 className="m-0 text-sm font-bold text-slate-800 dark:text-slate-100">
+              <h3 className="m-0 text-base font-bold text-slate-900 dark:text-slate-100">
                 Tiến độ nộp báo cáo cá nhân — {data.my_dept.name} ({data.my_dept.submitted_members}/{data.my_dept.total_members})
               </h3>
-              <span className="text-xs text-slate-400">Bấm vào thành viên đã nộp để xem chi tiết</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">Bấm vào thành viên đã nộp để xem chi tiết</span>
             </div>
             <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
               {(data.members || []).map((m) => {
@@ -423,23 +423,23 @@ export default function WeeklyReportPage() {
                     className={clsx('flex items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-2.5 dark:bg-slate-900/40',
                       sub ? 'border-emerald-200/90 dark:border-emerald-500/30' : 'border-slate-200/80 dark:border-slate-800')}>
                     <div className="min-w-0">
-                      <div className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">{m.full_name}</div>
-                      <div className="font-mono text-[11px] text-slate-400">{m.code} · {m.position}</div>
+                      <div className="truncate text-xs font-bold text-slate-900 dark:text-slate-100">{m.full_name}</div>
+                      <div className="font-mono text-2xs text-slate-500 dark:text-slate-400">{m.code} · {m.position}</div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
-                      <span className={clsx('rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                      <span className={clsx('rounded-full border px-2.5 py-0.5 text-2xs font-semibold',
                         sub ? STATUS_BADGE.submitted.cls : STATUS_BADGE.empty.cls)}>
                         {sub ? 'Đã nộp' : 'Chưa viết'}
                       </span>
                       {sub ? (
                         <button type="button" title={`Xem báo cáo của ${m.full_name}`} onClick={() => setViewMember(m)}
-                          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-sky-200 bg-sky-50 text-[#0284c7] hover:bg-sky-100 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300">
+                          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300">
                           <Eye size={13} />
                         </button>
                       ) : (
                         <button type="button" title={`Nhắc ${m.full_name} nộp báo cáo`}
                           onClick={() => notify(`Đã gửi nhắc nhở nộp báo cáo tuần cho ${m.full_name}.`)}
-                          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-amber-200 bg-amber-50/70 text-amber-600 hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-400">
+                          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-amber-200 bg-amber-50/70 text-amber-700 hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-400">
                           <Bell size={13} />
                         </button>
                       )}
@@ -451,7 +451,7 @@ export default function WeeklyReportPage() {
           </div>
 
           <div className={clsx(CARD, 'flex flex-col gap-2.5')}>
-            <h3 className="m-0 text-sm font-bold text-slate-800 dark:text-slate-100">
+            <h3 className="m-0 text-base font-bold text-slate-900 dark:text-slate-100">
               I. Công việc tổng hợp theo người phụ trách ({data.my_dept.submitted_members} nhân sự) — sửa trực tiếp
             </h3>
             <textarea rows={4} value={deptDraft.summary || ''} onChange={(e) => setDeptDraft((r) => ({ ...r, summary: e.target.value }))}
@@ -461,7 +461,7 @@ export default function WeeklyReportPage() {
 
           <div className={clsx(CARD, 'flex flex-col gap-2.5')}>
             <div className="flex items-center justify-between">
-              <h3 className="m-0 text-sm font-bold text-slate-800 dark:text-slate-100">II. Khó khăn – Vướng mắc ({deptDraft.issues?.length || 0})</h3>
+              <h3 className="m-0 text-base font-bold text-slate-900 dark:text-slate-100">II. Khó khăn – Vướng mắc ({deptDraft.issues?.length || 0})</h3>
               <Btn icon={Plus} onClick={() => setDeptDraft((r) => ({ ...r, issues: [...(r.issues || []), { id: Date.now(), text: '' }] }))}>Thêm khó khăn</Btn>
             </div>
             {(deptDraft.issues || []).map((it, idx) => (
@@ -476,7 +476,7 @@ export default function WeeklyReportPage() {
 
           <div className={clsx(CARD, 'flex flex-col gap-2.5')}>
             <div className="flex items-center justify-between">
-              <h3 className="m-0 text-sm font-bold text-slate-800 dark:text-slate-100">III. Kế hoạch tuần tới ({deptDraft.nextPlans?.length || 0})</h3>
+              <h3 className="m-0 text-base font-bold text-slate-900 dark:text-slate-100">III. Kế hoạch tuần tới ({deptDraft.nextPlans?.length || 0})</h3>
               <Btn icon={Plus} onClick={() => setDeptDraft((r) => ({ ...r, nextPlans: [...(r.nextPlans || []), { id: Date.now(), text: '' }] }))}>Thêm kế hoạch</Btn>
             </div>
             {(deptDraft.nextPlans || []).map((p, idx) => (
@@ -491,13 +491,13 @@ export default function WeeklyReportPage() {
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className={clsx(CARD, 'flex flex-col gap-2.5')}>
-              <h3 className="m-0 text-sm font-bold text-slate-800 dark:text-slate-100">IV. Đề xuất – Kiến nghị của phòng</h3>
+              <h3 className="m-0 text-base font-bold text-slate-900 dark:text-slate-100">IV. Đề xuất – Kiến nghị của phòng</h3>
               <textarea rows={3} value={deptDraft.proposals || ''} onChange={(e) => setDeptDraft((r) => ({ ...r, proposals: e.target.value }))}
                 className="w-full rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 text-sm outline-none focus:border-[#0284c7] focus:bg-white dark:border-line dark:bg-bg-muted dark:text-ink" />
             </div>
             <div className={clsx(CARD, 'flex flex-col gap-2.5')}>
               <div className="flex items-center justify-between">
-                <h3 className="m-0 text-sm font-bold text-slate-800 dark:text-slate-100">V. Đánh giá chung của Trưởng phòng</h3>
+                <h3 className="m-0 text-base font-bold text-slate-900 dark:text-slate-100">V. Đánh giá chung của Trưởng phòng</h3>
                 <Btn icon={Sparkles} onClick={() => { setDeptDraft((r) => ({ ...r, evaluation: `Phòng ${data.my_dept.name} hoàn thành tốt các đầu việc trọng tâm tuần ${week}.` })); notify('Đã tạo bản nháp đánh giá AI.'); }}>Nháp đánh giá AI</Btn>
               </div>
               <textarea rows={3} value={deptDraft.evaluation || ''} onChange={(e) => setDeptDraft((r) => ({ ...r, evaluation: e.target.value }))}
@@ -512,15 +512,15 @@ export default function WeeklyReportPage() {
         <div className="flex flex-col gap-4">
           <div className={clsx(CARD, 'flex flex-wrap items-center justify-between gap-3')}>
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 {bossActiveDept.name} — {week}
               </span>
-              <span className="text-xs text-slate-500">Trưởng phòng: <strong>{bossActiveDept.lead_name}</strong></span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">Trưởng phòng: <strong>{bossActiveDept.lead_name}</strong></span>
               <span className={clsx('rounded-full border px-2.5 py-0.5 text-xs font-semibold',
                 bossActiveDept.status === 'submitted' ? STATUS_BADGE.submitted.cls : STATUS_BADGE.empty.cls)}>
                 {bossActiveDept.status === 'submitted' ? 'Đã gửi Giám đốc' : 'Chưa gửi báo cáo'}
               </span>
-              <span className="text-xs text-slate-500">Nhân sự nộp: <strong>{bossActiveDept.submitted_members}/{bossActiveDept.total_members}</strong></span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">Nhân sự nộp: <strong>{bossActiveDept.submitted_members}/{bossActiveDept.total_members}</strong></span>
             </div>
             {bossActiveDept.report && (
               <div className="flex items-center gap-2">
@@ -532,13 +532,13 @@ export default function WeeklyReportPage() {
 
           {!bossActiveDept.report ? (
             <div className={clsx(CARD, 'flex flex-col items-center justify-center gap-3 py-12 text-center')}>
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-600 dark:text-slate-300 dark:bg-slate-800">
                 <Lock size={20} />
               </div>
-              <div className="text-sm font-bold text-slate-800 dark:text-slate-100">
+              <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 Phòng {bossActiveDept.name} chưa gửi báo cáo tuần {week}
               </div>
-              <p className="m-0 max-w-md text-xs text-slate-500">
+              <p className="m-0 max-w-md text-xs text-slate-500 dark:text-slate-400">
                 Báo cáo tổng hợp sẽ hiển thị tại đây sau khi Trưởng phòng {bossActiveDept.lead_name} hoàn tất và gửi báo cáo.
               </p>
               <Btn icon={Bell} onClick={() => notify(`Đã gửi nhắc nhở tới Trưởng phòng ${bossActiveDept.lead_name} (${bossActiveDept.name}).`)}>
@@ -548,35 +548,35 @@ export default function WeeklyReportPage() {
           ) : (
             <div className="flex flex-col gap-4">
               <div className={CARD}>
-                <h3 className="m-0 mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">I. Tổng hợp công việc trọng tâm</h3>
-                <p className="m-0 whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-slate-200">{bossActiveDept.report.summary || '—'}</p>
+                <h3 className="m-0 mb-2 text-base font-bold text-slate-900 dark:text-slate-100">I. Tổng hợp công việc trọng tâm</h3>
+                <p className="m-0 whitespace-pre-line text-sm leading-relaxed text-slate-600 dark:text-slate-100">{bossActiveDept.report.summary || '—'}</p>
               </div>
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className={CARD}>
-                  <h3 className="m-0 mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">II. Khó khăn – Vướng mắc ({bossActiveDept.report.issues?.length || 0})</h3>
+                  <h3 className="m-0 mb-2 text-base font-bold text-slate-900 dark:text-slate-100">II. Khó khăn – Vướng mắc ({bossActiveDept.report.issues?.length || 0})</h3>
                   {bossActiveDept.report.issues?.length ? (
-                    <ul className="m-0 list-disc space-y-1.5 pl-5 text-sm text-slate-700 dark:text-slate-200">
+                    <ul className="m-0 list-disc space-y-1.5 pl-5 text-sm text-slate-600 dark:text-slate-100">
                       {bossActiveDept.report.issues.map((x, i) => <li key={i}>{x.text}</li>)}
                     </ul>
-                  ) : <p className="m-0 text-xs text-slate-400">Không có khó khăn vướng mắc.</p>}
+                  ) : <p className="m-0 text-xs text-slate-500 dark:text-slate-400">Không có khó khăn vướng mắc.</p>}
                 </div>
                 <div className={CARD}>
-                  <h3 className="m-0 mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">III. Kế hoạch tuần tới ({bossActiveDept.report.nextPlans?.length || 0})</h3>
+                  <h3 className="m-0 mb-2 text-base font-bold text-slate-900 dark:text-slate-100">III. Kế hoạch tuần tới ({bossActiveDept.report.nextPlans?.length || 0})</h3>
                   {bossActiveDept.report.nextPlans?.length ? (
-                    <ul className="m-0 list-disc space-y-1.5 pl-5 text-sm text-slate-700 dark:text-slate-200">
+                    <ul className="m-0 list-disc space-y-1.5 pl-5 text-sm text-slate-600 dark:text-slate-100">
                       {bossActiveDept.report.nextPlans.map((x, i) => <li key={i}>{x.text}</li>)}
                     </ul>
-                  ) : <p className="m-0 text-xs text-slate-400">Chưa có kế hoạch tuần tới.</p>}
+                  ) : <p className="m-0 text-xs text-slate-500 dark:text-slate-400">Chưa có kế hoạch tuần tới.</p>}
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className={CARD}>
-                  <h3 className="m-0 mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">IV. Đề xuất – Kiến nghị</h3>
-                  <p className="m-0 text-sm text-slate-700 dark:text-slate-200">{bossActiveDept.report.proposals || 'Không có.'}</p>
+                  <h3 className="m-0 mb-2 text-base font-bold text-slate-900 dark:text-slate-100">IV. Đề xuất – Kiến nghị</h3>
+                  <p className="m-0 text-sm text-slate-600 dark:text-slate-100">{bossActiveDept.report.proposals || 'Không có.'}</p>
                 </div>
                 <div className={CARD}>
-                  <h3 className="m-0 mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">V. Đánh giá chung của Trưởng phòng</h3>
-                  <p className="m-0 text-sm text-slate-700 dark:text-slate-200">{bossActiveDept.report.evaluation || '—'}</p>
+                  <h3 className="m-0 mb-2 text-base font-bold text-slate-900 dark:text-slate-100">V. Đánh giá chung của Trưởng phòng</h3>
+                  <p className="m-0 text-sm text-slate-600 dark:text-slate-100">{bossActiveDept.report.evaluation || '—'}</p>
                 </div>
               </div>
             </div>
@@ -592,11 +592,11 @@ export default function WeeklyReportPage() {
               <span className={clsx('rounded-full border px-2.5 py-0.5 text-xs font-semibold', (STATUS_BADGE[myDraft.status] || STATUS_BADGE.empty).cls)}>
                 {myDraft.status === 'submitted' ? 'Đã gửi Trưởng phòng' : (STATUS_BADGE[myDraft.status] || STATUS_BADGE.empty).label}
               </span>
-              <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 {user?.display_name || user?.full_name || myDraft.full_name} ({myDraft.user_code})
               </span>
               {roleMode === 'member' && data?.lead_name && (
-                <span className="text-xs text-slate-500">· Người tiếp nhận: <strong>{data.lead_name}</strong> ({data.my_dept?.name})</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">· Người tiếp nhận: <strong>{data.lead_name}</strong> ({data.my_dept?.name})</span>
               )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -612,11 +612,11 @@ export default function WeeklyReportPage() {
 
           <div className={clsx(CARD, 'flex flex-col gap-2.5')}>
             <div className="flex items-center justify-between">
-              <h3 className="m-0 text-sm font-bold text-slate-800 dark:text-slate-100">I. Tổng quan công việc trong tuần ({myDraft.tasks?.length || 0})</h3>
+              <h3 className="m-0 text-base font-bold text-slate-900 dark:text-slate-100">I. Tổng quan công việc trong tuần ({myDraft.tasks?.length || 0})</h3>
               <Btn icon={Plus} onClick={() => setMyDraft((r) => ({ ...r, tasks: [...(r.tasks || []), { id: Date.now(), title: '', done: false }] }))}>Thêm công việc</Btn>
             </div>
             {!(myDraft.tasks?.length) ? (
-              <p className="m-0 py-5 text-center text-xs text-slate-400">Chưa có công việc nào. Bấm "Thêm công việc" hoặc "Nhập từ Word" để bắt đầu.</p>
+              <p className="m-0 py-5 text-center text-xs text-slate-500 dark:text-slate-400">Chưa có công việc nào. Bấm "Thêm công việc" hoặc "Nhập từ Word" để bắt đầu.</p>
             ) : myDraft.tasks.map((t, idx) => (
               <div key={t.id} className="flex items-center gap-2">
                 <input type="checkbox" checked={!!t.done} onChange={(e) => setMyDraft((r) => ({ ...r, tasks: r.tasks.map((x, i) => (i === idx ? { ...x, done: e.target.checked } : x)) }))} className="h-4 w-4 accent-emerald-600" />
@@ -629,7 +629,7 @@ export default function WeeklyReportPage() {
 
           <div className={clsx(CARD, 'flex flex-col gap-2.5')}>
             <div className="flex items-center justify-between">
-              <h3 className="m-0 text-sm font-bold text-slate-800 dark:text-slate-100">II. Khó khăn – Vướng mắc ({myDraft.issues?.length || 0})</h3>
+              <h3 className="m-0 text-base font-bold text-slate-900 dark:text-slate-100">II. Khó khăn – Vướng mắc ({myDraft.issues?.length || 0})</h3>
               <Btn icon={Plus} onClick={() => setMyDraft((r) => ({ ...r, issues: [...(r.issues || []), { id: Date.now(), text: '' }] }))}>Thêm khó khăn</Btn>
             </div>
             {(myDraft.issues || []).map((it, idx) => (
@@ -644,7 +644,7 @@ export default function WeeklyReportPage() {
 
           <div className={clsx(CARD, 'flex flex-col gap-2.5')}>
             <div className="flex items-center justify-between">
-              <h3 className="m-0 text-sm font-bold text-slate-800 dark:text-slate-100">III. Kế hoạch tuần tới ({myDraft.nextPlans?.length || 0})</h3>
+              <h3 className="m-0 text-base font-bold text-slate-900 dark:text-slate-100">III. Kế hoạch tuần tới ({myDraft.nextPlans?.length || 0})</h3>
               <Btn icon={Plus} onClick={() => setMyDraft((r) => ({ ...r, nextPlans: [...(r.nextPlans || []), { id: Date.now(), text: '' }] }))}>Thêm kế hoạch</Btn>
             </div>
             {(myDraft.nextPlans || []).map((p, idx) => (
@@ -659,12 +659,12 @@ export default function WeeklyReportPage() {
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className={clsx(CARD, 'flex flex-col gap-2.5')}>
-              <h3 className="m-0 text-sm font-bold text-slate-800 dark:text-slate-100">IV. Đề xuất – Kiến nghị</h3>
+              <h3 className="m-0 text-base font-bold text-slate-900 dark:text-slate-100">IV. Đề xuất – Kiến nghị</h3>
               <textarea rows={3} value={myDraft.proposals || ''} onChange={(e) => setMyDraft((r) => ({ ...r, proposals: e.target.value }))}
                 className="w-full rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 text-sm outline-none focus:border-[#0284c7] focus:bg-white dark:border-line dark:bg-bg-muted dark:text-ink" />
             </div>
             <div className={clsx(CARD, 'flex flex-col gap-2.5')}>
-              <h3 className="m-0 text-sm font-bold text-slate-800 dark:text-slate-100">V. Đánh giá chung</h3>
+              <h3 className="m-0 text-base font-bold text-slate-900 dark:text-slate-100">V. Đánh giá chung</h3>
               <textarea rows={3} value={myDraft.evaluation || ''} onChange={(e) => setMyDraft((r) => ({ ...r, evaluation: e.target.value }))}
                 className="w-full rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 text-sm outline-none focus:border-[#0284c7] focus:bg-white dark:border-line dark:bg-bg-muted dark:text-ink" />
             </div>
@@ -677,12 +677,12 @@ export default function WeeklyReportPage() {
         footer={<Btn size="md" onClick={() => setViewMember(null)}>Đóng</Btn>}>
         {viewMember?.report && (
           <div className="flex flex-col gap-3 text-sm">
-            <div className="text-xs text-slate-500">{viewMember.code} · {viewMember.position}</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400">{viewMember.code} · {viewMember.position}</div>
             <div>
-              <div className="mb-1 text-xs font-bold uppercase text-slate-500">I. Công việc trong tuần</div>
+              <div className="mb-1 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">I. Công việc trong tuần</div>
               <ul className="m-0 list-disc space-y-1 pl-5">
                 {(viewMember.report.tasks || []).map((t, i) => (
-                  <li key={i} className={t.done ? 'text-slate-800 dark:text-slate-100' : 'text-amber-700 dark:text-amber-300'}>
+                  <li key={i} className={t.done ? 'text-slate-900 dark:text-slate-100' : 'text-amber-700 dark:text-amber-300'}>
                     {t.done ? '✓ ' : '• '}{t.title}
                   </li>
                 ))}
@@ -690,7 +690,7 @@ export default function WeeklyReportPage() {
             </div>
             {viewMember.report.issues?.length > 0 && (
               <div>
-                <div className="mb-1 text-xs font-bold uppercase text-slate-500">II. Khó khăn – Vướng mắc</div>
+                <div className="mb-1 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">II. Khó khăn – Vướng mắc</div>
                 <ul className="m-0 list-disc space-y-1 pl-5">
                   {viewMember.report.issues.map((x, i) => <li key={i}>{x.text}</li>)}
                 </ul>
@@ -698,7 +698,7 @@ export default function WeeklyReportPage() {
             )}
             {viewMember.report.nextPlans?.length > 0 && (
               <div>
-                <div className="mb-1 text-xs font-bold uppercase text-slate-500">III. Kế hoạch tuần tới</div>
+                <div className="mb-1 text-xs font-bold uppercase text-slate-500 dark:text-slate-400">III. Kế hoạch tuần tới</div>
                 <ul className="m-0 list-disc space-y-1 pl-5">
                   {viewMember.report.nextPlans.map((x, i) => <li key={i}>{x.text}</li>)}
                 </ul>
@@ -734,10 +734,10 @@ export default function WeeklyReportPage() {
         <div className="flex flex-col gap-3">
           <div className="max-h-[260px] space-y-2.5 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-800 dark:bg-slate-900/50">
             {aiAnswers.length === 0 ? (
-              <p className="m-0 text-xs text-slate-500">Đặt câu hỏi về tiến độ nộp báo cáo hoặc khó khăn, vướng mắc trong tuần...</p>
+              <p className="m-0 text-xs text-slate-500 dark:text-slate-400">Đặt câu hỏi về tiến độ nộp báo cáo hoặc khó khăn, vướng mắc trong tuần...</p>
             ) : aiAnswers.map((x, i) => (
               <div key={i} className="space-y-1 text-xs">
-                <div className="font-bold text-slate-800 dark:text-slate-100">Bạn: {x.q}</div>
+                <div className="font-bold text-slate-900 dark:text-slate-100">Bạn: {x.q}</div>
                 <div className="rounded-lg bg-indigo-50/80 p-2 text-indigo-950 dark:bg-indigo-950/50 dark:text-indigo-200">{x.a}</div>
               </div>
             ))}
@@ -753,13 +753,13 @@ export default function WeeklyReportPage() {
       <Modal open={historyOpen} onClose={() => setHistoryOpen(false)} title="Lịch sử chỉnh sửa báo cáo" size="sm"
         footer={<Btn size="md" onClick={() => setHistoryOpen(false)}>Đóng</Btn>}>
         {!(myDraft?.history?.length) ? (
-          <p className="text-sm text-slate-500">Chưa có lịch sử lưu/gửi nào trong tuần {week}.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Chưa có lịch sử lưu/gửi nào trong tuần {week}.</p>
         ) : (
           <ul className="m-0 list-none space-y-2 p-0 text-xs">
             {myDraft.history.map((h, i) => (
               <li key={i} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-800">
                 <span className="font-semibold">{h.action}</span>
-                <span className="font-mono text-slate-400">{h.at}</span>
+                <span className="font-mono text-slate-500 dark:text-slate-400">{h.at}</span>
               </li>
             ))}
           </ul>

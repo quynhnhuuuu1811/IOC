@@ -15,7 +15,7 @@ export function Tabs({ tabs, value, onChange, className }) {
       {tabs.map((t) => (
         <button key={t.key} role="tab" type="button" aria-selected={value === t.key} onClick={() => onChange(t.key)}
           className={clsx('-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors',
-            value === t.key ? 'border-brand text-brand' : 'border-transparent text-ink-soft hover:text-ink')}>
+            value === t.key ? 'border-brand text-sky-700 dark:text-sky-400' : 'border-transparent text-ink-soft hover:text-ink')}>
           {t.icon && <t.icon className="h-4 w-4" aria-hidden />}{t.label}
         </button>
       ))}

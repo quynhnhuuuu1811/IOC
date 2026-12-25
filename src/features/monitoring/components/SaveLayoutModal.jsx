@@ -13,7 +13,7 @@ export function SaveLayoutModal({ open, gridSize, count, saving, error, onClose,
     <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && !saving && onClose()}>
       <form onSubmit={submit} role="dialog" aria-modal="true" aria-label="Lưu bố cục" className="w-full max-w-sm overflow-hidden rounded-xl border border-line bg-bg-card text-ink shadow-2xl">
         <header className="flex items-center justify-between border-b border-line px-5 py-3.5">
-          <h2 className="flex items-center gap-2 text-sm font-bold"><Save size={18} className="text-blue-600" />Lưu bố cục</h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold"><Save size={18} className="text-blue-600" />Lưu bố cục</h2>
           <button type="button" onClick={onClose} disabled={saving} aria-label="Đóng" className="rounded-md p-1 text-ink-soft hover:bg-bg-muted"><X size={16} /></button>
         </header>
         <div className="flex flex-col gap-4 px-5 py-4">
@@ -28,7 +28,7 @@ export function SaveLayoutModal({ open, gridSize, count, saving, error, onClose,
           <div className="flex items-center gap-2 rounded-lg border border-line bg-bg-muted px-3 py-2.5 text-xs text-ink-soft">
             <span>Lưới {gridLabel(gridSize)}</span><span>•</span><span>{count} camera</span>
           </div>
-          {error && <p className="text-xs text-rose-600">Lưu bố cục thất bại: {error}</p>}
+          {error && <p className="text-xs text-rose-700 dark:text-rose-300">Lưu bố cục thất bại: {error}</p>}
         </div>
         <footer className="flex justify-end gap-2 border-t border-line px-5 py-3">
           <button type="button" onClick={onClose} disabled={saving} className="h-9 rounded-lg border border-line bg-bg-card px-4 text-sm font-medium text-ink hover:bg-bg-muted">Hủy</button>

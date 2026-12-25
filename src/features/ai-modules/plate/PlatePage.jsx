@@ -21,7 +21,7 @@ const TABS = [
 
 function PlateBadge({ plate, black, white }) {
   return (
-    <span className={clsx('inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs font-extrabold tracking-wider',
+    <span className={clsx('inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs font-bold tracking-wider',
       black ? 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
         : white ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
           : 'border-slate-300 bg-slate-50 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100')}>
@@ -135,7 +135,7 @@ function PlateListsTab() {
               <Td><PlateBadge plate={r.license_plate_text || r.normalized_license_plate} black={r.list_type === 'blacklist'} white={r.list_type === 'whitelist'} /></Td>
               <Td><Pill tone={r.list_type === 'blacklist' ? 'rose' : 'emerald'}>{r.list_type === 'blacklist' ? 'Sổ đen' : 'Sổ trắng'}</Pill></Td>
               <Td className="text-xs">{r.vehicle_type || '—'}</Td>
-              <Td className="max-w-xs truncate text-xs text-slate-500">{r.reason || r.note || '—'}</Td>
+              <Td className="max-w-xs truncate text-xs text-slate-500 dark:text-slate-400">{r.reason || r.note || '—'}</Td>
               <Td className="font-mono text-xs">{fmtDateTime(r.created_at)}</Td>
               <Td align="center"><RowIconButton icon={Trash2} title="Xóa" onClick={() => remove(r.id)} /></Td>
             </Tr>
@@ -147,8 +147,8 @@ function PlateListsTab() {
         <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm" onClick={() => setAdding(false)}>
           <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900" onClick={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="m-0 text-base font-bold">Thêm biển số vào danh sách</h3>
-              <button type="button" onClick={() => setAdding(false)} className="rounded p-1 text-slate-400 hover:bg-slate-100"><X size={16} /></button>
+              <h3 className="m-0 text-lg font-bold">Thêm biển số vào danh sách</h3>
+              <button type="button" onClick={() => setAdding(false)} className="rounded p-1 text-slate-500 dark:text-slate-400 hover:bg-slate-100"><X size={16} /></button>
             </div>
             <div className="space-y-3">
               <Field label="Biển số" required><TextInput value={form.license_plate_text} onChange={(e) => setForm((f) => ({ ...f, license_plate_text: e.target.value.toUpperCase() }))} placeholder="VD: 30A-999.99" /></Field>
@@ -200,11 +200,11 @@ function PlateViolationsTab() {
           <TBody>
             {catalog.length === 0 ? <EmptyRow colSpan={5} icon={AlertOctagon} title="Chưa có danh mục lỗi" /> : catalog.map((item) => (
               <Tr key={item.code}>
-                <Td className="font-mono text-xs font-bold text-brand">{item.code}</Td>
+                <Td className="font-mono text-xs font-bold text-sky-700 dark:text-sky-400">{item.code}</Td>
                 <Td className="font-semibold">{item.title}</Td>
                 <Td className="text-xs">{item.vehicle_category || '—'}</Td>
                 <Td align="right" className="font-mono text-xs">{fmtNumber(item.fine_min)} – {fmtNumber(item.fine_max)} {item.currency || 'VND'}</Td>
-                <Td align="center" className="font-mono font-bold text-rose-600">{item.gplx_points ?? 0}</Td>
+                <Td align="center" className="font-mono font-bold text-rose-700 dark:text-rose-300">{item.gplx_points ?? 0}</Td>
               </Tr>
             ))}
           </TBody>
@@ -270,7 +270,7 @@ function PlateStatisticsTab() {
           ].map(([label, val]) => (
             <div key={label} className="rounded-xl border border-line bg-bg-muted/40 p-3.5">
               <div className="text-xs font-semibold text-ink-soft">{label}</div>
-              <div className="mt-1 font-mono text-2xl font-extrabold text-ink">{fmtNumber(val)}</div>
+              <div className="mt-1 font-mono text-xl font-bold text-ink">{fmtNumber(val)}</div>
             </div>
           ))}
         </div>
@@ -293,10 +293,10 @@ function PlateStatisticsTab() {
             {cams.length === 0 ? <EmptyRow colSpan={5} icon={Camera} title="Chưa có dữ liệu camera thống kê" /> : cams.slice(0, 20).map((c) => (
               <Tr key={c.id || c.code}>
                 <Td className="font-semibold">{c.name || c.code}</Td>
-                <Td className="font-mono text-xs text-slate-500">{c.code}</Td>
+                <Td className="font-mono text-xs text-slate-500 dark:text-slate-400">{c.code}</Td>
                 <Td className="text-xs">{c.area_name || '—'}</Td>
                 <Td><Pill tone={String(c.status).toUpperCase() === 'ONLINE' ? 'emerald' : 'rose'}>{c.status || 'OFFLINE'}</Pill></Td>
-                <Td align="right" className="font-mono font-bold text-brand">{c.flow_rate ?? 0}</Td>
+                <Td align="right" className="font-mono font-bold text-sky-700 dark:text-sky-400">{c.flow_rate ?? 0}</Td>
               </Tr>
             ))}
           </TBody>
@@ -319,8 +319,8 @@ export default function PlatePage() {
           return (
             <button key={t.id} type="button" role="tab" aria-selected={on} onClick={() => setTab(t.id)}
               className={clsx('flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm transition-all',
-                on ? 'border-brand bg-sky-50 font-semibold text-brand shadow-sm dark:bg-sky-500/10' : 'border-transparent font-medium text-slate-500 hover:bg-slate-200/50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700/50 dark:hover:text-slate-100')}>
-              <t.icon size={15} className={on ? 'text-brand' : 'text-slate-400'} />{t.label}
+                on ? 'border-brand bg-sky-50 font-semibold text-sky-700 dark:text-sky-400 shadow-sm dark:bg-sky-500/10' : 'border-transparent font-medium text-slate-500 hover:bg-slate-200/50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700/50 dark:hover:text-slate-100')}>
+              <t.icon size={15} className={on ? 'text-sky-700 dark:text-sky-400' : 'text-slate-500 dark:text-slate-400'} />{t.label}
             </button>
           );
         })}

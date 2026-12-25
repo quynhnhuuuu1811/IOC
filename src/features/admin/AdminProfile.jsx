@@ -17,13 +17,13 @@ const RULES = [
 function IconInput({ icon: Icon, className, ...rest }) {
   return (
     <div className="relative">
-      <Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
-      <input {...rest} className={clsx('h-[30px] w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none disabled:bg-slate-50 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:disabled:bg-slate-800/60', className)} />
+      <Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" aria-hidden />
+      <input {...rest} className={clsx('h-[30px] w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-blue-500 focus:outline-none disabled:bg-slate-50 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:disabled:bg-slate-800/60', className)} />
     </div>
   );
 }
 const Label = ({ children, className, label }) => (
-  <div className={clsx('flex flex-col gap-1.5', className)}><span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{label}</span>{children}</div>
+  <div className={clsx('flex flex-col gap-1.5', className)}><span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{label}</span>{children}</div>
 );
 
 function Strength({ password }) {
@@ -33,8 +33,8 @@ function Strength({ password }) {
   return (
     <div className="mt-2 flex flex-col gap-1.5">
       <div className="flex gap-1">{RULES.map((_, i) => <span key={i} className={clsx('h-1 flex-1 rounded-full', i < score ? color : 'bg-slate-200 dark:bg-slate-700')} />)}</div>
-      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
-        {RULES.map(([, label], i) => <span key={label} className={ok[i] ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}>{ok[i] ? '✓' : '•'} {label}</span>)}
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-2xs">
+        {RULES.map(([, label], i) => <span key={label} className={ok[i] ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}>{ok[i] ? '✓' : '•'} {label}</span>)}
       </div>
     </div>
   );
@@ -72,7 +72,7 @@ export default function AdminProfile() {
 
   const initial = (String(profile.username || profile.display_name || 'A').trim()[0] || 'A').toUpperCase();
   return (
-    <div className="grid w-full grid-cols-12 gap-4 text-slate-800 dark:text-[#e8eefb]">
+    <div className="grid w-full grid-cols-12 gap-4 text-slate-900 dark:text-slate-100">
       {notice && (
         <div className="col-span-12 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
           <CheckCircle2 className="h-4 w-4" />{notice}
@@ -80,10 +80,10 @@ export default function AdminProfile() {
       )}
       <div className="col-span-12 flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-[#0f172a]">
         <div className="flex items-center gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
-          <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand text-lg font-black text-white shadow-sm">{initial}</div>
+          <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand text-lg font-bold text-white shadow-sm">{initial}</div>
           <div>
             <h2 className="m-0 text-base font-bold text-slate-900 dark:text-white">{profile.display_name || profile.username || 'Quản trị viên Hệ thống (sys_admin_account)'}</h2>
-            <span className="mt-0.5 block text-xs font-bold text-brand">Quản trị viên Hệ thống (sys_admin_account)</span>
+            <span className="mt-0.5 block text-xs font-bold text-sky-700 dark:text-sky-400">Quản trị viên Hệ thống (sys_admin_account)</span>
           </div>
         </div>
         <form onSubmit={onSubmit} className="flex flex-col gap-4">

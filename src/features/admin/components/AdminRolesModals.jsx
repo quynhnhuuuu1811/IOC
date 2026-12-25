@@ -60,14 +60,14 @@ export function RoleFormModal({ open, role, readOnly, orgId, organizations, onCl
       footer={readOnly ? <LButton variant="secondary" onClick={onClose}>Đóng</LButton>
         : <><LButton variant="ghost" onClick={onClose} disabled={busy}>Hủy</LButton><LButton loading={busy} onClick={submit}>{editing ? 'Lưu thay đổi' : 'Tạo vai trò'}</LButton></>}>
       <div className="flex flex-col gap-4">
-        {errs.form && <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-600 dark:border-red-800 dark:bg-red-950/40 dark:text-red-400">{errs.form}</p>}
+        {errs.form && <p className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-400">{errs.form}</p>}
         {!readOnly && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <FormRow label="Tên vai trò" required error={errs.name}><LInput value={f.name ?? ''} onChange={set('name')} invalid={!!errs.name} placeholder="Nhập tên vai trò..." /></FormRow>
             <FormRow label="Mã vai trò" required error={errs.code}>
               <div className="relative flex items-center">
                 <LInput value={f.code ?? ''} onChange={set('code')} invalid={!!errs.code} placeholder="Nhập mã vai trò..." className="pr-9" />
-                <button type="button" title="Tạo mã từ tên" aria-label="Tạo mã từ tên" onClick={() => setF((p) => ({ ...p, code: slugify(p.name).slice(0, 50) }))} className="absolute right-2 rounded-md p-1 text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/60"><Wand2 size={15} /></button>
+                <button type="button" title="Tạo mã từ tên" aria-label="Tạo mã từ tên" onClick={() => setF((p) => ({ ...p, code: slugify(p.name).slice(0, 50) }))} className="absolute right-2 rounded-md p-1 text-blue-700 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/60"><Wand2 size={15} /></button>
               </div>
             </FormRow>
             <FormRow label="Phạm vi Doanh nghiệp">
@@ -75,42 +75,42 @@ export function RoleFormModal({ open, role, readOnly, orgId, organizations, onCl
             </FormRow>
             <FormRow label="Phạm vi"><LSelect value={f.scope} onChange={set('scope')} options={SCOPES} /></FormRow>
             <FormRow label="Trạng thái"><LSelect value={f.status} onChange={set('status')} options={[{ value: 'active', label: 'Hoạt động' }, { value: 'inactive', label: 'Không hoạt động' }]} /></FormRow>
-            <label className="flex items-center gap-2 self-end pb-2 text-xs font-bold text-slate-700 dark:text-slate-300">
+            <label className="flex items-center gap-2 self-end pb-2 text-xs font-bold text-slate-600 dark:text-slate-300">
               <input type="checkbox" checked={!!f.can_manage_subordinates} onChange={(e) => set('can_manage_subordinates')(e.target.checked)} className="h-4 w-4 rounded border-slate-300 accent-blue-600" />Quản lý cấp dưới
             </label>
           </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white">Bảng phân quyền tài nguyên</h3>
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">Bảng phân quyền tài nguyên</h3>
           <div className="relative w-full sm:w-80">
-            <Search size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm tài nguyên, quyền hạn hoặc tab con..." className="h-8 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-xs outline-none focus:border-blue-600 dark:border-slate-700 dark:bg-slate-900" />
           </div>
         </div>
-        {errs.permissions && <p className="text-xs font-semibold text-red-500">{errs.permissions}</p>}
+        {errs.permissions && <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">{errs.permissions}</p>}
         <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
           <table className="w-full min-w-[720px] text-left text-xs">
             <thead className="bg-slate-100/90 dark:bg-[#1e293b]">
               <tr>
-                <th className="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">Tài nguyên</th>
-                {ACTIONS.map(([a, l]) => <th key={a} className="px-2 py-2.5 text-center font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">{l}</th>)}
-                <th className="px-2 py-2.5 text-center font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">Khác</th>
+                <th className="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-100">Tài nguyên</th>
+                {ACTIONS.map(([a, l]) => <th key={a} className="px-2 py-2.5 text-center font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-100">{l}</th>)}
+                <th className="px-2 py-2.5 text-center font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-100">Khác</th>
               </tr>
             </thead>
             <tbody>
-              {!groups.length && <tr><td colSpan={8} className="py-6 text-center italic text-slate-500">Không tìm thấy quyền phù hợp</td></tr>}
+              {!groups.length && <tr><td colSpan={8} className="py-6 text-center italic text-slate-500 dark:text-slate-400">Không tìm thấy quyền phù hợp</td></tr>}
               {groups.map((g) => (
                 <Fragment key={g.label}>
-                  <tr className="bg-slate-50 dark:bg-slate-900/60"><td colSpan={8} className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">{g.label}</td></tr>
+                  <tr className="bg-slate-50 dark:bg-slate-900/60"><td colSpan={8} className="px-3 py-1.5 text-2xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">{g.label}</td></tr>
                   {g.items.map(([r, label]) => (
                     <tr key={r} className="border-t border-slate-200/80 dark:border-slate-800">
                       <td className="px-3 py-2">
-                        <button type="button" disabled={readOnly} onClick={() => toggleRow(r, ACTIONS)} className="text-left font-semibold text-slate-800 disabled:cursor-default dark:text-slate-100">{label}</button>
-                        <code className="ml-1.5 text-[10px] text-slate-400">{r}</code>
+                        <button type="button" disabled={readOnly} onClick={() => toggleRow(r, ACTIONS)} className="text-left font-semibold text-slate-900 disabled:cursor-default dark:text-slate-100">{label}</button>
+                        <code className="ml-1.5 text-2xs text-slate-500 dark:text-slate-400">{r}</code>
                       </td>
                       {ACTIONS.map(([a]) => <td key={a} className="px-2 py-2 text-center"><Cell on={has(r, a)} readOnly={readOnly} onClick={() => toggle(r, a)} label={`${label}: ${a}`} /></td>)}
                       <td className="px-2 py-2 text-center">
-                        {(EXTRA[r] ?? []).map(([a, l]) => <span key={a} className="inline-flex items-center gap-1" title={l}><Cell on={has(r, a)} readOnly={readOnly} onClick={() => toggle(r, a)} label={l} /><span className="text-[10px] text-slate-500">{l}</span></span>)}
+                        {(EXTRA[r] ?? []).map(([a, l]) => <span key={a} className="inline-flex items-center gap-1" title={l}><Cell on={has(r, a)} readOnly={readOnly} onClick={() => toggle(r, a)} label={l} /><span className="text-2xs text-slate-500 dark:text-slate-400">{l}</span></span>)}
                       </td>
                     </tr>
                   ))}
@@ -159,12 +159,12 @@ export function CloneRoleModal({ role, organizations, defaultOrgId, onClose, onS
       <div className="flex flex-col gap-4 py-1">
         <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-blue-200/60 bg-blue-50 text-blue-600 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-400"><Shield size={16} /></div>
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-blue-200/60 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-400"><Shield size={16} /></div>
             <div><span className="block text-xs text-slate-500 dark:text-slate-400">Vai trò nguồn (Mẫu):</span><span className="text-sm font-bold text-slate-900 dark:text-white">{role?.name}</span></div>
           </div>
-          <code className="rounded bg-slate-200/70 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">{role?.code}</code>
+          <code className="rounded bg-slate-200/70 px-2 py-0.5 font-mono text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{role?.code}</code>
         </div>
-        {err && <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-600 dark:border-red-800 dark:bg-red-950/40 dark:text-red-400">{err}</p>}
+        {err && <p className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-400">{err}</p>}
         <FormRow label={<><Building2 size={14} className="text-blue-500" />Doanh nghiệp tiếp nhận</>} required hint="Vai trò sau khi nhân bản sẽ thuộc quyền sở hữu riêng của đơn vị này.">
           <LSelect value={org} onChange={fill} options={[{ value: '', label: 'Chọn Doanh nghiệp tiếp nhận' }, ...organizations.map((o) => ({ value: String(o.id), label: `${o.name}${o.code ? ` (${o.code})` : ''}` }))]} />
         </FormRow>
@@ -193,21 +193,21 @@ export function InitRolesModal({ open, organizations, defaultOrgId, onClose, onS
     } catch (e) { setErr(errMsg(e, 'Khởi tạo vai trò từ mẫu thất bại')); } finally { setBusy(false); }
   };
   return (
-    <LModal open={open} onClose={onClose} icon={Sparkles} iconClass="bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400"
+    <LModal open={open} onClose={onClose} icon={Sparkles} iconClass="bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400"
       title="Khởi tạo vai trò từ mẫu hệ thống" description="Dành riêng cho Super Admin: Khởi tạo toàn bộ bộ vai trò chuẩn cho Doanh nghiệp"
       footer={<><LButton variant="ghost" onClick={onClose} disabled={busy}>Hủy</LButton><LButton icon={Sparkles} loading={busy} onClick={submit}>{busy ? 'Đang khởi tạo...' : 'Khởi tạo vai trò chuẩn'}</LButton></>}>
       <div className="flex flex-col gap-4">
-        {err && <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-600 dark:border-red-800 dark:bg-red-950/40 dark:text-red-400">{err}</p>}
+        {err && <p className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-400">{err}</p>}
         <FormRow label="Doanh nghiệp mục tiêu" required>
           <LSelect value={org} onChange={setOrg} options={[{ value: '', label: '-- Chọn Doanh nghiệp --' }, ...organizations.map((o) => ({ value: String(o.id), label: o.name }))]} />
         </FormRow>
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-          <p className="mb-2 text-xs font-bold text-slate-700 dark:text-slate-300">Bộ 4 vai trò chuẩn hệ thống:</p>
+          <p className="mb-2 text-xs font-bold text-slate-600 dark:text-slate-300">Bộ 4 vai trò chuẩn hệ thống:</p>
           <ul className="grid gap-1.5 sm:grid-cols-2">
-            {CANONICAL.map(([c, n]) => <li key={c} className="flex items-center gap-2 text-xs"><code className="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-[11px] dark:bg-slate-800">{c}</code><span>{n}</span></li>)}
+            {CANONICAL.map(([c, n]) => <li key={c} className="flex items-center gap-2 text-xs"><code className="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-2xs dark:bg-slate-800">{c}</code><span>{n}</span></li>)}
           </ul>
         </div>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400">Tài khoản thuộc Doanh nghiệp này đang gán vai trò mẫu sẽ tự động được chuyển liên kết sang vai trò của đơn vị mình.</p>
+        <p className="text-2xs text-slate-500 dark:text-slate-400">Tài khoản thuộc Doanh nghiệp này đang gán vai trò mẫu sẽ tự động được chuyển liên kết sang vai trò của đơn vị mình.</p>
       </div>
     </LModal>
   );

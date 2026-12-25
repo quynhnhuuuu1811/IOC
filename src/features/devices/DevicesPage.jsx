@@ -18,16 +18,16 @@ import { assignableModules, filterModules, parseHierarchy, snapshotUrl, STATUS_L
 import './devices.css';
 
 const PAGE_SIZE = 20;
-const FILTER_LABEL = 'text-[11px] font-bold text-slate-600 dark:text-[#93a7cc] uppercase tracking-wider pl-0.5 flex items-center gap-1.5';
-const TOOL_BTN = 'flex-1 sm:flex-initial text-[13px]';
+const FILTER_LABEL = 'text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider pl-0.5 flex items-center gap-1.5';
+const TOOL_BTN = 'flex-1 sm:flex-initial text-sm';
 const ACT_BTN = 'p-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-primary)] text-[var(--color-text-secondary)] transition-all shrink-0';
 const PG_BTN = 'w-8 h-8 flex items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-tertiary)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-card-hover)] hover:border-[var(--color-border-light)] transition-colors disabled:opacity-40 disabled:border-[var(--color-border)] disabled:bg-[var(--color-bg-primary)] disabled:text-[var(--color-text-muted)] disabled:cursor-not-allowed shadow-2xs cursor-pointer';
 const MASK_TITLE = 'Thông tin nhạy cảm đang được ẩn để bảo vệ tài khoản và địa chỉ camera';
 
 const STATUS_BADGE = {
-  ONLINE: ['bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20', CheckCircle],
-  OFFLINE: ['bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20', XCircle],
-  MAINTENANCE: ['bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20', AlertCircle],
+  ONLINE: ['bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20', CheckCircle],
+  OFFLINE: ['bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20', XCircle],
+  MAINTENANCE: ['bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20', AlertCircle],
 };
 
 const maskPartialRtsp = (u) => {
@@ -36,13 +36,13 @@ const maskPartialRtsp = (u) => {
 };
 
 function HrmStreamCell({ value, label, onCopy }) {
-  if (!value) return <span className="font-mono text-xs text-slate-400">-</span>;
+  if (!value) return <span className="font-mono text-xs text-slate-500 dark:text-slate-400">-</span>;
   const shown = maskPartialRtsp(value);
   return (
     <div className="flex items-center gap-1.5 min-w-[180px] max-w-[230px] whitespace-nowrap">
       <span className="font-mono text-xs truncate flex-1 min-w-0 text-slate-600 dark:text-slate-300" title={shown}>{shown}</span>
       <button type="button" onClick={() => onCopy(value, label)} title={`Sao chép ${label}`} aria-label={`Sao chép ${label}`}
-        className="p-1 rounded-md border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-[#0284c7] hover:border-[#0284c7] transition-colors shrink-0 bg-white dark:bg-slate-900 cursor-pointer">
+        className="p-1 rounded-md border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-sky-700 hover:border-[#0284c7] transition-colors shrink-0 bg-white dark:bg-slate-900 cursor-pointer">
         <Copy size={13} />
       </button>
     </div>
@@ -64,8 +64,8 @@ function StatusCell({ camera }) {
         <Icon size={12} className="shrink-0" /><span className="whitespace-nowrap">{STATUS_LABEL[st] ?? st}</span>
       </span>
       <span title={recTitle}
-        className={clsx('inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap shrink-0',
-          rec && !offline && rec.enabled !== false ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20' : 'bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20')}>
+        className={clsx('inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-medium whitespace-nowrap shrink-0',
+          rec && !offline && rec.enabled !== false ? 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20' : 'bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20')}>
         <Video size={12} className="shrink-0" /><span className="whitespace-nowrap">{recLabel}</span>
       </span>
     </div>
@@ -92,7 +92,7 @@ function StreamCell({ value, field, label, revealed, onToggle, onCopy }) {
           title={revealed ? 'Ẩn thông tin nhạy cảm của camera này' : 'Hiện thông tin nhạy cảm của camera này'}
           aria-label={revealed ? 'Ẩn thông tin nhạy cảm của camera này' : 'Hiện thông tin nhạy cảm của camera này'}
           className={clsx('p-1 rounded-md border border-[var(--color-border)] transition-colors shrink-0',
-            revealed ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/20'
+            revealed ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/20'
               : 'bg-[var(--color-bg-primary)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-blue-500')}>
           {revealed ? <EyeOff size={14} /> : <Eye size={14} />}
         </button>
@@ -354,7 +354,7 @@ export default function DevicesPage() {
         <div className="w-full overflow-x-auto border border-[var(--color-border)] rounded-t-xl bg-[var(--color-bg-primary)] mt-3">
           <table className={clsx('w-full text-left text-sm border-collapse', isHrm ? 'min-w-[900px]' : 'min-w-[1200px]')}>
             <thead>
-              <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)] text-[11.5px] font-semibold uppercase tracking-wider whitespace-nowrap">
+              <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)] text-xs font-semibold uppercase tracking-wider whitespace-nowrap">
                 <th className="p-3 px-4 whitespace-nowrap min-w-[220px]">Tên camera</th>
                 <th className="p-3 px-4 whitespace-nowrap min-w-[120px]">Mã</th>
                 {!isHrm && <th className="p-3 px-4 whitespace-nowrap min-w-[160px]">Khu vực</th>}
@@ -370,7 +370,7 @@ export default function DevicesPage() {
                 <tr><td colSpan={isHrm ? 6 : 8} className="p-8 text-center text-sm text-[var(--color-text-secondary)]">Đang tải danh sách camera...</td></tr>
               )}
               {cams.error && !loading && (
-                <tr><td colSpan={isHrm ? 6 : 8} className="p-8 text-center text-sm text-rose-600 dark:text-rose-400">Không thể tải danh sách camera</td></tr>
+                <tr><td colSpan={isHrm ? 6 : 8} className="p-8 text-center text-sm text-rose-700 dark:text-rose-400">Không thể tải danh sách camera</td></tr>
               )}
               {!loading && !cams.error && pageRows.length === 0 && (
                 <tr><td colSpan={isHrm ? 6 : 8} className="p-8 text-center text-sm text-[var(--color-text-secondary)]">Không có camera nào</td></tr>
@@ -402,8 +402,8 @@ export default function DevicesPage() {
                             </>
                           ) : (
                             <>
-                              <MapPin size={14} className="text-slate-400 shrink-0" />
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--color-bg-tertiary)] text-[var(--color-text-muted)] border border-[var(--color-border)] whitespace-nowrap">Chưa gán khu vực</span>
+                              <MapPin size={14} className="text-slate-500 dark:text-slate-400 shrink-0" />
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-2xs font-medium bg-[var(--color-bg-tertiary)] text-[var(--color-text-muted)] border border-[var(--color-border)] whitespace-nowrap">Chưa gán khu vực</span>
                             </>
                           )}
                         </div>
@@ -414,7 +414,7 @@ export default function DevicesPage() {
                       <td className="p-3 px-4 whitespace-nowrap">
                         <button type="button" title="Bấm để xem và chọn nhanh các Module AI" onClick={() => setForm({ camera: c, tab: 'modules' })}
                           className={clsx('inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0',
-                            mc > 0 ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30 hover:bg-blue-500/25 hover:border-blue-400/60 shadow-2xs'
+                            mc > 0 ? 'bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30 hover:bg-blue-500/25 hover:border-blue-400/60 shadow-2xs'
                               : 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)] border-[var(--color-border)] hover:bg-[var(--color-bg-card-hover)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-light)]')}>
                           <Brain size={13} className={clsx('shrink-0', mc > 0 ? 'text-blue-500 dark:text-blue-400' : 'text-[var(--color-text-muted)]')} />
                           <span className="whitespace-nowrap">{mc} Module AI</span>
@@ -440,15 +440,15 @@ export default function DevicesPage() {
                     <td className="p-3 px-4 whitespace-nowrap">
                       <div className="flex items-center gap-1.5 whitespace-nowrap">
                         <button type="button" data-testid="camera-recording-btn" title="Cấu hình ghi hình" aria-label="Cấu hình ghi hình" onClick={() => setLive(c)}
-                          className={clsx(ACT_BTN, 'hover:text-blue-500 hover:bg-[var(--color-bg-tertiary)] hover:border-blue-500')}>
+                          className={clsx(ACT_BTN, 'hover:text-blue-700 hover:bg-[var(--color-bg-tertiary)] hover:border-blue-500')}>
                           <Video size={16} />
                         </button>
                         <button type="button" data-testid="camera-edit-btn" title="Chỉnh sửa" aria-label="Chỉnh sửa" onClick={() => setForm({ camera: c, tab: 'basic' })}
-                          className={clsx(ACT_BTN, 'hover:text-blue-500 hover:bg-[var(--color-bg-tertiary)] hover:border-blue-500')}>
+                          className={clsx(ACT_BTN, 'hover:text-blue-700 hover:bg-[var(--color-bg-tertiary)] hover:border-blue-500')}>
                           <SquarePen size={16} />
                         </button>
                         <button type="button" data-testid="camera-delete-btn" title="Xóa" aria-label="Xóa" onClick={() => setToDelete(c)}
-                          className={clsx(ACT_BTN, 'hover:text-rose-500 hover:bg-rose-500/10 hover:border-rose-500/30')}>
+                          className={clsx(ACT_BTN, 'hover:text-rose-700 hover:bg-rose-500/10 hover:border-rose-500/30')}>
                           <Trash2 size={16} />
                         </button>
                       </div>

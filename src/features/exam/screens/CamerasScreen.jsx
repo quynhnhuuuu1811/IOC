@@ -26,10 +26,9 @@ const ADD = 'them-moi';
 function CameraList({ page, onOpen, onAdd }) {
   const db = useExamData();
   const { state, key } = useLocation();
-  // all: mở từ Dashboard, bỏ hết bộ lọc; focus: mở từ thông báo
   const form = useSearchView('cameras', initialView, (state?.all || state?.focus) && { ...initialView, ...state.focus, openedBy: key });
   const { view, draft, edit } = form;
-  const [dialog, setDialog] = useState(null); // { type: 'delete' | 'import', row? }
+  const [dialog, setDialog] = useState(null);
 
   const all = useMemo(() => {
     const areas = indexBy(db.areas, 'id');
@@ -77,7 +76,6 @@ function CameraList({ page, onOpen, onAdd }) {
   );
 }
 
-/** Màn Quản lý thiết bị: tab Camera (mặc định) và tab Face Terminal (?tab=face), giữ tab khi vào trang chi tiết */
 export default function CamerasScreen({ page }) {
   const db = useExamData();
   const { pathname, search, state } = useLocation();

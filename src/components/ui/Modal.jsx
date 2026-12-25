@@ -14,7 +14,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }) {
       {open && (
         <div className="flex max-h-[85vh] flex-col">
           <header className="flex items-center justify-between border-b border-line px-5 py-3">
-            <h2 className="font-semibold">{title}</h2>
+            <h2 className="text-lg font-bold">{title}</h2>
             <button type="button" onClick={onClose} aria-label="Đóng" className="rounded-md p-1 text-ink-soft hover:bg-bg-muted"><X className="h-4 w-4" /></button>
           </header>
           <div className="overflow-y-auto px-5 py-4">{children}</div>

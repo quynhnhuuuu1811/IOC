@@ -14,8 +14,8 @@ import FlowCanvas, { useFlowState } from './designer/FlowCanvas';
 import { InfoTab, StatusTab, TrialTab } from './designer/SideTabs';
 
 const TABS = [['design', 'Thiết kế'], ['info', 'Thông tin'], ['status', 'Chuỗi trạng thái'], ['trial', 'Chạy thử']];
-const BTN = 'inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 text-[13px] font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-45';
-const BTN_SEC = `${BTN} border-slate-300 bg-white text-slate-700 shadow-sm hover:border-slate-400 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700`;
+const BTN = 'inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-45';
+const BTN_SEC = `${BTN} border-slate-300 bg-white text-slate-600 shadow-sm hover:border-slate-400 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700`;
 
 export default function SopDesignerPage() {
   const [sp, setSp] = useSearchParams();
@@ -98,17 +98,17 @@ export default function SopDesignerPage() {
   return (
     <div className="flex h-[calc(100vh-6.5rem)] min-h-[560px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-sm dark:border-slate-800 dark:bg-slate-950">
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900">
-        <button type="button" onClick={() => navigate('/org/sop')} className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+        <button type="button" onClick={() => navigate('/org/sop')} className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
           <ArrowLeft className="h-3.5 w-3.5" />Quay lại Danh sách
         </button>
         <span className="mx-1 h-6 w-px bg-slate-200 dark:bg-slate-700" />
-        <span className="flex h-7 w-7 items-center justify-center rounded-md border border-sky-200 bg-sky-50 text-sky-600 dark:border-sky-800 dark:bg-sky-900/30"><Workflow className="h-4 w-4" /></span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-md border border-sky-200 bg-sky-50 text-sky-700 dark:text-sky-300 dark:border-sky-800 dark:bg-sky-900/30"><Workflow className="h-4 w-4" /></span>
         <b className="text-sm text-slate-900 dark:text-slate-100">{meta.ten}</b>
-        <span className="rounded border border-sky-200 bg-sky-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-700 dark:border-sky-800 dark:bg-sky-900/30 dark:text-sky-400">{meta.ma}</span>
-        <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] text-slate-500 dark:border-slate-700 dark:bg-slate-800">v{meta.ver ?? meta.version ?? 1}</span>
-        <span className="inline-flex items-center gap-1 rounded border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700 dark:border-sky-800 dark:bg-sky-900/30 dark:text-sky-400"><Building2 className="h-3 w-3" />ATIN_HCM</span>
+        <span className="rounded border border-sky-200 bg-sky-50 px-2 py-0.5 font-mono text-2xs font-semibold text-sky-700 dark:border-sky-800 dark:bg-sky-900/30 dark:text-sky-400">{meta.ma}</span>
+        <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-2xs text-slate-500 dark:text-slate-400 dark:border-slate-700 dark:bg-slate-800">v{meta.ver ?? meta.version ?? 1}</span>
+        <span className="inline-flex items-center gap-1 rounded border border-sky-200 bg-sky-50 px-2 py-0.5 text-2xs font-semibold text-sky-700 dark:border-sky-800 dark:bg-sky-900/30 dark:text-sky-400"><Building2 className="h-3 w-3" />ATIN_HCM</span>
         <span className="flex-1" />
-        <span className={clsx('inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold', canEdit ? 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-900/30 dark:text-sky-400' : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300')}>
+        <span className={clsx('inline-flex items-center gap-1 rounded-md border px-2 py-1 text-2xs font-semibold', canEdit ? 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-900/30 dark:text-sky-400' : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300')}>
           {canEdit ? <><CheckCircle2 className="h-3 w-3" />Đang chỉnh sửa</> : <><Eye className="h-3 w-3" />Chế độ xem</>}
         </span>
       </div>
@@ -121,12 +121,12 @@ export default function SopDesignerPage() {
         <div role="tablist" className="flex h-full shrink-0 items-stretch gap-1">
           {TABS.map(([k, l]) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-              className={clsx('-mb-px inline-flex h-full items-center whitespace-nowrap border-b-2 px-3.5 text-[13px] font-semibold transition-colors',
-                tab === k ? 'border-sky-600 text-slate-900 dark:border-sky-400 dark:text-slate-100' : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-100')}>{l}</button>
+              className={clsx('-mb-px inline-flex h-full items-center whitespace-nowrap border-b-2 px-3.5 text-sm font-semibold transition-colors',
+                tab === k ? 'border-sky-600 text-slate-900 dark:border-sky-400 dark:text-slate-100' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100')}>{l}</button>
           ))}
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <span className={clsx('inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-semibold', published ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-700', 'dark:bg-transparent')}>
+          <span className={clsx('inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-2xs font-semibold', published ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-700', 'dark:bg-transparent')}>
             <span className={clsx('h-1.5 w-1.5 rounded-full', published ? 'bg-emerald-500' : 'bg-amber-500')} />{published ? 'Đã ban hành' : 'Bản nháp (Draft)'}
           </span>
           {canEdit ? (
@@ -136,7 +136,7 @@ export default function SopDesignerPage() {
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}Ban hành quy trình
               </button>
               {issues.length > 0 && (
-                <button type="button" onClick={() => setIssuesOpen(true)} className={`${BTN} border-orange-400 bg-orange-50 text-orange-600 hover:bg-orange-100 dark:bg-orange-950/40`}>
+                <button type="button" onClick={() => setIssuesOpen(true)} className={`${BTN} border-orange-400 bg-orange-50 text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:bg-orange-950/40`}>
                   <AlertTriangle className="h-4 w-4" />Chưa ban hành được ({issues.length})
                 </button>
               )}

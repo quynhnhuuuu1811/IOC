@@ -111,7 +111,7 @@ export default function FaceAttendanceConfig() {
                 onChange={(e) => setSettings({ ...settings, overnight_checkout_grace_minutes: Number(e.target.value) })} className={inputCls} />
             </FormField>
           </form>
-        ) : <div className="py-6 text-center text-sm text-slate-500">Đang tải cấu hình...</div>}
+        ) : <div className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">Đang tải cấu hình...</div>}
       </Panel>
 
       <Panel>
@@ -169,7 +169,7 @@ export default function FaceAttendanceConfig() {
             {!cameras.length ? <EmptyRow colSpan={5} icon={Camera} title="Chưa có camera nào" /> : cameras.map((c) => (
               <Tr key={c.camera_id}>
                 <Td className="font-semibold">{c.camera_name}</Td>
-                <Td className="font-mono text-xs text-slate-500">{c.camera_code}</Td>
+                <Td className="font-mono text-xs text-slate-500 dark:text-slate-400">{c.camera_code}</Td>
                 <Td align="center" className="text-xs font-semibold">{c.role || 'BOTH'}</Td>
                 <Td align="center" className="text-xs">{c.enabled ? 'Đang bật' : 'Tắt'}</Td>
                 <Td align="center">
@@ -213,7 +213,7 @@ export default function FaceAttendanceConfig() {
                 <input type="number" min={0} value={shiftForm.early_threshold_minutes} onChange={(e) => setShiftForm({ ...shiftForm, early_threshold_minutes: Number(e.target.value) })} className={inputCls} />
               </FormField>
             </div>
-            <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700 dark:text-ink">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-600 dark:text-ink">
               <input type="checkbox" checked={!!shiftForm.is_default} onChange={(e) => setShiftForm({ ...shiftForm, is_default: e.target.checked })} className="h-4 w-4 accent-blue-600" />
               Đặt làm ca mặc định
             </label>

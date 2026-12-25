@@ -10,11 +10,10 @@ const COLUMNS = [
   { title: 'Loại xe', text: (r) => r.text.vehicle },
 ];
 
-/** Nhập nhiều phòng, sân, xe cùng lúc vào các cơ sở đã có */
 export default function ImportAreas({ onClose, onDone }) {
   const db = useExamData();
   return (
-    <SheetImport title="Import Excel" description="Thêm nhiều phòng, sân, xe cùng lúc vào các cơ sở đã có." noun="khu vực" idTitle="Tên khu vực" required="Cơ sở, Loại khu vực, Tên khu vực, Sức chứa" columns={COLUMNS}
+    <SheetImport title="Import Excel" noun="khu vực" idTitle="Tên khu vực" required="Cơ sở, Loại khu vực, Tên khu vực, Sức chứa" columns={COLUMNS}
       read={(file) => readAreas(file, db)} onTemplate={() => downloadAreaTemplate(db)} okText={() => 'Khu vực mới'} onClose={onClose}
       onSubmit={(good) => { importAreas(good.map((r) => r.area)); onDone(good.length); }} />
   );

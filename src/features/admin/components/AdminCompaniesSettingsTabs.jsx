@@ -40,7 +40,7 @@ function CardPick({ items, value, onChange }) {
           {color && <span className="mt-0.5 h-4 w-4 shrink-0 rounded-full" style={{ backgroundColor: color }} />}
           <span className="min-w-0">
             <span className="block text-xs font-bold text-slate-900 dark:text-white">{name}</span>
-            {desc && <span className="block text-[11px] text-slate-500 dark:text-slate-400">{desc}</span>}
+            {desc && <span className="block text-2xs text-slate-500 dark:text-slate-400">{desc}</span>}
           </span>
         </button>
       ))}
@@ -99,16 +99,16 @@ export function MenuTab({ items, setItems, custom, setCustom, onReset }) {
       <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
         <table className="w-full min-w-[640px] text-left text-xs">
           <thead className="bg-slate-100/90 dark:bg-[#1e293b]">
-            <tr>{['Tên mặc định / Mã', 'Tên Tiếng Việt', 'Tên Tiếng Anh', 'Ràng buộc kích hoạt', 'Hiển thị'].map((h) => <th key={h} className="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">{h}</th>)}</tr>
+            <tr>{['Tên mặc định / Mã', 'Tên Tiếng Việt', 'Tên Tiếng Anh', 'Ràng buộc kích hoạt', 'Hiển thị'].map((h) => <th key={h} className="px-3 py-2.5 font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-100">{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800">
-            {!items.length && <tr><td colSpan={5} className="py-6 text-center italic text-slate-500">Chưa có dữ liệu</td></tr>}
+            {!items.length && <tr><td colSpan={5} className="py-6 text-center italic text-slate-500 dark:text-slate-400">Chưa có dữ liệu</td></tr>}
             {items.map((m, i) => (
               <tr key={m.id}>
-                <td className="px-3 py-2"><p className="font-semibold">{m.label || m.id}</p><code className="text-[10px] text-slate-400">{m.path || m.id}</code></td>
+                <td className="px-3 py-2"><p className="font-semibold">{m.label || m.id}</p><code className="text-2xs text-slate-500 dark:text-slate-400">{m.path || m.id}</code></td>
                 <td className="px-3 py-2"><LInput value={m.label_vi ?? ''} disabled={!custom} onChange={(e) => upd(i, 'label_vi', e.target.value)} className="h-8 text-xs" /></td>
                 <td className="px-3 py-2"><LInput value={m.label_en ?? ''} disabled={!custom} onChange={(e) => upd(i, 'label_en', e.target.value)} className="h-8 text-xs" /></td>
-                <td className="px-3 py-2 text-[11px] text-slate-500">{m.required_feature || m.required_module || '—'}</td>
+                <td className="px-3 py-2 text-2xs text-slate-500 dark:text-slate-400">{m.required_feature || m.required_module || '—'}</td>
                 <td className="px-3 py-2"><Toggle checked={m.is_visible !== false} disabled={!custom} onChange={(v) => upd(i, 'is_visible', v)} label={`Hiển thị ${m.label}`} /></td>
               </tr>
             ))}
@@ -129,19 +129,19 @@ export function ModulesTab({ modules, enabled, setEnabled, master, setMaster, li
         <Toggle checked={master} onChange={setMaster} label="Kích hoạt nhóm chức năng AI cho tổ chức" />
         <div><p className="text-sm font-bold text-slate-900 dark:text-white">Kích hoạt nhóm chức năng AI cho tổ chức</p><p className="text-xs text-slate-500 dark:text-slate-400">{desc}</p></div>
       </div>
-      {!modules.length && <p className="py-6 text-center text-sm italic text-slate-500">Chưa có dữ liệu</p>}
+      {!modules.length && <p className="py-6 text-center text-sm italic text-slate-500 dark:text-slate-400">Chưa có dữ liệu</p>}
       <div className="grid gap-2 sm:grid-cols-2">
         {modules.map((m) => {
           const lic = licensed[m.code];
           return (
             <div key={m.id} className={clsx('flex items-start gap-3 rounded-xl border p-3', enabled[m.id] ? 'border-blue-200 bg-blue-50/60 dark:border-blue-900 dark:bg-blue-950/30' : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900')}>
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400"><Cpu size={15} /></div>
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-400"><Cpu size={15} /></div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{m.name}</p>
-                <p className="line-clamp-2 text-[11px] text-slate-500 dark:text-slate-400">{m.description}</p>
+                <p className="line-clamp-2 text-2xs text-slate-500 dark:text-slate-400">{m.description}</p>
                 <div className="mt-1 flex flex-wrap gap-1">
-                  <code className="rounded bg-slate-100 px-1.5 text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">{m.code}</code>
-                  {lic && <span className="inline-flex items-center gap-0.5 rounded border border-emerald-200 bg-emerald-50 px-1.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"><BadgeCheck size={10} />Đã cấp bản quyền</span>}
+                  <code className="rounded bg-slate-100 px-1.5 text-2xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">{m.code}</code>
+                  {lic && <span className="inline-flex items-center gap-0.5 rounded border border-emerald-200 bg-emerald-50 px-1.5 text-2xs font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"><BadgeCheck size={10} />Đã cấp bản quyền</span>}
                 </div>
               </div>
               <Toggle checked={!!enabled[m.id]} onChange={(v) => setEnabled((e) => ({ ...e, [m.id]: v }))} label={m.name} />
@@ -154,14 +154,14 @@ export function ModulesTab({ modules, enabled, setEnabled, master, setMaster, li
 }
 
 export function FeaturesTab({ features, enabled, setEnabled }) {
-  if (!features.length) return <p className="rounded-2xl border border-dashed border-slate-300 py-10 text-center text-sm italic text-slate-500 dark:border-slate-700">Chưa có tính năng mở rộng nào được cấu hình cho tổ chức.</p>;
+  if (!features.length) return <p className="rounded-2xl border border-dashed border-slate-300 py-10 text-center text-sm italic text-slate-500 dark:text-slate-400 dark:border-slate-700">Chưa có tính năng mở rộng nào được cấu hình cho tổ chức.</p>;
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       {features.map((f) => {
         const k = f.feature_key || f.key || f.id;
         return (
           <div key={k} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-            <div className="min-w-0"><p className="truncate text-sm font-semibold">{f.name || f.label || k}</p><code className="text-[10px] text-slate-400">{k}</code></div>
+            <div className="min-w-0"><p className="truncate text-sm font-semibold">{f.name || f.label || k}</p><code className="text-2xs text-slate-500 dark:text-slate-400">{k}</code></div>
             <Toggle checked={enabled[k] ?? f.is_enabled !== false} onChange={(v) => setEnabled((e) => ({ ...e, [k]: v }))} label={f.name || k} />
           </div>
         );

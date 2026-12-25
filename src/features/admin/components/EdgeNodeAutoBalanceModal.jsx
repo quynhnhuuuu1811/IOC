@@ -27,12 +27,12 @@ export default function EdgeNodeAutoBalanceModal({ nodes, module, setModule, reb
       footer={<><LBtn onClick={onClose} disabled={busy}>Hủy</LBtn><LBtn variant="primary" icon={Shuffle} loading={busy} onClick={onSubmit}>Chạy phân bổ ngay</LBtn></>}>
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Module AI cần phân bổ</span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"><Server size={12} />{eligible.length} node AUTO sẵn sàng</span>
+          <span className="text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Module AI cần phân bổ</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-2xs font-semibold text-emerald-700 dark:text-emerald-300"><Server size={12} />{eligible.length} node AUTO sẵn sàng</span>
         </div>
         <button type="button" aria-pressed={module === 'ALL'} onClick={() => setModule('ALL')} className={clsx(card(module === 'ALL'), '!flex-row items-center justify-between')}>
           <div className="flex items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-lg bg-blue-600/10 text-blue-600"><Layers size={16} /></span>
+            <span className="grid h-9 w-9 place-items-center rounded-lg bg-blue-600/10 text-blue-700"><Layers size={16} /></span>
             <div className="flex flex-col"><span className="text-sm font-semibold text-slate-900 dark:text-white">Tất cả module AI đang hoạt động</span>
               <span className="text-xs text-slate-500 dark:text-slate-400">Tự động phân bổ đồng thời mọi module AI có Edge Node AUTO sẵn sàng</span></div>
           </div>
@@ -42,7 +42,7 @@ export default function EdgeNodeAutoBalanceModal({ nodes, module, setModule, reb
           {grid.map((g) => (
             <button key={g.code} type="button" aria-pressed={module === g.code} onClick={() => setModule(g.code)} className={clsx(card(module === g.code), !g.e && 'opacity-60')}>
               <div className="flex items-center justify-between gap-2"><span className="font-mono text-xs font-bold text-slate-900 dark:text-white">{g.code}</span>
-                <span className="flex items-center gap-1 text-[11px] text-slate-500">{g.e} node{module === g.code && <Check size={13} className="text-blue-600" />}</span></div>
+                <span className="flex items-center gap-1 text-2xs text-slate-500 dark:text-slate-400">{g.e} node{module === g.code && <Check size={13} className="text-blue-600" />}</span></div>
             </button>
           ))}
         </div>

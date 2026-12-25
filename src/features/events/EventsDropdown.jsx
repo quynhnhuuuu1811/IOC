@@ -28,8 +28,8 @@ export function EventsDropdown({ value, onChange, options, placeholder, disabled
         className={`flex items-center bg-white border border-slate-200 transition-all duration-200 min-w-0 max-w-full w-full text-left shadow-xs hover:border-slate-300 ${sm ? 'h-8 px-2 text-xs rounded-lg gap-2' : 'h-9 px-3 text-sm rounded-lg gap-2.5'} ${disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'cursor-pointer'}`}
       >
         {showDot && <span className="w-2.5 h-2.5 rounded-full flex-shrink-0 shadow-xs border border-slate-300" style={{ backgroundColor: cur?.color ?? '#38bdf8' }} />}
-        <span className="flex-1 min-w-0 font-semibold text-slate-800 truncate block">{disabled && placeholder ? placeholder : cur?.label ?? placeholder}</span>
-        <ChevronDown size={sm ? 14 : 15} className={`transition-transform duration-200 flex-shrink-0 text-slate-400 ${open ? 'rotate-180' : ''}`} />
+        <span className="flex-1 min-w-0 font-semibold text-slate-900 truncate block">{disabled && placeholder ? placeholder : cur?.label ?? placeholder}</span>
+        <ChevronDown size={sm ? 14 : 15} className={`transition-transform duration-200 flex-shrink-0 text-slate-500 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <div className="absolute top-[calc(100%+6px)] left-0 min-w-full z-[100] bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden">
@@ -39,11 +39,11 @@ export function EventsDropdown({ value, onChange, options, placeholder, disabled
               return (
                 <button
                   key={String(o.value)} type="button" onClick={() => { onChange(o.value); setOpen(false); }}
-                  className="flex items-center gap-2.5 w-full py-2 px-2.5 bg-transparent border-none rounded-lg transition-all duration-150 text-left text-xs sm:text-sm text-slate-800 cursor-pointer hover:bg-slate-100"
+                  className="flex items-center gap-2.5 w-full py-2 px-2.5 bg-transparent border-none rounded-lg transition-all duration-150 text-left text-xs sm:text-sm text-slate-900 cursor-pointer hover:bg-slate-100"
                   style={{ backgroundColor: sel ? (o.color ? tint(o.color, 0.12) : 'rgba(2, 132, 199, 0.12)') : undefined }}
                 >
                   {o.color && <span className="w-2.5 h-2.5 rounded-full flex-shrink-0 border border-slate-300" style={{ backgroundColor: o.color }} />}
-                  <span className="flex-1 text-sm font-medium text-slate-800 whitespace-nowrap">{o.label}</span>
+                  <span className="flex-1 text-sm font-medium text-slate-900 whitespace-nowrap">{o.label}</span>
                 </button>
               );
             })}

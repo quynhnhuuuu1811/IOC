@@ -3,10 +3,8 @@ import { CircleAlert, CircleCheck, X } from 'lucide-react';
 import clsx from 'clsx';
 import { FOCUS } from './parts';
 
-/** Thông báo dùng chung cho mọi màn: notify('Đã thêm ...') khi làm xong, notifyError('...') khi chưa làm được. */
-
 const SHOW_FOR = 4000;
-let toast = null; // { id, text, tone }, mỗi lúc một thông báo, cái mới thay cái cũ
+let toast = null;
 let next = 1;
 const listeners = new Set();
 const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
@@ -22,7 +20,6 @@ const TONE = {
 };
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Trượt vào từ mép phải, biểu tượng nảy nhẹ. Vạch dưới đáy chạy hết thì tự ẩn, rê chuột vào thì vạch dừng để đọc. */
 function Toast({ id, text, tone }) {
   const box = useRef(null);
   const badge = useRef(null);
@@ -48,22 +45,21 @@ function Toast({ id, text, tone }) {
 
   return (
     <div ref={box} onMouseEnter={() => timer.current.pause()} onMouseLeave={() => { if (timer.current.playState === 'paused') timer.current.play(); }}
-      className={clsx('pointer-events-auto relative flex min-w-[300px] items-center gap-3.5 overflow-hidden rounded-xl border py-4 pl-4 pr-3 shadow-xl', color.box)}>
+      className={clsx('pointer-events-auto relative flex min-w-[21.43rem] items-center gap-3.5 overflow-hidden rounded-xl border py-4 pl-4 pr-3 shadow-xl', color.box)}>
       <span ref={badge} className={clsx('grid h-9 w-9 shrink-0 place-items-center rounded-full text-white', color.badge)}><Icon size={21} aria-hidden /></span>
-      <p className="min-w-0 flex-1 break-words text-[14px] font-medium leading-snug">{text}</p>
+      <p className="min-w-0 flex-1 break-words text-sm font-medium leading-snug">{text}</p>
       <button type="button" aria-label="Đóng thông báo" onClick={leave} className={clsx(FOCUS, 'grid h-8 w-8 shrink-0 place-items-center rounded-lg opacity-70 hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10')}><X size={16} aria-hidden /></button>
-      <span ref={bar} aria-hidden className={clsx('absolute inset-x-0 bottom-0 h-[3px] origin-left', color.bar)} />
+      <span ref={bar} aria-hidden className={clsx('absolute inset-x-0 bottom-0 h-[0.21rem] origin-left', color.bar)} />
     </div>
   );
 }
 
-/** Góc trên bên phải, dưới hàng nút đầu màn để không che các nút đó. Là popover để vẫn nằm trên hộp thoại đang mở. */
 export function Toaster() {
   const ref = useRef(null);
   const item = useSyncExternalStore(subscribe, () => toast);
   useEffect(() => {
     if (!ref.current.showPopover) return;
-    if (ref.current.matches(':popover-open')) ref.current.hidePopover(); // mở lại để lên trên hộp thoại vừa mở
+    if (ref.current.matches(':popover-open')) ref.current.hidePopover();
     ref.current.showPopover();
   }, [item?.id]);
   return <div ref={ref} popover="manual" role="status" aria-label="Thông báo" className="pointer-events-none fixed inset-auto right-4 top-[110px] z-[200] m-0 w-max max-w-[min(460px,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0">{item && <Toast key={item.id} {...item} />}</div>;

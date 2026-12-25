@@ -102,19 +102,19 @@ export default function AdminMenuManagement() {
               className="h-9 w-full appearance-none rounded-lg border border-slate-200 bg-white pl-3 pr-9 text-sm font-medium text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
               {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}{o.code ? ` (${o.code})` : ''}</option>)}
             </select>
-            <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
           </div>
           {isCustom ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+            <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-1 text-2xs font-bold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-indigo-500" />Tùy biến riêng
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">Menu mặc định</span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-2xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">Menu mặc định</span>
           )}
         </div>
         <div className="flex shrink-0 items-center justify-end gap-2">
           <MBtn variant="outline" onClick={() => setAdding(true)} disabled={loading || !org} className="h-9 gap-1.5 text-xs"><Plus size={15} /><span>Thêm mục menu</span></MBtn>
-          <MBtn variant="outline" onClick={reset} disabled={loading || resetting || !org} title="Khôi phục mặc định" className="h-9 gap-1.5 text-xs text-slate-700 dark:text-slate-300">
+          <MBtn variant="outline" onClick={reset} disabled={loading || resetting || !org} title="Khôi phục mặc định" className="h-9 gap-1.5 text-xs text-slate-600 dark:text-slate-300">
             <RotateCcw size={15} className={resetting ? 'animate-spin' : ''} /><span>Mặc định</span>
           </MBtn>
           <MBtn variant="primary" onClick={save} disabled={loading || saving || !org} className="h-9 gap-1.5 text-xs font-semibold"><Save size={15} /><span>{saving ? 'Đang lưu...' : 'Lưu cập nhật'}</span></MBtn>
@@ -125,7 +125,7 @@ export default function AdminMenuManagement() {
         {loading ? (
           <div className="space-y-4 p-6">{[...Array(6)].map((_, i) => <div key={i} className="h-14 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />)}</div>
         ) : bizQ.error ? (
-          <div className="p-12 text-center text-rose-600 dark:text-rose-400">Không thể tải menu của tổ chức</div>
+          <div className="p-12 text-center text-rose-700 dark:text-rose-400">Không thể tải menu của tổ chức</div>
         ) : items.length === 0 ? (
           <div className="p-12 text-center text-slate-500 dark:text-slate-400">Không có mục menu nào được cấu hình</div>
         ) : (
@@ -153,16 +153,16 @@ export default function AdminMenuManagement() {
                       <td className="px-4 py-3 text-center">
                         <div className="inline-flex items-center gap-1">
                           <button type="button" onClick={() => move(n, -1)} disabled={n === 0} className={arrowBtn} title="Di chuyển lên"><ArrowUp size={16} /></button>
-                          <span className="w-6 text-center font-bold text-slate-700 dark:text-slate-200">{n + 1}</span>
+                          <span className="w-6 text-center font-bold text-slate-600 dark:text-slate-100">{n + 1}</span>
                           <button type="button" onClick={() => move(n, 1)} disabled={n === items.length - 1} className={arrowBtn} title="Di chuyển xuống"><ArrowDown size={16} /></button>
                         </div>
                       </td>
                       <td className="px-4 py-3 text-center">
-                        <div className="mx-auto flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-blue-600 dark:bg-slate-800 dark:text-blue-400"><Icon size={18} /></div>
+                        <div className="mx-auto flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-blue-700 dark:bg-slate-800 dark:text-blue-400"><Icon size={18} /></div>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-semibold text-slate-800 dark:text-slate-200">{(t.labelKey && LABEL_KEYS[t.labelKey]) || t.id}</div>
-                        <div className="mt-0.5 font-mono text-xs text-slate-400">{t.id}</div>
+                        <div className="font-semibold text-slate-900 dark:text-slate-100">{(t.labelKey && LABEL_KEYS[t.labelKey]) || t.id}</div>
+                        <div className="mt-0.5 font-mono text-xs text-slate-500 dark:text-slate-400">{t.id}</div>
                       </td>
                       <td className="px-4 py-3">
                         <input type="text" value={t.label_vi ?? t.label ?? ''} onChange={(e) => patchItem(n, { label: e.target.value, label_vi: e.target.value })}
@@ -190,7 +190,7 @@ export default function AdminMenuManagement() {
                       </td>
                       <td className="px-4 py-3 text-center">
                         <button type="button" onClick={() => setItems((p) => reindex(p.filter((_, k) => k !== n)))} title="Xóa" aria-label={`Xóa ${t.id}`}
-                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"><Trash2 size={16} /></button>
+                          className="rounded-lg p-1.5 text-slate-500 dark:text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/40"><Trash2 size={16} /></button>
                       </td>
                     </tr>
                   );

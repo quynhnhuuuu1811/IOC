@@ -15,8 +15,8 @@ const DEFAULT_LOGIN_BG = '/images/login-bg.jpg';
 const FIELD = 'w-full h-9 px-3 text-xs bg-bg-muted text-ink border border-line rounded-lg focus:outline-none focus:border-blue-500 transition-colors';
 const AREA = 'w-full p-2.5 text-xs text-ink border border-line rounded-lg focus:outline-none focus:border-blue-500 resize-none transition-colors';
 const LBL = 'text-xs font-semibold text-ink flex items-center gap-1.5';
-const UPLOAD = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-ink bg-bg-card border border-line rounded-lg hover:text-blue-500 hover:border-blue-500/40 transition-all cursor-pointer';
-const DANGER = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-red-500 bg-red-500/10 border border-red-500/30 rounded-lg hover:bg-red-500/20 disabled:opacity-60';
+const UPLOAD = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-ink bg-bg-card border border-line rounded-lg hover:text-blue-700 hover:border-blue-500/40 transition-all cursor-pointer';
+const DANGER = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg hover:bg-rose-500/20 disabled:opacity-60';
 
 /** PATCH multipart như bản gốc (organization-branding/platform nhận FormData). */
 async function patchBranding(fields) {
@@ -32,13 +32,13 @@ function ImageBlock({ icon, label, badge, hint, preview, emptyText, minW = 'min-
     <div className={clsx('flex flex-col gap-2.5', BOX)}>
       <div className="flex items-center justify-between gap-2">
         <span className={LBL}>{icon}{label}</span>
-        {badge && <span className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400"><CheckCircle2 size={12} />{badge}</span>}
+        {badge && <span className="flex shrink-0 items-center gap-1 text-2xs font-semibold text-emerald-700 dark:text-emerald-400"><CheckCircle2 size={12} />{badge}</span>}
         {right}
       </div>
-      {hint && <p className="m-0 text-[11px] text-ink-soft">{hint}</p>}
+      {hint && <p className="m-0 text-2xs text-ink-soft">{hint}</p>}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className={clsx('flex min-h-[84px] items-center justify-center overflow-hidden rounded-lg border border-dashed border-line bg-white px-4 py-2.5 dark:bg-slate-900', minW)}>
-          {preview ? <img src={preview} alt={label} className={imgCls} /> : <span className="text-center text-xs text-slate-400">{emptyText}</span>}
+          {preview ? <img src={preview} alt={label} className={imgCls} /> : <span className="text-center text-xs text-slate-500 dark:text-slate-400">{emptyText}</span>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <label className={clsx(UPLOAD, busy && 'pointer-events-none opacity-60')}>
@@ -109,10 +109,10 @@ export default function BrandingTab({ flash }) {
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-line bg-bg-muted p-4">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="m-0 flex items-center gap-2 text-sm font-bold text-ink"><ImageIcon size={16} className="text-blue-500" />Thương hiệu hệ thống & Trang đăng nhập</h3>
+        <h3 className="m-0 flex items-center gap-2 text-base font-bold text-ink"><ImageIcon size={16} className="text-blue-500" />Thương hiệu hệ thống & Trang đăng nhập</h3>
         <div className="flex items-center gap-2">
           <Chip on={reg}>Đăng ký {reg ? 'Đã bật' : 'Đã tắt'}</Chip>
-          {has('logo', 'has_logo', 'logo_url') && <span className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400"><CheckCircle2 size={12} />Logo tùy chỉnh</span>}
+          {has('logo', 'has_logo', 'logo_url') && <span className="flex shrink-0 items-center gap-1 text-2xs font-semibold text-emerald-700 dark:text-emerald-400"><CheckCircle2 size={12} />Logo tùy chỉnh</span>}
         </div>
       </div>
 
@@ -154,12 +154,12 @@ export default function BrandingTab({ flash }) {
         onClear={has('favicon', 'has_avatar', 'avatar_url') ? clear('favicon', 'clear_avatar', 'Đã xóa icon website (trở về mặc định trắng).', 'Không lưu được biểu tượng website') : null} clearLabel="Xóa icon (mặc định trắng)" />
 
       <ImageBlock icon={<ImageIcon size={14} className="text-blue-500" />} label="Ảnh nền trang đăng nhập" busy={busy} imgCls="max-h-16 max-w-[200px] w-auto h-auto rounded object-cover"
-        right={<span className="shrink-0 text-[11px] text-ink-soft">{has('loginBg', 'has_login_bg', 'login_bg_url') ? 'Ảnh nền tùy chỉnh' : 'Ảnh nền mặc định'}</span>}
+        right={<span className="shrink-0 text-2xs text-ink-soft">{has('loginBg', 'has_login_bg', 'login_bg_url') ? 'Ảnh nền tùy chỉnh' : 'Ảnh nền mặc định'}</span>}
         preview={loginBg} emptyText="" accept="image/png,image/jpeg,image/webp" uploadLabel="Đổi ảnh nền"
         onFile={upload('loginBg', 'login_bg_file', 'Đã cập nhật ảnh nền trang đăng nhập.', 'Không lưu được ảnh nền trang đăng nhập')}
         extra={has('loginBg', 'has_login_bg', 'login_bg_url') && (
           <button type="button" disabled={busy} onClick={clear('loginBg', 'clear_login_bg', 'Đã khôi phục ảnh nền trang đăng nhập mặc định.', 'Không lưu được ảnh nền trang đăng nhập')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-bg-card px-3 py-2 text-xs font-medium text-ink-soft hover:border-blue-500/40 hover:text-blue-500 disabled:opacity-60"><RotateCcw size={14} /><span>Khôi phục ảnh mặc định</span></button>
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-bg-card px-3 py-2 text-xs font-medium text-ink-soft hover:border-blue-500/40 hover:text-blue-700 disabled:opacity-60"><RotateCcw size={14} /><span>Khôi phục ảnh mặc định</span></button>
         )} />
 
       <ImageBlock icon={<Sparkles size={14} className="text-blue-500" />} label="Ảnh màn hình Loading (Chuyển từ Login vào Dashboard)" busy={busy}
@@ -193,7 +193,7 @@ export default function BrandingTab({ flash }) {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
               <label htmlFor="pf-desc" className={LBL}><Type size={13} className="text-blue-500" />Mô tả Website & Chia sẻ liên kết (meta description / og:description)</label>
-              <span className="text-[11px] text-ink-soft">{txt.meta_description.length}/500</span>
+              <span className="text-2xs text-ink-soft">{txt.meta_description.length}/500</span>
             </div>
             <textarea id="pf-desc" rows={2} maxLength={500} value={txt.meta_description} onChange={setT('meta_description')} disabled={busy} placeholder="Mặc định: Hệ thống giám sát camera" className={clsx(AREA, 'bg-bg-muted')} />
           </div>
@@ -206,10 +206,10 @@ export default function BrandingTab({ flash }) {
             <div className="max-w-md overflow-hidden rounded-xl border border-line bg-bg-muted shadow-sm">
               {og && <div className="h-40 w-full overflow-hidden border-b border-line bg-slate-100 dark:bg-slate-900"><img src={og} alt={cardTitle} className="h-full w-full object-cover" /></div>}
               <div className="flex flex-col gap-1 p-3">
-                <span className="truncate text-[11px] uppercase tracking-wide text-ink-soft">{window.location.host || 'vms.atin.vn'}</span>
+                <span className="truncate text-2xs uppercase tracking-wide text-ink-soft">{window.location.host || 'vms.atin.vn'}</span>
                 <div className="line-clamp-2 text-sm font-bold text-ink">{cardTitle}</div>
                 <p className="m-0 line-clamp-2 text-xs text-ink-soft">{cardDesc}</p>
-                {!og && <span className="pt-1 text-[11px] text-slate-400">Không có ảnh đính kèm — thẻ chia sẻ hiển thị dạng rút gọn</span>}
+                {!og && <span className="pt-1 text-2xs text-slate-500 dark:text-slate-400">Không có ảnh đính kèm — thẻ chia sẻ hiển thị dạng rút gọn</span>}
               </div>
             </div>
           </div>
@@ -229,19 +229,19 @@ export default function BrandingTab({ flash }) {
             <label className={LBL}><Sparkles size={13} className="text-blue-500" />Thông tin tính năng nổi bật (Dưới banner đăng nhập)</label>
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => setFeatures(DEFAULT_FEATURES)} disabled={busy} title="Dùng danh sách mặc định"
-                className="inline-flex items-center gap-1 rounded-md border border-line bg-bg px-2 py-1 text-[11px] font-medium text-ink-soft transition-colors hover:border-blue-500/30 hover:text-blue-500 disabled:opacity-60"><RotateCcw size={11} /><span>Mặc định</span></button>
+                className="inline-flex items-center gap-1 rounded-md border border-line bg-bg px-2 py-1 text-2xs font-medium text-ink-soft transition-colors hover:border-blue-500/30 hover:text-blue-700 disabled:opacity-60"><RotateCcw size={11} /><span>Mặc định</span></button>
               <button type="button" onClick={() => setFeatures((p) => [...p, ''])} disabled={busy}
-                className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-60"><Plus size={12} /><span>Thêm mục</span></button>
+                className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-2xs font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-60"><Plus size={12} /><span>Thêm mục</span></button>
             </div>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {features.map((a, o) => (
               <div key={o} className="flex items-center gap-2 rounded-lg border border-line bg-bg p-1.5">
-                <span className="w-5 shrink-0 text-center text-[11px] font-bold text-slate-400">#{o + 1}</span>
+                <span className="w-5 shrink-0 text-center text-2xs font-bold text-slate-500 dark:text-slate-400">#{o + 1}</span>
                 <input type="text" value={a} onChange={(e) => setFeatures((p) => p.map((x, i) => (i === o ? e.target.value : x)))} disabled={busy} placeholder="Nhập tên tính năng..."
                   aria-label={`Tính năng ${o + 1}`} className="h-7 flex-1 border-none bg-transparent px-2 text-xs text-ink focus:outline-none" />
                 <button type="button" onClick={() => setFeatures((p) => p.filter((_, i) => i !== o))} disabled={busy || features.length <= 1} title="Xóa"
-                  className="rounded-md p-1 text-slate-400 transition-colors hover:bg-red-500/10 hover:text-red-500 disabled:pointer-events-none disabled:opacity-30"><Trash2 size={13} /></button>
+                  className="rounded-md p-1 text-slate-500 dark:text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-700 disabled:pointer-events-none disabled:opacity-30"><Trash2 size={13} /></button>
               </div>
             ))}
           </div>
@@ -250,16 +250,16 @@ export default function BrandingTab({ flash }) {
         <div className="flex flex-col gap-2 border-t border-line pt-2">
           <label className={LBL}><Eye size={13} className="text-blue-500" />Xem trước Banner Trang Đăng Nhập</label>
           <div className={clsx('relative select-none overflow-hidden rounded-xl border bg-cover p-5 shadow-inner transition-colors',
-            light ? 'border-[#dde5f1] bg-white text-[#17233c]' : 'border-slate-700/60 bg-gradient-to-br from-[#0b1329] via-[#0d1b3e] to-[#0b1329] text-white')}
+            light ? 'border-[#dde5f1] bg-white text-slate-900' : 'border-slate-700/60 bg-gradient-to-br from-[#0b1329] via-[#0d1b3e] to-[#0b1329] text-white')}
             style={loginBg ? { backgroundImage: `url("${loginBg}")`, backgroundPosition: '62% 48%' } : undefined}>
             {loginBg && <div aria-hidden className={clsx('pointer-events-none absolute inset-0 bg-gradient-to-r', light ? 'from-[#eef2f8]/95 via-[#eef2f8]/85 to-[#eef2f8]/40' : 'from-[#080c16]/95 via-[#080c16]/80 to-[#080c16]/35')} />}
             <div className="relative z-10">
               {logo && <div className="mb-4"><img src={logo} alt="Logo Preview" className="max-h-9 max-w-[160px] object-contain" /></div>}
-              <h4 className={clsx('mb-2 text-base font-bold leading-snug tracking-tight', light ? 'text-[#17233c]' : 'text-white')}>{txt.login_title || 'Trung tâm điều hành thông minh'}</h4>
-              <p className={clsx('mb-4 max-w-xl text-xs leading-relaxed', light ? 'text-[#4a5d80]' : 'text-slate-300')}>{txt.login_subtitle || 'Giám sát, phân tích và điều phối vận hành Khu Công Nghiệp theo thời gian thực trên một nền tảng duy nhất.'}</p>
+              <h4 className={clsx('mb-2 text-base font-bold leading-snug tracking-tight', light ? 'text-slate-900 dark:text-slate-100' : 'text-white')}>{txt.login_title || 'Trung tâm điều hành thông minh'}</h4>
+              <p className={clsx('mb-4 max-w-xl text-xs leading-relaxed', light ? 'text-slate-600 dark:text-slate-300' : 'text-slate-300')}>{txt.login_subtitle || 'Giám sát, phân tích và điều phối vận hành Khu Công Nghiệp theo thời gian thực trên một nền tảng duy nhất.'}</p>
               <ul className={clsx('m-0 flex list-none flex-wrap gap-x-5 gap-y-2 border-t p-0 pt-3', light ? 'border-[#b7c6de]/70' : 'border-slate-700/80')}>
                 {features.filter(Boolean).map((a, o) => (
-                  <li key={o} className={clsx('flex items-center gap-2 text-xs font-medium', light ? 'text-[#4a5d80]' : 'text-slate-200')}><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#f6931d]" /><span>{a}</span></li>
+                  <li key={o} className={clsx('flex items-center gap-2 text-xs font-medium', light ? 'text-slate-600 dark:text-slate-300' : 'text-slate-200')}><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#f6931d]" /><span>{a}</span></li>
                 ))}
               </ul>
             </div>

@@ -39,22 +39,14 @@
   code, kbd, samp, pre { font-family: theme('fontFamily.sans'); font-variant-numeric: tabular-nums; }
   /* bản gốc: luật toàn cục cho tiêu đề bảng (index.css gốc, có !important) */
   th {
-    white-space: nowrap !important; font-size: .75rem !important; font-weight: 600 !important;
-    text-transform: uppercase !important; letter-spacing: .05em !important; color: #334155 !important;
+    white-space: nowrap !important; font-size: theme('fontSize.xs[0]') !important; font-weight: 600 !important;
+    text-transform: uppercase !important; letter-spacing: .05em !important; color: #475569 !important;
     border-bottom: 1px solid #e2e8f0 !important; padding: 10px 16px !important;
   }
-  html.dark th { color: #94a3b8; font-weight: 600; }
+  html.dark th { color: #cbd5e1 !important; border-bottom-color: #1e293b !important; }
+  /* màn chưa có giao diện tối (Quản lý sự kiện) giữ tiêu đề bảng màu sáng */
+  html.dark .light-only th { color: #475569 !important; border-bottom-color: #e2e8f0 !important; }
 }
-/* bản gốc: cỡ chữ px cố định đổi theo cỡ chữ gốc (html[data-font-scale]) */
-html[data-font-scale] .text-\[8px\] { font-size: 0.5rem !important; }
-html[data-font-scale] .text-\[9px\] { font-size: 0.5625rem !important; }
-html[data-font-scale] .text-\[10px\] { font-size: 0.625rem !important; }
-html[data-font-scale] .text-\[11px\] { font-size: 0.6875rem !important; }
-html[data-font-scale] .text-\[12px\] { font-size: 0.75rem !important; }
-html[data-font-scale] .text-\[13px\] { font-size: 0.8125rem !important; }
-html[data-font-scale] .text-\[14px\] { font-size: 0.875rem !important; }
-html[data-font-scale] .text-\[15px\] { font-size: 0.9375rem !important; }
-
 @layer utilities {
   .font-mono { font-variant-numeric: tabular-nums; }
 }
@@ -78,17 +70,17 @@ html[data-font-scale] .text-\[15px\] { font-size: 0.9375rem !important; }
   --ioc-panel2: #f4f7fc;
   --ioc-border: #dde5f1;
   --ioc-border2: #b7c6de;
-  --ioc-text: #17233c;
-  --ioc-muted: #4a5d80;
-  --ioc-dim: #5b6d90;
-  --ioc-accent: #0270ad;
+  --ioc-text: #0f172a;
+  --ioc-muted: #475569;
+  --ioc-dim: #64748b;
+  --ioc-accent: #0369a1;
   --ioc-danger: #c81e1e;
   --ioc-warn: #b45309;
   --ioc-ok: #0f8540;
   --ioc-off: #64748b;
   --ioc-danger-bg: rgba(220, 38, 38, .09);
   --ioc-warn-bg: rgba(217, 119, 6, .1);
-  --ioc-accent-bg: rgba(2, 112, 173, .1);
+  --ioc-accent-bg: rgba(3, 105, 161, .1);
   --ioc-ok-bg: rgba(15, 133, 64, .16);
   --ioc-znorm: #e4ecf8;
   --ioc-znorm-b: #9fb5d6;

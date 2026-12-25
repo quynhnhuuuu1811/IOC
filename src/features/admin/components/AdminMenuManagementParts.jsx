@@ -62,8 +62,8 @@ export function normalizeItem(a) {
 const btnBase = 'inline-flex items-center justify-center border font-semibold transition-all duration-150 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 shrink-0';
 const btnVariant = {
   primary: 'bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white border-transparent shadow-sm focus-visible:ring-blue-500',
-  secondary: 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 shadow-sm focus-visible:ring-slate-400',
-  outline: 'bg-transparent border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-slate-400',
+  secondary: 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 shadow-sm focus-visible:ring-slate-400',
+  outline: 'bg-transparent border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-slate-400',
 };
 const btnSize = { sm: 'h-8 px-2.5 text-xs gap-1.5 rounded-lg', md: 'h-9 px-3.5 text-sm gap-2 rounded-lg' };
 export const MBtn = ({ variant = 'primary', size = 'md', className, ...rest }) => (
@@ -71,9 +71,9 @@ export const MBtn = ({ variant = 'primary', size = 'md', className, ...rest }) =
 );
 
 const inputCls = 'w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500';
-const labelCls = 'block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5';
+const labelCls = 'block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5';
 const tabCls = (on) => clsx('py-3 px-4 font-semibold text-sm border-b-2 transition-colors',
-  on ? 'border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400');
+  on ? 'border-blue-600 text-blue-700 dark:text-blue-400 dark:border-blue-400' : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400');
 const EMPTY = { id: '', label_vi: '', label_en: '', path: '', icon: 'LayoutDashboard', required_module: '' };
 
 /** Hộp thoại "Thêm Mục Vào Menu": kho trang hệ thống hoặc tự tạo. */
@@ -110,13 +110,13 @@ export function AddMenuItemModal({ open, onClose, items, catalog, onAdd, onError
       <div role="dialog" aria-modal="true" className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center justify-between border-b border-slate-100 p-5 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-blue-50 p-2.5 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400"><Plus size={20} /></div>
+            <div className="rounded-xl bg-blue-50 p-2.5 text-blue-700 dark:bg-blue-950/50 dark:text-blue-400"><Plus size={20} /></div>
             <div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">Thêm Mục Vào Menu</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">Chọn trang có sẵn trong hệ thống hoặc tạo liên kết tùy biến</p>
             </div>
           </div>
-          <button type="button" aria-label="Đóng" onClick={onClose} className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"><X size={20} /></button>
+          <button type="button" aria-label="Đóng" onClick={onClose} className="rounded-xl p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100"><X size={20} /></button>
         </div>
         <div className="flex border-b border-slate-100 bg-slate-50/50 px-5 dark:border-slate-800 dark:bg-slate-800/40">
           <button type="button" onClick={() => setTab('catalog')} className={tabCls(tab === 'catalog')}>Kho Trang Hệ Thống</button>
@@ -126,7 +126,7 @@ export function AddMenuItemModal({ open, onClose, items, catalog, onAdd, onError
           {tab === 'catalog' ? (
             <div className="space-y-4">
               <div className="relative">
-                <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
                 <input type="text" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm kiếm theo tên trang hoặc đường dẫn..." className={clsx(inputCls, 'pl-10 pr-4')} />
               </div>
               {avail.length === 0 ? (
@@ -142,10 +142,10 @@ export function AddMenuItemModal({ open, onClose, items, catalog, onAdd, onError
                     return (
                       <div key={s.id} className="flex items-center justify-between rounded-xl border border-slate-100 bg-white p-3 transition-colors hover:border-blue-200 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-blue-800/60">
                         <div className="flex items-center gap-3">
-                          <div className="rounded-lg bg-slate-100 p-2 text-blue-600 dark:bg-slate-800 dark:text-blue-400"><Icon size={18} /></div>
+                          <div className="rounded-lg bg-slate-100 p-2 text-blue-700 dark:bg-slate-800 dark:text-blue-400"><Icon size={18} /></div>
                           <div>
                             <div className="text-sm font-semibold text-slate-900 dark:text-white">{vi}{en && <span className="ml-2 text-xs font-normal text-slate-500 dark:text-slate-400">({en})</span>}</div>
-                            <div className="font-mono text-xs text-slate-400">{s.path}</div>
+                            <div className="font-mono text-xs text-slate-500 dark:text-slate-400">{s.path}</div>
                           </div>
                         </div>
                         <MBtn size="sm" variant="secondary" onClick={() => onAdd({ ...s, label: vi, label_vi: vi, label_en: en })}><Plus size={14} /><span>Thêm vào</span></MBtn>

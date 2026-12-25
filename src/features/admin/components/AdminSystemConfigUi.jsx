@@ -6,14 +6,14 @@ import clsx from 'clsx';
 export const BOX = 'p-3 bg-bg border border-line rounded-xl';
 export const INPUT = 'w-full px-3 py-2 text-xs rounded-lg border border-line bg-bg-muted text-ink focus:outline-none';
 export const CHIP_ON = {
-  blue: 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800',
-  emerald: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800',
+  blue: 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800',
+  emerald: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800',
   amber: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800',
 };
-const CHIP_OFF = 'bg-slate-100 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700';
+const CHIP_OFF = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
 
 export const Chip = ({ on, tone = 'blue', children, ...rest }) => (
-  <span className={clsx('rounded-full border px-2 py-0.5 text-[11px] font-medium', on ? CHIP_ON[tone] : CHIP_OFF)} {...rest}>{children}</span>
+  <span className={clsx('rounded-full border px-2 py-0.5 text-2xs font-medium', on ? CHIP_ON[tone] : CHIP_OFF)} {...rest}>{children}</span>
 );
 
 /** Công tắc kiểu "peer" của bản gốc. */
@@ -30,7 +30,7 @@ export function PeerSwitch({ id, checked, onChange, disabled, tone = 'blue', sma
 
 /** Ô biểu tượng tròn góc 8×8 cạnh nhãn. */
 export const IconTile = ({ icon: Icon, tone = 'blue' }) => (
-  <div className={clsx('flex h-8 w-8 items-center justify-center rounded-lg', tone === 'amber' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'bg-blue-500/10 text-blue-600 dark:text-blue-400')}>
+  <div className={clsx('flex h-8 w-8 items-center justify-center rounded-lg', tone === 'amber' ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400' : 'bg-blue-500/10 text-blue-700 dark:text-blue-400')}>
     <Icon size={16} />
   </div>
 );
@@ -40,7 +40,7 @@ export const TabHead = ({ icon: Icon, tone = 'blue', title, children }) => (
   <div className="flex items-center justify-between border-b border-line pb-3">
     <div className="flex items-center gap-2">
       <Icon size={16} className={tone === 'amber' ? 'text-amber-500' : 'text-blue-500'} />
-      <h3 className="m-0 text-sm font-semibold text-ink">{title}</h3>
+      <h3 className="m-0 text-base font-bold text-ink">{title}</h3>
     </div>
     <div className="flex items-center gap-2">{children}</div>
   </div>

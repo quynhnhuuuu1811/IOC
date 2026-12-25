@@ -50,11 +50,11 @@ export default function FaceAttendance() {
   const reset = (fn) => (v) => { fn(v); setPage(1); };
 
   const cards = [
-    { key: 'all', label: 'Tổng nhân viên', value: sum.total_employees ?? 0, icon: Users, tone: 'text-slate-700 dark:text-slate-200', bg: 'bg-slate-100 dark:bg-slate-800' },
-    { key: 'ontime', label: 'Đúng giờ', value: sum.ontime ?? 0, icon: CheckCircle2, tone: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-500/15' },
-    { key: 'late', label: 'Đi muộn', value: (sum.late ?? 0) + (sum.late_and_early ?? 0), icon: AlertTriangle, tone: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-500/15' },
-    { key: 'early', label: 'Về sớm', value: sum.early ?? 0, icon: LogOut, tone: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-500/15' },
-    { key: 'absent', label: 'Vắng mặt', value: sum.absent ?? 0, icon: UserX, tone: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-500/15' },
+    { key: 'all', label: 'Tổng nhân viên', value: sum.total_employees ?? 0, icon: Users, tone: 'text-slate-600 dark:text-slate-100', bg: 'bg-slate-100 dark:bg-slate-800' },
+    { key: 'ontime', label: 'Đúng giờ', value: sum.ontime ?? 0, icon: CheckCircle2, tone: 'text-emerald-700 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-500/15' },
+    { key: 'late', label: 'Đi muộn', value: (sum.late ?? 0) + (sum.late_and_early ?? 0), icon: AlertTriangle, tone: 'text-amber-700 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-500/15' },
+    { key: 'early', label: 'Về sớm', value: sum.early ?? 0, icon: LogOut, tone: 'text-teal-700 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-500/15' },
+    { key: 'absent', label: 'Vắng mặt', value: sum.absent ?? 0, icon: UserX, tone: 'text-rose-700 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-500/15' },
   ];
 
   const exportCsv = () => downloadCsv(
@@ -78,7 +78,7 @@ export default function FaceAttendance() {
               <span className="text-xs font-semibold text-slate-500 dark:text-ink-soft">{c.label}</span>
               <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${c.bg} ${c.tone}`}><c.icon size={15} /></span>
             </div>
-            <div className={`text-2xl font-extrabold tabular-nums ${c.tone}`}>{c.value}</div>
+            <div className={`text-xl font-bold tabular-nums ${c.tone}`}>{c.value}</div>
           </button>
         ))}
       </div>
@@ -142,19 +142,19 @@ export default function FaceAttendance() {
               const meta = STATUS_META[r.status] ?? { label: r.status, cls: 'bg-slate-100 text-slate-600 border-slate-200' };
               return (
                 <Tr key={`${r.user_code}-${r.rec_date}-${i}`}>
-                  <Td align="center" className="text-slate-500">{(page - 1) * pageSize + i + 1}</Td>
-                  <Td className="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400">{r.user_code}</Td>
+                  <Td align="center" className="text-slate-500 dark:text-slate-400">{(page - 1) * pageSize + i + 1}</Td>
+                  <Td className="font-mono text-xs font-semibold text-blue-700 dark:text-blue-400">{r.user_code}</Td>
                   <Td className="font-semibold">{r.user_name}</Td>
                   <Td className="text-slate-600 dark:text-ink-soft">{r.dep_name || '—'}</Td>
                   <Td className="tabular-nums">{fmtDate(r.rec_date)}</Td>
-                  <Td className="text-xs text-slate-500">{r.shift_name}</Td>
+                  <Td className="text-xs text-slate-500 dark:text-slate-400">{r.shift_name}</Td>
                   <Td>
                     <div className="font-mono text-xs font-semibold">{fmtTime(r.check_in)}</div>
-                    {r.check_in_camera && <div className="text-[11px] text-slate-400">{r.check_in_camera}</div>}
+                    {r.check_in_camera && <div className="text-2xs text-slate-500 dark:text-slate-400">{r.check_in_camera}</div>}
                   </Td>
                   <Td>
                     <div className="font-mono text-xs font-semibold">{fmtTime(r.check_out)}</div>
-                    {r.check_out_camera && <div className="text-[11px] text-slate-400">{r.check_out_camera}</div>}
+                    {r.check_out_camera && <div className="text-2xs text-slate-500 dark:text-slate-400">{r.check_out_camera}</div>}
                   </Td>
                   <Td className="font-mono text-xs tabular-nums">{r.hours && r.hours !== '-' ? r.hours : '—'}</Td>
                   <Td align="center">

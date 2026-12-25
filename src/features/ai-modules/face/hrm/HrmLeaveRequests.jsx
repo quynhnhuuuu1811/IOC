@@ -248,7 +248,7 @@ export default function HrmLeaveRequests() {
 
       {/* Card 1: Header + 4 sub-tabs + Filter */}
       <Panel>
-        <PanelTitle icon={ClipboardList} title="Duyệt đơn HR" iconClass="text-[#0284c7] dark:text-sky-400"
+        <PanelTitle icon={ClipboardList} title="Duyệt đơn HR" iconClass="text-sky-700 dark:text-sky-400"
           actions={
             <>
               {canCreate && <Btn variant="primary" icon={Plus} onClick={() => openCreate('leave')}>Gửi đơn nghỉ / giải trình</Btn>}
@@ -267,7 +267,7 @@ export default function HrmLeaveRequests() {
                   'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-all',
                   on
                     ? 'bg-[#0284c7] text-white shadow-xs'
-                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-line dark:bg-bg-card dark:text-ink-soft',
+                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-line dark:bg-bg-card dark:text-ink-soft',
                 )}>
                 <t.icon size={13} aria-hidden />
                 <span>{t.label}</span>
@@ -312,7 +312,7 @@ export default function HrmLeaveRequests() {
           )}
           {hasFilter && (
             <button type="button" onClick={resetFilters}
-              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border-0 bg-transparent px-2.5 text-xs font-semibold text-[#0284c7] transition-colors hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-500/15">
+              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border-0 bg-transparent px-2.5 text-xs font-semibold text-sky-700 transition-colors hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-500/15">
               <RotateCcw size={13} />Xóa lọc
             </button>
           )}
@@ -322,7 +322,7 @@ export default function HrmLeaveRequests() {
       {/* Public Form Banner (chỉ hiển thị ở tab Nghỉ / Muộn / Sớm và Công tác) */}
       {(subTab === 'leave' || subTab === 'trip') && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200/80 bg-sky-50/60 px-4 py-2.5 dark:border-sky-500/25 dark:bg-sky-500/10">
-          <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+          <span className="text-xs font-semibold text-slate-600 dark:text-slate-100">
             Link form công khai (gửi cho nhân sự chưa có tài khoản):
           </span>
           <div className="flex flex-wrap items-center gap-2">
@@ -336,7 +336,7 @@ export default function HrmLeaveRequests() {
       {(subTab === 'leave' || subTab === 'trip') && (
         <div className={tableCardCls}>
           <div className="w-full overflow-x-auto">
-            <table className="w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-800 dark:text-slate-100">
+            <table className="w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-900 dark:text-slate-100">
               <thead>
                 <tr>
                   <Th align="center" className="w-14">STT</Th>
@@ -355,7 +355,7 @@ export default function HrmLeaveRequests() {
                   <tr>
                     <td colSpan={9} className="px-4 py-12 text-center">
                       <div className="mx-auto flex flex-col items-center gap-3">
-                        <p className="m-0 text-sm text-slate-500">
+                        <p className="m-0 text-sm text-slate-500 dark:text-slate-400">
                           {subTab === 'trip' ? 'Chưa có đơn công tác phù hợp.' : 'Chưa có đơn nghỉ / giải trình phù hợp.'}
                         </p>
                         {canCreate && !hasFilter && (
@@ -374,16 +374,16 @@ export default function HrmLeaveRequests() {
                   const act = canActOn(r);
                   return (
                     <Tr key={r.id} onClick={() => setDetail(r)}>
-                      <Td align="center" className="tabular-nums text-slate-500">{startIdx + i + 1}</Td>
+                      <Td align="center" className="tabular-nums text-slate-500 dark:text-slate-400">{startIdx + i + 1}</Td>
                       <Td>
                         <div className="font-semibold">{r.employee_name}</div>
-                        <div className="font-mono text-[11px] text-slate-400">{r.user_code} · {r.department_name}</div>
+                        <div className="font-mono text-2xs text-slate-500 dark:text-slate-400">{r.user_code} · {r.department_name}</div>
                       </Td>
                       <Td>
                         <div className="flex flex-wrap items-center gap-1">
                           <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${tm.cls}`}>{tm.label}</span>
                           {r.is_late_submission && (
-                            <span title={r.late_reason || 'Gửi sau ngày phát sinh'} className="inline-flex rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-[11px] font-bold text-orange-700 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-300">
+                            <span title={r.late_reason || 'Gửi sau ngày phát sinh'} className="inline-flex rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-2xs font-bold text-orange-700 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-300">
                               Gửi muộn
                             </span>
                           )}
@@ -394,7 +394,7 @@ export default function HrmLeaveRequests() {
                       </Td>
                       <Td className="max-w-[240px] truncate text-xs" title={r.reason}>
                         <div>{r.reason || '—'}</div>
-                        {r.adjustment_id && <div className="text-[11px] font-semibold text-sky-600 dark:text-sky-400">Điều chỉnh: {r.adjustment_id}</div>}
+                        {r.adjustment_id && <div className="text-2xs font-semibold text-sky-700 dark:text-sky-400">Điều chỉnh: {r.adjustment_id}</div>}
                       </Td>
                       <Td className="text-xs text-slate-600 dark:text-ink-soft">{approvers}</Td>
                       <Td align="center"><span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${sm.cls}`}>{sm.label}</span></Td>
@@ -434,7 +434,7 @@ export default function HrmLeaveRequests() {
       {subTab === 'balance' && (
         <div className={tableCardCls}>
           <div className="w-full overflow-x-auto">
-            <table className="w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-800 dark:text-slate-100">
+            <table className="w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-900 dark:text-slate-100">
               <thead>
                 <tr>
                   <Th align="center" className="w-14">STT</Th>
@@ -450,18 +450,18 @@ export default function HrmLeaveRequests() {
               </thead>
               <tbody>
                 {!pagedBalances.length ? (
-                  <tr><td colSpan={9} className="px-4 py-12 text-center text-sm text-slate-500">Không tìm thấy nhân viên phù hợp với bộ lọc.</td></tr>
+                  <tr><td colSpan={9} className="px-4 py-12 text-center text-sm text-slate-500 dark:text-slate-400">Không tìm thấy nhân viên phù hợp với bộ lọc.</td></tr>
                 ) : pagedBalances.map((b, i) => (
                   <Tr key={b.code}>
-                    <Td align="center" className="tabular-nums text-slate-500">{startIdx + i + 1}</Td>
+                    <Td align="center" className="tabular-nums text-slate-500 dark:text-slate-400">{startIdx + i + 1}</Td>
                     <Td className="font-mono text-xs font-semibold text-slate-600 dark:text-slate-300">{b.code}</Td>
                     <Td className="font-semibold">{b.name}</Td>
                     <Td className="text-xs text-slate-600 dark:text-ink-soft">{b.dep_name}</Td>
                     <Td align="center" className="tabular-nums">{b.year}</Td>
                     <Td align="center" className="tabular-nums">{b.quota}</Td>
-                    <Td align="center" className="tabular-nums text-amber-600">{b.used}</Td>
-                    <Td align="center" className="tabular-nums text-sky-600">{b.pending}</Td>
-                    <Td align="center" className="font-bold tabular-nums text-emerald-600">{b.remaining}</Td>
+                    <Td align="center" className="tabular-nums text-amber-700 dark:text-amber-300">{b.used}</Td>
+                    <Td align="center" className="tabular-nums text-sky-700 dark:text-sky-300">{b.pending}</Td>
+                    <Td align="center" className="font-bold tabular-nums text-emerald-700 dark:text-emerald-300">{b.remaining}</Td>
                   </Tr>
                 ))}
               </tbody>
@@ -477,7 +477,7 @@ export default function HrmLeaveRequests() {
       {subTab === 'ot' && (
         <div className="flex flex-col gap-4">
           <Panel>
-            <h3 className="m-0 text-sm font-bold text-slate-800 dark:text-slate-100">Đăng ký làm thêm giờ</h3>
+            <h3 className="m-0 text-base font-bold text-slate-900 dark:text-slate-100">Đăng ký làm thêm giờ</h3>
             <form onSubmit={submitOt} className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-6">
               <FormField label="Họ và tên" required className="lg:col-span-2">
                 <KSelect value={otForm.employee_code || employees[0]?.code || ''} onChange={(v) => setOtForm({ ...otForm, employee_code: v })}
@@ -504,7 +504,7 @@ export default function HrmLeaveRequests() {
 
           <div className={tableCardCls}>
             <div className="w-full overflow-x-auto">
-              <table className="w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-800 dark:text-slate-100">
+              <table className="w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-900 dark:text-slate-100">
                 <thead>
                   <tr>
                     <Th align="center" className="w-14">STT</Th>
@@ -519,15 +519,15 @@ export default function HrmLeaveRequests() {
                 </thead>
                 <tbody>
                   {!pagedOtRows.length ? (
-                    <tr><td colSpan={8} className="px-4 py-12 text-center text-sm text-slate-500">Chưa có đơn OT phù hợp.</td></tr>
+                    <tr><td colSpan={8} className="px-4 py-12 text-center text-sm text-slate-500 dark:text-slate-400">Chưa có đơn OT phù hợp.</td></tr>
                   ) : pagedOtRows.map((r, i) => {
                     const sm = ST_META[r.status] ?? ST_META.pending;
                     return (
                       <Tr key={r.id}>
-                        <Td align="center" className="tabular-nums text-slate-500">{startIdx + i + 1}</Td>
+                        <Td align="center" className="tabular-nums text-slate-500 dark:text-slate-400">{startIdx + i + 1}</Td>
                         <Td>
                           <div className="font-semibold">{r.employee_name}</div>
-                          <div className="font-mono text-[11px] text-slate-400">{r.user_code} · {r.department_name}</div>
+                          <div className="font-mono text-2xs text-slate-500 dark:text-slate-400">{r.user_code} · {r.department_name}</div>
                         </Td>
                         <Td align="center" className="font-mono text-xs">{r.ot_date || r.start_date}</Td>
                         <Td align="center" className="font-mono text-xs">{r.start_time} – {r.end_time}</Td>
@@ -540,7 +540,7 @@ export default function HrmLeaveRequests() {
                               <RowAction icon={Check} title="Phê duyệt" onClick={() => handleAction('ot-requests', r, 'approve')} />
                               <RowAction icon={X} title="Từ chối" tone="red" onClick={() => { setRejecting({ endpoint: 'ot-requests', row: r }); setRejectNote(''); }} />
                             </div>
-                          ) : <span className="text-xs text-slate-400">—</span>}
+                          ) : <span className="text-xs text-slate-500 dark:text-slate-400">—</span>}
                         </Td>
                       </Tr>
                     );
@@ -628,13 +628,13 @@ export default function HrmLeaveRequests() {
             )}
             {detail.audit_logs?.length > 0 && (
               <div className="flex flex-col gap-1.5">
-                <div className="text-xs font-bold uppercase tracking-wide text-slate-500">Lịch sử xử lý ({detail.audit_logs.length})</div>
+                <div className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Lịch sử xử lý ({detail.audit_logs.length})</div>
                 <div className="flex max-h-[190px] flex-col gap-1.5 overflow-y-auto">
                   {detail.audit_logs.map((a, idx) => (
                     <div key={a.id || idx} className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs dark:border-line dark:bg-bg-muted/40">
-                      <div className="font-semibold text-slate-800 dark:text-slate-100">{a.detail}</div>
-                      <div className="mt-0.5 text-[11px] text-slate-500">{a.actor_name} ({a.actor_role}) · {String(a.at || '').slice(0, 16).replace('T', ' ')}</div>
-                      {a.note && <div className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-300">Ghi chú: {a.note}</div>}
+                      <div className="font-semibold text-slate-900 dark:text-slate-100">{a.detail}</div>
+                      <div className="mt-0.5 text-2xs text-slate-500 dark:text-slate-400">{a.actor_name} ({a.actor_role}) · {String(a.at || '').slice(0, 16).replace('T', ' ')}</div>
+                      {a.note && <div className="mt-0.5 text-2xs text-slate-600 dark:text-slate-300">Ghi chú: {a.note}</div>}
                     </div>
                   ))}
                 </div>

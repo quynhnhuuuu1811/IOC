@@ -9,7 +9,7 @@ import { OrgConfigModal } from './OrgConfigModal';
 
 const LEVEL = { 0: 'Corporation', 1: 'Branch', 2: 'Department' };
 const COLS = [['id', 'ID'], ['code', 'Mã'], ['name', 'Tên đơn vị'], ['logo', 'Logo', false], ['branding', 'Tiêu đề hiển thị'], ['level', 'Cấp đơn vị'], ['status', 'Trạng thái']];
-const codeCls = 'rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] dark:border-slate-700 dark:bg-slate-800';
+const codeCls = 'rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-2xs dark:border-slate-700 dark:bg-slate-800';
 
 export default function OrganizationTab() {
   const orgs = useOrgs();
@@ -53,20 +53,20 @@ export default function OrganizationTab() {
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button type="button" onClick={() => toggleSort('id')} title="Sắp xếp theo ID"
             className={clsx('inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-all',
-              sort.key === 'id' ? 'border-blue-500/40 bg-blue-500/10 font-semibold text-blue-500' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-[#0f172a] dark:text-slate-400')}>
+              sort.key === 'id' ? 'border-blue-500/40 bg-blue-500/10 font-semibold text-blue-700 dark:text-blue-300' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-[#0f172a] dark:text-slate-400')}>
             <ArrowUpDown size={14} /><span>Sắp xếp ID ({sort.key === 'id' ? (sort.dir === 'asc' ? 'Tăng dần' : 'Giảm dần') : 'Mặc định'})</span>
           </button>
           {filtered && (
             <button type="button" onClick={() => { setQ(''); setStatus('all'); }} title="Xóa tất cả bộ lọc"
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-500 transition-all hover:bg-red-500/20">
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300 transition-all hover:bg-rose-500/20">
               <XCircle size={14} /><span>Xóa bộ lọc</span>
             </button>
           )}
         </div>
       </div>
 
-      {orgs.isLoading && <div className="animate-pulse py-6 text-center text-sm text-slate-500">Đang tải...</div>}
-      {orgs.error && <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs font-semibold text-red-500">Không tải được danh sách đơn vị</p>}
+      {orgs.isLoading && <div className="animate-pulse py-6 text-center text-sm text-slate-500 dark:text-slate-400">Đang tải...</div>}
+      {orgs.error && <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs font-semibold text-rose-700 dark:text-rose-300">Không tải được danh sách đơn vị</p>}
       {!orgs.isLoading && rows.length > 0 && (
         <div className="w-full min-w-0 max-w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
           <table className="w-full min-w-[850px] border-collapse text-left text-sm">
@@ -78,7 +78,7 @@ export default function OrganizationTab() {
                       <span>{label}</span>
                       {sortable && (sort.key === k
                         ? (sort.dir === 'asc' ? <ChevronUp size={14} className="text-blue-500" /> : <ChevronDown size={14} className="text-blue-500" />)
-                        : <ChevronsUpDown size={13} className="text-slate-500 opacity-60" />)}
+                        : <ChevronsUpDown size={13} className="text-slate-500 dark:text-slate-400 opacity-60" />)}
                     </div>
                   </th>
                 ))}
@@ -105,8 +105,8 @@ export default function OrganizationTab() {
                       <td className="px-4 py-3.5 text-sm font-bold text-slate-900 dark:text-slate-100" title={o.name}>{o.name}</td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-2">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10 text-xs font-bold text-blue-500">{o.name?.slice(0, 1) || 'C'}</span>
-                          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-purple-500/20 bg-purple-500/10 text-xs font-bold text-purple-500">{o.name?.slice(0, 1) || 'C'}</span>
+                          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10 text-xs font-bold text-blue-700 dark:text-blue-300">{o.name?.slice(0, 1) || 'C'}</span>
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-purple-500/20 bg-purple-500/10 text-xs font-bold text-purple-700 dark:text-purple-300">{o.name?.slice(0, 1) || 'C'}</span>
                         </div>
                       </td>
                       <td className="px-4 py-3.5 text-xs font-medium text-slate-500 dark:text-slate-400" title={b?.title ?? ''}>{brandingQ.isLoading ? 'Đang tải...' : b?.title || '—'}</td>
@@ -115,7 +115,7 @@ export default function OrganizationTab() {
                       <td className="px-4 py-3.5 text-center">
                         <div className="flex items-center justify-center gap-1.5">
                           <button type="button" onClick={() => setConfig(o)} title="Cấu hình Tổ chức" aria-label="Cấu hình Tổ chức"
-                            className="rounded-lg bg-blue-500/10 p-1.5 text-blue-500 transition-colors hover:bg-blue-500/20"><Wrench size={15} /></button>
+                            className="rounded-lg bg-blue-500/10 p-1.5 text-blue-700 dark:text-blue-300 transition-colors hover:bg-blue-500/20"><Wrench size={15} /></button>
                         </div>
                       </td>
                     </tr>
@@ -128,7 +128,7 @@ export default function OrganizationTab() {
         </div>
       )}
       {!orgs.isLoading && !orgs.error && rows.length === 0 && (
-        <div className="flex flex-col items-center justify-center gap-4 p-8 text-center text-slate-500">
+        <div className="flex flex-col items-center justify-center gap-4 p-8 text-center text-slate-500 dark:text-slate-400">
           <Building2 size={40} strokeWidth={1.2} />
           <p>{filtered ? 'Không có tổ chức phù hợp' : 'Chưa có tổ chức nào'}</p>
           {filtered && (
@@ -147,10 +147,10 @@ export default function OrganizationTab() {
 /** Dòng mở rộng: cơ sở → khu vực → phân vùng của tổ chức (cây phân cấp) */
 function HierarchyRows({ orgId }) {
   const tree = useApi('/user-management/hierarchy/tree', { organization_id: orgId });
-  if (tree.isLoading) return <tr><td colSpan={8} className="px-6 py-3 text-xs text-slate-500"><span className="animate-pulse">Đang tải...</span></td></tr>;
+  if (tree.isLoading) return <tr><td colSpan={8} className="px-6 py-3 text-xs text-slate-500 dark:text-slate-400"><span className="animate-pulse">Đang tải...</span></td></tr>;
   const node = listOf(tree.data).find((n) => Number(n.organization_id ?? n.id) === Number(orgId)) ?? listOf(tree.data)[0];
   const sites = (node?.sites ?? []).filter((s) => !s.is_deleted && !s.deleted_at);
-  if (!sites.length) return <tr><td colSpan={8} className="px-6 py-2 text-xs italic text-slate-500">Chưa có cơ sở nào</td></tr>;
+  if (!sites.length) return <tr><td colSpan={8} className="px-6 py-2 text-xs italic text-slate-500 dark:text-slate-400">Chưa có cơ sở nào</td></tr>;
   return sites.map((s, si) => (
     <Fragment key={`s-${s.id ?? s.site_id ?? si}`}>
       <tr className="bg-blue-500/5"><td colSpan={8} className="px-4 py-2">

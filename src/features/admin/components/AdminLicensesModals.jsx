@@ -12,7 +12,7 @@ const Seg = ({ value, onChange, options }) => (
       <button key={o.value} type="button" onClick={() => onChange(o.value)}
         className={clsx('rounded-xl border p-2.5 text-left text-xs transition-colors', value === o.value ? 'border-blue-500 bg-blue-500/10 text-blue-700 ring-1 ring-blue-500/20 dark:text-blue-300' : 'border-slate-200 text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:text-slate-300')}>
         <span className="flex items-center gap-1.5 font-bold">{o.icon && <o.icon className="h-3.5 w-3.5" />}{o.label}</span>
-        {o.desc && <span className="mt-0.5 block text-[10px] text-slate-500">{o.desc}</span>}
+        {o.desc && <span className="mt-0.5 block text-2xs text-slate-500 dark:text-slate-400">{o.desc}</span>}
       </button>
     ))}
   </div>
@@ -104,7 +104,7 @@ export function IssueModal({ open, catalog, saving, onClose, onSubmit, onError }
                       {catalog.bundles.map((b) => {
                         const on = bundles.includes(b.code);
                         return <button key={b.code} type="button" onClick={() => { setBundles(on ? bundles.filter((x) => x !== b.code) : [...bundles, b.code]); if (!on) setMods([...new Set([...mods, ...(b.modules ?? [])])]); }}
-                          className={clsx('rounded-lg border px-2.5 py-1 text-xs font-semibold', on ? 'border-purple-400 bg-purple-500/10 text-purple-700' : 'border-slate-200 text-slate-600 dark:border-slate-700')}>{b.name}</button>;
+                          className={clsx('rounded-lg border px-2.5 py-1 text-xs font-semibold', on ? 'border-purple-400 bg-purple-500/10 text-purple-700 dark:text-purple-300' : 'border-slate-200 text-slate-600 dark:text-slate-300 dark:border-slate-700')}>{b.name}</button>;
                       })}
                     </div>
                   </FieldLabel>
@@ -177,8 +177,8 @@ export function EditModal({ license: l, catalog, saving, onClose, onSubmit }) {
           <Check checked={!!v.iot_enabled} onChange={set('iot_enabled')}>Bao gồm chức năng IoT (Thiết bị & Lịch sử cảm biến)</Check>
           {l.subject_type === 'AI_MODULE' && <FieldLabel label="Danh sách module AI áp dụng trong gói"><ModulePicker modules={catalog.aiModules} value={v.keys ?? []} onChange={set('keys')} /></FieldLabel>}
           <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-            <p className="text-xs font-bold text-slate-800 dark:text-slate-100">Gia hạn / Điều chỉnh thời hạn hiệu lực</p>
-            <p className="mb-2 text-[11px] text-slate-500">{l.is_permanent || !l.valid_to ? 'Hiện tại: Vĩnh viễn' : `Hết hạn hiện tại: ${fmtDate(l.valid_to)}`}</p>
+            <p className="text-xs font-bold text-slate-900 dark:text-slate-100">Gia hạn / Điều chỉnh thời hạn hiệu lực</p>
+            <p className="mb-2 text-2xs text-slate-500 dark:text-slate-400">{l.is_permanent || !l.valid_to ? 'Hiện tại: Vĩnh viễn' : `Hết hạn hiện tại: ${fmtDate(l.valid_to)}`}</p>
             <Seg value={v.mode} onChange={set('mode')} options={[{ value: 'KEEP', label: 'Giữ nguyên hạn' }, { value: 'EXTEND', label: 'Gia hạn thêm (+ngày)' }, { value: 'SET_DAYS', label: 'Đặt lại số ngày' }, { value: 'PERMANENT', label: 'Đặt Vĩnh viễn' }]} />
             {v.mode === 'EXTEND' && <FieldLabel label="Số ngày cộng thêm:" className="mt-2"><input type="number" className={inputCls} value={v.extend} onChange={set('extend')} /></FieldLabel>}
             {v.mode === 'SET_DAYS' && <FieldLabel label="Tổng số ngày hiệu lực tính từ hôm nay:" className="mt-2"><input type="number" className={inputCls} value={v.setDays} onChange={set('setDays')} /></FieldLabel>}
@@ -208,7 +208,7 @@ export function DetailModal({ license: l, modules, onClose, onCopied }) {
   const nameOf = (c) => modules.find((m) => m.code === c)?.name ?? c;
   const box = (k, v) => (
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-800/60">
-      <div className="text-[10px] text-slate-500 dark:text-slate-400">{k}</div><div className="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">{v}</div>
+      <div className="text-2xs text-slate-500 dark:text-slate-400">{k}</div><div className="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">{v}</div>
     </div>
   );
   return (
@@ -226,7 +226,7 @@ export function DetailModal({ license: l, modules, onClose, onCopied }) {
           </div>
           <div>
             <p className="mb-1 text-xs font-semibold text-slate-600 dark:text-slate-300">Mã bản quyền đầy đủ</p>
-            <p className="select-all break-all rounded-lg border border-slate-200 bg-slate-100 p-2 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-800">{l.license_key || l.license_key_prefix}</p>
+            <p className="select-all break-all rounded-lg border border-slate-200 bg-slate-100 p-2 font-mono text-2xs dark:border-slate-700 dark:bg-slate-800">{l.license_key || l.license_key_prefix}</p>
           </div>
           <div>
             <p className="mb-1 text-xs font-semibold text-slate-600 dark:text-slate-300">Danh sách module AI & số camera đang bật</p>
@@ -234,12 +234,12 @@ export function DetailModal({ license: l, modules, onClose, onCopied }) {
               <div className="grid gap-1.5 sm:grid-cols-2">
                 {l.ai_module_keys.map((c) => (
                   <div key={c} className="flex items-center justify-between rounded-lg border border-purple-500/20 bg-purple-500/5 px-2.5 py-1.5 text-xs">
-                    <span><span className="font-semibold">{nameOf(c)}</span> <span className="font-mono text-[10px] text-slate-400">{c}</span></span>
-                    <span className="font-mono font-bold text-purple-600">{l.module_usage?.[c] ?? 0} cam</span>
+                    <span><span className="font-semibold">{nameOf(c)}</span> <span className="font-mono text-2xs text-slate-500 dark:text-slate-400">{c}</span></span>
+                    <span className="font-mono font-bold text-purple-700 dark:text-purple-300">{l.module_usage?.[c] ?? 0} cam</span>
                   </div>
                 ))}
               </div>
-            ) : <p className="text-xs italic text-slate-400">Không bao gồm Module AI</p>}
+            ) : <p className="text-xs italic text-slate-500 dark:text-slate-400">Không bao gồm Module AI</p>}
           </div>
           {l.note && <p className="rounded-lg bg-slate-50 p-2 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">{l.note}</p>}
         </div>

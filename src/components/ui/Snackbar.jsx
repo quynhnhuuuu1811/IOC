@@ -6,24 +6,24 @@ import { CheckCircle2, AlertTriangle, Info, X } from 'lucide-react';
 const TONE = {
   success: {
     box: 'border-[#34d399] bg-[#f0fdf4] text-[#064e3b] shadow-[0_14px_34px_-10px_rgba(5,150,105,.28),0_4px_12px_-2px_rgba(15,23,42,.08)] dark:border-emerald-500/50 dark:bg-[#062e22] dark:text-emerald-50',
-    icon: 'border-[#86efac] bg-[#dcfce7] text-[#059669] dark:border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-300',
-    close: 'text-[#047857]/80 hover:bg-[#dcfce7] hover:text-[#064e3b] dark:text-emerald-300/80 dark:hover:bg-emerald-500/20 dark:hover:text-emerald-100',
+    icon: 'border-[#86efac] bg-[#dcfce7] text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-300',
+    close: 'text-emerald-700/80 hover:bg-[#dcfce7] hover:text-[#064e3b] dark:text-emerald-300/80 dark:hover:bg-emerald-500/20 dark:hover:text-emerald-100',
     track: 'bg-[#bbf7d0]/75 dark:bg-emerald-950/90',
     bar: 'bg-[#059669] dark:bg-emerald-400',
     Icon: CheckCircle2,
   },
   info: {
     box: 'border-[#7dd3fc] bg-[#eff8ff] text-[#0c4a6e] shadow-[0_14px_34px_-10px_rgba(2,132,199,.25),0_4px_12px_-2px_rgba(15,23,42,.08)] dark:border-sky-500/50 dark:bg-[#082438] dark:text-sky-50',
-    icon: 'border-[#7dd3fc] bg-[#e0f2fe] text-[#0284c7] dark:border-sky-500/40 dark:bg-sky-500/20 dark:text-sky-300',
-    close: 'text-[#0369a1]/80 hover:bg-[#e0f2fe] hover:text-[#0c4a6e] dark:text-sky-300/80 dark:hover:bg-sky-500/20 dark:hover:text-sky-100',
+    icon: 'border-[#7dd3fc] bg-[#e0f2fe] text-sky-700 dark:border-sky-500/40 dark:bg-sky-500/20 dark:text-sky-300',
+    close: 'text-sky-700/80 hover:bg-[#e0f2fe] hover:text-[#0c4a6e] dark:text-sky-300/80 dark:hover:bg-sky-500/20 dark:hover:text-sky-100',
     track: 'bg-[#bae6fd]/75 dark:bg-sky-950/90',
     bar: 'bg-[#0284c7] dark:bg-sky-400',
     Icon: Info,
   },
   error: {
     box: 'border-[#fda4af] bg-[#fff1f2] text-[#881337] shadow-[0_14px_34px_-10px_rgba(225,29,72,.25),0_4px_12px_-2px_rgba(15,23,42,.08)] dark:border-rose-500/50 dark:bg-[#350c17] dark:text-rose-50',
-    icon: 'border-[#fda4af] bg-[#ffe4e6] text-[#e11d48] dark:border-rose-500/40 dark:bg-rose-500/20 dark:text-rose-300',
-    close: 'text-[#be123c]/80 hover:bg-[#ffe4e6] hover:text-[#881337] dark:text-rose-300/80 dark:hover:bg-rose-500/20 dark:hover:text-rose-100',
+    icon: 'border-[#fda4af] bg-[#ffe4e6] text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/20 dark:text-rose-300',
+    close: 'text-rose-700/80 hover:bg-[#ffe4e6] hover:text-[#881337] dark:text-rose-300/80 dark:hover:bg-rose-500/20 dark:hover:text-rose-100',
     track: 'bg-[#fecdd3]/75 dark:bg-rose-950/90',
     bar: 'bg-[#e11d48] dark:bg-rose-400',
     Icon: AlertTriangle,
@@ -83,7 +83,7 @@ export function Snackbar({ item, onClose }) {
         <span className={clsx('flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-[10px] border', t.icon)}>
           <Icon size={17} strokeWidth={2.2} aria-hidden />
         </span>
-        <div className="min-w-0 flex-1 text-[13.5px] font-semibold leading-[19px]">
+        <div className="min-w-0 flex-1 text-sm font-semibold leading-[19px]">
           {item.message}
         </div>
         <button

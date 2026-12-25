@@ -29,7 +29,7 @@ export default function DeletedCamerasModal({ open, onClose, orgName, onRestore,
   return (
     <AppDialog open={open} onClose={onClose} maxWidth="max-w-[1120px]" bodyClassName="p-4 sm:p-5"
       title="Camera đã xóa" description="Camera đã xóa trong 30 ngày gần nhất."
-      icon={<Trash2 size={18} />} iconClassName="bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400"
+      icon={<Trash2 size={18} />} iconClassName="bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400"
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2" />
@@ -95,7 +95,7 @@ export default function DeletedCamerasModal({ open, onClose, orgName, onRestore,
                         <div className="flex flex-col gap-1 text-xs">
                           {orgName && <div className="flex items-center gap-1.5 font-medium text-[var(--color-text-secondary)]"><Building2 size={13} className="shrink-0 text-[var(--color-text-muted)]" /><span>{orgName}</span></div>}
                           <div className="flex items-center gap-1.5">
-                            <MapPin size={13} className={path ? 'shrink-0 text-blue-500' : 'shrink-0 text-slate-400'} />
+                            <MapPin size={13} className={path ? 'shrink-0 text-blue-500' : 'shrink-0 text-slate-500 dark:text-slate-400'} />
                             {path ? <span className="font-medium text-[var(--color-text-primary)]">{path}</span>
                               : <span className="inline-flex items-center rounded-md border border-[var(--color-border)] bg-[var(--color-bg-tertiary)] px-2 py-0.5 text-xs text-[var(--color-text-muted)]">Chưa gán khu vực</span>}
                           </div>
@@ -105,8 +105,8 @@ export default function DeletedCamerasModal({ open, onClose, orgName, onRestore,
                         <div className="flex flex-col items-start gap-1.5 text-xs">
                           {f && (
                             <span className={clsx('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-semibold whitespace-nowrap',
-                              le ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : X ? 'border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-400'
-                                : we ? 'border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'border-[var(--color-border)] bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]')}>
+                              le ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : X ? 'border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-400'
+                                : we ? 'border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400' : 'border-[var(--color-border)] bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]')}>
                               {le && <CheckCircle size={12} className="shrink-0" />}{X && <XCircle size={12} className="shrink-0" />}{!le && !X && <AlertCircle size={12} className="shrink-0" />}
                               <span>{STATUS_LABEL[f] ?? f}</span>
                             </span>
@@ -125,7 +125,7 @@ export default function DeletedCamerasModal({ open, onClose, orgName, onRestore,
                         {mods.length > 0 ? (
                           <div className="flex flex-wrap gap-1 max-w-44">
                             {mods.map((m) => (
-                              <span key={m} className="inline-flex items-center gap-1 rounded-md border border-blue-500/25 bg-blue-500/10 px-2 py-0.5 text-xs font-semibold text-blue-600 dark:text-blue-400"><Brain size={11} className="shrink-0" /><span>{m}</span></span>
+                              <span key={m} className="inline-flex items-center gap-1 rounded-md border border-blue-500/25 bg-blue-500/10 px-2 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-400"><Brain size={11} className="shrink-0" /><span>{m}</span></span>
                             ))}
                           </div>
                         ) : <span className="text-xs text-[var(--color-text-muted)]">—</span>}

@@ -30,7 +30,7 @@ export function ReportHeaderTabs({ value, onChange }) {
                     : 'font-semibold border-transparent text-slate-500 dark:text-ioc-muted hover:bg-white dark:hover:bg-ioc-panel2 hover:text-slate-900 dark:hover:text-ioc-text hover:border-slate-200/90 hover:shadow-2xs'
                 }`}
               >
-                <Icon size={14} className={`shrink-0 transition-colors ${on ? 'text-blue-600 dark:text-sky-400' : 'text-slate-400 dark:text-ioc-muted'}`} />
+                <Icon size={14} className={`shrink-0 transition-colors ${on ? 'text-blue-600 dark:text-sky-400' : 'text-slate-500 dark:text-ioc-muted'}`} />
                 <span>{label}</span>
               </button>
             </span>
@@ -64,8 +64,8 @@ export function ReportSelect({ value, onChange, options, ariaLabel }) {
           open ? 'border-[#0284c7] ring-[3px] ring-[rgba(2,132,199,0.15)]' : 'border-slate-200 dark:border-ioc-border hover:border-slate-300 dark:hover:border-ioc-border2'
         }`}
       >
-        <span className="flex-1 min-w-0 font-semibold text-slate-800 dark:text-ioc-text truncate block">{cur?.label}</span>
-        <ChevronDown size={16} className={`transition-transform duration-200 flex-shrink-0 text-slate-400 dark:text-ioc-dim ${open ? 'rotate-180' : ''}`} />
+        <span className="flex-1 min-w-0 font-semibold text-slate-900 dark:text-ioc-text truncate block">{cur?.label}</span>
+        <ChevronDown size={16} className={`transition-transform duration-200 flex-shrink-0 text-slate-500 dark:text-ioc-dim ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <div className="absolute top-[calc(100%+6px)] left-0 min-w-full z-[100] bg-white dark:bg-ioc-panel border border-slate-200 dark:border-ioc-border rounded-xl shadow-xl dark:shadow-black/60 overflow-hidden">
@@ -79,9 +79,9 @@ export function ReportSelect({ value, onChange, options, ariaLabel }) {
                   role="option"
                   aria-selected={sel}
                   onClick={() => { onChange(o.value); setOpen(false); }}
-                  className={`flex items-center gap-2.5 w-full py-2 px-2.5 border-none rounded-lg transition-all duration-150 text-left text-xs sm:text-sm text-slate-800 dark:text-ioc-text cursor-pointer hover:bg-slate-100 dark:hover:bg-ioc-panel2 ${sel ? 'bg-[rgba(2,132,199,0.12)]' : 'bg-transparent'}`}
+                  className={`flex items-center gap-2.5 w-full py-2 px-2.5 border-none rounded-lg transition-all duration-150 text-left text-xs sm:text-sm text-slate-900 dark:text-ioc-text cursor-pointer hover:bg-slate-100 dark:hover:bg-ioc-panel2 ${sel ? 'bg-[rgba(2,132,199,0.12)]' : 'bg-transparent'}`}
                 >
-                  <span className={`flex-1 text-sm ${sel ? 'font-semibold text-[#0284c7]' : 'font-medium text-slate-800 dark:text-[#e8eefb]'}`}>{o.label}</span>
+                  <span className={`flex-1 text-sm ${sel ? 'font-semibold text-sky-700' : 'font-medium text-slate-900 dark:text-slate-100'}`}>{o.label}</span>
                   {sel && <Check size={16} className="flex-shrink-0 text-[#0284c7]" />}
                 </button>
               );
@@ -100,7 +100,7 @@ export const DATE_OPTIONS = [
   { id: 'custom', label: 'Khoảng thời gian' },
 ];
 
-const DATE_INPUT = 'h-9 px-2.5 rounded-lg border border-slate-200 dark:border-ioc-border bg-white dark:bg-ioc-panel text-xs font-semibold text-slate-700 dark:text-ioc-text shadow-xs outline-none focus:border-[#0284c7] focus:ring-[3px] focus:ring-[rgba(2,132,199,0.15)]';
+const DATE_INPUT = 'h-9 px-2.5 rounded-lg border border-slate-200 dark:border-ioc-border bg-white dark:bg-ioc-panel text-xs font-semibold text-slate-600 dark:text-ioc-text shadow-xs outline-none focus:border-[#0284c7] focus:ring-[3px] focus:ring-[rgba(2,132,199,0.15)]';
 
 /** DateRangeSelector của bản gốc: nhóm nút Ngày/Tuần/Tháng/Khoảng thời gian, chế độ custom hiện ô Từ/Đến. */
 export function DateRangeSelector({ value, onChange, startDate, endDate, onStartDateChange, onEndDateChange }) {
@@ -130,12 +130,12 @@ export function DateRangeSelector({ value, onChange, startDate, endDate, onStart
       {value === 'custom' && (
         <div className="inline-flex items-center gap-2 max-md:w-full max-md:flex-wrap">
           <div className="inline-flex items-center gap-1.5 h-9 shrink-0">
-            <span className="text-xs font-semibold text-slate-600 dark:text-[#93a7cc] shrink-0 select-none">Từ</span>
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 shrink-0 select-none">Từ</span>
             <input type="date" aria-label="Từ ngày" title="Từ ngày" className={DATE_INPUT} value={startDate} max={endDate || today}
               onChange={(e) => { onStartDateChange(e.target.value); if (endDate && e.target.value > endDate) onEndDateChange(e.target.value); }} />
           </div>
           <div className="inline-flex items-center gap-1.5 h-9 shrink-0">
-            <span className="text-xs font-semibold text-slate-600 dark:text-[#93a7cc] shrink-0 select-none">Đến</span>
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 shrink-0 select-none">Đến</span>
             <input type="date" aria-label="Đến ngày" title="Đến ngày" className={DATE_INPUT} value={endDate} min={startDate} max={today}
               onChange={(e) => onEndDateChange(e.target.value)} />
           </div>

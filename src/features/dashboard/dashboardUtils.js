@@ -6,9 +6,9 @@ import {
 import { MODULE_TEXT } from './moduleText';
 
 // Cỡ chữ tuỳ biến của bản gốc (.text-micro / .text-nano / .text-submicro trong index.css gốc)
-export const MICRO = 'text-[0.6875rem] leading-4 tracking-[0.01em]';
-export const NANO = 'text-[0.625rem] leading-[0.875rem]';
-export const SUBMICRO = 'text-[10.5px] leading-[0.9375rem] tracking-[0.01em]';
+export const MICRO = 'text-2xs leading-4 tracking-[0.01em]';
+export const NANO = 'text-2xs leading-[0.875rem]';
+export const SUBMICRO = 'text-2xs leading-[0.9375rem] tracking-[0.01em]';
 
 const DAY = 24 * 60 * 60 * 1000;
 const isOnline = (c) => String(c?.status || '').toUpperCase() === 'ONLINE';

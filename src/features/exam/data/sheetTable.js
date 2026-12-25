@@ -1,20 +1,12 @@
 import { downloadWorkbook, readWorkbook } from './xlsx';
 
-/** Phần chung khi nhập, xuất bảng Excel: file mẫu có định dạng cột, tìm dòng tiêu đề, đọc từng cột theo tên. */
-
 export const fold = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('đ', 'd').replace(/[^a-z0-9]+/g, ' ').trim();
 export const fileName = (...parts) => `${fold(parts.join(' ')).replaceAll(' ', '-')}.xlsx`;
 export const tidy = (cell) => cell.text.replace(/\s+/g, ' ').trim().normalize();
 
-/* ---------- File mẫu ---------- */
-
 const LISTS = 'Danh mục';
 const formatText = (f) => (f.list ? `Chọn trong danh sách, xem trang ${LISTS}` : { date: 'Ngày/tháng/năm (dd/mm/yyyy)', int: 'Số nguyên' }[f.format] ?? 'Chữ');
 
-/**
- * Tải file mẫu. fields: danh sách cột như ở readTable, thêm format ('date' | 'int', bỏ trống là chữ),
- * list (các giá trị được chọn), length (đúng số ký tự). Cột bắt buộc có dấu * ở tiêu đề.
- */
 export function downloadTemplate(file, name, fields) {
   const listed = fields.filter((f) => f.list?.length);
   const letter = (f) => String.fromCharCode(65 + listed.indexOf(f));
@@ -32,22 +24,14 @@ export function downloadTemplate(file, name, fields) {
   ]);
 }
 
-/* ---------- Đọc và báo lỗi ---------- */
-
-/** Lỗi chung của cả file, chưa đọc được dòng nào */
 const fileError = (text, column = 'File') => ({ rows: [], issues: [{ line: null, id: '', column, text }] });
 
-/**
- * Đọc file theo danh sách cột [{ key, title, names, need }]. Trả về { rows: [{ line, cells: { [key]: { text, number } } }], issues }.
- * File sai mẫu thì rows rỗng, issues nêu từng lỗi { line, id, column, text }.
- */
 export async function readTable(file, fields, noun) {
   if (!/\.xlsx$/i.test(file.name)) return fileError('Chỉ nhận file .xlsx. Nếu đang dùng .xls hoặc .csv, mở bằng Excel rồi lưu lại dạng .xlsx.');
   if (file.size > 5_000_000) return fileError('File lớn hơn 5 MB. Tách danh sách thành nhiều file nhỏ hơn.');
   const sheet = await readWorkbook(file).catch(() => null);
   if (!sheet) return fileError('Không đọc được file này. Mở bằng Excel, lưu lại dạng .xlsx rồi thử lại.');
 
-  // Dòng tiêu đề là dòng khớp nhiều tên cột nhất, nên phía trên có tiêu đề khác cũng không sao
   let head = { count: 0, at: -1, columns: {} };
   sheet.forEach(({ cells }, at) => {
     const titles = Array.from(cells, (c) => fold(c?.text ?? ''));
@@ -66,13 +50,11 @@ export async function readTable(file, fields, noun) {
   return { rows, issues: [] };
 }
 
-/** Các lỗi của một dòng theo thứ tự cột. errors: { [cột]: nội dung }; ô bắt buộc bỏ trống thì báo thiếu. */
 export const issuesOf = (fields, { line, cells }, id, errors) => fields.flatMap((f) => {
   const text = f.need && !cells[f.key].text ? 'Đang để trống, cột này bắt buộc.' : errors[f.key];
   return text ? [{ line, id, column: f.title, text }] : [];
 });
 
-/** Trả về hàm tìm giá trị trùng trong cùng file: repeated(cột, giá trị, dòng) là câu báo lỗi, hoặc null nếu gặp lần đầu */
 export function findRepeats() {
   const seen = new Map();
   return (column, value, line) => {

@@ -44,7 +44,7 @@ export function PackagesModal({ open, catalog, saving, onClose, onSave, onDelete
   return (
     <Dialog open={open} onClose={onClose} icon={Boxes} size="xl" title="Cấu hình các gói bản quyền (Gói cơ bản & Gói AI mẫu)" subtitle="Quản lý gói cơ bản mặc định, các gói AI chuyên ngành và tạo gói tùy chỉnh"
       footer={<div className="flex w-full justify-between gap-2">
-        {!isBasic && !isNew ? <Btn icon={Trash2} className="border-rose-200 text-rose-600 hover:bg-rose-50" onClick={() => onDelete(v.code, v.name)}>Xóa gói mẫu</Btn> : <span />}
+        {!isBasic && !isNew ? <Btn icon={Trash2} className="border-rose-200 text-rose-700 dark:text-rose-300 hover:bg-rose-50" onClick={() => onDelete(v.code, v.name)}>Xóa gói mẫu</Btn> : <span />}
         <div className="flex gap-2"><Btn onClick={onClose}>Hủy bỏ</Btn><Btn variant="primary" loading={saving} onClick={submit}>{isNew ? 'Tạo & lưu gói mới' : 'Lưu cấu hình gói'}</Btn></div>
       </div>}>
       <div className="grid gap-4 md:grid-cols-[240px_1fr]">
@@ -54,8 +54,8 @@ export function PackagesModal({ open, catalog, saving, onClose, onSave, onDelete
             <button key={it.code} type="button" onClick={() => setSel(it.code)}
               className={clsx('rounded-xl border p-2.5 text-left text-xs', sel === it.code ? 'border-blue-500 bg-blue-500/10 ring-1 ring-blue-500/20' : 'border-slate-200 hover:border-slate-300 dark:border-slate-700')}>
               <span className="block font-bold text-slate-900 dark:text-white">{it.name}</span>
-              <span className="font-mono text-[10px] text-slate-500">{it.code} · {it.count} module</span>
-              {it.basic && <span className="ml-1 rounded bg-emerald-500/15 px-1 text-[10px] font-bold text-emerald-700">Gói cơ bản</span>}
+              <span className="font-mono text-2xs text-slate-500 dark:text-slate-400">{it.code} · {it.count} module</span>
+              {it.basic && <span className="ml-1 rounded bg-emerald-500/15 px-1 text-2xs font-bold text-emerald-700 dark:text-emerald-300">Gói cơ bản</span>}
             </button>
           ))}
           <Btn icon={Plus} variant="soft" onClick={() => setSel('__new__')} className={clsx(isNew && 'ring-1 ring-blue-500/30')}>Thêm gói mới</Btn>
@@ -78,7 +78,7 @@ export function PackagesModal({ open, catalog, saving, onClose, onSave, onDelete
             </div>
           )}
           <label className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-slate-200 p-2.5 text-xs font-medium dark:border-slate-700">
-            <span>Bao gồm chức năng IoT (Thiết bị & Lịch sử cảm biến)<span className="ml-2 text-[10px] text-slate-500">{v.iot_enabled ? 'Đang bật trong gói này' : 'Không bao gồm IoT'}</span></span>
+            <span>Bao gồm chức năng IoT (Thiết bị & Lịch sử cảm biến)<span className="ml-2 text-2xs text-slate-500 dark:text-slate-400">{v.iot_enabled ? 'Đang bật trong gói này' : 'Không bao gồm IoT'}</span></span>
             <input type="checkbox" checked={v.iot_enabled} onChange={set('iot_enabled')} />
           </label>
           <FieldLabel label={isBasic ? 'Danh sách module AI trong gói cơ bản' : 'Danh sách module AI thuộc gói này'}>

@@ -33,7 +33,7 @@ function rangeOf(preset, from, to) {
 }
 
 const Label = ({ icon: Icon, children }) => (
-  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200"><Icon size={13} className="shrink-0 text-blue-500" /><span>{children}</span></label>
+  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-100"><Icon size={13} className="shrink-0 text-blue-500" /><span>{children}</span></label>
 );
 const CARD = 'flex flex-col gap-1 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4 shadow-sm';
 
@@ -110,13 +110,13 @@ export default function IotHistoryPage() {
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {activeFilters > 0 && (
-              <Btn variant="ghost" size="sm" onClick={reset} className="gap-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40">
-                <RotateCcw size={13} /><span>Xóa bộ lọc</span><span className="rounded-full bg-rose-100 px-1.5 text-[10px] font-black dark:bg-rose-900/60">{activeFilters}</span>
+              <Btn variant="ghost" size="sm" onClick={reset} className="gap-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40">
+                <RotateCcw size={13} /><span>Xóa bộ lọc</span><span className="rounded-full bg-rose-100 px-1.5 text-2xs font-bold dark:bg-rose-900/60">{activeFilters}</span>
               </Btn>
             )}
             <Btn variant="secondary" size="sm" onClick={() => navigate('/iot-devices')} className="gap-1.5 text-xs font-bold"><Radio size={14} className="text-blue-500" /><span>Quản lý thiết bị IoT</span></Btn>
             <div className="flex items-center gap-2 text-xs">
-              <span className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200"><RefreshCw size={13} className={auto > 0 ? 'animate-spin text-emerald-500 [animation-duration:3s]' : 'text-blue-500'} />Tự động cập nhật:</span>
+              <span className="flex items-center gap-1.5 font-bold text-slate-600 dark:text-slate-100"><RefreshCw size={13} className={auto > 0 ? 'animate-spin text-emerald-500 [animation-duration:3s]' : 'text-blue-500'} />Tự động cập nhật:</span>
               <Sel size="sm" value={auto} onChange={(v) => setAuto(Number(v))} options={AUTO} className="!w-24" title="Tự động cập nhật" />
             </div>
             <Btn variant="secondary" size="sm" onClick={exportCsv} disabled={!items.length} className="gap-1.5 text-xs font-bold"><Download size={14} className="text-emerald-600 dark:text-emerald-400" /><span>Xuất Excel</span></Btn>
@@ -127,10 +127,10 @@ export default function IotHistoryPage() {
           <div className="flex min-w-0 flex-col">
             <Label icon={Search}>Tìm kiếm</Label>
             <div className="relative flex items-center">
-              <Search size={14} className="pointer-events-none absolute left-3 text-slate-400" />
+              <Search size={14} className="pointer-events-none absolute left-3 text-slate-500 dark:text-slate-400" />
               <input type="text" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo mã, tên thiết bị, vị trí, metric..." aria-label="Tìm kiếm"
-                className="h-[38px] w-full rounded-xl border border-slate-200 bg-white py-1.5 pl-9 pr-8 text-xs font-bold text-slate-900 placeholder-slate-400 outline-none transition-all placeholder:font-normal focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" />
-              {q && <button type="button" onClick={() => setQ('')} aria-label="Xóa" className="absolute right-2.5 rounded-md p-0.5 text-slate-400 transition-colors hover:text-slate-600 dark:hover:text-slate-200"><X size={13} /></button>}
+                className="h-[38px] w-full rounded-xl border border-slate-200 bg-white py-1.5 pl-9 pr-8 text-xs font-bold text-slate-900 placeholder-slate-500 outline-none transition-all placeholder:font-normal focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" />
+              {q && <button type="button" onClick={() => setQ('')} aria-label="Xóa" className="absolute right-2.5 rounded-md p-0.5 text-slate-500 dark:text-slate-400 transition-colors hover:text-slate-900 dark:hover:text-slate-100"><X size={13} /></button>}
             </div>
           </div>
           <div className="flex min-w-0 flex-col"><Label icon={Building2}>Cơ sở</Label>
@@ -148,29 +148,29 @@ export default function IotHistoryPage() {
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <div className={CARD}>
-          <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200"><span>Tổng bản ghi đo đạc</span><Activity size={16} className="text-blue-500" /></div>
-          <div className="mt-1 flex items-baseline gap-2"><span className="font-mono text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100">{summary.total_readings ?? total}</span><span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">bản ghi</span></div>
-          <p className="mt-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">{RANGE_LABEL[preset]}</p>
+          <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-100"><span>Tổng bản ghi đo đạc</span><Activity size={16} className="text-blue-500" /></div>
+          <div className="mt-1 flex items-baseline gap-2"><span className="font-mono text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{summary.total_readings ?? total}</span><span className="text-2xs font-bold text-slate-500 dark:text-slate-400">bản ghi</span></div>
+          <p className="mt-0.5 text-2xs font-semibold text-slate-500 dark:text-slate-400">{RANGE_LABEL[preset]}</p>
         </div>
         <div className={CARD}>
-          <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200"><span>Cảnh báo / Vượt ngưỡng</span><AlertTriangle size={16} className="text-rose-500" /></div>
+          <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-100"><span>Cảnh báo / Vượt ngưỡng</span><AlertTriangle size={16} className="text-rose-500" /></div>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className={`font-mono text-2xl font-black tracking-tight ${(summary.total_breaches || 0) > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>{summary.total_breaches || 0}</span>
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{(summary.total_breaches || 0) > 0 ? 'cảnh báo' : 'an toàn'}</span>
+            <span className={`font-mono text-xl font-bold tracking-tight ${(summary.total_breaches || 0) > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>{summary.total_breaches || 0}</span>
+            <span className="text-2xs font-bold text-slate-500 dark:text-slate-400">{(summary.total_breaches || 0) > 0 ? 'cảnh báo' : 'an toàn'}</span>
           </div>
-          <p className="mt-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">Vượt ngưỡng cảnh báo</p>
+          <p className="mt-0.5 text-2xs font-semibold text-slate-500 dark:text-slate-400">Vượt ngưỡng cảnh báo</p>
         </div>
         <div className={CARD}>
-          <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200"><span>Thiết bị truyền dữ liệu</span><Radio size={16} className="text-emerald-500" /></div>
-          <div className="mt-1 flex items-baseline gap-2"><span className="font-mono text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100">{summary.active_devices ?? 0}</span><span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">/{deviceCount} thiết bị</span></div>
-          <p className="mt-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">Cảm biến đang gửi dữ liệu</p>
+          <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-100"><span>Thiết bị truyền dữ liệu</span><Radio size={16} className="text-emerald-500" /></div>
+          <div className="mt-1 flex items-baseline gap-2"><span className="font-mono text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{summary.active_devices ?? 0}</span><span className="text-2xs font-bold text-slate-500 dark:text-slate-400">/{deviceCount} thiết bị</span></div>
+          <p className="mt-0.5 text-2xs font-semibold text-slate-500 dark:text-slate-400">Cảm biến đang gửi dữ liệu</p>
         </div>
         <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200"><span>Chỉ số đo trung bình</span><Thermometer size={16} className="text-amber-500" /></div>
+          <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-100"><span>Chỉ số đo trung bình</span><Thermometer size={16} className="text-amber-500" /></div>
           <div className="grid grid-cols-3 gap-1 pt-1 text-center font-mono">
-            <div className="rounded-lg bg-amber-50/60 p-1 dark:bg-amber-950/40"><span className="block font-sans text-[10px] font-bold text-amber-600 dark:text-amber-400">Nhiệt độ (°C)</span><span className="text-xs font-black text-slate-900 dark:text-slate-100">{ms.temperature?.avg ?? '--'}°C</span></div>
-            <div className="rounded-lg bg-cyan-50/60 p-1 dark:bg-cyan-950/40"><span className="block font-sans text-[10px] font-bold text-cyan-600 dark:text-cyan-400">Độ ẩm (%)</span><span className="text-xs font-black text-slate-900 dark:text-slate-100">{ms.humidity?.avg ?? '--'}%</span></div>
-            <div className="rounded-lg bg-purple-50/60 p-1 dark:bg-purple-950/40"><span className="block font-sans text-[10px] font-bold text-purple-600 dark:text-purple-400">Bụi mịn PM2.5</span><span className="text-xs font-black text-slate-900 dark:text-slate-100">{ms.pm2_5?.avg ?? '--'}</span></div>
+            <div className="rounded-lg bg-amber-50/60 p-1 dark:bg-amber-950/40"><span className="block font-sans text-2xs font-bold text-amber-700 dark:text-amber-400">Nhiệt độ (°C)</span><span className="text-xs font-bold text-slate-900 dark:text-slate-100">{ms.temperature?.avg ?? '--'}°C</span></div>
+            <div className="rounded-lg bg-cyan-50/60 p-1 dark:bg-cyan-950/40"><span className="block font-sans text-2xs font-bold text-cyan-600 dark:text-cyan-400">Độ ẩm (%)</span><span className="text-xs font-bold text-slate-900 dark:text-slate-100">{ms.humidity?.avg ?? '--'}%</span></div>
+            <div className="rounded-lg bg-purple-50/60 p-1 dark:bg-purple-950/40"><span className="block font-sans text-2xs font-bold text-purple-700 dark:text-purple-400">Bụi mịn PM2.5</span><span className="text-xs font-bold text-slate-900 dark:text-slate-100">{ms.pm2_5?.avg ?? '--'}</span></div>
           </div>
         </div>
       </div>
@@ -178,7 +178,7 @@ export default function IotHistoryPage() {
       <TrendChart data={chart.data} loading={chart.isLoading} bucket={bucket} onBucket={setBucket} />
 
       <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
-        <h3 className="flex items-center gap-2 text-base font-black text-slate-900 dark:text-slate-100">
+        <h3 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-slate-100">
           <span>Danh sách Nhật ký Đo đạc Telemetry</span>
           <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{total}</span>
         </h3>
@@ -190,16 +190,16 @@ export default function IotHistoryPage() {
             ) : items.map((o, i) => (
               <TR key={o.id ?? `${o.device_id}_${o.ts}_${i}`} className={o.is_breach ? 'bg-rose-50/30 dark:bg-rose-950/10' : ''}>
                 <TD className="text-center font-mono text-xs font-bold text-slate-500 dark:text-slate-400">{(page - 1) * pageSize + i + 1}</TD>
-                <TD className="whitespace-nowrap font-mono text-xs font-bold text-slate-800 dark:text-slate-200">{fmtDateTime(o.ts)}</TD>
-                <TD><div><div className="text-xs font-bold text-slate-900 dark:text-slate-100">{o.device_name || o.device_code}</div><div className="font-mono text-[10px] font-bold text-slate-500 dark:text-slate-400">{o.device_code}</div></div></TD>
-                <TD className="text-xs font-semibold text-slate-700 dark:text-slate-300"><div className="flex items-center gap-1.5"><MapPin size={12} className="shrink-0 text-slate-400" /><span className="max-w-[180px] truncate">{locationOf(o)}</span></div></TD>
-                <TD><span className="inline-flex items-center gap-1 text-xs font-bold text-slate-800 dark:text-slate-200">{metricLabel(o.metric)}</span></TD>
-                <TD><span className={`font-mono text-xs font-black ${o.is_breach ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100'}`}>{o.value} {o.unit}</span></TD>
+                <TD className="whitespace-nowrap font-mono text-xs font-bold text-slate-900 dark:text-slate-100">{fmtDateTime(o.ts)}</TD>
+                <TD><div><div className="text-xs font-bold text-slate-900 dark:text-slate-100">{o.device_name || o.device_code}</div><div className="font-mono text-2xs font-bold text-slate-500 dark:text-slate-400">{o.device_code}</div></div></TD>
+                <TD className="text-xs font-semibold text-slate-600 dark:text-slate-300"><div className="flex items-center gap-1.5"><MapPin size={12} className="shrink-0 text-slate-500 dark:text-slate-400" /><span className="max-w-[180px] truncate">{locationOf(o)}</span></div></TD>
+                <TD><span className="inline-flex items-center gap-1 text-xs font-bold text-slate-900 dark:text-slate-100">{metricLabel(o.metric)}</span></TD>
+                <TD><span className={`font-mono text-xs font-bold ${o.is_breach ? 'text-rose-700 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100'}`}>{o.value} {o.unit}</span></TD>
                 <TD className="font-mono text-xs font-bold text-slate-600 dark:text-slate-300">{thresholdText(o.threshold_min, o.threshold_max, o.unit)}</TD>
                 <TD align="center">{o.is_breach
-                  ? <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-600 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-400"><AlertTriangle size={11} />Vượt ngưỡng</span>
-                  : <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-600 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400"><CheckCircle2 size={11} />Bình thường</span>}</TD>
-                <TD align="center"><Btn variant="ghost" size="sm" onClick={() => setDetail(o)} className="h-7 w-7 !p-0 text-slate-500 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950/40" title="Xem chi tiết" aria-label="Xem chi tiết"><Eye size={14} /></Btn></TD>
+                  ? <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-2xs font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-400"><AlertTriangle size={11} />Vượt ngưỡng</span>
+                  : <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-2xs font-bold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400"><CheckCircle2 size={11} />Bình thường</span>}</TD>
+                <TD align="center"><Btn variant="ghost" size="sm" onClick={() => setDetail(o)} className="h-7 w-7 !p-0 text-slate-500 dark:text-slate-400 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-950/40" title="Xem chi tiết" aria-label="Xem chi tiết"><Eye size={14} /></Btn></TD>
               </TR>
             ))}
           </TBody>
@@ -208,7 +208,7 @@ export default function IotHistoryPage() {
       </div>
 
       <Dialog open={!!detail} onClose={() => setDetail(null)} title="Chi tiết Bản ghi Telemetry IoT"
-        icon={<div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${detail?.is_breach ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-400' : 'border-blue-100 bg-blue-50 text-blue-600 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-400'}`}>{detail?.is_breach ? <AlertTriangle size={20} /> : <Radio size={20} />}</div>}
+        icon={<div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${detail?.is_breach ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-400' : 'border-blue-100 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-400'}`}>{detail?.is_breach ? <AlertTriangle size={20} /> : <Radio size={20} />}</div>}
         footer={<Btn variant="secondary" onClick={() => setDetail(null)}>Đóng</Btn>}>
         {detail && (
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-xs">

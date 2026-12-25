@@ -38,10 +38,10 @@ export const quickTone = (s, on) => (!on ? 'border-slate-200 dark:border-slate-7
       : s >= 300 ? 'border-sky-400 dark:border-sky-600 bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 shadow-sm'
         : 'border-emerald-400 dark:border-emerald-600 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 shadow-sm');
 
-export const LBL = 'mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300';
-export const FIELD = 'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
+export const LBL = 'mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300';
+export const FIELD = 'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
 export const SBTN = 'inline-flex items-center justify-center gap-2 rounded-lg border font-semibold transition-all disabled:pointer-events-none disabled:opacity-50';
-export const SBTN_SECONDARY = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm';
+export const SBTN_SECONDARY = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm';
 export const SBTN_PRIMARY = 'bg-blue-600 hover:bg-blue-700 text-white border-transparent shadow-sm';
 
 /** Thẻ số liệu có biểu tượng bên trái. */
@@ -56,7 +56,7 @@ export const InfoCard = ({ icon: Icon, iconClass, label, value }) => (
 export const MetricCard = ({ icon: Icon, iconClass, label, value }) => (
   <div className="flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-[#0f172a]">
     <div className="flex items-center justify-between"><span className="text-xs font-bold text-slate-500 dark:text-slate-400">{label}</span><Icon size={16} className={iconClass} /></div>
-    <div className="mt-2 text-xl font-black text-slate-900 dark:text-white">{value}</div>
+    <div className="mt-2 text-xl font-bold text-slate-900 dark:text-white">{value}</div>
   </div>
 );
 
@@ -85,19 +85,19 @@ export function StatusCodePicker({ selected, onToggle, onAdd, onClear }) {
     <div className="relative w-full lg:w-48" ref={ref}>
       <label className={LBL}><Hash size={14} className="text-blue-500" /> Mã HTTP</label>
       <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => { setOpen((v) => !v); setErr(''); }}
-        className={clsx('flex h-9 w-full items-center justify-between gap-2 rounded-lg border bg-white px-3 text-sm font-semibold text-slate-800 shadow-sm transition-all dark:bg-slate-900 dark:text-slate-100',
-          selected.length ? 'border-blue-600 text-blue-600 dark:text-sky-300' : 'border-slate-200 hover:border-slate-300 dark:border-slate-700')}>
+        className={clsx('flex h-9 w-full items-center justify-between gap-2 rounded-lg border bg-white px-3 text-sm font-semibold text-slate-900 shadow-sm transition-all dark:bg-slate-900 dark:text-slate-100',
+          selected.length ? 'border-blue-600 text-blue-700 dark:text-sky-300' : 'border-slate-200 hover:border-slate-300 dark:border-slate-700')}>
         <span className="truncate font-mono text-xs sm:text-sm">{summary}</span>
         <span className="flex shrink-0 items-center gap-1">
-          {selected.length > 0 && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-50 px-1.5 text-xs font-bold text-blue-600 dark:bg-blue-950/60">{selected.length}</span>}
-          <ChevronDown size={15} className={clsx('text-slate-400 transition-transform duration-200', open && 'rotate-180')} />
+          {selected.length > 0 && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-50 px-1.5 text-xs font-bold text-blue-700 dark:text-blue-300 dark:bg-blue-950/60">{selected.length}</span>}
+          <ChevronDown size={15} className={clsx('text-slate-500 dark:text-slate-400 transition-transform duration-200', open && 'rotate-180')} />
         </span>
       </button>
       {open && (
         <div className="absolute left-0 top-full z-50 mt-1.5 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/60 sm:w-80">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-2 dark:border-slate-800">
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-200">{selected.length ? `Đã chọn ${selected.length} mã` : 'Mã HTTP'}</span>
-            {selected.length > 0 && <button type="button" onClick={() => { onClear(); setCustom(''); setErr(''); }} className="text-xs font-semibold text-rose-600 hover:underline dark:text-rose-400">Xóa chọn</button>}
+            <span className="text-xs font-bold text-slate-600 dark:text-slate-100">{selected.length ? `Đã chọn ${selected.length} mã` : 'Mã HTTP'}</span>
+            {selected.length > 0 && <button type="button" onClick={() => { onClear(); setCustom(''); setErr(''); }} className="text-xs font-semibold text-rose-700 hover:underline dark:text-rose-400">Xóa chọn</button>}
           </div>
           <div className="border-b border-slate-100 bg-slate-50/70 p-2.5 dark:border-slate-800 dark:bg-slate-900/40">
             <div className="flex items-center gap-2">
@@ -106,7 +106,7 @@ export function StatusCodePicker({ selected, onToggle, onAdd, onClear }) {
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} className={clsx(FIELD, 'h-8 font-mono text-xs')} />
               <button type="button" onClick={add} className={clsx(SBTN, SBTN_SECONDARY, 'h-8 shrink-0 px-3 text-xs')}>Thêm</button>
             </div>
-            {err && <p role="alert" className="mb-0 mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">{err}</p>}
+            {err && <p role="alert" className="mb-0 mt-1 text-xs font-medium text-rose-700 dark:text-rose-400">{err}</p>}
           </div>
           <div className="flex max-h-72 flex-col gap-2.5 overflow-y-auto p-2">
             {STATUS_GROUPS.map((g) => (
@@ -117,7 +117,7 @@ export function StatusCodePicker({ selected, onToggle, onAdd, onClear }) {
                     const on = selected.includes(code);
                     return (
                       <button key={code} type="button" aria-pressed={on} onClick={() => onToggle(code)}
-                        className={clsx('flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors', on ? 'bg-blue-50 font-semibold text-blue-600 dark:bg-blue-950/50 dark:text-blue-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/70')}>
+                        className={clsx('flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors', on ? 'bg-blue-50 font-semibold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800/70')}>
                         <span className="flex min-w-0 items-center gap-2"><span className={clsx('inline-flex items-center justify-center rounded border px-1.5 py-0.5 font-mono text-xs font-bold', statusTone(code))}>{code}</span><span className="truncate">{label}</span></span>
                         {on && <Check size={14} className="shrink-0" />}
                       </button>
@@ -157,7 +157,7 @@ export function DateRangePills({ value, onChange, from, to, setFrom, setTo }) {
       {value === 'custom' && (
         <div className="flex items-center gap-1.5">
           <input type="date" aria-label="Từ ngày" value={from} onChange={(e) => setFrom(e.target.value)} className={clsx(FIELD, 'w-36 text-xs')} />
-          <span className="text-slate-400">–</span>
+          <span className="text-slate-500 dark:text-slate-400">–</span>
           <input type="date" aria-label="Đến ngày" value={to} onChange={(e) => setTo(e.target.value)} className={clsx(FIELD, 'w-36 text-xs')} />
         </div>
       )}
@@ -170,13 +170,13 @@ export function LogPager({ page, pageSize, total, count, onPage, onSize }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const from = total ? (page - 1) * pageSize + 1 : 0;
   const to = total ? (page - 1) * pageSize + count : 0;
-  const nb = 'flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800';
+  const nb = 'flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 dark:text-slate-400 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800';
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2.5 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
       <div className="flex flex-wrap items-center gap-4">
         <span>Hiển thị {from} – {to} trên tổng số {total.toLocaleString('vi-VN')} nhật ký</span>
         <label className="flex items-center gap-2">Hiển thị mỗi trang
-          <select value={pageSize} onChange={(e) => onSize(Number(e.target.value))} className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+          <select value={pageSize} onChange={(e) => onSize(Number(e.target.value))} className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
             {[10, 20, 50, 100].map((n) => <option key={n} value={n}>{n} / trang</option>)}
           </select>
         </label>

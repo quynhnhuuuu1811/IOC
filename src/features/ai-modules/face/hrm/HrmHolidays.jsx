@@ -157,7 +157,7 @@ export default function HrmHolidays() {
       {notice}
 
       <Panel>
-        <PanelTitle icon={CalendarDays} title="Nghỉ lễ" iconClass="text-emerald-600 dark:text-emerald-400"
+        <PanelTitle icon={CalendarDays} title="Nghỉ lễ" iconClass="text-emerald-700 dark:text-emerald-400"
           actions={
             <Btn icon={RefreshCw} onClick={() => holQ.refetch()} loading={holQ.isFetching}>Tải lại</Btn>
           }
@@ -191,7 +191,7 @@ export default function HrmHolidays() {
           </div>
           {hasFilter && (
             <button type="button" onClick={resetFilters}
-              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg border-0 bg-transparent px-2.5 text-xs font-semibold text-[#0284c7] transition-colors hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-500/15">
+              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg border-0 bg-transparent px-2.5 text-xs font-semibold text-sky-700 transition-colors hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-500/15">
               <RotateCcw size={13} />Xóa lọc
             </button>
           )}
@@ -209,11 +209,11 @@ export default function HrmHolidays() {
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder="VD: Quốc khánh" className={inputCls} />
             </div>
             <div className="flex h-9 items-center gap-4 px-1">
-              <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-ink">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-ink">
                 <input type="checkbox" checked={isPaid} onChange={(e) => setIsPaid(e.target.checked)} className="h-4 w-4 accent-[#0284c7]" />
                 <span>Có lương</span>
               </label>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-ink">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-ink">
                 <input type="checkbox" checked={isRecurring} onChange={(e) => setIsRecurring(e.target.checked)} className="h-4 w-4 accent-[#0284c7]" />
                 <span>Lặp hàng năm</span>
               </label>
@@ -225,7 +225,7 @@ export default function HrmHolidays() {
 
       <div className={tableCardCls}>
         <div className="w-full overflow-x-auto">
-          <table className="w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-800 dark:text-slate-100">
+          <table className="w-full min-w-max border-collapse whitespace-nowrap text-left text-sm text-slate-900 dark:text-slate-100">
             <thead>
               <tr>
                 <Th align="center" className="w-16">STT</Th>
@@ -240,11 +240,11 @@ export default function HrmHolidays() {
                 <EmptyRow colSpan={canEdit ? 5 : 4} icon={CalendarDays} title="Không có ngày nghỉ lễ phù hợp" />
               ) : pagedRows.map((h, i) => (
                 <Tr key={h.id}>
-                  <Td align="center" className="text-xs font-medium tabular-nums text-slate-500">{startIdx + i + 1}</Td>
-                  <Td className="font-mono text-xs tabular-nums text-slate-700 dark:text-slate-300">{dmy(h.holiday_date)}</Td>
+                  <Td align="center" className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">{startIdx + i + 1}</Td>
+                  <Td className="font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">{dmy(h.holiday_date)}</Td>
                   <Td>
-                    <div className="font-bold text-slate-800 dark:text-slate-100">{h.name}</div>
-                    <div className="mt-0.5 text-xs text-slate-400">{h.note || (h.is_recurring ? 'BLLĐ 2019 Điều 112' : `Lịch nghỉ lễ ${String(h.holiday_date || year).slice(0, 4)}`)}</div>
+                    <div className="font-bold text-slate-900 dark:text-slate-100">{h.name}</div>
+                    <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{h.note || (h.is_recurring ? 'BLLĐ 2019 Điều 112' : `Lịch nghỉ lễ ${String(h.holiday_date || year).slice(0, 4)}`)}</div>
                   </Td>
                   <Td align="center">
                     <div className="flex flex-wrap items-center justify-center gap-1.5">
@@ -254,7 +254,7 @@ export default function HrmHolidays() {
                         </span>
                       )}
                       {h.is_recurring && (
-                        <span className="inline-flex rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-[#0284c7] dark:bg-sky-500/15 dark:text-sky-300">
+                        <span className="inline-flex rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">
                           Lặp hàng năm
                         </span>
                       )}
@@ -264,11 +264,11 @@ export default function HrmHolidays() {
                     <Td align="center">
                       <div className="flex items-center justify-center gap-1.5">
                         <button type="button" title="Chỉnh sửa ngày lễ" aria-label={`Chỉnh sửa ${h.name}`} onClick={() => setEditing({ ...h })}
-                          className="inline-flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-sky-50 hover:text-[#0284c7] dark:text-slate-400 dark:hover:bg-sky-500/15 dark:hover:text-sky-300">
+                          className="inline-flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-sky-50 hover:text-sky-700 dark:text-slate-400 dark:hover:bg-sky-500/15 dark:hover:text-sky-300">
                           <Pencil size={15} />
                         </button>
                         <button type="button" title="Xóa" aria-label={`Xóa ${h.name}`} onClick={() => setDel(h)}
-                          className="inline-flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-rose-500 transition-colors hover:bg-rose-50 dark:hover:bg-rose-500/15">
+                          className="inline-flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-rose-700 dark:text-rose-300 transition-colors hover:bg-rose-50 dark:hover:bg-rose-500/15">
                           <Trash2 size={15} />
                         </button>
                       </div>
@@ -305,11 +305,11 @@ export default function HrmHolidays() {
               <input value={editing.note || ''} onChange={(e) => setEditing({ ...editing, note: e.target.value })} placeholder="VD: BLLĐ 2019 Điều 112" className={inputCls} />
             </FormField>
             <div className="flex items-center gap-5 pt-1">
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700 dark:text-ink">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600 dark:text-ink">
                 <input type="checkbox" checked={!!editing.is_paid} onChange={(e) => setEditing({ ...editing, is_paid: e.target.checked })} className="h-4 w-4 accent-[#0284c7]" />
                 <span>Có lương</span>
               </label>
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700 dark:text-ink">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600 dark:text-ink">
                 <input type="checkbox" checked={!!editing.is_recurring} onChange={(e) => setEditing({ ...editing, is_recurring: e.target.checked })} className="h-4 w-4 accent-[#0284c7]" />
                 <span>Lặp hàng năm</span>
               </label>

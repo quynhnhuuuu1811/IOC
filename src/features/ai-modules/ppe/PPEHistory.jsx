@@ -35,7 +35,7 @@ function PpeRules({ code }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/40">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-xs font-bold text-slate-700 dark:text-slate-200">Trang bị bắt buộc:</span>
+        <span className="text-xs font-bold text-slate-600 dark:text-slate-100">Trang bị bắt buộc:</span>
         {ITEMS.map((i) => {
           const on = cfg.requiredItems.includes(i.code);
           return <button key={i.code} type="button" disabled={saving} onClick={() => toggle(i.code)} aria-pressed={on}
@@ -120,14 +120,14 @@ export default function PPEHistory({ moduleCode = 'PPE' }) {
               const bad = isViolation(e.compliance_status);
               return (
                 <Tr key={`${e.id}-${i}`}>
-                  <Td align="center" className="font-mono text-xs text-slate-500">{h.page.offset + i + 1}</Td>
+                  <Td align="center" className="font-mono text-xs text-slate-500 dark:text-slate-400">{h.page.offset + i + 1}</Td>
                   <Td className="font-mono text-xs font-medium">{dDate(e.event_time)}</Td>
                   <Td className="font-mono text-xs text-slate-600 dark:text-slate-300">{dTime(e.event_time)}</Td>
                   <Td className="text-xs font-semibold">{e.camera_name || e.camera_code || '—'}</Td>
                   <Td className="font-mono text-xs">{e.user_code || '—'}</Td>
                   <Td className="text-xs font-semibold">{e.user_name || '—'}</Td>
                   <Td className="text-xs">{e.department_name || '—'}</Td>
-                  <Td><span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${bad ? 'border border-rose-500/30 bg-rose-500/15 text-rose-600 dark:text-rose-400' : 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'}`}>{statusText(e)}</span></Td>
+                  <Td><span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${bad ? 'border border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-rose-400' : 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'}`}>{statusText(e)}</span></Td>
                   <Td align="center"><SnapshotThumb src={snapshotOf(e)} className="mx-auto h-11 w-16 overflow-hidden rounded-md border border-slate-200 bg-slate-900 dark:border-slate-800" /></Td>
                   <Td align="center"><RowIconButton icon={Eye} title="Xem chi tiết" onClick={() => setDetail(e)} /></Td>
                 </Tr>

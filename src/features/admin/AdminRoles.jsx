@@ -76,18 +76,18 @@ export default function AdminRoles() {
   };
 
   return (
-    <div className="flex w-full select-none flex-col gap-4 font-sans text-slate-800 dark:text-[#e8eefb]">
+    <div className="flex w-full select-none flex-col gap-4 font-sans text-slate-900 dark:text-slate-100">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-[#0f172a]">
         <div className="flex flex-wrap items-center gap-2">
-          <Building2 size={16} className="text-slate-500" />
-          <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Doanh nghiệp:</span>
+          <Building2 size={16} className="text-slate-500 dark:text-slate-400" />
+          <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Doanh nghiệp:</span>
           <select value={selected} onChange={(e) => setOrgId(e.target.value)} aria-label="Doanh nghiệp"
             className="h-8 min-w-[240px] cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-800 dark:bg-slate-900 dark:text-white">
             {platform && <option value="">Tất cả Doanh nghiệp</option>}
             {orgs.map((o) => <option key={o.id} value={o.id}>{o.name || `Doanh nghiệp #${o.id}`} {o.code ? `(${o.code})` : ''}</option>)}
           </select>
           {!platform && (
-            <span title="Quản trị viên Doanh nghiệp chỉ xem vai trò trong đơn vị của mình" className="inline-flex items-center gap-1 rounded border border-amber-200/60 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:border-amber-800/40 dark:bg-amber-950/40 dark:text-amber-400">
+            <span title="Quản trị viên Doanh nghiệp chỉ xem vai trò trong đơn vị của mình" className="inline-flex items-center gap-1 rounded border border-amber-200/60 bg-amber-50 px-2 py-0.5 text-2xs font-semibold text-amber-700 dark:border-amber-800/40 dark:bg-amber-950/40 dark:text-amber-400">
               <Lock size={11} />Đơn vị trực thuộc
             </span>
           )}
@@ -96,7 +96,7 @@ export default function AdminRoles() {
           {platform && <LButton variant="secondary" icon={Sparkles} onClick={() => setInit(true)} className="h-8 border-indigo-200/80 bg-indigo-50 px-2.5 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800/80 dark:bg-indigo-950/50 dark:text-indigo-300">Khởi tạo từ mẫu</LButton>}
           <LButton variant="secondary" icon={Download} onClick={exportCsv} className="h-8 px-2.5">Xuất Excel</LButton>
           <LButton icon={Plus} onClick={() => setForm({ role: null })} className="h-8">Thêm vai trò</LButton>
-          {platform && selected && <button type="button" onClick={() => setOrgId('')} className="text-xs font-semibold text-rose-500 hover:text-rose-600">Xóa bộ lọc</button>}
+          {platform && selected && <button type="button" onClick={() => setOrgId('')} className="text-xs font-semibold text-rose-700 dark:text-rose-300 hover:text-rose-700">Xóa bộ lọc</button>}
         </div>
       </div>
 
@@ -124,23 +124,23 @@ export default function AdminRoles() {
                   <Tr key={r.id ?? r.code}>
                     <Td>
                       <div className="flex min-w-0 max-w-[200px] items-center gap-2">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400"><Shield size={14} /></div>
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10 text-blue-700 dark:text-blue-400"><Shield size={14} /></div>
                         <span className="truncate font-bold text-slate-900 dark:text-slate-100" title={r.name}>{r.name}</span>
                       </div>
                     </Td>
-                    <Td><code title={r.code} className="inline-block max-w-[165px] truncate rounded border border-slate-200 bg-slate-100 px-2 py-0.5 align-middle font-mono text-[11px] text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">{r.code}</code></Td>
+                    <Td><code title={r.code} className="inline-block max-w-[165px] truncate rounded border border-slate-200 bg-slate-100 px-2 py-0.5 align-middle font-mono text-2xs text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">{r.code}</code></Td>
                     <Td>
                       {sys ? (
-                        <span className="inline-flex items-center gap-1 rounded-md border border-amber-200/60 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"><Shield size={11} className="text-amber-500" />Toàn hệ thống</span>
+                        <span className="inline-flex items-center gap-1 rounded-md border border-amber-200/60 bg-amber-50 px-2 py-0.5 text-2xs font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"><Shield size={11} className="text-amber-500" />Toàn hệ thống</span>
                       ) : r.organization_id ? (
                         <div className="flex flex-col gap-0.5">
-                          <span className="inline-flex max-w-[180px] items-center gap-1 rounded-md border border-violet-200/60 bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300"><Building2 size={11} className="shrink-0 text-violet-500" /><span className="truncate">{orgName[r.organization_id] || `Doanh nghiệp #${r.organization_id}`}</span></span>
-                          {platform && !selected && <span className="ml-0.5 text-[10px] font-medium text-violet-600 dark:text-violet-400">Tùy biến riêng của Doanh nghiệp</span>}
+                          <span className="inline-flex max-w-[180px] items-center gap-1 rounded-md border border-violet-200/60 bg-violet-50 px-2 py-0.5 text-2xs font-semibold text-violet-700 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300"><Building2 size={11} className="shrink-0 text-violet-500" /><span className="truncate">{orgName[r.organization_id] || `Doanh nghiệp #${r.organization_id}`}</span></span>
+                          {platform && !selected && <span className="ml-0.5 text-2xs font-medium text-violet-700 dark:text-violet-400">Tùy biến riêng của Doanh nghiệp</span>}
                         </div>
                       ) : (
                         <div className="flex flex-col gap-0.5">
-                          <span className="inline-flex max-w-[165px] items-center gap-1 rounded-md border border-amber-200/60 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:border-amber-800/40 dark:bg-amber-950/40 dark:text-amber-300"><Sparkles size={11} className="shrink-0 text-amber-500" /><span className="truncate">Mẫu hệ thống (Template)</span></span>
-                          <span className="ml-0.5 text-[10px] text-slate-400">Mẫu nhân bản sang Doanh nghiệp (Không gán trực tiếp)</span>
+                          <span className="inline-flex max-w-[165px] items-center gap-1 rounded-md border border-amber-200/60 bg-amber-50 px-2 py-0.5 text-2xs font-semibold text-amber-700 dark:border-amber-800/40 dark:bg-amber-950/40 dark:text-amber-300"><Sparkles size={11} className="shrink-0 text-amber-500" /><span className="truncate">Mẫu hệ thống (Template)</span></span>
+                          <span className="ml-0.5 text-2xs text-slate-500 dark:text-slate-400">Mẫu nhân bản sang Doanh nghiệp (Không gán trực tiếp)</span>
                         </div>
                       )}
                     </Td>
@@ -148,11 +148,11 @@ export default function AdminRoles() {
                       <div className="flex flex-col items-start gap-1">
                         <button type="button" onClick={() => setForm({ role: r, readOnly: true })} title={`Xem quyền vai trò: ${r.name}`}
                           className="inline-flex min-h-8 items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-left hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800">
-                          <span className="text-[11px] leading-4">{line}{r.can_manage_subordinates ? ' · Cấp dưới' : ''}</span>
+                          <span className="text-2xs leading-4">{line}{r.can_manage_subordinates ? ' · Cấp dưới' : ''}</span>
                           <Eye size={14} className="shrink-0 text-slate-500 dark:text-slate-400" />
                         </button>
                         {total > 0 && (
-                          <span title={st.map(([k, v]) => `${k}: ${v.join(', ')}`).join('\n')} className="inline-flex items-center gap-0.5 rounded border border-indigo-200/60 bg-indigo-50 px-1.5 py-px text-[10px] font-medium text-indigo-700 dark:border-indigo-800/50 dark:bg-indigo-950/40 dark:text-indigo-400">
+                          <span title={st.map(([k, v]) => `${k}: ${v.join(', ')}`).join('\n')} className="inline-flex items-center gap-0.5 rounded border border-indigo-200/60 bg-indigo-50 px-1.5 py-px text-2xs font-medium text-indigo-700 dark:border-indigo-800/50 dark:bg-indigo-950/40 dark:text-indigo-400">
                             <Layers size={10} />Sub-tabs: {total}
                           </span>
                         )}
@@ -162,9 +162,9 @@ export default function AdminRoles() {
                     <Td align="right">
                       <div className="flex items-center justify-end gap-1.5">
                         <ActionBtn icon={Pencil} title={sys ? 'Xem / Sửa quyền hệ thống' : 'Sửa quyền hạn'} onClick={() => setForm({ role: r })} className="h-7 w-7" />
-                        {platform && r.organization_id && <ActionBtn icon={Copy} title="Nhân bản vai trò sang Doanh nghiệp" onClick={() => setClone(r)} className="h-7 w-7 text-indigo-600 hover:bg-indigo-50" />}
-                        {platform && !r.organization_id && !sys && selected && <ActionBtn icon={Settings2} title="Nhân bản và tùy biến quyền riêng cho Doanh nghiệp này" onClick={() => customize(r)} className="h-7 w-7 text-indigo-600 hover:bg-indigo-50" />}
-                        {platform && r.organization_id && r.template_id && <ActionBtn icon={RotateCcw} title="Khôi phục về mẫu hệ thống chung" onClick={() => setDel({ ...r, isResetDefault: true })} className="h-7 w-7 text-amber-600" />}
+                        {platform && r.organization_id && <ActionBtn icon={Copy} title="Nhân bản vai trò sang Doanh nghiệp" onClick={() => setClone(r)} className="h-7 w-7 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50" />}
+                        {platform && !r.organization_id && !sys && selected && <ActionBtn icon={Settings2} title="Nhân bản và tùy biến quyền riêng cho Doanh nghiệp này" onClick={() => customize(r)} className="h-7 w-7 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50" />}
+                        {platform && r.organization_id && r.template_id && <ActionBtn icon={RotateCcw} title="Khôi phục về mẫu hệ thống chung" onClick={() => setDel({ ...r, isResetDefault: true })} className="h-7 w-7 text-amber-700 dark:text-amber-300" />}
                         {!sys && <ActionBtn icon={Trash2} title="Xóa" onClick={() => setDel(r)} className="h-7 w-7" />}
                       </div>
                     </Td>

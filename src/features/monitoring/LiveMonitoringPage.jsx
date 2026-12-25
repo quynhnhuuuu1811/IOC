@@ -125,7 +125,7 @@ export default function LiveMonitoringPage() {
 
   return (
     // Bản gốc: <main> cao đúng 100dvh, trang lấp đầy phần còn lại dưới header (h-14 / sm:h-16) trừ đệm p-4 (max-md:p-2).
-    <div ref={rootRef} className={clsx('live-monitoring-page relative m-0 flex min-h-0 w-full max-w-full flex-none flex-col overflow-hidden bg-bg p-0 text-[1rem] leading-[1.6] text-ink',
+    <div ref={rootRef} className={clsx('live-monitoring-page relative m-0 flex min-h-0 w-full max-w-full flex-none flex-col overflow-hidden bg-bg p-0 text-lg leading-[1.6] text-ink',
       full ? 'fixed inset-0 z-[9999] h-screen' : 'h-[calc(100dvh-3.5rem-1rem)] max-h-[calc(100dvh-3.5rem-1rem)] sm:h-[calc(100dvh-4rem-1rem)] sm:max-h-[calc(100dvh-4rem-1rem)] md:h-[calc(100dvh-4rem-2rem)] md:max-h-[calc(100dvh-4rem-2rem)]')}>
       <div className={clsx('relative z-[100] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden mb-0 mt-0 shrink-0 overflow-x-auto border-b border-t border-line bg-bg-card p-1.5 px-2 sm:px-4', full && 'hidden')}>
         <div className="flex w-full min-w-0 items-center justify-between gap-2 sm:gap-2.5">
@@ -133,7 +133,7 @@ export default function LiveMonitoringPage() {
             <button type="button" data-testid="monitoring-sidebar-toggle-btn" aria-expanded={!collapsed} onClick={() => setCollapsed((c) => !c)} title={collapsed ? 'Mở danh sách camera' : 'Ẩn danh sách camera'}
               className={clsx('inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-95',
                 collapsed ? 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800'
-                  : 'border-blue-200 bg-blue-50 text-blue-600 shadow-sm dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-400')}>
+                  : 'border-blue-200 bg-blue-50 text-blue-700 shadow-sm dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-400')}>
               <PanelLeft size={16} className={clsx('transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]', collapsed ? 'scale-95 opacity-80' : 'scale-100 opacity-100')} />
             </button>
             <div className="hidden items-center sm:flex"><StatusCounts cameras={cameras} /></div>
@@ -142,7 +142,7 @@ export default function LiveMonitoringPage() {
             {opts.zones.length > 0 && <FilterSelect label="Phân khu" value={zone} onChange={setZone} allLabel="Tất cả phân khu" options={opts.zones} />}
             {isFiltering && (
               <button type="button" onClick={() => { setSite('all'); setArea('all'); setZone('all'); }} title="Xóa bộ lọc"
-                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 px-2.5 text-xs font-semibold text-slate-600 transition-all hover:bg-slate-200 hover:text-red-600">
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 px-2.5 text-xs font-semibold text-slate-600 transition-all hover:bg-slate-200 hover:text-rose-700">
                 <X size={13} /><span>Xóa bộ lọc</span>
               </button>
             )}
@@ -150,12 +150,12 @@ export default function LiveMonitoringPage() {
               onSelectAll={(ids) => setGroup(ids, true)} onClearAll={() => setSlots(resize([], gridSize))} />
             <div className="flex min-h-9 items-center gap-0 rounded-lg border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800">
               <button type="button" onClick={() => goPage((page ?? 1) - 1)} disabled={!page || page <= 1} title="Trang trước" aria-label="Trang trước"
-                className="flex h-[2.125rem] w-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-ink-mute hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"><ChevronLeft size={16} /></button>
-              <span className="flex min-w-14 items-baseline justify-center gap-0.5 px-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                <span className="text-blue-600">{page || '–'}</span><span className="font-normal text-ink-soft">/</span><span className="font-normal text-ink-soft">{totalPages}</span>
+                className="flex h-[2.125rem] w-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-ink-mute hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"><ChevronLeft size={16} /></button>
+              <span className="flex min-w-14 items-baseline justify-center gap-0.5 px-1.5 text-xs font-semibold text-slate-600 dark:text-slate-100">
+                <span className="text-blue-700 dark:text-blue-300">{page || '–'}</span><span className="font-normal text-ink-soft">/</span><span className="font-normal text-ink-soft">{totalPages}</span>
               </span>
               <button type="button" onClick={() => goPage((page ?? 0) + 1)} disabled={page != null && page >= totalPages} title="Trang sau" aria-label="Trang sau"
-                className="flex h-[2.125rem] w-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-ink-mute hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"><ChevronRight size={16} /></button>
+                className="flex h-[2.125rem] w-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-ink-mute hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"><ChevronRight size={16} /></button>
             </div>
           </div>
           <div className="flex shrink-0 items-center justify-end gap-3">
@@ -207,22 +207,22 @@ function SlotPicker({ cameras, selectedIds, slot, onPick, onClose }) {
     <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-label="Chọn Camera" className="flex max-h-[70vh] w-full max-w-sm flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0f172a]">
         <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800">
-          <span className="text-sm font-bold text-slate-800 dark:text-slate-100">Chọn Camera · Ô #{slot + 1}</span>
-          <button type="button" onClick={onClose} aria-label="Đóng" className="rounded-md p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={16} /></button>
+          <span className="text-sm font-bold text-slate-900 dark:text-slate-100">Chọn Camera · Ô #{slot + 1}</span>
+          <button type="button" onClick={onClose} aria-label="Đóng" className="rounded-md p-1 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={16} /></button>
         </div>
         <div className="border-b border-slate-200 p-2.5 dark:border-slate-800">
-          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm camera..." className="h-8 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" />
+          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm camera..." className="h-8 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" />
         </div>
         <div className="flex-1 overflow-y-auto p-1.5">
           {list.length ? list.map((c) => (
             <button key={c.id} type="button" onClick={() => onPick(c.id)}
               className={clsx('flex w-full items-center gap-2 rounded-lg p-2 px-2.5 text-left text-xs transition-colors',
-                selectedIds.has(String(c.id)) ? 'bg-blue-50 font-semibold text-blue-900 dark:bg-blue-950/60 dark:text-blue-300' : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800')}>
+                selectedIds.has(String(c.id)) ? 'bg-blue-50 font-semibold text-blue-900 dark:bg-blue-950/60 dark:text-blue-300' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800')}>
               <span className={clsx('h-2 w-2 shrink-0 rounded-full', isOnline(c) ? 'bg-emerald-500' : 'bg-slate-400')} />
               <span className="min-w-0 flex-1 truncate">{c.name || c.code}</span>
-              <span className="shrink-0 font-mono text-[10px] text-slate-400">{c.code}</span>
+              <span className="shrink-0 font-mono text-2xs text-slate-500 dark:text-slate-400">{c.code}</span>
             </button>
-          )) : <p className="p-4 text-center text-xs italic text-slate-500">Không có camera</p>}
+          )) : <p className="p-4 text-center text-xs italic text-slate-500 dark:text-slate-400">Không có camera</p>}
         </div>
       </div>
     </div>,

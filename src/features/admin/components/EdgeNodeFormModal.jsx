@@ -46,7 +46,7 @@ function validate(f) {
   return e;
 }
 
-const Err = ({ msg }) => msg ? <p className="mt-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">{msg}</p> : null;
+const Err = ({ msg }) => msg ? <p className="mt-1 text-2xs font-medium text-rose-700 dark:text-rose-400">{msg}</p> : null;
 const Section = ({ icon: Icon, title, children }) => (
   <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/40">
     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300"><Icon size={14} className="text-blue-600 dark:text-blue-400" />{title}</div>
@@ -118,8 +118,8 @@ export default function EdgeNodeFormModal({ node, organizations, defaultOrganiza
         {tabs.map((t) => (
           <button key={t.id} type="button" onClick={() => setTab(t.id)}
             className={clsx('-mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-semibold transition-colors',
-              tab === t.id ? 'border-blue-600 text-blue-600 dark:text-blue-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200')}>
-            <t.icon size={14} />{t.label}{t.count ? <span className="rounded-full bg-slate-100 px-1.5 text-[10px] dark:bg-slate-800">{t.count}</span> : null}
+              tab === t.id ? 'border-blue-600 text-blue-700 dark:text-blue-400' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100')}>
+            <t.icon size={14} />{t.label}{t.count ? <span className="rounded-full bg-slate-100 px-1.5 text-2xs dark:bg-slate-800">{t.count}</span> : null}
           </button>
         ))}
       </div>
@@ -141,7 +141,7 @@ export default function EdgeNodeFormModal({ node, organizations, defaultOrganiza
                 <LBtn iconOnly icon={Wand2} title="Tạo mã từ tên" onClick={() => (f.name.trim() ? set('code', slugify(f.name)) : toast('Vui lòng nhập tên trước', 'warning'))} />
               </div>
               <Err msg={errors.code} />
-              <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">Bắt buộc trùng khớp chính xác với AI_WORKER_ID trên máy AI (VD: qcs8550_face) để nhận Heartbeat MQTT & danh sách camera.</p>
+              <p className="mt-1 text-2xs leading-relaxed text-slate-500 dark:text-slate-400">Bắt buộc trùng khớp chính xác với AI_WORKER_ID trên máy AI (VD: qcs8550_face) để nhận Heartbeat MQTT & danh sách camera.</p>
             </label>
             <label className="block"><LLabel>Loại Node</LLabel>
               <LSelect value={f.node_type} onChange={(v) => setF((p) => ({ ...p, node_type: v, ai_modules: v === 'BOX' ? p.ai_modules.slice(0, 1) : p.ai_modules }))}>{NODE_TYPES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</LSelect></label>
@@ -155,13 +155,13 @@ export default function EdgeNodeFormModal({ node, organizations, defaultOrganiza
               <label className="block"><LLabel>{f.protocol === 'SSH' ? 'Cổng SSH (mặc định 22)' : 'Agent Port'}</LLabel><LInput type="number" value={f.agent_port} onChange={(e) => set('agent_port', e.target.value)} error={errors.agent_port} /><Err msg={errors.agent_port} /></label>
               <label className="block"><LLabel>Protocol</LLabel><LSelect value={f.protocol} onChange={(v) => set('protocol', v)}>{PROTOCOLS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</LSelect></label>
             </div>
-            {f.protocol === 'SSH' && <p className="m-0 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">Giao thức SSH: nhập IP LAN, cổng 22 và thêm tài khoản SSH (Username + Mật khẩu/SSH Key) ở tab Định danh để VMS tự kết nối lấy CPU, RAM, GPU, Nhiệt độ và OS mỗi 60 giây.</p>}
+            {f.protocol === 'SSH' && <p className="m-0 text-2xs leading-relaxed text-slate-500 dark:text-slate-400">Giao thức SSH: nhập IP LAN, cổng 22 và thêm tài khoản SSH (Username + Mật khẩu/SSH Key) ở tab Định danh để VMS tự kết nối lấy CPU, RAM, GPU, Nhiệt độ và OS mỗi 60 giây.</p>}
             <div className="grid gap-4 sm:grid-cols-3">
               <label className="block"><LLabel>Tối đa Camera</LLabel><LInput type="number" min={1} value={f.max_cameras} onChange={(e) => set('max_cameras', e.target.value)} error={errors.max_cameras} /><Err msg={errors.max_cameras} /></label>
               <label className="block"><LLabel>Độ ưu tiên</LLabel><LInput type="number" value={f.priority} onChange={(e) => set('priority', e.target.value)} /></label>
               <label className="block"><LLabel>Chế độ điều phối AI</LLabel><LSelect value={f.dispatch_mode} onChange={(v) => set('dispatch_mode', v)}>{DISPATCH_MODES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</LSelect></label>
             </div>
-            <p className="m-0 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">AUTO: tự chia camera theo giới hạn tổng & hạn mức từng module AI, tự failover khi node tắt. SHADOW: chạy đối chiếu song song, cô lập hoàn toàn khỏi luồng ghi sự kiện.</p>
+            <p className="m-0 text-2xs leading-relaxed text-slate-500 dark:text-slate-400">AUTO: tự chia camera theo giới hạn tổng & hạn mức từng module AI, tự failover khi node tắt. SHADOW: chạy đối chiếu song song, cô lập hoàn toàn khỏi luồng ghi sự kiện.</p>
           </Section>
 
           <div>
@@ -173,7 +173,7 @@ export default function EdgeNodeFormModal({ node, organizations, defaultOrganiza
                     f.ai_modules.includes(m) ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300')}>{m}</button>
               ))}
             </div>
-            <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">{f.node_type === 'BOX' ? 'Mỗi Box AI đảm nhiệm 1 loại AI duy nhất và dùng trực tiếp giới hạn Tối đa Camera ở trên.' : 'Chọn các chức năng AI mà máy chủ này xử lý (vd: PLATE, ZONE, FACE) để Auto-Balance phân bổ đúng camera.'}</p>
+            <p className="mt-1.5 text-2xs text-slate-500 dark:text-slate-400">{f.node_type === 'BOX' ? 'Mỗi Box AI đảm nhiệm 1 loại AI duy nhất và dùng trực tiếp giới hạn Tối đa Camera ở trên.' : 'Chọn các chức năng AI mà máy chủ này xử lý (vd: PLATE, ZONE, FACE) để Auto-Balance phân bổ đúng camera.'}</p>
           </div>
 
           {f.node_type === 'SERVER' && f.ai_modules.length > 0 && (
@@ -189,14 +189,14 @@ export default function EdgeNodeFormModal({ node, organizations, defaultOrganiza
                       onChange={(e) => setF((p) => ({ ...p, ai_module_limits: { ...p.ai_module_limits, [m]: e.target.value } }))} /></label>
                 ))}
               </div>
-              {f.max_cameras && limitTotal > +f.max_cameras && <p className="m-0 text-[11px] text-amber-600">Tổng hạn mức các module ({limitTotal}) đang lớn hơn Tối đa Camera máy chủ ({f.max_cameras}). Auto-Balance vẫn áp dụng trần cứng {f.max_cameras} cam cho toàn máy chủ.</p>}
-              <p className="m-0 text-[11px] text-slate-500 dark:text-slate-400">Đặt số camera tối đa riêng cho từng loại AI trên máy chủ. Để trống để dùng chung trần Tối đa Camera của máy chủ.</p>
+              {f.max_cameras && limitTotal > +f.max_cameras && <p className="m-0 text-2xs text-amber-700 dark:text-amber-300">Tổng hạn mức các module ({limitTotal}) đang lớn hơn Tối đa Camera máy chủ ({f.max_cameras}). Auto-Balance vẫn áp dụng trần cứng {f.max_cameras} cam cho toàn máy chủ.</p>}
+              <p className="m-0 text-2xs text-slate-500 dark:text-slate-400">Đặt số camera tối đa riêng cho từng loại AI trên máy chủ. Để trống để dùng chung trần Tối đa Camera của máy chủ.</p>
             </Section>
           )}
 
           {hasFace && (
             <Section icon={ScanFace} title="Face Engine Signal API (đồng bộ khuôn mặt tức thời)">
-              <p className="m-0 text-[11px] text-slate-500 dark:text-slate-400">Backend tự động bắn POST /api/v1/update-face-engine tới thiết bị AI này mỗi khi nhân sự hoặc khách thay đổi.</p>
+              <p className="m-0 text-2xs text-slate-500 dark:text-slate-400">Backend tự động bắn POST /api/v1/update-face-engine tới thiết bị AI này mỗi khi nhân sự hoặc khách thay đổi.</p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block"><LLabel>Cổng HTTP Face Engine</LLabel><LInput type="number" value={f.face_engine_port} onChange={(e) => set('face_engine_port', e.target.value)} placeholder="VD: 54327 (trống = cổng mặc định)" error={errors.face_engine_port} /><Err msg={errors.face_engine_port} /></label>
                 <label className="block"><LLabel>URL ghi đè (tùy chọn)</LLabel><LInput value={f.face_engine_url} onChange={(e) => set('face_engine_url', e.target.value)} placeholder="VD: http://192.168.1.198:54327" error={errors.face_engine_url} /><Err msg={errors.face_engine_url} /></label>
@@ -219,14 +219,14 @@ export default function EdgeNodeFormModal({ node, organizations, defaultOrganiza
         <div className="flex flex-col gap-4">
           <div className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Định danh máy chủ</div>
           {identities.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-sm italic text-slate-500 dark:border-slate-800">Chưa có định danh nào</p>
+            <p className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-sm italic text-slate-500 dark:text-slate-400 dark:border-slate-800">Chưa có định danh nào</p>
           ) : identities.map((it, i) => (
             <div key={i} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-800">
               <div className="min-w-0">
                 <div className="text-sm font-semibold text-slate-900 dark:text-white">{it.name}</div>
-                <div className="font-mono text-xs text-slate-500">{it.username} · {it.authentication === 'SSH_KEY' || it.has_ssh_key ? 'Đã lưu khóa SSH' : 'Đã lưu mật khẩu'}</div>
+                <div className="font-mono text-xs text-slate-500 dark:text-slate-400">{it.username} · {it.authentication === 'SSH_KEY' || it.has_ssh_key ? 'Đã lưu khóa SSH' : 'Đã lưu mật khẩu'}</div>
               </div>
-              <LBtn size="sm" iconOnly variant="ghost" icon={Trash2} title="Xóa" className="text-rose-600" onClick={() => setIdentities((p) => p.filter((_, j) => j !== i))} />
+              <LBtn size="sm" iconOnly variant="ghost" icon={Trash2} title="Xóa" className="text-rose-700 dark:text-rose-300" onClick={() => setIdentities((p) => p.filter((_, j) => j !== i))} />
             </div>
           ))}
           <Section icon={UserPlus} title="Thêm tài khoản truy cập">

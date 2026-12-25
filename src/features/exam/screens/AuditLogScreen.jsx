@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Activity, ChevronDown, Clock3, Eye, FileText, Globe, Layers, List, LogIn, Monitor, Users } from 'lucide-react';
 import clsx from 'clsx';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { Dialog } from '../components/Dialog';
 import { FilterChips, SearchFilter, SelectFilter } from '../components/filters';
 import { PER_PAGE, Pager } from '../components/Pager';
@@ -9,7 +8,7 @@ import { PeriodBar } from '../components/PeriodBar';
 import { SearchForm } from '../components/SearchForm';
 import { InfoCards } from '../components/StatCards';
 import { useSearchView } from '../components/useSearchView';
-import { ACTION_CELL, ACTION_HEAD, ExportButton, IconButton, Info, PANEL, Pill, PressArea, Segments, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW } from '../components/parts';
+import { ACTION_CELL, ACTION_HEAD, Blank, ExportButton, IconButton, Info, LIST_PANEL, Pill, PressArea, Segments, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW } from '../components/parts';
 import { notify } from '../components/Toast';
 import { logExport, useExamData } from '../data/examStore';
 import { periodAt, periodRange } from '../data/period';
@@ -131,7 +130,7 @@ export default function AuditLogScreen({ page }) {
 
   return (
     <>
-      <section className={clsx(PANEL, 'min-w-0 overflow-hidden')} aria-label={page.label}>
+      <section className={LIST_PANEL} aria-label={page.label}>
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-ioc-border">
           <PeriodBar value={view.period} today={db.date} onChange={(period) => form.pick({ period, ...periodRange(period) })} />
           <Segments label="Cách xem" value={view.mode} options={MODES} onChange={(mode) => form.pick({ mode })} />
@@ -150,7 +149,7 @@ export default function AuditLogScreen({ page }) {
         ]} />
         <FilterChips label="Nhóm thao tác" className="border-b border-slate-200 px-4 py-3 dark:border-ioc-border" value={view.group} onChange={(group) => form.pick({ group })}
           options={[['', 'Tất cả', matched.length], ...Object.entries(LOG_GROUPS).map(([key, g]) => [key, g.label, matched.filter((l) => l.group === key).length])]} />
-        {!rows.length ? <EmptyState icon={FileText} title="Không có nhật ký nào" description="Mở rộng khoảng thời gian, bỏ bớt bộ lọc hoặc chọn nhóm khác." /> : (
+        {!rows.length ? <Blank icon={FileText} title="Không có nhật ký nào" description="Mở rộng khoảng thời gian, bỏ bớt bộ lọc hoặc chọn nhóm khác." /> : (
           <>
             {bySession
               ? <ul className="divide-y divide-slate-200/80 dark:divide-ioc-border" aria-label="Phiên làm việc">{shown.map((s, i) => <Session key={s.id} session={s} open={isOpen(s, i)} onToggle={() => setToggled({ ...toggled, [s.id]: !isOpen(s, i) })} onDetail={setDetail} />)}</ul>

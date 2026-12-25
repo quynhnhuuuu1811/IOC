@@ -213,7 +213,7 @@ export function LConfirm({ open, title, description, confirmLabel = 'Xóa', tone
 /** Nhãn + ô nhập trong biểu mẫu modal. */
 export const FormRow = ({ label, required, error, hint, children, className }) => (
   <div className={clsx('flex flex-col gap-1.5', className)}>
-    <label className="flex items-center gap-1 text-xs font-bold text-slate-600 dark:text-slate-300">{label}{required && <span className="text-rose-700 dark:text-rose-300">*</span>}</label>
+    <label className="flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">{label}{required && <span className="text-rose-700 dark:text-rose-300">*</span>}</label>
     {children}
     {hint && !error && <span className="text-2xs text-slate-500 dark:text-slate-400">{hint}</span>}
     {error && <span className="flex items-center gap-1.5 text-xs font-semibold text-rose-700 dark:text-rose-400"><AlertTriangle size={13} />{error}</span>}

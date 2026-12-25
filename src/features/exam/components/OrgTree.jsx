@@ -59,7 +59,7 @@ function Node({ node, depth, isOpen, toggle, selected, onSelect }) {
   );
 }
 
-const LIST_HEIGHT = 'xl:h-0 xl:min-h-[max(20rem,calc(100vh-20rem))] xl:flex-1';
+const LIST_HEIGHT = 'max-xl:max-h-[24rem] xl:h-0 xl:min-h-[20rem] xl:flex-1';
 
 export function OrgTree({ title, nodes, selected, onSelect, searchPlaceholder, status, onStatus, statusOptions, initialOpen = [], noun, underRoot = false, className }) {
   const [query, setQuery] = useState('');

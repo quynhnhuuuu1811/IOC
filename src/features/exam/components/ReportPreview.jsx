@@ -1,11 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChartColumn, ChevronDown, ChevronUp } from 'lucide-react';
 import clsx from 'clsx';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { LIMIT } from '../data/rules';
 import { fold } from '../data/sheetTable';
 import { PER_PAGE, Pager } from './Pager';
-import { IconButton } from './parts';
+import { Blank, FILL, IconButton } from './parts';
 import { TextInput } from './inputs';
 import { ReportPaper } from './ReportPaper';
 import { ReportTable } from './ReportTable';
@@ -87,18 +86,18 @@ export function ReportPreview({ report, page, onPage, onExport, onMail, onBack, 
 
   return (
     <>
-      <section ref={frame} className={clsx('min-w-0', full && 'overflow-y-auto bg-white dark:bg-ioc-panel')} aria-label="Báo cáo">
+      <section ref={frame} className={clsx(FILL, full && 'overflow-y-auto bg-white dark:bg-ioc-panel')} aria-label="Báo cáo">
         <ReportToolbar {...{ now, full, filtering, onFilter, onClose }} scale={zoom} total={pageCount} onPage={goTo} onZoom={step} onFit={() => { setZoom(1); setFitting(true); }}
           onFull={() => (document.fullscreenElement ? document.exitFullscreen() : frame.current.requestFullscreen())}
           finding={Boolean(find)} onFind={() => setFind(find ? null : { text: '', at: 0 })}
           onBack={() => say(onBack())} onForward={() => say(onForward())} onRefresh={() => say(onRefresh())}
           onExport={(format) => make((sheets) => onExport(format, sheets))} onMail={() => make(onMail)} onPrint={() => window.print()} />
         {find && <FindBar text={find.text} at={at} count={hits.length} onText={(text) => setFind({ text, at: 0 })} onStep={(by) => hits.length && setFind({ ...find, at: (at + by + hits.length) % hits.length })} onClose={() => setFind(null)} />}
-        <div className="relative">
+        <div className={clsx('relative', !lines.length && 'my-auto')}>
           <p role="status" className={hint ? 'absolute left-1/2 top-3 z-10 max-w-[calc(100%-24px)] -translate-x-1/2 rounded-lg bg-slate-800 px-4 py-2 text-sm text-white shadow-lg' : 'sr-only'}>{hint?.text}</p>
           <div ref={desk} className="overflow-x-auto">
             {lines.length ? <div style={{ zoom }}><ReportTable {...{ type, marks, backLabel }} lines={lines.slice((now - 1) * PER_PAGE, now * PER_PAGE)} /></div>
-              : <EmptyState icon={ChartColumn} title="Không có dữ liệu" description="Mở rộng khoảng thời gian hoặc bỏ bớt bộ lọc." />}
+              : <Blank icon={ChartColumn} title="Không có dữ liệu" description="Mở rộng khoảng thời gian hoặc bỏ bớt bộ lọc." />}
           </div>
         </div>
         {lines.length > 0 && <Pager noun={NOUN[type]} page={now} total={lines.length} onChange={onPage} />}

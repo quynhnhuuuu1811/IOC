@@ -1,8 +1,7 @@
 import { Eye, FileUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { PER_PAGE, Pager } from './Pager';
-import { ACTION_CELL, ACTION_HEAD, Action, CAMERA_TONE, ExportButton, IconButton, ListHeader, PANEL, Pill, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW } from './parts';
+import { ACTION_CELL, ACTION_HEAD, Action, Blank, CAMERA_TONE, ExportButton, IconButton, LIST_PANEL, ListHeader, Pill, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW } from './parts';
 import { CAMERA_STATUS } from '../data/mockData';
 
 const SOFT = 'text-slate-500 dark:text-ioc-muted';
@@ -14,14 +13,14 @@ export function DeviceList({ icon: Icon, noun, names, rows, page, onPage, lockOf
   const first = (now - 1) * PER_PAGE;
   const columns = ['STT', 'Cơ sở', names.id, names.name, 'Chức năng', 'Khu vực', names.server, 'Trạng thái', 'Thao tác'];
   return (
-    <section className={clsx(PANEL, 'min-w-0 overflow-hidden')} aria-label={`Danh sách ${noun}`}>
+    <section className={LIST_PANEL} aria-label={`Danh sách ${noun}`}>
       <ListHeader icon={Icon} title={`Danh sách ${noun} (${rows.length})`}>
         <Action icon={FileUp} iconClassName={SOFT} onClick={onImport}>Import Excel</Action>
         <ExportButton empty={rows.length ? null : `Chưa có ${noun} để xuất.`} onClick={onExport} />
         <Action icon={Plus} tone="primary" onClick={onAdd}>Thêm thiết bị</Action>
       </ListHeader>
       {children}
-      {!rows.length ? <EmptyState icon={Icon} title={`Không có ${noun} nào`} description={`Bỏ bớt bộ lọc hoặc thêm ${noun} mới.`} /> : (
+      {!rows.length ? <Blank icon={Icon} title={`Không có ${noun} nào`} description={`Bỏ bớt bộ lọc hoặc thêm ${noun} mới.`} /> : (
         <>
           <div className="overflow-x-auto">
             <table className={TABLE}>

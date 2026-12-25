@@ -8,7 +8,7 @@ import { AI_CATEGORIES, categoryOf } from '../cameraMeta';
 const TAB_BTN = 'flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer';
 const TAB_ON = 'bg-blue-600 text-white shadow-xs';
 const TAB_OFF = 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
-const LABEL = 'text-xs font-bold text-slate-600 dark:text-[var(--color-text-secondary)]';
+const LABEL = 'text-xs font-semibold text-slate-600 dark:text-[var(--color-text-secondary)]';
 const SECTION = 'font-bold text-[var(--color-text-muted)] dark:text-[var(--color-text-secondary)] uppercase tracking-wider text-2xs';
 const Req = () => <span className="text-2xs text-rose-700 dark:text-rose-300 font-semibold">*</span>;
 const Err = ({ children }) => (children ? <p className="m-0 text-2xs font-medium text-rose-700 dark:text-rose-300">{children}</p> : null);

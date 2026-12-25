@@ -13,7 +13,7 @@ import EdgeNodeAutoBalanceModal from './components/EdgeNodeAutoBalanceModal';
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 const isActive = (a) => String(a.status || 'ACTIVE').toUpperCase() === 'ACTIVE';
-const Lbl = ({ children }) => <span className="pl-0.5 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{children}</span>;
+const Lbl = ({ children }) => <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{children}</span>;
 
 export default function AdminEdgeNodes() {
   const qc = useQueryClient();
@@ -140,7 +140,7 @@ export default function AdminEdgeNodes() {
         <div className="relative z-30 flex flex-col gap-3 border-b border-slate-200 pb-3 dark:border-slate-800 xl:flex-row xl:items-end xl:justify-between">
           <div className="flex min-w-0 flex-1 flex-wrap items-end gap-3">
             <div className="flex min-w-[200px] max-w-full flex-1 flex-col gap-1 sm:flex-[1.5]"><Lbl>Tìm kiếm</Lbl><LSearch value={search} onChange={setSearch} placeholder="Tìm kiếm theo tên, mã node..." /></div>
-            <div className="flex min-w-[140px] flex-1 flex-col gap-1 sm:flex-[0.8]"><Lbl>Trạng Thái</Lbl>
+            <div className="flex min-w-[140px] flex-1 flex-col gap-1 sm:flex-[0.8]"><Lbl>Trạng thái</Lbl>
               <LSelect value={status} onChange={setStatus}>
                 <option value="all">Tất cả ({stats.total})</option><option value="online">Trực tuyến ({stats.online})</option><option value="offline">Ngoại tuyến ({stats.offline})</option>
                 <option value="degraded">Suy giảm ({stats.degraded})</option><option value="maintenance">Bảo trì ({stats.maintenance})</option>

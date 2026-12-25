@@ -56,9 +56,15 @@ const headerFits = (px, scale) => (px <= FONT_SIZES[DEFAULT_FONT] ? '' : `
   header .ioc-tab svg { display: none; }
 }`);
 
+const snugTables = (scale) => `
+@media (min-width: ${1024 * scale}px) and (max-width: ${1400 * scale}px) {
+  main table th { letter-spacing: 0 !important; }
+  main table tr > :is(th, td):not(:first-child, :last-child) { padding-left: .43rem !important; padding-right: .43rem !important; }
+}`;
+
 export const fontCss = (name) => {
-  if (name === DEFAULT_FONT) return '';
   const px = FONT_SIZES[name];
   const scale = px / FONT_SIZES[DEFAULT_FONT];
-  return `svg.lucide:not([class*=" h-"]) { zoom: ${scale}; }${roomier(px, scale)}${headerFits(px, scale)}`;
+  if (name === DEFAULT_FONT) return snugTables(1);
+  return `${snugTables(scale)} svg.lucide:not([class*=" h-"]) { zoom: ${scale}; }${roomier(px, scale)}${headerFits(px, scale)}`;
 };

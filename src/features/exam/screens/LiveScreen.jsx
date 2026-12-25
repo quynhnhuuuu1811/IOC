@@ -90,7 +90,7 @@ export default function LiveScreen() {
     <div ref={rootRef} data-live={full ? undefined : ''} className={clsx('relative flex w-full min-w-0 flex-col overflow-hidden bg-white dark:bg-ioc-panel',
       full
         ? 'fixed inset-0 z-[9999] h-screen rounded-none border-0'
-        : 'rounded-2xl border border-slate-200/80 shadow-xs dark:border-ioc-border xl:h-[calc(100dvh-4rem-2rem)] xl:max-h-[calc(100dvh-4rem-2rem)] xl:min-h-[38.57rem]')}>
+        : 'flex-[1_0_auto] rounded-2xl border border-slate-200/80 shadow-xs dark:border-ioc-border xl:h-[calc(100dvh-4rem-2rem)] xl:max-h-[calc(100dvh-4rem-2rem)] xl:min-h-[38.57rem]')}>
 
       <header className={clsx('relative z-20 shrink-0 border-b border-slate-200/80 bg-white px-2.5 py-1.5 dark:border-ioc-border dark:bg-ioc-panel', full && 'hidden')}>
         <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2">
@@ -133,8 +133,8 @@ export default function LiveScreen() {
           <CameraPicker collapsed={!listed} rows={listedRows} scope={centerId + areaId} shown={shown}
             onPick={pick} onCheck={check} className="max-xl:order-last max-xl:border-t" />
         )}
-        <section aria-label="Màn hình giám sát" className="relative min-h-0 min-w-0 flex-1 bg-black p-1">
-          <ul className="m-0 grid h-full list-none gap-1 p-0" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${lines}, minmax(0, 1fr))` }}>
+        <section aria-label="Màn hình giám sát" className={clsx('relative grid min-h-0 min-w-0 flex-1 bg-black p-1', !full && 'max-xl:flex-[1_0_auto]')} style={full ? undefined : { aspectRatio: `${16 * columns} / ${9 * lines}` }}>
+          <ul className="m-0 grid min-h-0 list-none gap-1 p-0" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${lines}, minmax(0, 1fr))` }}>
             {cells.map((row, i) => (
               <LiveCell key={i} index={i} row={row} time={time} fit={fit} small={size > 9 && zoom === null} targeted={target === i} zoomed={zoom === i} hidden={zoom !== null && zoom !== i}
                 onTarget={() => aim(i)} onZoom={() => { setTarget(null); setZoom(zoom === i ? null : i); }} onRemove={() => remove(i)} onDropCamera={(id) => put(i, id)} />

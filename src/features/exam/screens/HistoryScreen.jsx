@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ClipboardCheck, Eye, FileVideo, ScanFace } from 'lucide-react';
 import clsx from 'clsx';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { Dialog, Note } from '../components/Dialog';
 import { Face } from '../components/faces';
 import { SearchFilter, SelectFilter } from '../components/filters';
@@ -10,7 +9,7 @@ import { PER_PAGE, Pager } from '../components/Pager';
 import { AreaFilter, CenterFilter, ExamFilter, RangeFilters, SearchForm, StageFilter } from '../components/SearchForm';
 import { useSearchView } from '../components/useSearchView';
 import { VideoDialog } from '../components/VideoDialog';
-import { ACTION_CELL, ACTION_HEAD, Action, ExportButton, IconButton, Info, ListHeader, NameLink, PANEL, Pill, PressArea, ROW_FACE, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW } from '../components/parts';
+import { ACTION_CELL, ACTION_HEAD, Action, Blank, ExportButton, IconButton, Info, LIST_PANEL, ListHeader, NameLink, Pill, PressArea, ROW_FACE, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW } from '../components/parts';
 import { notify } from '../components/Toast';
 import { DEVICE_TYPES, STAGES, TURN_STATE } from '../data/mockData';
 import { logExport, useExamData } from '../data/examStore';
@@ -54,7 +53,7 @@ export default function HistoryScreen({ page }) {
 
   return (
     <>
-      <section className={clsx(PANEL, 'min-w-0 overflow-hidden')} aria-label="Lịch sử nhận diện">
+      <section className={LIST_PANEL} aria-label="Lịch sử nhận diện">
         <ListHeader icon={ScanFace} title={`Danh sách lượt thi (${rows.length})`} />
         <SearchForm form={form} actions={<ExportButton empty={rows.length ? null : 'Chưa có lượt thi để xuất.'} onClick={download} />} moreKeys={['centerId', 'examId', 'stage', 'areaId', 'device', 'cameraId']} moreCols="lg:grid-cols-4" more={(
           <>
@@ -70,7 +69,7 @@ export default function HistoryScreen({ page }) {
           <RangeFilters form={form} />
           <SelectFilter label="Trạng thái" value={draft.state} onChange={(state) => edit({ state })} options={Object.entries(TURN_STATE).map(([k, x]) => [k, x.label])} />
         </SearchForm>
-        {!rows.length ? <EmptyState icon={ScanFace} title="Không có lượt thi nào" description="Mở rộng khoảng thời gian hoặc bỏ bớt bộ lọc." /> : (
+        {!rows.length ? <Blank icon={ScanFace} title="Không có lượt thi nào" description="Mở rộng khoảng thời gian hoặc bỏ bớt bộ lọc." /> : (
           <>
             <div className="overflow-x-auto">
               <table className={clsx(TABLE, TIGHT)}>

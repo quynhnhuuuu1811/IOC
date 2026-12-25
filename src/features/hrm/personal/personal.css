@@ -167,7 +167,7 @@
 .hp .dlg h3{margin:0;font-size:17px;line-height:26px;font-weight:700;color:var(--ink-strong)}
 .hp .dlg .sub2{margin:-8px 0 0;font-size:13px;color:var(--ink-muted)}
 .hp .dlg .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.hp .dlg label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.hp .dlg label{display:grid;gap:6px;font-size:12px;font-weight:600;color:var(--ink-2)}
 .hp .dlg input,.hp .dlg select,.hp .dlg textarea{font:inherit;font-size:13px;height:40px;padding:0 12px;border:1px solid var(--card-line);border-radius:10px;background:var(--card);color:var(--ink-strong)}
 .hp .dlg textarea{height:84px;padding:10px 12px;resize:vertical}
 .hp .dlg input::placeholder,.hp .dlg textarea::placeholder{color:var(--ink-faint)}
@@ -277,7 +277,7 @@
 .hp .pp-pre button:hover{border-color:var(--brand-btn);color:var(--brand-ink)}
 .hp .pp-pre button[aria-pressed="true"]{background:var(--tint-blue);border-color:transparent;color:var(--brand-ink)}
 .hp .pp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.hp .pp-row label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--ink-muted)}
+.hp .pp-row label{display:grid;gap:6px;font-size:12px;font-weight:600;color:var(--ink-muted)}
 .hp .pp-row input{font:inherit;font-size:13px;font-weight:600;height:40px;padding:0 10px;border:1px solid var(--card-line);border-radius:10px;background:var(--card);color:var(--ink-strong);min-width:0}
 .hp .pp-row input:focus{outline:none;border-color:var(--brand-btn);box-shadow:0 0 0 3px var(--brand-soft)}
 .hp .pp-f{display:flex;align-items:center;justify-content:space-between;gap:8px}

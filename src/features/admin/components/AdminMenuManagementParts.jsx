@@ -71,7 +71,7 @@ export const MBtn = ({ variant = 'primary', size = 'md', className, ...rest }) =
 );
 
 const inputCls = 'w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500';
-const labelCls = 'block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5';
+const labelCls = 'mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300';
 const tabCls = (on) => clsx('py-3 px-4 font-semibold text-sm border-b-2 transition-colors',
   on ? 'border-blue-600 text-blue-700 dark:text-blue-400 dark:border-blue-400' : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400');
 const EMPTY = { id: '', label_vi: '', label_en: '', path: '', icon: 'LayoutDashboard', required_module: '' };

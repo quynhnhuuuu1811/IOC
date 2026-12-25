@@ -16,7 +16,7 @@ const TYPE_CLS = { FIRE: 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border
 const LEVEL_CLS = { HIGH: 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/20', MEDIUM: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/20', LOW: 'bg-sky-500/15 text-sky-700 dark:text-sky-400 border-sky-500/20' };
 const OTHER_CLS = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
 const NUM = 'w-16 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-bold dark:border-slate-700 dark:bg-slate-800';
-const LBL = 'flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-100';
+const LBL = 'flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300';
 const DEFAULT_CFG = { sensitivityThreshold: 85, confirmDelaySec: 5, requireBothFireAndSmoke: false, notifyEmail: true, notifyMobile: true };
 
 /** Cấu hình FALSE_ALARM_REDUCTION: đọc /alerts/ai-modules/<code>/config, ghi ngay khi đổi. */

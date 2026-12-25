@@ -2,12 +2,11 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
 import { Activity, Building2, CalendarDays, CalendarX2, Camera, CameraOff, CircleCheck, ClipboardCheck, ClipboardX, EyeOff, ImageOff, LayoutDashboard, MapPin, MapPinX, ShieldCheck, UserSearch, UserX, Users } from 'lucide-react';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { useAuth } from '@/lib/auth';
 import { userName } from '../components/HeaderTools';
 import { CameraDonut, Sparkline } from '../components/DashboardCharts';
 import { NowPill, RefreshButton } from '../components/NowPill';
-import { Action, CAMERA_TONE, FOCUS, ICON_TONE, KIND_ICON, KIND_TONE, PANEL, Pill, Segments, TABLE_HEAD } from '../components/parts';
+import { Action, Blank, CAMERA_TONE, FILL, FOCUS, ICON_TONE, KIND_ICON, KIND_TONE, PANEL, Pill, Segments, TABLE_HEAD } from '../components/parts';
 import { SelectFilter } from '../components/filters';
 import { CAMERA_STATUS, REASONS, STAGES, STAGE_ORDER, stagesOf } from '../data/mockData';
 import { indexBy, isVerified, pendingCases, useExamData } from '../data/examStore';
@@ -16,7 +15,7 @@ import { periodAt, periodRange } from '../data/period';
 import { examPath } from '../examNavigation';
 
 const CARD = PANEL;
-const columnHeight = (areas) => `${((82 + 50 * Math.min(10, areas)) / 14).toFixed(2)}rem`;
+const columnHeight = (areas) => `${((130 + 50 * Math.min(8, areas)) / 14).toFixed(2)}rem`;
 const SCROLL = 'min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] [scrollbar-width:thin]';
 const TITLE = 'flex items-center gap-2 truncate text-base font-bold text-slate-900 dark:text-ioc-text';
 const MICRO = 'text-xs font-medium';
@@ -101,7 +100,8 @@ function Kpi({ to, state, icon: Icon, tone, label, value, unit, alert, chart }) 
   );
 }
 
-const TD = '[tr:last-child>&]:border-b-0 h-[3.57rem] border-b border-slate-100 px-2 py-0 first:pl-4 last:pr-4 text-sm tabular-nums text-slate-900 dark:border-ioc-border dark:text-ioc-text';
+const ROW_HEIGHT = 'h-[3.57rem] xl:h-[var(--row)]';
+const TD = 'h-[inherit] [tr:last-child>&]:border-b-0 border-b border-slate-100 px-2 py-0 first:pl-4 last:pr-4 text-sm tabular-nums text-slate-900 dark:border-ioc-border dark:text-ioc-text';
 const TF = 'h-[2.86rem] whitespace-nowrap border-t border-slate-200 bg-slate-50/95 px-2 py-0 first:pl-4 last:pr-4 text-xs font-bold tabular-nums text-slate-900 dark:border-ioc-border dark:bg-ioc-panel2 dark:text-ioc-text';
 
 const ZERO = '!text-slate-500 dark:!text-ioc-muted';
@@ -121,7 +121,7 @@ function AreaRow({ row: { area, center, done, waiting, review, total, online, ca
   const percent = Math.round((done / total) * 100);
   const Icon = KIND_ICON[area.kind] ?? MapPin;
   return (
-    <tr className="group relative transition-colors hover:bg-slate-50/90 dark:hover:bg-ioc-panel2">
+    <tr className={clsx(ROW_HEIGHT, 'group relative transition-colors hover:bg-slate-50/90 dark:hover:bg-ioc-panel2')}>
       <td className={TD}>
         <div className="flex min-w-0 items-center gap-2.5">
           <span className={clsx('grid h-8 w-8 shrink-0 place-items-center rounded-lg max-sm:hidden', ICON_TONE[KIND_TONE[area.kind]] ?? ICON_TONE.sky)}>
@@ -135,7 +135,7 @@ function AreaRow({ row: { area, center, done, waiting, review, total, online, ca
       </td>
       <td className={clsx(TD, 'font-semibold max-sm:hidden')}>{total}</td>
       <td className={clsx(TD, 'font-semibold')}>{done}</td>
-      <td className={clsx(TD, 'max-md:hidden xl:max-[1399px]:hidden', waiting > 0 ? 'font-semibold !text-amber-700 dark:!text-amber-300' : ZERO)}>{waiting}</td>
+      <td className={clsx(TD, 'max-md:hidden [@container(max-width:49.4rem)]:hidden', waiting > 0 ? 'font-semibold !text-amber-700 dark:!text-amber-300' : ZERO)}>{waiting}</td>
       <td className={clsx(TD, review > 0 ? 'font-bold !text-rose-700 dark:!text-rose-300' : ZERO)}>{review}</td>
       <td className={clsx(TD, 'whitespace-nowrap max-md:hidden')}><CameraCount online={online} total={cameras} /></td>
       <td className={clsx(TD, 'whitespace-nowrap')}>
@@ -164,7 +164,7 @@ function AreaProgress({ areas, centerId, centerName, today }) {
   }), { total: 0, done: 0, waiting: 0, review: 0, online: 0, cameras: 0 });
   const totalPct = totals.total ? Math.round((totals.done / totals.total) * 100) : 0;
   return (
-    <section className={clsx(CARD, 'flex max-h-[44.29rem] min-w-0 flex-col overflow-hidden')} aria-labelledby="area-title">
+    <section className={clsx(CARD, 'flex h-full min-w-0 flex-col overflow-hidden xl:absolute xl:inset-0')} aria-labelledby="area-title">
       <header className="flex min-h-[3.71rem] shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-slate-100 px-4 py-2.5 dark:border-ioc-border">
         <h2 id="area-title" className={clsx(TITLE, 'min-w-0 flex-[1_1_12rem]')}>
           <MapPin size={15} className="shrink-0 text-[#0284c7] dark:text-ioc-accent" aria-hidden />
@@ -173,27 +173,28 @@ function AreaProgress({ areas, centerId, centerName, today }) {
         {centers.length > 1 && <SelectFilter hideLabel label="Lọc bảng theo cơ sở" value={current} onChange={setPicked} all="Tất cả cơ sở" options={options} className="w-full max-sm:order-last sm:w-[12.5rem]" />}
         {areas.length > 0 && <Action to={`${history}&co-so=${current || centerId}`} tone="softBrand">Xem tất cả</Action>}
       </header>
-      <div className="min-h-0 flex-1 overflow-auto [scrollbar-width:thin]">
-        {areas.length === 0 ? <EmptyState icon={CalendarDays} title={`${centerName ? `${centerName} không` : 'Không'} có phần thi nào hôm nay`} description={centerName ? 'Chọn cơ sở khác để xem khu vực đang thi.' : 'Lịch thi các ngày khác nằm ở màn Quản lý kỳ thi.'} /> : (
-          <table className="w-full border-separate border-spacing-0" style={{ height: `min(100%, ${((78 + 62 * shown.length) / 14).toFixed(2)}rem)` }} aria-labelledby="area-title">
+      <div className="flex min-h-0 flex-1 flex-col overflow-auto [scrollbar-width:thin] xl:[container-type:size]">
+        {areas.length === 0 ? <Blank icon={CalendarDays} title={`${centerName ? `${centerName} không` : 'Không'} có phần thi nào hôm nay`} description={centerName ? 'Chọn cơ sở khác để xem khu vực đang thi.' : 'Lịch thi các ngày khác nằm ở màn Quản lý kỳ thi.'} /> : (
+          <table className="w-full flex-1 border-separate border-spacing-0" style={{ '--row': `clamp(3.57rem, (100cqh - 5.5rem) / ${shown.length}, 8.5rem)` }} aria-labelledby="area-title">
             <thead className={clsx(TABLE_HEAD, 'max-sm:[&_tr_th]:!whitespace-normal [&_tr_th]:!px-2 [&_th]:!tracking-normal [&_tr_th:first-child]:!pl-4 [&_tr_th:last-child]:!pr-4 [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:!bg-[#f4f7fc] dark:[&_th]:!bg-ioc-panel2')}>
               <tr>
                 <th scope="col" className="w-[26%]">Khu vực</th>
                 <th scope="col" className="max-sm:hidden">Lượt thi</th>
                 <th scope="col">Đã xác thực</th>
-                <th scope="col" className="max-md:hidden xl:max-[1399px]:hidden">Đang chờ</th>
+                <th scope="col" className="max-md:hidden [@container(max-width:49.4rem)]:hidden">Đang chờ</th>
                 <th scope="col" className="whitespace-nowrap">Hậu kiểm</th>
                 <th scope="col" className="whitespace-nowrap max-md:hidden">Camera</th>
                 <th scope="col" className="sm:w-[26%]">Tiến độ</th>
               </tr>
             </thead>
             <tbody>{shown.map((row) => <AreaRow key={row.area.id} row={row} to={`${history}&khu-vuc=${row.area.id}`} />)}</tbody>
+            <tbody aria-hidden><tr><td colSpan={7} className="p-0" /></tr></tbody>
             <tfoot className="sticky bottom-0 z-10">
               <tr>
                 <td className={TF}>Tổng cộng <span className="ml-1 font-medium text-slate-500 dark:text-ioc-muted">({shown.length} khu vực)</span></td>
                 <td className={clsx(TF, 'max-sm:hidden')}>{totals.total}</td>
                 <td className={TF}>{totals.done}</td>
-                <td className={clsx(TF, 'max-md:hidden xl:max-[1399px]:hidden', totals.waiting > 0 && '!text-amber-700 dark:!text-amber-300')}>{totals.waiting}</td>
+                <td className={clsx(TF, 'max-md:hidden [@container(max-width:49.4rem)]:hidden', totals.waiting > 0 && '!text-amber-700 dark:!text-amber-300')}>{totals.waiting}</td>
                 <td className={clsx(TF, totals.review > 0 ? '!text-rose-700 dark:!text-rose-300' : 'text-slate-500 dark:text-ioc-muted')}>{totals.review}</td>
                 <td className={clsx(TF, 'max-md:hidden')}><CameraCount online={totals.online} total={totals.cameras} /></td>
                 <td className={TF}>
@@ -215,7 +216,7 @@ function AreaProgress({ areas, centerId, centerName, today }) {
 
 function Task({ icon: Icon, tone, title, note, place, to, state, action, label }) {
   return (
-    <li className="flex min-h-[3.14rem] items-center gap-2.5 rounded-xl px-2.5 py-1.5 transition-colors hover:bg-slate-50 dark:hover:bg-ioc-panel2">
+    <li className="flex max-h-[8.5rem] min-h-[3.14rem] flex-1 items-center gap-2.5 rounded-xl px-2.5 py-1.5 transition-colors hover:bg-slate-50 dark:hover:bg-ioc-panel2">
       <span className={clsx('grid h-7 w-7 shrink-0 place-items-center rounded-lg', KPI_TONE[tone].icon)}><Icon size={14} aria-hidden /></span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-slate-900 dark:text-ioc-text" title={title}>{title}</p>
@@ -250,7 +251,7 @@ function TaskCard({ cases, undated, noPhoto, place, centerId }) {
       <Segments tabs="task" label="Nhóm việc" value={tab} options={tabs} onChange={setTab} onKeyDown={onKeyDown} className="mx-3.5 mb-1.5 mt-2.5 !flex shrink-0" />
       <div key={tab} id="task-panel" role="tabpanel" aria-labelledby={`task-tab-${tab}`} className={clsx(SCROLL, 'px-2 pb-2')}>
         {empty ? <Quiet>{empty}</Quiet> : (
-          <ul className="m-0 list-none p-0">
+          <ul className="m-0 flex min-h-full list-none flex-col p-0">
             {tab === 'review' ? cases.map((c) => (
               <Task key={c.id} icon={REASON_ICON[c.reason] ?? ClipboardCheck} tone="red" title={`${c.name}, SBD ${c.sbd}`} note={REASONS[c.reason]} place={place(c)} to={`${examPath('hau-kiem')}/${c.num}`} action="Hậu kiểm" label={`Hậu kiểm ${c.name}`} />
             )) : (
@@ -282,7 +283,7 @@ function CameraHealth({ total, broken, offline, percent, place, centerId }) {
       : { dot: 'bg-amber-500 animate-pulse', cls: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300', label: 'Cần kiểm tra' };
 
   return (
-    <section className={clsx(CARD, 'min-w-0 shrink-0 overflow-hidden')} aria-labelledby="camera-title">
+    <section className={clsx(CARD, 'flex min-w-0 flex-[0.5_0_auto] flex-col overflow-hidden')} aria-labelledby="camera-title">
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5 dark:border-ioc-border">
         <h2 id="camera-title" className={TITLE}>
           <Activity size={15} className="shrink-0 text-[#0284c7] dark:text-ioc-accent" aria-hidden />
@@ -296,7 +297,7 @@ function CameraHealth({ total, broken, offline, percent, place, centerId }) {
           <Action to={examPath('thiet-bi-camera')} state={{ focus: { centerId } }} tone="softBrand">Quản lý</Action>
         </div>
       </header>
-      <div className="flex flex-col sm:flex-row">
+      <div className="flex flex-1 flex-col sm:flex-row">
         <div className="flex shrink-0 flex-col items-center justify-center px-3 py-3 sm:w-[11.25rem]">
           <CameraDonut counts={counts} percent={percent} hover={hover} onHover={setHover} />
           <ul className="mt-1 flex flex-col gap-1 text-2xs font-medium tabular-nums text-slate-600 dark:text-ioc-muted">
@@ -348,9 +349,9 @@ export default function Dashboard() {
   const percent = d.cameraTotal ? Math.round((online * 100) / d.cameraTotal) : 0;
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-3">
+    <div className={clsx(FILL, 'w-full gap-3')}>
       <header className="flex flex-col items-start justify-between gap-2.5 rounded-2xl border border-slate-200/80 bg-white px-4 py-2.5 shadow-xs dark:border-ioc-border dark:bg-ioc-panel sm:px-5 sm:py-3 xl:flex-row xl:items-center">
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 max-w-full items-center gap-2.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-ioc-accent">
             <LayoutDashboard size={16} aria-hidden />
           </span>
@@ -369,16 +370,18 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-4">
         <Kpi to={examPath('thi-sinh')} state={{ focus: { centerId, period: today } }} icon={Users} tone="blue" label="Đang thi hôm nay" value={d.people} unit="thí sinh" chart={<Sparkline values={d.arrived} />} />
         <Kpi to={`${examPath('theo-doi-nhan-dien')}?co-so=${centerId}&tu=${from}&den=${db.date}T${now}`} icon={ShieldCheck} tone="teal" label="Tỷ lệ xác thực đạt" value={d.checked ? `${Math.round((d.valid * 100) / d.checked)}%` : 'Chưa có'} />
         <Kpi to={examPath('hau-kiem')} state={{ focus: { status: 'cho_xu_ly', centerId } }} icon={ClipboardCheck} tone="red" label="Cần hậu kiểm" value={d.cases.length} unit="hồ sơ" alert={d.cases.length > 0} />
         <Kpi to={examPath('thiet-bi-camera')} state={{ focus: { centerId } }} icon={Camera} tone="green" label="Camera trực tuyến" value={`${online}/${d.cameraTotal}`} unit={`${percent}%`} />
       </div>
 
-      <div className="grid gap-3 xl:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
-        <AreaProgress areas={d.areas} centerId={centerId} centerName={d.centerName} today={today} />
-        <div className="flex min-w-0 flex-col gap-3" style={{ minHeight: columnHeight(d.areas.length) }}>
+      <div className="grid flex-[1_0_auto] gap-3 max-xl:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
+        <div className="relative min-w-0" style={{ minHeight: columnHeight(d.areas.length) }}>
+          <AreaProgress areas={d.areas} centerId={centerId} centerName={d.centerName} today={today} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-3">
           <TaskCard cases={d.cases} undated={d.undated} noPhoto={d.noPhoto} place={place} centerId={centerId} />
           <CameraHealth total={d.cameraTotal} broken={d.broken} offline={d.offline} percent={percent} place={place} centerId={centerId} />
         </div>

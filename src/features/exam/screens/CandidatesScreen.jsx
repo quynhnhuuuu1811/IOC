@@ -2,10 +2,9 @@ import { useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, FileUp, IdCard, Images, Pencil, Trash2, Users } from 'lucide-react';
 import clsx from 'clsx';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { Face } from '../components/faces';
 import { PER_PAGE, Pager } from '../components/Pager';
-import { ACTION_CELL, ACTION_HEAD, Action, ExportButton, IconButton, ListHeader, NameLink, PANEL, Pill, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW } from '../components/parts';
+import { ACTION_CELL, ACTION_HEAD, Action, Blank, ExportButton, IconButton, LIST_PANEL, ListHeader, NameLink, Pill, TABLE, TABLE_BODY, TABLE_HEAD, TABLE_ROW } from '../components/parts';
 import { notify } from '../components/Toast';
 import { PeriodChip } from '../components/PeriodBar';
 import { FilterGrid, SearchFilter, SelectFilter } from '../components/filters';
@@ -47,7 +46,7 @@ function useRegistrations(db) {
 }
 
 function PeopleTable({ columns, rows, page, onPage, render, empty }) {
-  if (!rows.length) return <EmptyState {...empty} />;
+  if (!rows.length) return <Blank {...empty} />;
   const now = Math.min(page, Math.ceil(rows.length / PER_PAGE));
   const start = (now - 1) * PER_PAGE;
   return (
@@ -124,7 +123,7 @@ function List({ page, regs }) {
   const noOpen = target ? null : 'Chưa có kỳ thi nào còn nhận thí sinh.';
   return (
     <>
-      <section className={clsx(PANEL, 'min-w-0 overflow-hidden')} aria-label="Danh sách thí sinh">
+      <section className={LIST_PANEL} aria-label="Danh sách thí sinh">
         <ListHeader icon={Users} title={`Danh sách thí sinh (${rows.length})`}>
           <Action icon={FileUp} iconClassName="text-slate-500 dark:text-ioc-muted" reason={noOpen} onClick={() => setDialog({ type: 'import' })}>Import Excel</Action>
           <ExportButton empty={rows.length ? null : 'Chưa có thí sinh để xuất.'} onClick={download} />
@@ -201,5 +200,5 @@ export default function CandidatesScreen({ page }) {
   const id = pathname.slice(examPath('thi-sinh').length + 1);
   if (!id) return <List page={page} regs={regs} />;
   const person = db.candidates.find((c) => c.id === id);
-  return <CandidateDetail key={id} person={person} joined={regs.filter((r) => r.reg.cccd === person?.cccd)} examId={params.get('ky')} startEditing={Boolean(state?.edit)} backLabel={state?.backLabel} onBack={() => (state?.fromList ? navigate(-1) : navigate(examPath('thi-sinh')))} />;
+  return <CandidateDetail key={id} person={person} joined={regs.filter((r) => r.reg.cccd === person?.cccd)} examId={params.get('ky')} startEditing={Boolean(state?.edit)} startTab={state?.tab} backLabel={state?.backLabel} onBack={() => (state?.fromList ? navigate(-1) : navigate(examPath('thi-sinh')))} />;
 }

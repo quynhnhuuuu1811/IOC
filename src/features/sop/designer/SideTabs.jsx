@@ -4,7 +4,7 @@ import { Play, RotateCcw, CheckCircle2, Circle } from 'lucide-react';
 import { INCIDENT_GROUPS, STATUSES, catalog, outPorts } from './workflowUtils';
 
 const INPUT = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:outline-none disabled:bg-slate-50 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100';
-const LABEL = 'mb-1.5 block text-xs font-bold text-slate-600 dark:text-slate-100';
+const LABEL = 'mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300';
 const BOX = 'mx-auto w-full max-w-3xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900';
 
 /** Tab "Thông tin": mã, tên, nhóm sự cố, mã sự kiện kích hoạt, SLA, ghi chú. */

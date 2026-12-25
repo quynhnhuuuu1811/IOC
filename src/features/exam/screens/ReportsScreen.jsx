@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Building2, CalendarDays, Car, ChartColumn, Layers, MapPin, Users, Workflow } from 'lucide-react';
-import clsx from 'clsx';
 import { PageTabs } from '../components/DeviceTabs';
 import { SearchFilter, SelectFilter } from '../components/filters';
-import { PANEL } from '../components/parts';
+import { Blank, LIST_PANEL } from '../components/parts';
 import { ReportPreview } from '../components/ReportPreview';
 import { RangeFilters, SearchForm } from '../components/SearchForm';
 import { useSearchView } from '../components/useSearchView';
@@ -60,7 +59,7 @@ export default function ReportsScreen({ page }) {
   return (
     <>
       <PageTabs label="Loại báo cáo" tabs={TABS} value={view.type} onChange={(type) => type !== view.type && close({ type })} />
-      <section className={clsx(PANEL, 'min-w-0 overflow-hidden')} aria-label={page.label}>
+      <section className={LIST_PANEL} aria-label={page.label}>
         <SearchForm form={{ ...form, search: run, reset: () => close({ ...initialView(db), type: view.type }) }} hidden={view.shown && !filtering} submit={['Xem báo cáo', ChartColumn]} wideFirst={view.type === 'detail'}
           moreKeys={['vehicle', 'stage', 'areaId', 'status']} moreCols="lg:grid-cols-4" more={(
             <>
@@ -75,6 +74,7 @@ export default function ReportsScreen({ page }) {
           <SelectFilter label="Kỳ thi" labelIcon={CalendarDays} value={draft.examId} onChange={pick('examId')} options={options.exams.map((e) => [e.id, e.name])} />
           <RangeFilters form={form} />
         </SearchForm>
+        {!report && <Blank icon={ChartColumn} title="Chưa xem báo cáo" description="Chọn điều kiện lọc rồi bấm Xem báo cáo." />}
         {report && (
           <ReportPreview report={report} page={view.page} onPage={form.goTo} onExport={save} onMail={mail} onRefresh={refresh} onBack={() => travel(-1)} onForward={() => travel(1)}
             onClose={() => close()} filtering={filtering} onFilter={() => setFiltering(!filtering)} backLabel={page.label} />

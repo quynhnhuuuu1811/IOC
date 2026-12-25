@@ -185,7 +185,7 @@ export default function RequestModal({ open, req, onClose, hint = '', actions = 
             )}
             {r.status === 'cancelled' && <div className="rounded-[12px] bg-[#f4f7fc] px-[14px] py-[12px] text-base dark:bg-[#131d33]">Người gửi đã hủy đơn.</div>}
             {needNote && (
-              <label className="grid gap-[6px] text-sm font-semibold text-slate-600 dark:text-slate-400">
+              <label className="grid gap-[6px] text-xs font-semibold text-slate-600 dark:text-slate-300">
                 <span>Ghi chú gửi người nộp đơn <span className="font-medium text-slate-500 dark:text-slate-400">(bắt buộc khi từ chối)</span></span>
                 <textarea ref={noteRef} value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="Ví dụ: Trùng lịch họp, đề nghị đổi ngày"
                   className="min-h-[70px] resize-y rounded-[10px] border border-[#e4ebf5] bg-white px-[12px] py-[10px] text-sm font-normal text-slate-900 outline-none focus:border-[#0270ad] focus:shadow-[0_0_0_3px_#e0f2fe] dark:border-[#1b2740] dark:bg-[#0f1626] dark:text-slate-100" />

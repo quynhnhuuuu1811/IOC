@@ -145,7 +145,7 @@ export default function EdgeNodeFormModal({ node, organizations, defaultOrganiza
             </label>
             <label className="block"><LLabel>Loại Node</LLabel>
               <LSelect value={f.node_type} onChange={(v) => setF((p) => ({ ...p, node_type: v, ai_modules: v === 'BOX' ? p.ai_modules.slice(0, 1) : p.ai_modules }))}>{NODE_TYPES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</LSelect></label>
-            <label className="block"><LLabel>Trạng Thái</LLabel>
+            <label className="block"><LLabel>Trạng thái</LLabel>
               <LSelect value={f.status} onChange={(v) => set('status', v)}>{STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</LSelect></label>
           </div>
 

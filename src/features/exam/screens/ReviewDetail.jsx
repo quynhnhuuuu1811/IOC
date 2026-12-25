@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, ImageUp, LoaderCircle, Maximize2, Paperclip, RotateCcw } from 'lucide-react';
 import clsx from 'clsx';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { Dialog, Note, SelectField, TextAreaField } from '../components/Dialog';
 import { Face } from '../components/faces';
-import { Action, CASE_TONE, FieldError, IconButton, Info, PANEL, Pill, SubmitButton, focusInvalid } from '../components/parts';
+import { Action, Blank, CASE_TONE, FILL, FieldError, IconButton, Info, PANEL, Pill, SubmitButton, focusInvalid } from '../components/parts';
 import { FileBox, FileInput } from '../components/inputs';
 import { notify, notifyError } from '../components/Toast';
 import { useErrors } from '../components/useErrors';
@@ -142,7 +141,7 @@ export default function ReviewDetail({ row, backLabel, onBack }) {
   const backBtn = (
     <Action icon={ArrowLeft} onClick={onBack}>{backLabel}</Action>
   );
-  if (!row) return <><div className="mb-3">{backBtn}</div><section className={PANEL}><EmptyState title="Không tìm thấy hồ sơ" description="Hồ sơ này không còn trên hệ thống." /></section></>;
+  if (!row) return <><div className="mb-3">{backBtn}</div><section className={clsx(PANEL, FILL)}><Blank title="Không tìm thấy hồ sơ" description="Hồ sơ này không còn trên hệ thống." /></section></>;
   const { file, turn, person, reg, exam, planned } = row;
   const closed = file.status === 'da_ket_luan';
   const sample = { caption: person.photo ? 'Ảnh đăng ký' : 'Chưa có ảnh đăng ký', photo: person.photo, alt: person.photo ? `Ảnh đăng ký của ${person.name}` : 'Chưa có ảnh đăng ký' };
@@ -155,7 +154,7 @@ export default function ReviewDetail({ row, backLabel, onBack }) {
         <h2 className="m-0 min-w-0 text-base font-bold text-slate-900 dark:text-ioc-text">{person.name}</h2>
         <span className="text-xs font-medium text-slate-500 dark:text-ioc-muted">Hồ sơ {file.id}</span>
       </div>
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_27.14rem]">
+      <div className="grid flex-[1_0_auto] gap-5 max-xl:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_27.14rem]">
         <section className={clsx(PANEL, 'min-w-0')} aria-label="Đối chiếu khuôn mặt">
           <header className="flex min-h-[3.25rem] flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-2">
             <h2 className={HEADING}>Đối chiếu khuôn mặt</h2>
@@ -192,7 +191,7 @@ export default function ReviewDetail({ row, backLabel, onBack }) {
               </div>
             ) : <DecisionForm row={row} onDone={done} />}
           </section>
-          <section className={clsx(PANEL, 'p-5')}>
+          <section className={clsx(PANEL, 'flex-1 p-5')}>
             <h2 className={clsx(HEADING, 'mb-3')}>Lịch sử xử lý</h2>
             <ol className="flex flex-col gap-4 border-l border-line pl-4 text-sm">
               {file.log.map((l, i) => (

@@ -54,7 +54,7 @@
 @layer components {
   .card { @apply bg-bg-card border border-line rounded-xl shadow-card; }
   .input { @apply h-9 w-full rounded-lg border border-line bg-bg-card px-3 text-sm text-ink placeholder:text-ink-mute focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand; }
-  .label { @apply mb-1 block text-xs font-medium text-ink-soft; }
+  .label { @apply mb-1 block text-xs font-semibold text-ink-soft; }
 }
 
 /* Token --ioc-* sao nguyên từ bản gốc (legacy/public/assets/index-*.css) để class Tailwind kiểu bg-ioc-panel khớp 1:1 */

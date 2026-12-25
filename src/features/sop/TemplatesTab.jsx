@@ -138,16 +138,16 @@ export default function TemplatesTab({ org, toast }) {
         {form && (
           <form id="tpl-form" onSubmit={submit} className="grid gap-4 text-xs sm:grid-cols-2">
             {[['name', 'Tên mẫu biểu'], ['code', 'Mã mẫu biểu']].map(([k, l]) => (
-              <label key={k} className="block"><span className="mb-1.5 block font-bold text-slate-600 dark:text-slate-100">{l} <span className="text-rose-700 dark:text-rose-300">*</span></span>
+              <label key={k} className="block"><span className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">{l} <span className="text-rose-700 dark:text-rose-300">*</span></span>
                 <input required value={form[k]} onChange={set(k)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-800" /></label>
             ))}
-            <label className="block"><span className="mb-1.5 block font-bold text-slate-600 dark:text-slate-100">Định dạng tệp mẫu <span className="text-rose-700 dark:text-rose-300">*</span></span>
+            <label className="block"><span className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Định dạng tệp mẫu <span className="text-rose-700 dark:text-rose-300">*</span></span>
               <select value={form.template_type} onChange={set('template_type')} className={clsx(FSEL, 'w-full py-2')}><option value="word">Word (.docx)</option><option value="excel">Excel (.xlsx)</option></select></label>
-            <label className="block"><span className="mb-1.5 block font-bold text-slate-600 dark:text-slate-100">Nhóm sự cố</span>
+            <label className="block"><span className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Nhóm sự cố</span>
               <select value={form.incident_group} onChange={set('incident_group')} className={clsx(FSEL, 'w-full py-2')}>{GROUPS.slice(1).map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}</select></label>
-            <label className="block sm:col-span-2"><span className="mb-1.5 block font-bold text-slate-600 dark:text-slate-100">Mô tả</span>
+            <label className="block sm:col-span-2"><span className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Mô tả</span>
               <textarea rows={2} value={form.description} onChange={set('description')} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-800" /></label>
-            <label className="block sm:col-span-2"><span className="mb-1.5 block font-bold text-slate-600 dark:text-slate-100">Tệp mẫu</span>
+            <label className="block sm:col-span-2"><span className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Tệp mẫu</span>
               <input type="file" accept=".docx,.xlsx" onChange={set('file')} className="w-full text-xs" /></label>
           </form>
         )}

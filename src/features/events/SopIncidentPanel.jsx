@@ -117,14 +117,14 @@ export function SopIncidentPanel({ event, onUpdated }) {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div className="space-y-1">
-            <label className="text-2xs font-bold text-slate-600 flex items-center gap-1"><Users size={11} /><span>Bộ phận phụ trách</span></label>
+            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1"><Users size={11} /><span>Bộ phận phụ trách</span></label>
             <select value={dept} disabled={done || busy} onChange={(e) => setDept(e.target.value)} className={inputCls}>
               <option value="">Chọn bộ phận</option>
               {depts.map((d) => <option key={d.id} value={d.id}>{d.name || d.ten}</option>)}
             </select>
           </div>
           <div className="space-y-1">
-            <label className="text-2xs font-bold text-slate-600 flex items-center gap-1"><UserCheck size={11} /><span>Cá nhân xử lý</span></label>
+            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1"><UserCheck size={11} /><span>Cá nhân xử lý</span></label>
             <select value={person} disabled={done || busy} onChange={(e) => setPerson(e.target.value)} className={inputCls}>
               <option value="">Chọn cá nhân</option>
               {users.map((u) => (

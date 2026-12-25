@@ -12,7 +12,7 @@ export function FilterBox({ label, labelIcon: LabelIcon, hideLabel, lead: Lead, 
   const id = useId();
   return (
     <div className={clsx('flex min-w-0 flex-col gap-1', className)}>
-      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'flex items-center gap-1.5 pl-0.5 text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-ioc-muted'}>
+      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'flex items-center gap-1.5 pl-0.5 text-xs font-semibold text-slate-600 dark:text-slate-300'}>
         {LabelIcon && !hideLabel && <LabelIcon size={12} className="shrink-0 text-sky-600 dark:text-ioc-accent" aria-hidden />}
         <span className="truncate">{label}</span>
       </label>

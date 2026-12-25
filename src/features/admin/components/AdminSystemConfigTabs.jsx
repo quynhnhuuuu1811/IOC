@@ -65,11 +65,11 @@ export function AuthTab({ flash }) {
         </div>
         <div className={clsx('grid grid-cols-1 gap-3 pt-1 transition-opacity md:grid-cols-2', s.google ? 'opacity-100' : 'opacity-60')}>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="google-client-id" className="text-xs font-medium text-ink-soft">Google Client ID</label>
+            <label htmlFor="google-client-id" className="text-xs font-semibold text-ink-soft">Google Client ID</label>
             <input id="google-client-id" type="text" value={s.cid} onChange={(e) => setS((p) => ({ ...p, cid: e.target.value }))} disabled={dis} placeholder="xxxx-xxxxxxxx.apps.googleusercontent.com" className={clsx(INPUT, 'focus:ring-1 focus:ring-blue-500')} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="google-client-secret" className="flex items-center justify-between text-xs font-medium text-ink-soft">
+            <label htmlFor="google-client-secret" className="flex items-center justify-between text-xs font-semibold text-ink-soft">
               <span>Google Client Secret</span>{s.hasSecret && <span className="text-2xs text-emerald-700 dark:text-emerald-400">Đã lưu trong CSDL</span>}
             </label>
             <div className="relative flex items-center">
@@ -195,7 +195,7 @@ export function WeatherTab({ flash }) {
   const dis = q.isLoading || saving;
   const set = (k) => (e) => setW((p) => ({ ...p, [k]: e.target.value }));
   const field = clsx(INPUT, 'focus:ring-1 focus:ring-amber-500');
-  const lbl = 'flex items-center gap-1.5 text-xs font-medium text-ink-soft';
+  const lbl = 'flex items-center gap-1.5 text-xs font-semibold text-ink-soft';
 
   return (
     <div className="flex flex-col gap-4 text-xs">
@@ -319,15 +319,15 @@ export function MaintenanceTab({ flash }) {
         )}
         <div className={clsx('flex flex-col gap-3', BOX)}>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="maintenance-title" className="text-xs font-medium text-ink-soft">Tiêu đề hiển thị</label>
+            <label htmlFor="maintenance-title" className="text-xs font-semibold text-ink-soft">Tiêu đề hiển thị</label>
             <input id="maintenance-title" type="text" maxLength={200} value={m.title} disabled={dis} onChange={set('title')} placeholder="Hệ thống đang bảo trì" className={field} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="maintenance-message" className="text-xs font-medium text-ink-soft">Nội dung thông báo</label>
+            <label htmlFor="maintenance-message" className="text-xs font-semibold text-ink-soft">Nội dung thông báo</label>
             <textarea id="maintenance-message" rows={3} maxLength={2000} value={m.message} disabled={dis} onChange={set('message')} placeholder="Chúng tôi đang nâng cấp hệ thống để phục vụ bạn tốt hơn. Vui lòng quay lại sau." className={clsx(field, 'resize-y')} />
           </div>
           <div className="flex flex-col gap-1.5 sm:max-w-xs">
-            <label htmlFor="maintenance-eta" className="flex items-center gap-1.5 text-xs font-medium text-ink-soft"><Clock size={12} />Dự kiến hoàn tất (tùy chọn)</label>
+            <label htmlFor="maintenance-eta" className="flex items-center gap-1.5 text-xs font-semibold text-ink-soft"><Clock size={12} />Dự kiến hoàn tất (tùy chọn)</label>
             <input id="maintenance-eta" type="datetime-local" value={m.eta} disabled={dis} onChange={set('eta')} className={field} />
           </div>
         </div>

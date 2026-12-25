@@ -19,7 +19,7 @@ function Row({ label, required, note, error, wide, children }) {
   const id = useId();
   return (
     <div className={clsx('grid items-start gap-x-4 gap-y-1.5 2xl:grid-cols-[8rem_minmax(0,1fr)]', wide && 'sm:col-span-2')}>
-      <label htmlFor={id} className={clsx('text-sm font-medium text-ink-soft 2xl:pt-2.5', required && REQUIRED)}>{label}</label>
+      <label htmlFor={id} className={clsx('text-xs font-semibold text-slate-600 dark:text-slate-300 2xl:pt-3', required && REQUIRED)}>{label}</label>
       <div className="min-w-0">{children(id, error ? { 'aria-invalid': true, 'aria-describedby': `${id}-error` } : undefined)}{error ? <FieldError id={`${id}-error`}>{error}</FieldError> : note && <p className="mt-1 text-xs font-medium text-ink-soft">{note}</p>}</div>
     </div>
   );

@@ -30,7 +30,7 @@ const FIELD = 'w-full font-sans font-medium bg-white dark:bg-slate-900 border bo
 const FIELD_ERR = '!border-rose-400 focus:!ring-rose-500/15';
 
 export const LLabel = ({ children, required, className }) => (
-  <span className={clsx('mb-1 block pl-0.5 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400', className)}>
+  <span className={clsx('mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300', className)}>
     {children}{required && <span className="ml-0.5 text-rose-700 dark:text-rose-300">*</span>}
   </span>
 );

@@ -32,7 +32,7 @@ const TD = 'py-3.5 px-4 text-sm font-normal whitespace-nowrap text-slate-900';
 function FilterField({ icon: Icon, label, children }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-bold text-slate-600 flex items-center gap-1.5"><Icon size={13} className="text-sky-500" /><span>{label}</span></label>
+      <label className="text-xs font-semibold text-slate-600 flex items-center gap-1.5"><Icon size={13} className="text-sky-500" /><span>{label}</span></label>
       {children}
     </div>
   );

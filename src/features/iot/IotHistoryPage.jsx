@@ -33,7 +33,7 @@ function rangeOf(preset, from, to) {
 }
 
 const Label = ({ icon: Icon, children }) => (
-  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-100"><Icon size={13} className="shrink-0 text-blue-500" /><span>{children}</span></label>
+  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300"><Icon size={13} className="shrink-0 text-blue-500" /><span>{children}</span></label>
 );
 const CARD = 'flex flex-col gap-1 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4 shadow-sm';
 
@@ -148,12 +148,12 @@ export default function IotHistoryPage() {
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <div className={CARD}>
-          <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-100"><span>Tổng bản ghi đo đạc</span><Activity size={16} className="text-blue-500" /></div>
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300"><span>Tổng bản ghi đo đạc</span><Activity size={16} className="text-blue-500" /></div>
           <div className="mt-1 flex items-baseline gap-2"><span className="font-mono text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{summary.total_readings ?? total}</span><span className="text-2xs font-bold text-slate-500 dark:text-slate-400">bản ghi</span></div>
           <p className="mt-0.5 text-2xs font-semibold text-slate-500 dark:text-slate-400">{RANGE_LABEL[preset]}</p>
         </div>
         <div className={CARD}>
-          <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-100"><span>Cảnh báo / Vượt ngưỡng</span><AlertTriangle size={16} className="text-rose-500" /></div>
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300"><span>Cảnh báo / Vượt ngưỡng</span><AlertTriangle size={16} className="text-rose-500" /></div>
           <div className="mt-1 flex items-baseline gap-2">
             <span className={`font-mono text-xl font-bold tracking-tight ${(summary.total_breaches || 0) > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>{summary.total_breaches || 0}</span>
             <span className="text-2xs font-bold text-slate-500 dark:text-slate-400">{(summary.total_breaches || 0) > 0 ? 'cảnh báo' : 'an toàn'}</span>
@@ -161,12 +161,12 @@ export default function IotHistoryPage() {
           <p className="mt-0.5 text-2xs font-semibold text-slate-500 dark:text-slate-400">Vượt ngưỡng cảnh báo</p>
         </div>
         <div className={CARD}>
-          <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-100"><span>Thiết bị truyền dữ liệu</span><Radio size={16} className="text-emerald-500" /></div>
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300"><span>Thiết bị truyền dữ liệu</span><Radio size={16} className="text-emerald-500" /></div>
           <div className="mt-1 flex items-baseline gap-2"><span className="font-mono text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{summary.active_devices ?? 0}</span><span className="text-2xs font-bold text-slate-500 dark:text-slate-400">/{deviceCount} thiết bị</span></div>
           <p className="mt-0.5 text-2xs font-semibold text-slate-500 dark:text-slate-400">Cảm biến đang gửi dữ liệu</p>
         </div>
         <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-100"><span>Chỉ số đo trung bình</span><Thermometer size={16} className="text-amber-500" /></div>
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300"><span>Chỉ số đo trung bình</span><Thermometer size={16} className="text-amber-500" /></div>
           <div className="grid grid-cols-3 gap-1 pt-1 text-center font-mono">
             <div className="rounded-lg bg-amber-50/60 p-1 dark:bg-amber-950/40"><span className="block font-sans text-2xs font-bold text-amber-700 dark:text-amber-400">Nhiệt độ (°C)</span><span className="text-xs font-bold text-slate-900 dark:text-slate-100">{ms.temperature?.avg ?? '--'}°C</span></div>
             <div className="rounded-lg bg-cyan-50/60 p-1 dark:bg-cyan-950/40"><span className="block font-sans text-2xs font-bold text-cyan-600 dark:text-cyan-400">Độ ẩm (%)</span><span className="text-xs font-bold text-slate-900 dark:text-slate-100">{ms.humidity?.avg ?? '--'}%</span></div>

@@ -47,7 +47,7 @@ export function Dialog({ icon: Icon, title, description, tone = 'brand', size = 
   );
 }
 
-export const LABEL = 'block text-sm font-bold !leading-4 text-slate-600 dark:text-ioc-text';
+export const LABEL = 'block text-xs font-semibold text-slate-600 dark:text-slate-300';
 const Hint = ({ id, children }) => (children ? <span id={id} className="mt-1.5 block text-xs font-medium text-ink-soft">{children}</span> : null);
 
 export function Field({ label, hint, error, required, className, children }) {

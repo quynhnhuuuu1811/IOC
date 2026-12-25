@@ -76,7 +76,7 @@ export function Select({ value, onChange, options = [], placeholder, className, 
 
 export function Label({ children, required, className }) {
   return (
-    <label className={clsx('flex items-center gap-1 text-xs font-bold text-slate-600 dark:text-slate-300', className)}>
+    <label className={clsx('flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300', className)}>
       <span>{children}</span>{required && <span className="text-rose-700 dark:text-rose-300">*</span>}
     </label>
   );

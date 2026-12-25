@@ -169,7 +169,7 @@ export function Dialog({ open, onClose, title, icon, size = 'md', footer, childr
 
 export const FormField = ({ label, required, error, children, className }) => (
   <label className={clsx('flex flex-col gap-1.5', className)}>
-    <span className="text-xs font-semibold text-slate-500 dark:text-ink-soft">{label}{required && <span className="ml-1 text-rose-700 dark:text-rose-300">*</span>}</span>
+    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{label}{required && <span className="ml-1 text-rose-700 dark:text-rose-300">*</span>}</span>
     {children}
     {error && <p className="m-0 text-xs font-medium text-rose-700 dark:text-rose-300">{error}</p>}
   </label>

@@ -29,7 +29,7 @@ export function TextInput({ error = false, size = 'md', inputClassName = '', cla
 export function FormField({ label, required = false, error, children, className = '' }) {
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+      <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
         {label}{required && <span className="ml-1 text-rose-700 dark:text-rose-300" aria-hidden="true">*</span>}
       </label>
       {children}

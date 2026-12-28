@@ -269,8 +269,9 @@ let push = () => {};
 export const toast = (text, bad = /^Không /.test(text)) => push(text, bad);
 export function Toaster() {
   const [list, setList] = useState([]);
-  useEffect(() => { push = (text, bad) => { const id = Math.random(); setList((l) => [...l.slice(-2), { id, text, bad }]); setTimeout(() => setList((l) => l.filter((x) => x.id !== id)), 3200); }; return () => { push = () => {}; }; }, []);
-  return createPortal(<div aria-live="polite" className="pointer-events-none fixed bottom-5 left-1/2 z-[200010] flex w-80 max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col gap-2">{list.map((x) => <div key={x.id} className={clsx('atin-snackbar flex items-start gap-2 rounded-lg border bg-white p-3 text-sm font-medium shadow-lg dark:bg-ioc-panel', LINE, T1)}>{x.bad ? <AlertTriangle size={18} className="shrink-0 text-rose-700 dark:text-rose-300" aria-hidden /> : <CheckCircle2 size={18} className="shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden />}{x.text}</div>)}</div>, document.body);
+  useEffect(() => { push = (text, bad) => { const id = Math.random(); setList((l) => [{ id, text, bad }]); setTimeout(() => setList((l) => l.filter((x) => x.id !== id)), 3200); }; return () => { push = () => {}; }; }, []);
+  // nằm trên thanh đầu trang để không che nội dung, mỗi lúc chỉ một thông báo
+  return createPortal(<div aria-live="polite" className="pointer-events-none fixed right-3 top-1.5 z-[200010] flex max-w-[min(24rem,calc(100vw-1.5rem))] flex-col sm:right-4">{list.map((x) => <div key={x.id} className={clsx('atin-snackbar flex items-start gap-2 rounded-lg border bg-white px-3 py-2.5 text-sm font-medium shadow-lg dark:bg-ioc-panel', LINE, T1)}>{x.bad ? <AlertTriangle size={18} className="shrink-0 text-rose-700 dark:text-rose-300" aria-hidden /> : <CheckCircle2 size={18} className="shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden />}{x.text}</div>)}</div>, document.body);
 }
 
 /* ---------- Xuất / nhập tệp ---------- */

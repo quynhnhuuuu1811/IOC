@@ -163,7 +163,7 @@ export function dutyOf(rules, person, date) {
 export const peopleOf = (db) => [...db.employees, ...db.subjects];
 /** Lựa chọn vị trí cho bộ lọc: cơ sở, khu vực, phân khu theo cấp */
 export function placeOpts(db) {
-  const go = (parent, lv) => db.nodes.filter((n) => n.parent === parent).flatMap((n) => [[n.id, `${'– '.repeat(lv)}${n.name}`], ...go(n.id, lv + 1)]);
+  const go = (parent, lv) => db.nodes.filter((n) => n.parent === parent).flatMap((n) => [[n.id, n.name, undefined, { level: lv, type: n.type }], ...go(n.id, lv + 1)]);
   return [['', 'Tất cả vị trí'], ...go('org', 0)];
 }
 export function inPlace(db, camId, id) { if (!id) return true; const p = placeOf(db, camOf(db, camId)); return [p.site?.id, p.area?.id, p.zone?.id].includes(id); }

@@ -6,6 +6,7 @@ import { useDb } from './store';
 import { BASE } from './nav';
 import { camOf, empOf, kindOf, KINDS } from './data';
 import { pairsOf } from './Together';
+import Avatar from './Avatar';
 import { Card, Btn, IconBtn, Badge, Field, Select, Empty, Info2, exportCsv, newPeriod, inPeriod, fmtFull, T1, T2, T3, LINE, BOX, TONE } from './ui';
 
 /* ---------- Tuyến quản lý ---------- */
@@ -36,12 +37,10 @@ function place(list, shut) {
   tops.forEach((e) => (kids[e.id] ? put(e, 0) : alone.push(e)));
   return { at, links, kids, alone, W: Math.max(x - GX, 0), H: (deep + 1) * (CH + GY) - GY + 14 };
 }
-const initials = (n) => n.trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
-const Face = ({ e }) => <span className={clsx('flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-2xs font-bold', TONE.sky.soft)} aria-hidden>{initials(e.name)}</span>;
 function Person({ e, dept, on, mate, onPick, className, style }) {
   return (
     <button type="button" data-emp={e.id} aria-pressed={on} onClick={onPick} style={style} className={clsx('flex flex-col justify-center gap-1.5 rounded-xl border bg-white px-3 text-left hover:border-sky-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50 dark:bg-ioc-panel', on ? 'border-sky-500 ring-2 ring-sky-500/30' : mate ? 'border-dashed border-sky-500' : LINE, className)}>
-      <span className="flex w-full min-w-0 items-center gap-2"><Face e={e} /><span className="min-w-0"><b className={clsx('block truncate text-sm font-bold', T1)}>{e.name}</b><span className={clsx('block truncate text-xs', T2)}>{e.title || 'Chưa có chức vụ'}</span></span></span>
+      <span className="flex w-full min-w-0 items-center gap-2"><Avatar p={e} /><span className="min-w-0"><b className={clsx('block truncate text-sm font-bold', T1)}>{e.name}</b><span className={clsx('block truncate text-xs', T2)}>{e.title || 'Chưa có chức vụ'}</span></span></span>
       <span className={clsx('block w-full truncate text-xs', T3)}>{dept(e.dept)}</span>
     </button>
   );

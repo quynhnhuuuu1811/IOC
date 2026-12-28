@@ -7,15 +7,15 @@ import { Btn, Seg, Empty, Info2, fmtFull, T1, T3, BOX } from './ui';
 
 const RouteMap = lazy(() => import('./RouteMap'));
 
-/** Lộ trình của một biển số hoặc một người. pts: các lượt ghi nhận, cũ trước mới sau */
-export default function TraceView({ pts, label, name, mark, tail }) {
+/** Lộ trình của một biển số hoặc một người. pts: các lượt ghi nhận, cũ trước mới sau. lead, tail: phần thêm ở đầu và cuối mỗi lượt */
+export default function TraceView({ pts, label, name, mark, lead, tail }) {
   const db = useDb(); const [view, setView] = useState('time'); const [pos, setPos] = useState(null); const [run, setRun] = useState(false);
   const n = pts.length; const cam = (x) => camOf(db, x.cam); const stops = useMemo(() => pts.map((x) => camOf(db, x.cam)?.lngLat).filter(Boolean), [pts, db]);
   useEffect(() => { setPos(null); setRun(false); }, [pts]);
   useEffect(() => { if (!run) return undefined; const i = setInterval(() => setPos((p) => { const v = (p ?? 0) + 0.02; if (v >= stops.length - 1) { setRun(false); return stops.length - 1; } return v; }), 50); return () => clearInterval(i); }, [run, stops.length]);
   if (!n) return <Empty icon={Route} title={`Không có lượt nhận diện nào của ${name}`} text={`Kiểm tra lại ${label.toLowerCase()} hoặc chọn khoảng thời gian rộng hơn.`} />;
   const uniq = [...new Set(pts.map((x) => cam(x)?.name))]; const mins = Math.floor((pts[n - 1].t - pts[0].t) / 60000); const cur = pos == null ? -1 : Math.round(pos);
-  const listEl = <ol className="space-y-2">{pts.map((x, i) => <li key={x.id} className={clsx(BOX, 'flex items-center gap-3 p-2.5', i === cur && 'ring-2 ring-sky-500')}><span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-sky-600 px-1 text-xs font-bold text-white">{i + 1}</span><div className="min-w-0 flex-1"><b className={clsx('block truncate text-sm', T1)}>{cam(x)?.name}</b><span className={clsx('text-xs', T3)}>{fmtFull(x.t)}</span></div>{tail?.(x)}</li>)}</ol>;
+  const listEl = <ol className="space-y-2">{pts.map((x, i) => <li key={x.id} className={clsx(BOX, 'flex items-center gap-3 p-2.5', i === cur && 'ring-2 ring-sky-500')}><span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-sky-600 px-1 text-xs font-bold text-white">{i + 1}</span>{lead?.(x)}<div className="min-w-0 flex-1"><b className={clsx('block truncate text-sm', T1)}>{cam(x)?.name}</b><span className={clsx('text-xs', T3)}>{fmtFull(x.t)}</span></div>{tail?.(x)}</li>)}</ol>;
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-5"><Info2 label={label}>{name}</Info2><Info2 label="Số lượt">{n}</Info2><Info2 label="Điểm kiểm soát">{uniq.length}</Info2><Info2 label="Điểm đầu → điểm cuối">{cam(pts[0])?.name.slice(0, 5)} → {cam(pts[n - 1])?.name.slice(0, 5)}</Info2><Info2 label="Từ lượt đầu đến lượt cuối">{mins >= 1440 ? `${Math.floor(mins / 1440)} ngày ` : ''}{Math.floor((mins % 1440) / 60)} giờ {mins % 60} phút</Info2></div>

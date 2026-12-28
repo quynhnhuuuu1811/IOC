@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import clsx from 'clsx';
 import { Building2, User, Download, Pencil, Route, ChevronDown, ChevronUp, ChevronsDown, ChevronsUp, Users, UserX, X } from 'lucide-react';
 import { useDb } from './store';
-import { BASE } from './nav';
 import { camOf, empOf, kindOf, KINDS } from './data';
 import { pairsOf } from './Together';
 import Avatar from './Avatar';
+import TraceDialog from './TraceDialog';
 import { Card, Btn, IconBtn, Badge, Field, Select, Empty, Info2, exportCsv, newPeriod, inPeriod, fmtFull, T1, T2, T3, LINE, BOX, TONE } from './ui';
 
 /* ---------- Tuyến quản lý ---------- */
@@ -48,7 +48,7 @@ function Person({ e, dept, on, mate, onPick, className, style }) {
 
 /** Sơ đồ cấp bậc nhân sự: ai là cấp trên của ai, và người đang xem thường đi cùng ai */
 export default function OrgChart({ dialog: EditDialog }) {
-  const db = useDb(); const [sp, go] = useSearchParams(); const nav = useNavigate(); const [dept, setDept] = useState(''); const [shut, setShut] = useState([]); const [edit, setEdit] = useState(null); const box = useRef(null);
+  const db = useDb(); const [sp, go] = useSearchParams(); const [dept, setDept] = useState(''); const [shut, setShut] = useState([]); const [edit, setEdit] = useState(null); const [trace, setTrace] = useState(null); const box = useRef(null);
   const nameOf = (id) => db.depts.find((d) => d.id === id)?.name ?? 'Chưa xếp phòng'; const cur = emp(db, sp.get('p')); const mate = emp(db, sp.get('with'));
   const list = useMemo(() => db.employees.filter((e) => !dept || e.dept === dept), [db.employees, dept]); const map = useMemo(() => place(list, shut), [list, shut]);
   const pick = (p) => { if (p) { setShut((s) => s.filter((k) => !bossesOf(db, p).some((b) => b.id === k))); if (dept && emp(db, p)?.dept !== dept) setDept(''); } go(p ? { p } : {}); };
@@ -73,8 +73,9 @@ export default function OrgChart({ dialog: EditDialog }) {
             {map.alone.length > 0 && <div className={clsx(map.W > 0 && ['mt-4 border-t pt-4', LINE])}><p className={clsx('mb-2 flex items-center gap-1.5 text-xs font-semibold', T2)}><UserX size={14} aria-hidden />{dept ? 'Không có cấp trên hoặc cấp dưới trong phòng này' : 'Chưa xếp cấp trên'}</p><div className="flex flex-wrap gap-3">{map.alone.map((e) => <Person key={e.id} e={e} dept={nameOf} on={cur?.id === e.id} mate={mate?.id === e.id} onPick={() => pick(e.id)} style={{ width: CW, height: CH }} />)}</div></div>}
           </>}
         </Card>
-        {cur && <Detail key={cur.id} e={cur} mate={mate} dept={nameOf(cur.dept)} onPick={pick} onEdit={() => setEdit(cur)} onTrace={() => nav(`${BASE}/ai-modules/face?tab=trace&p=${cur.id}`)} />}
+        {cur && <Detail key={cur.id} e={cur} mate={mate} dept={nameOf(cur.dept)} onPick={pick} onEdit={() => setEdit(cur)} onTrace={() => setTrace(cur.id)} />}
       </div>
+      {trace && <TraceDialog id={trace} onClose={() => setTrace(null)} />}
       {edit && <EditDialog v={edit} onClose={() => setEdit(null)} />}
     </div>
   );

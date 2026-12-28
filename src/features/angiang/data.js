@@ -13,7 +13,7 @@ export const MODULES = [
 ];
 export const moduleOf = (code) => MODULES.find((m) => m.code === code);
 
-export const KINDS = { staff: ['Cán bộ nhân viên', 'sky'], vip: ['VIP', 'purple'], contractor: ['Nhà thầu', 'teal'], black: ['Danh sách đen', 'rose'], other: ['Khác', 'slate'], stranger: ['Người lạ', 'mute'] };
+export const KINDS = { staff: ['Cán bộ nhân viên', 'sky'], vip: ['VIP', 'purple'], guest: ['Khách', 'slate'], contractor: ['Nhà thầu', 'teal'], black: ['Danh sách đen', 'rose'], other: ['Khác', 'emerald'], stranger: ['Người lạ', 'amber'] };
 export const REASONS = { stranger: ['Người lạ', 'rose'], noduty: ['Không có nhiệm vụ', 'rose'], offhour: ['Ngoài giờ cho phép', 'rose'] };
 export const WD = [[1, 'T2'], [2, 'T3'], [3, 'T4'], [4, 'T5'], [5, 'T6'], [6, 'T7'], [0, 'CN']];
 
@@ -69,7 +69,7 @@ export function seed() {
     return { id: `p${i}`, t, cam: k < 0.72 ? 'c2' : k < 0.88 ? 'c3' : 'c1', dir: r() < 0.62 ? 'in' : 'out', ...v, plate: miss ? '' : v.plate };
   });
   /* Bộ sinh riêng cho phần thêm: chuyến đi của người và xe qua nhiều camera */
-  const g = rng(778899); const between = (x, y) => x + (y - x) * g();
+  let g = rng(778899); const between = (x, y) => x + (y - x) * g();
   const trips = (today, past, out) => [...Array.from({ length: today }, () => between(open, now)), ...Array.from({ length: past }, () => sod - DAY * (1 + Math.floor(29 * g())) + between(7, 18) * H)].forEach(out);
   const subjects = [
     ['s1', 'black', 'DT-001', 'Lý Văn Tám', 'Long Xuyên, An Giang', 75, 'Từng gây rối tại cổng'], ['s2', 'black', 'DT-002', 'Dương Quốc Thịnh', 'Châu Đốc, An Giang', 75, 'Vào khu vực không phép'],
@@ -77,11 +77,15 @@ export function seed() {
     ['s5', 'contractor', 'DT-005', 'Mai Thanh Phúc', 'Thoại Sơn, An Giang', 80, 'Đội bảo trì thang máy'], ['s6', 'contractor', 'DT-006', 'Tô Minh Đức', 'Tân Châu, An Giang', 80, 'Đội vệ sinh kính'],
   ].map(([id, kind, code, name, addr, thr, note]) => ({ id, kind, code, name, addr, thr, note, face: true }));
   const thrOf = (id) => subjects.find((x) => x.id === id)?.thr ?? 80; const kindBy = (id) => subjects.find((x) => x.id === id)?.kind ?? 'staff'; const PATH = [['c1', 'c3', 'c2'], ['c2', 'c3', 'c1'], ['c1', 'c3']];
-  let fx = 0; const walk = (who, today, past) => trips(today, past, (t0) => { let t = t0; pick(g, PATH).forEach((cam) => { who.forEach((id, k) => { const at = Math.round(t + k * between(3000, 14000)); if (at <= now) faces.push({ id: `fx${fx++}`, t: at, cam, src: 'camera', kind: kindBy(id), emp: id, score: Math.round((thrOf(id) + 2 + (97 - thrOf(id)) * g()) * 100) / 100 }); }); t += between(3, 11) * 60000; }); });
+  let fx = 0; const walk = (who, today, past) => trips(today, past, (t0) => { let t = t0; pick(g, PATH).forEach((cam) => { who.forEach((id, k) => { const at = Math.round(t + k * between(3000, 14000)); if (at <= now) faces.push({ id: `fx${fx++}`, t: at, cam, src: 'camera', ...(id.startsWith('NL') ? { kind: 'stranger', emp: null, sid: id, score: null } : { kind: kindBy(id), emp: id, score: Math.round((thrOf(id) + 2 + (97 - thrOf(id)) * g()) * 100) / 100 }) }); }); t += between(3, 11) * 60000; }); });
   walk(['s4', 's5'], 1, 7); walk(['s4', 's5', 's6'], 0, 3); walk(['s1', 's6'], 0, 4); walk(['s1', 's2'], 1, 3); walk(['e2', 'e5'], 1, 5); walk(['s3'], 1, 4); walk(['e3'], 0, 3);
+  // người lạ đi cùng người khác; dùng bộ sinh riêng để dữ liệu còn lại không đổi
+  const g0 = g; g = rng(424243); walk(['NL-01', 's4'], 1, 3); walk(['NL-02', 's1', 's2'], 1, 2); walk(['NL-03', 'NL-04'], 1, 2); walk(['e5', 'NL-05'], 0, 3); walk(['NL-06', 's3', 'e2'], 1, 1); g = g0;
   const MALE = ['e1', 'e3', 'e4', 'e6', 'e8', 's1', 's2', 's4', 's5', 's6']; const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-  faces.forEach((f) => { const h = hash(f.emp ? `${f.emp}${startOfDay(f.t)}` : f.id); const p = hash(f.emp ?? f.id); Object.assign(f, { sex: f.emp ? (MALE.includes(f.emp) ? 'Nam' : 'Nữ') : h % 5 < 3 ? 'Nam' : 'Nữ', age: ['Thanh niên', 'Trung niên', 'Thanh niên', 'Cao tuổi'][p % 4], shirt: SHIRTS[h % SHIRTS.length], hat: h % 3 === 0 ? 'có' : 'không', glasses: p % 3 === 1 ? 'có' : 'không', mask: h % 7 === 0 ? 'có' : 'không' }); });
+  faces.forEach((f) => { const h = hash(f.emp ? `${f.emp}${startOfDay(f.t)}` : f.sid ?? f.id); const p = hash(f.emp ?? f.sid ?? f.id); Object.assign(f, { sex: f.emp ? (MALE.includes(f.emp) ? 'Nam' : 'Nữ') : h % 5 < 3 ? 'Nam' : 'Nữ', age: ['Thanh niên', 'Trung niên', 'Thanh niên', 'Cao tuổi'][p % 4], shirt: SHIRTS[h % SHIRTS.length], hat: h % 3 === 0 ? 'có' : 'không', glasses: p % 3 === 1 ? 'có' : 'không', mask: h % 7 === 0 ? 'có' : 'không' }); });
   faces.sort((a, b) => b.t - a.t);
+  // mỗi khuôn mặt lạ có một mã (sid) để theo dõi khi chưa biết là ai
+  let nl = 6; [...faces].reverse().forEach((f) => { if (!f.emp && !f.sid) f.sid = `NL-${String(++nl).padStart(2, '0')}`; });
   let px = 0; const drive = (ix, today, past) => trips(today, past, (t0) => { let t = t0; pick(g, PATH).forEach((cam) => { ix.forEach((i, k) => { const at = Math.round(t + k * between(4000, 20000)); if (at <= now) plates.push({ id: `px${px++}`, t: at, cam, dir: cam === 'c1' ? 'in' : 'out', ...plateList[i] }); }); t += between(2, 7) * 60000; }); });
   drive([0, 4], 1, 7); drive([0, 4, 8], 0, 3); drive([10, 14], 1, 5); drive([3, 9], 1, 4); plates.sort((a, b) => b.t - a.t);
   // đám đông: 5 vụ hôm nay, phần còn lại rải trong 14 tháng
@@ -131,6 +135,8 @@ export function seed() {
     ],
     cams, deleted: [], modOn: { FACE: true, PLATE: true, ZONE: true, CROWD: true },
     faces, zones, crowds, plates, events, lists, subjects, conds, access,
+    // khối nối mối quan hệ: nodes là người đang đặt trên khối, links là mối quan hệ đã chọn
+    board: { nodes: [], links: [] },
     depts, employees, visitors: [],
     layouts: [], readIds: [],
     sessions, logs,
@@ -148,16 +154,20 @@ export const camOf = (db, id) => db.cams.find((c) => c.id === id) ?? db.deleted.
 /** Người đã đăng ký: nhân viên hoặc đối tượng khác (VIP, nhà thầu, danh sách đen) */
 export const empOf = (db, id) => (id ? db.employees.find((e) => e.id === id) ?? db.subjects.find((e) => e.id === id) : undefined);
 export const kindOf = (p) => (p ? p.kind ?? 'staff' : 'stranger');
+/** Tên loại để hiện ra màn hình, gồm cả loại người dùng tự điền */
+export const kindName = (p) => (kindOf(p) === 'other' && p.kindText) || KINDS[kindOf(p)][0];
+/** Mã của người trong một lượt nhận diện: người đã đăng ký, hoặc mã khuôn mặt lạ */
+export const whoOf = (f) => f.emp ?? f.sid;
 const mm = (x) => { const [h, m] = x.split(':').map(Number); return h * 60 + m; };
 /** Người này có được vào vùng lúc này không? Trả về null nếu được phép, ngược lại là mã lý do */
 export function judge(rule, person, date) {
-  if (!person) return 'stranger'; if (kindOf(person) === 'black') return 'noduty'; const ok = rule.people.includes(person.id) || rule.kinds.includes(kindOf(person)) || (person.dept && rule.depts.includes(person.dept)); if (!ok) return 'noduty';
+  if (kindOf(person) === 'stranger') return 'stranger'; if (kindOf(person) === 'black') return 'noduty'; const ok = rule.people.includes(person.id) || rule.kinds.includes(kindOf(person)) || (person.dept && rule.depts.includes(person.dept)); if (!ok) return 'noduty';
   const t = date.getHours() * 60 + date.getMinutes(), a = mm(rule.from), b = mm(rule.to); const over = a > b; const inside = over ? t >= a || t <= b : t >= a && t <= b;
   const day = over && t <= b ? (date.getDay() + 6) % 7 : date.getDay(); return inside && rule.days.includes(day) ? null : 'offhour';
 }
 /** Kết quả chung của mọi quy tắc đang bật trong một vùng. Chưa có quy tắc thì chỉ cảnh báo người lạ và danh sách đen */
 export function dutyOf(rules, person, date) {
-  if (!person) return 'stranger'; if (kindOf(person) === 'black') return 'noduty';
+  if (kindOf(person) === 'stranger') return 'stranger'; if (kindOf(person) === 'black') return 'noduty';
   const why = rules.filter((r) => r.on).map((r) => judge(r, person, date)); return !why.length || why.includes(null) ? null : why.includes('offhour') ? 'offhour' : 'noduty';
 }
 export const peopleOf = (db) => [...db.employees, ...db.subjects];

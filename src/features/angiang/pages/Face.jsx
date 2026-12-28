@@ -1,16 +1,15 @@
 import { useMemo, useState } from 'react';
 import clsx from 'clsx';
 import { BarChart, Bar as RBar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Search, Building2, Users, Radio, Gauge, Calendar, ImageUp, Download, RefreshCw, Eye, Clock, Camera, IdCard, User, History, UserCheck, Plus, LogIn, LogOut, DoorOpen, CreditCard, Upload, Pencil, Trash2, Image as ImageIcon, BarChart3, PieChart as PieIcon, CheckCircle2, UserX, Activity, FileDown, Check, MapPin, Route, ScanFace, Star, HardHat, ShieldAlert, UserPlus, Tags } from 'lucide-react';
+import { Search, Building2, Users, Radio, Gauge, Calendar, ImageUp, Download, RefreshCw, Eye, Clock, Camera, IdCard, User, History, UserCheck, Plus, LogIn, LogOut, DoorOpen, CreditCard, Upload, Pencil, Trash2, Image as ImageIcon, BarChart3, PieChart as PieIcon, CheckCircle2, UserX, Activity, FileDown, Check, MapPin, Route, ScanFace, Star, HardHat, ShieldAlert } from 'lucide-react';
 import { useDb, setDb, save, remove, uid, log } from '../store';
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { BASE } from '../nav';
-import { camOf, empOf, kindOf, peopleOf, placeOf, placeOpts, inPlace, KINDS, startOfDay } from '../data';
-import TraceView from '../TraceView';
+import { camOf, empOf, kindOf, kindName, placeOf, placeOpts, inPlace, peopleOf, KINDS, startOfDay } from '../data';
+import TraceDialog from '../TraceDialog';
+import Relations from './Relations';
 import Avatar from '../Avatar';
 import { bossOpts } from '../OrgChart';
-import Describe from '../Describe';
-import { PERSON_WORDS } from '../words';
 import { Card, Kpi, Btn, IconBtn, Badge, Field, Input, Area, SearchInput, Select, Seg, Tick, Auto, Dots, Period, newPeriod, inPeriod, Table, stt, Strong, Thumb, Tile, Bar, Empty, Modal, Confirm, ImportDialog, MediaDialog, exportCsv, toast, refreshed, match, fmtDate, fmtTime, fmtFull, isoMin, pct, useTab, slug, TONE, T1, T2, T3, LINE, BOX } from '../ui';
 
 const deptOpts = (db, all = 'Tất cả phòng ban') => [['', all], ...db.depts.map((d) => [d.id, d.name])];
@@ -18,7 +17,7 @@ const deptName = (db, id) => db.depts.find((d) => d.id === id)?.name ?? '—';
 const scoreTone = (s) => (s >= 90 ? T1 : s >= 85 ? TONE.amber.text : TONE.rose.text);
 const Reader = () => <Badge tone="slate">Chưa kết nối</Badge>;
 /** short: viết tắt trong bảng cho gọn cột, rê chuột vào hiện tên đầy đủ */
-const KindBadge = ({ k, short }) => <Badge pill tone={KINDS[k][1]}>{short && k === 'staff' ? <abbr title={KINDS[k][0]} className="no-underline">CBNV</abbr> : KINDS[k][0]}</Badge>;
+const KindBadge = ({ p, short }) => { const k = kindOf(p); return <Badge pill tone={KINDS[k][1]}>{short && k === 'staff' ? <abbr title={KINDS[k][0]} className="no-underline">CBNV</abbr> : kindName(p)}</Badge>; };
 const look = (x) => [x.sex, x.age, `áo ${x.shirt.toLowerCase()}`, x.hat === 'có' && 'đội mũ', x.glasses === 'có' && 'đeo kính', x.mask === 'có' && 'đeo khẩu trang'].filter(Boolean).join(', ');
 const isDate = (t) => <span className="tabular-nums">{fmtDate(t)}</span>, isTime = (t) => <span className="tabular-nums">{fmtTime(t)}</span>;
 
@@ -39,13 +38,13 @@ function ImageSearch({ onClose, onDone }) {
 /* ---------- Chi tiết một lượt nhận diện ---------- */
 function SeenDialog({ x, onClose, onTrace }) {
   const db = useDb(); const p = empOf(db, x.emp); const cam = camOf(db, x.cam);
-  return <MediaDialog title="Chi tiết nhận diện" badges={<KindBadge k={kindOf(p)} />} kind={cam?.scene} camera={cam?.name} place={placeOf(db, cam).text} time={x.t} clip onClose={onClose} fields={[['Thời gian', fmtFull(x.t), Clock], ['Nguồn', 'Camera AI', Radio], ['Thiết bị', cam?.name, Camera], ['Mã', p?.code, IdCard], ['Họ tên', p?.name ?? 'Người lạ', User], ['Phòng ban', p?.dept && deptName(db, p.dept), Building2], ['Độ tương đồng', x.score && `${x.score.toFixed(2)}%`, Gauge], ['Đặc điểm', look(x), ScanFace]]} extra={p && <Btn icon={Route} onClick={() => onTrace(p.id)}>Truy vết đối tượng</Btn>} />;
+  return <MediaDialog title="Chi tiết nhận diện" badges={<KindBadge p={p} />} kind={cam?.scene} camera={cam?.name} place={placeOf(db, cam).text} time={x.t} clip onClose={onClose} fields={[['Thời gian', fmtFull(x.t), Clock], ['Nguồn', 'Camera AI', Radio], ['Thiết bị', cam?.name, Camera], ['Mã', p?.code, IdCard], ['Họ tên', p?.name ?? 'Người lạ', User], ['Phòng ban', p?.dept && deptName(db, p.dept), Building2], ['Độ tương đồng', x.score && `${x.score.toFixed(2)}%`, Gauge], ['Đặc điểm', look(x), ScanFace]]} extra={p && <Btn icon={Route} onClick={() => onTrace(p.id)}>Truy vết đối tượng</Btn>} />;
 }
 
 /* ---------- 1. Lịch sử nhận diện ---------- */
 function HistoryTab() {
-  const db = useDb(); const F = { q: '', dept: '', kind: '', src: '', cam: '', loc: '', min: 0 }; const [, go] = useSearchParams(); const [f, setF] = useState(F); const [per, setPer] = useState(newPeriod()); const [auto, setAuto] = useState(false); const [open, setOpen] = useState(null); const [img, setImg] = useState(null); const [dlg, setDlg] = useState(false); const set = (k) => (v) => setF({ ...f, [k]: v });
-  const rows = useMemo(() => db.faces.filter((x) => { const e = empOf(db, x.emp); return (img ? x.t >= img.from && x.t <= img.to && (!img.cam || x.cam === img.cam) && (x.score ?? 0) >= img.min : inPeriod(per)(x.t)) && (!f.dept || e?.dept === f.dept) && (!f.kind || x.kind === f.kind) && (!f.src || x.src === f.src) && (!f.cam || x.cam === f.cam) && inPlace(db, x.cam, f.loc) && (x.score ?? 0) >= +f.min && match(f.q, e?.name ?? 'Người lạ', e?.code); }), [db, f, per, img]);
+  const db = useDb(); const F = { q: '', dept: '', kind: '', src: '', cam: '', loc: '', min: 0 }; const [trace, setTrace] = useState(null); const [f, setF] = useState(F); const [per, setPer] = useState(newPeriod()); const [auto, setAuto] = useState(false); const [open, setOpen] = useState(null); const [img, setImg] = useState(null); const [dlg, setDlg] = useState(false); const set = (k) => (v) => setF({ ...f, [k]: v });
+  const rows = useMemo(() => db.faces.filter((x) => { const e = empOf(db, x.emp); return (img ? x.t >= img.from && x.t <= img.to && (!img.cam || x.cam === img.cam) && (x.score ?? 0) >= img.min : inPeriod(per)(x.t)) && (!f.dept || e?.dept === f.dept) && (!f.kind || kindOf(e) === f.kind) && (!f.src || x.src === f.src) && (!f.cam || x.cam === f.cam) && inPlace(db, x.cam, f.loc) && (x.score ?? 0) >= +f.min && match(f.q, e?.name ?? 'Người lạ', e?.code); }), [db, f, per, img]);
   const who = (x) => empOf(db, x.emp)?.name ?? 'Người lạ'; const O = open;
   return (
     <Card page title="Lịch sử nhận diện" icon={History} body="space-y-4 p-4">
@@ -55,9 +54,10 @@ function HistoryTab() {
         <Field label="Vị trí" icon={MapPin}><Select value={f.loc} onChange={set('loc')} options={placeOpts(db)} /></Field><Field label="Thiết bị nhận diện" icon={Camera}><Select value={f.cam} onChange={set('cam')} options={[['', 'Tất cả thiết bị'], ...db.cams.filter((c) => c.mods.includes('FACE')).map((c) => [c.id, c.name])]} /></Field><Field label="Độ tương đồng" icon={Gauge}><Select value={f.min} onChange={set('min')} options={[[0, 'Tất cả'], ...[70, 80, 85, 90].map((x) => [x, `≥ ${x}%`])]} /></Field>
       </div>
       <div className="flex flex-wrap items-end justify-between gap-3 border-y border-slate-200 py-3 dark:border-ioc-border">{img ? <Badge tone="sky" icon={ImageIcon} className="!py-1.5">Đang tìm bằng ảnh, từ {fmtFull(img.from)}<button type="button" className="ml-1 underline" onClick={() => setImg(null)}>Bỏ</button></Badge> : <Field label="Khung thời gian" icon={Calendar} group><Period value={per} onChange={setPer} /></Field>}
-        <div className="flex flex-wrap items-center gap-2"><Btn icon={ImageUp} onClick={() => setDlg(true)}>Tìm bằng ảnh</Btn><Auto on={auto} onChange={setAuto} /><Btn icon={Download} iconTone="sky" onClick={() => exportCsv('nhan_dien', ['Thời gian', 'Thiết bị', 'Mã', 'Họ tên', 'Đối tượng', 'Phòng ban', 'Độ tương đồng'], rows.map((x) => { const e = empOf(db, x.emp); return [fmtFull(x.t), camOf(db, x.cam)?.name, e?.code, who(x), KINDS[kindOf(e)][0], e ? deptName(db, e.dept) : '', x.score]; }))}>Xuất báo cáo</Btn><Btn icon={RefreshCw} onClick={() => { setF(F); setImg(null); refreshed(); }}>Làm mới</Btn></div></div>
-      <Table size={20} rows={rows} minW="min-w-[1080px]" empty={<Empty icon={History} title="Không có lượt nhận diện phù hợp" />} cols={[stt, { h: 'Ngày', r: (x) => isDate(x.t) }, { h: 'Thời gian', r: (x) => isTime(x.t) }, { h: 'Thiết bị nhận diện', r: (x) => <span className="flex items-center gap-2"><Tile icon={Camera} size={14} className="!h-7 !w-7 !rounded-md" /><span className={clsx('font-medium', T1)}>{camOf(db, x.cam)?.name}</span></span> }, { h: 'Mã', r: (x) => <span className="whitespace-nowrap">{empOf(db, x.emp)?.code ?? '—'}</span> }, { h: 'Họ tên', r: (x) => <Strong>{who(x)}</Strong> }, { h: 'Đối tượng', r: (x) => <KindBadge short k={kindOf(empOf(db, x.emp))} /> }, { h: 'Phòng ban', r: (x) => <span className="whitespace-nowrap">{deptName(db, empOf(db, x.emp)?.dept)}</span> }, { h: 'Độ tương đồng', c: '!text-center', sort: (x) => x.score ?? 0, r: (x) => (x.score ? <b className={clsx('tabular-nums', scoreTone(x.score))}>{x.score.toFixed(2)}%</b> : '—') }, { h: 'Hình ảnh', r: (x) => <Thumb kind={camOf(db, x.cam)?.scene} onClick={() => setOpen(x)} /> }, { h: 'Hành động', c: '!text-center', r: (x) => <IconBtn icon={Eye} label="Xem chi tiết" onClick={() => setOpen(x)} /> }]} />
-      {O && <SeenDialog x={O} onClose={() => setOpen(null)} onTrace={(p) => go({ tab: 'trace', p })} />}
+        <div className="flex flex-wrap items-center gap-2"><Btn icon={ImageUp} onClick={() => setDlg(true)}>Tìm bằng ảnh</Btn><Auto on={auto} onChange={setAuto} /><Btn icon={Download} iconTone="sky" onClick={() => exportCsv('nhan_dien', ['Thời gian', 'Thiết bị', 'Mã', 'Họ tên', 'Đối tượng', 'Phòng ban', 'Độ tương đồng'], rows.map((x) => { const e = empOf(db, x.emp); return [fmtFull(x.t), camOf(db, x.cam)?.name, e?.code, who(x), kindName(e), e ? deptName(db, e.dept) : '', x.score]; }))}>Xuất báo cáo</Btn><Btn icon={RefreshCw} onClick={() => { setF(F); setImg(null); refreshed(); }}>Làm mới</Btn></div></div>
+      <Table size={20} rows={rows} minW="min-w-[1080px]" empty={<Empty icon={History} title="Không có lượt nhận diện phù hợp" />} cols={[stt, { h: 'Ngày', r: (x) => isDate(x.t) }, { h: 'Thời gian', r: (x) => isTime(x.t) }, { h: 'Thiết bị nhận diện', r: (x) => <span className="flex items-center gap-2"><Tile icon={Camera} size={14} className="!h-7 !w-7 !rounded-md" /><span className={clsx('font-medium', T1)}>{camOf(db, x.cam)?.name}</span></span> }, { h: 'Mã', r: (x) => <span className="whitespace-nowrap">{empOf(db, x.emp)?.code ?? '—'}</span> }, { h: 'Họ tên', r: (x) => <Strong>{who(x)}</Strong> }, { h: 'Đối tượng', r: (x) => <KindBadge short p={empOf(db, x.emp)} /> }, { h: 'Phòng ban', r: (x) => <span className="whitespace-nowrap">{deptName(db, empOf(db, x.emp)?.dept)}</span> }, { h: 'Độ tương đồng', c: '!text-center', sort: (x) => x.score ?? 0, r: (x) => (x.score ? <b className={clsx('tabular-nums', scoreTone(x.score))}>{x.score.toFixed(2)}%</b> : '—') }, { h: 'Hình ảnh', r: (x) => <Thumb kind={camOf(db, x.cam)?.scene} onClick={() => setOpen(x)} /> }, { h: 'Hành động', c: '!text-center', r: (x) => <IconBtn icon={Eye} label="Xem chi tiết" onClick={() => setOpen(x)} /> }]} />
+      {O && <SeenDialog x={O} onClose={() => setOpen(null)} onTrace={(p) => { setOpen(null); setTrace(p); }} />}
+      {trace && <TraceDialog id={trace} onClose={() => setTrace(null)} />}
       {dlg && <ImageSearch onClose={() => setDlg(false)} onDone={(v) => { setImg(v); setDlg(false); }} />}
     </Card>
   );
@@ -138,9 +138,9 @@ export function SimpleDept({ v: init, list, store, withState, onClose }) {
 /* ---------- 7. Thống kê ---------- */
 const TICK = { fontSize: 12, fill: 'var(--ioc-chart-tick)' };
 const Sec = ({ icon: I, children }) => <h2 className={clsx('flex items-center gap-2 text-base font-bold', T1)}><I size={18} className={TONE.sky.text} aria-hidden />{children}</h2>;
-const KI = { staff: Users, vip: Star, contractor: HardHat, black: ShieldAlert, other: User, stranger: UserX };
+const KI = { staff: Users, vip: Star, guest: UserCheck, contractor: HardHat, black: ShieldAlert, other: User, stranger: UserX };
 function StatsTab() {
-  const db = useDb(); const [at, setAt] = useState(Date.now()); const seen = db.faces.filter((f) => f.t >= startOfDay()); const AT = Object.fromEntries(Object.entries(KINDS).filter(([k]) => k !== 'other' || db.subjects.some((s) => s.kind === 'other')).map(([k, v]) => [k, [...v, KI[k]]])); const n = seen.length; const cnt = (k) => seen.filter((x) => kindOf(empOf(db, x.emp)) === k).length; const reg = db.employees.filter((e) => e.face).length; const total = db.employees.length; const have = new Set(seen.map((x) => x.emp).filter((id) => db.employees.some((e) => e.id === id))).size; const d = new Date(); const month = db.faces.filter((f) => f.t >= +new Date(d.getFullYear(), d.getMonth(), 1)).length; const today = db.visitors.filter((v) => v.tin >= startOfDay()); const gone = today.filter((v) => v.tout).length; const C = 2 * Math.PI * 50; let off = 0;
+  const db = useDb(); const [at, setAt] = useState(Date.now()); const seen = db.faces.filter((f) => f.t >= startOfDay()); const AT = Object.fromEntries(Object.entries(KINDS).filter(([k]) => !['guest', 'other'].includes(k) || peopleOf(db).some((p) => kindOf(p) === k)).map(([k, v]) => [k, [...v, KI[k]]])); const n = seen.length; const cnt = (k) => seen.filter((x) => kindOf(empOf(db, x.emp)) === k).length; const reg = db.employees.filter((e) => e.face).length; const total = db.employees.length; const have = new Set(seen.map((x) => x.emp).filter((id) => db.employees.some((e) => e.id === id))).size; const d = new Date(); const month = db.faces.filter((f) => f.t >= +new Date(d.getFullYear(), d.getMonth(), 1)).length; const today = db.visitors.filter((v) => v.tin >= startOfDay()); const gone = today.filter((v) => v.tout).length; const C = 2 * Math.PI * 50; let off = 0;
   return (
     <div className="space-y-4">
       <Card body="flex flex-wrap items-center gap-3 p-4"><Tile icon={BarChart3} className="!h-11 !w-11" size={22} /><div className="min-w-[14rem] flex-1"><h2 className={clsx('text-lg font-bold', T1)}>Thống kê Smart Face</h2><p className={clsx('text-xs', T3)}>Tổng quan nhân sự, khách và nhận diện khuôn mặt</p></div><Badge tone="sky" icon={Calendar} className="!py-1.5">Hôm nay: {fmtDate(Date.now())}</Badge><Badge icon={Clock} className="!py-1.5 tabular-nums">Cập nhật lúc {fmtTime(at)}</Badge><Btn icon={RefreshCw} onClick={() => { setAt(Date.now()); refreshed(); }}>Làm mới</Btn></Card>
@@ -162,51 +162,5 @@ function StatsTab() {
   );
 }
 
-/* ---------- Đối tượng ---------- */
-const SUBK = Object.entries(KINDS).filter(([k]) => !['staff', 'stranger'].includes(k)).map(([k, v]) => [k, v[0]]);
-function SubjectDialog({ v: init, onClose }) {
-  const db = useDb(); const [v, setV] = useState(init ?? { id: uid('s'), kind: 'black', code: `DT-${String(db.subjects.length + 1).padStart(3, '0')}`, name: '', addr: '', thr: 80, note: '', face: false }); const set = (k) => (e) => setV({ ...v, [k]: e?.target ? e.target.value : e }); const dup = peopleOf(db).some((e) => e.id !== v.id && e.code === v.code.trim());
-  return <Modal title={init ? 'Sửa đối tượng' : 'Đăng ký đối tượng'} icon={UserPlus} onClose={onClose} footer={<><Btn onClick={onClose}>Hủy</Btn><Btn variant="primary" disabled={!v.name.trim() || !v.code.trim() || dup || !v.face} onClick={() => { save('subjects', { ...v, name: v.name.trim(), code: v.code.trim() }, { text: `${init ? 'Cập nhật' : 'Đăng ký'} đối tượng ${v.name}`, res: 'Đối tượng nhận diện', method: init ? 'PUT' : 'POST' }); toast('Đã lưu đối tượng'); onClose(); }}>Lưu</Btn></>}>
-    <div className="grid gap-4 sm:grid-cols-2"><Field label="Loại đối tượng" group className="sm:col-span-2" hint="Cán bộ nhân viên được thêm ở mục Nhân viên."><Seg label="Loại đối tượng" value={v.kind} onChange={set('kind')} options={SUBK} /></Field><Field label="Họ và tên" required><Input value={v.name} onChange={set('name')} /></Field><Field label="Mã định danh" required error={dup && 'Mã này đã được dùng.'}><Input value={v.code} onChange={set('code')} /></Field><Field label="Địa chỉ"><Input value={v.addr} onChange={set('addr')} /></Field><Thr v={v.thr} onChange={set('thr')} />
-      <Field label="Ảnh khuôn mặt" required group className="sm:col-span-2" hint="Một ảnh chính diện, rõ mặt, khuôn mặt từ 100×100 pixel."><div className="flex flex-wrap items-center gap-3"><Badge tone={v.face ? 'emerald' : 'slate'}>{v.face ? 'Đã có ảnh' : 'Chưa có ảnh'}</Badge><input type="file" aria-label="Chọn ảnh khuôn mặt" accept="image/*" className={clsx('text-sm', T2)} onChange={(e) => e.target.files[0] && set('face')(true)} />{v.face && <Btn sm onClick={() => set('face')(false)}>Bỏ ảnh</Btn>}</div></Field><Field label="Ghi chú" className="sm:col-span-2"><Area rows={2} value={v.note} onChange={set('note')} /></Field></div></Modal>;
-}
-function SubjectsTab() {
-  const db = useDb(); const [, go] = useSearchParams(); const [q, setQ] = useState(''); const [kind, setKind] = useState(''); const [dlg, setDlg] = useState(null); const [emp, setEmp] = useState(null); const [del, setDel] = useState(null); const all = [...db.subjects, ...db.employees];
-  const last = useMemo(() => { const m = {}; db.faces.forEach((x) => { if (x.emp && !(m[x.emp] >= x.t)) m[x.emp] = x.t; }); return m; }, [db.faces]); const rows = all.filter((p) => (!kind || kindOf(p) === kind) && match(q, p.name, p.code, p.addr, p.note)); const Ks = Object.entries(KINDS).filter(([k]) => k !== 'stranger');
-  return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">{Ks.map(([k, [l, t]]) => <Kpi key={k} label={l} value={all.filter((p) => kindOf(p) === k).length} icon={KI[k]} tone={t} active={kind === k} onClick={() => setKind(kind === k ? '' : k)} />)}</div>
-      <Card page title="Danh sách đối tượng" icon={Tags} body="space-y-4 p-4">
-        <div className="flex flex-wrap items-end gap-3"><Field label="Tìm kiếm" icon={Search} className="w-full sm:w-72"><SearchInput placeholder="Tên, mã, địa chỉ..." value={q} onChange={setQ} /></Field><Field label="Loại đối tượng" icon={Tags} className="w-52"><Select value={kind} onChange={setKind} options={[['', 'Tất cả'], ...Ks.map(([k, v]) => [k, v[0]])]} /></Field><div className="flex flex-wrap gap-2 sm:ml-auto"><Btn icon={Download} iconTone="sky" onClick={() => exportCsv('doi_tuong', ['Mã', 'Họ tên', 'Loại', 'Địa chỉ', 'Ngưỡng (%)', 'Ghi chú'], rows.map((p) => [p.code, p.name, KINDS[kindOf(p)][0], p.addr, p.thr, p.note]))}>Xuất Excel</Btn><Btn variant="primary" icon={Plus} onClick={() => setDlg({})}>Đăng ký đối tượng</Btn></div></div>
-        <Table rows={rows} noun="đối tượng" minW="min-w-[1080px]" empty={<Empty icon={Users} title="Không tìm thấy đối tượng" />} cols={[stt, { h: 'Mã định danh', sort: (p) => p.code, r: (p) => p.code }, { h: 'Họ và tên', sort: (p) => p.name, r: (p) => <span className="flex items-center gap-2.5"><Avatar p={p} /><Strong>{p.name}</Strong></span> }, { h: 'Loại', r: (p) => <KindBadge short k={kindOf(p)} /> }, { h: 'Địa chỉ', r: (p) => p.addr || '—' }, { h: 'Ngưỡng', c: '!text-center', sort: (p) => p.thr, r: (p) => <span className="tabular-nums">{p.thr}%</span> }, { h: 'Ghi chú', r: (p) => p.note || p.title || '—' }, { h: 'Thấy gần nhất', sort: (p) => last[p.id] ?? 0, r: (p) => (last[p.id] ? <span className="tabular-nums">{fmtFull(last[p.id])}</span> : 'Chưa thấy') }, { h: 'Hành động', c: '!text-center', r: (p) => <span className="flex justify-center gap-1.5"><IconBtn icon={Route} label={`Truy vết ${p.name}`} onClick={() => go({ tab: 'trace', p: p.id })} /><IconBtn icon={Pencil} label={`Sửa ${p.name}`} onClick={() => (p.kind ? setDlg(p) : setEmp(p))} />{p.kind && <IconBtn icon={Trash2} tone="rose" label={`Xóa ${p.name}`} onClick={() => setDel(p)} />}</span> }]} />
-      </Card>
-      {dlg && <SubjectDialog v={dlg.id ? dlg : null} onClose={() => setDlg(null)} />}{emp && <EmployeeDialog v={emp} onClose={() => setEmp(null)} />}
-      {del && <Confirm title="Xóa đối tượng" onClose={() => setDel(null)} onOk={() => { remove('subjects', del.id, { text: `Xóa đối tượng ${del.name}`, res: 'Đối tượng nhận diện' }); setDb((s) => ({ access: s.access.map((r) => ({ ...r, people: r.people.filter((x) => x !== del.id) })) })); toast('Đã xóa đối tượng'); }}>Xóa <Strong>{del.name}</Strong>? Lịch sử nhận diện cũ sẽ hiện là Người lạ.</Confirm>}
-    </div>
-  );
-}
-
-/* ---------- Tìm bằng mô tả ---------- */
-function DescribeTab() {
-  const db = useDb(); const [, go] = useSearchParams(); const [open, setOpen] = useState(null); const p = (x) => empOf(db, x.emp);
-  return <><Describe title="Tìm khuôn mặt bằng mô tả" words={PERSON_WORDS} items={db.faces} attrs={(x) => x} noun="lượt" icon={ScanFace} file="tim_nguoi" placeholder="Ví dụ: nam thanh niên áo đen, đội mũ, đeo kính" samples={['Nam áo đen đội mũ', 'Phụ nữ áo đỏ', 'Người đeo khẩu trang và kính', 'Trung niên áo trắng không đội mũ']}
-    cols={[{ h: 'Họ tên', r: (x) => <span><Strong>{p(x)?.name ?? 'Người lạ'}</Strong><span className={clsx('block text-xs', T3)}>{p(x)?.code}</span></span>, x: (x) => p(x)?.name ?? 'Người lạ' }, { h: 'Đối tượng', r: (x) => <KindBadge short k={kindOf(p(x))} />, x: (x) => KINDS[kindOf(p(x))][0] }, { h: 'Đặc điểm', r: look, x: look }]} onOpen={setOpen} />{open && <SeenDialog x={open} onClose={() => setOpen(null)} onTrace={(id) => go({ tab: 'trace', p: id })} />}</>;
-}
-
-/* ---------- Truy vết ---------- */
-function TraceTab() {
-  const db = useDb(); const [sp, go] = useSearchParams(); const id = sp.get('p') ?? ''; const person = empOf(db, id); const [per, setPer] = useState(newPeriod('month')); const pick = (p) => go(p ? { tab: 'trace', p } : { tab: 'trace' });
-  const pts = useMemo(() => db.faces.filter((x) => person && x.emp === id && inPeriod(per)(x.t)).sort((a, b) => a.t - b.t), [db.faces, person, id, per]); const hint = [...new Set(db.faces.map((x) => x.emp).filter((x) => empOf(db, x)))].slice(0, 4);
-  return (
-    <div className="space-y-4">
-      <Card page title="Truy vết đối tượng" sub="Lộ trình đi qua các camera của người đã đăng ký khuôn mặt" icon={Route}>
-        <div className="flex flex-wrap items-end gap-3"><Field label="Đối tượng" icon={User} className="w-full sm:w-80"><Select value={person ? id : ''} onChange={pick} options={[['', 'Chọn người cần truy vết'], ...[...peopleOf(db)].sort((a, b) => a.name.localeCompare(b.name, 'vi')).map((p) => [p.id, `${p.name} (${p.code})`])]} /></Field><Field label="Khung thời gian" icon={Calendar} group><Period value={per} onChange={setPer} /></Field></div>
-        <p className={clsx('mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs', T3)}>Vừa ghi nhận: {hint.map((x) => <Btn key={x} variant="link" sm onClick={() => pick(x)}>{empOf(db, x).name}</Btn>)}</p>
-      </Card>
-      <Card title={person?.name} icon={User} right={person && <KindBadge k={kindOf(person)} />}>{person ? <TraceView pts={pts} label="Đối tượng" name={person.name} mark="Người" tail={(x) => <span className={clsx('text-xs font-semibold tabular-nums', T2)}>{x.score.toFixed(1)}%</span>} /> : <Empty icon={Route} title="Chưa chọn đối tượng" text="Chọn một người để xem các camera đã đi qua, theo thời gian và trên bản đồ. Người lạ chưa đăng ký khuôn mặt thì không truy vết được." />}</Card>
-    </div>
-  );
-}
-
-const TABS = { history: HistoryTab, describe: DescribeTab, trace: TraceTab, subjects: SubjectsTab, employees: EmployeesTab, departments: DepartmentsTab, visitors: VisitorsTab, statistics: StatsTab };
-export default function Face() { const [tab] = useTab('history'); if (tab === 'together') return <Navigate to={`${BASE}/org/relations`} replace />; const T = TABS[tab] ?? HistoryTab; return <div className="pb-16"><T key={tab} /></div>; }
+const TABS = { history: HistoryTab, together: Relations, employees: EmployeesTab, departments: DepartmentsTab, visitors: VisitorsTab, statistics: StatsTab };
+export default function Face() { const [tab] = useTab('history'); const T = TABS[tab]; if (!T) return <Navigate to={`${BASE}/ai-modules/face`} replace />; return <div className="pb-16"><T key={tab} /></div>; }

@@ -162,7 +162,7 @@ const Notes = ({ items }) => items.map(([tone, n, text], i) => <span key={text}>
 export default function Dashboard() {
   const db = useDb(); const nav = useNavigate(); const day = useToday(); const { faces, plates, crowds, zones, alerts } = day;
   const open = alerts.filter((a) => !db.readIds.includes(a.id)); const read = (l) => setDb((d) => ({ readIds: [...new Set([...d.readIds, ...l.map((a) => a.id)])] }));
-  const known = faces.filter((f) => f.emp).length; const dirs = (d) => plates.filter((x) => x.dir === d).length; const levels = (l) => crowds.filter((c) => c.level === l).length; const miss = plates.filter((x) => !x.plate).length;
+  const known = faces.filter((f) => kindOf(empOf(db, f.emp)) !== 'stranger').length; const dirs = (d) => plates.filter((x) => x.dir === d).length; const levels = (l) => crowds.filter((c) => c.level === l).length; const miss = plates.filter((x) => !x.plate).length;
   const K = (code, label, value, unit, note) => { const m = moduleOf(code); return <Kpi label={label} value={value} unit={unit} icon={ICON[code]} tone={m.tone} note={db.modOn[code] ? note : 'Bài toán AI đang tắt'} onClick={() => nav(`${BASE}/${m.path}`)} />; };
   return (
     <div className="space-y-4 pb-16">

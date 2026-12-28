@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router-dom';
-import { ShieldCheck, LayoutGrid, Users, ClipboardCheck, ArrowRight } from 'lucide-react';
+import { ShieldCheck, LayoutGrid, Users, ClipboardCheck, ArrowRight, MapPinned } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { ROLES } from '@/lib/session';
 import { assetUrl } from '@/lib/api';
@@ -9,6 +9,7 @@ const OPTIONS = [
   { key: 'demo', role: 'demo', label: ROLES.demo.label, desc: ROLES.demo.desc, icon: LayoutGrid, tone: 'bg-[#fff0da] text-amber-700' },
   { key: 'hrm', role: 'hrm', label: ROLES.hrm.label, desc: ROLES.hrm.desc, icon: Users, tone: 'bg-[#e0f2fe] text-sky-700' },
   { key: 'exam', role: 'demo', target: '/sat-hach/theo-doi', label: 'Quản lý sát hạch', desc: 'Demo · Thí sinh và hậu kiểm', icon: ClipboardCheck, tone: 'bg-[#dcf5e8] text-[#0b7a4b]' },
+  { key: 'angiang', role: 'angiang', label: ROLES.angiang.label, desc: ROLES.angiang.desc, icon: MapPinned, tone: 'bg-[#ede9fe] text-violet-700' },
 ];
 const FEATURES = ['Dashboard IOC', 'Quản lý nhân sự', 'Quản lý sát hạch', 'Camera AI', 'IoT môi trường', 'Quy trình xử lý (SOP)'];
 

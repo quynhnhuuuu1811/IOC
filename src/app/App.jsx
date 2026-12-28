@@ -7,6 +7,7 @@ import { AdminLayout } from '@/components/layout/AdminLayout';
 import { PageLoader } from '@/components/ui/Spinner';
 import { ORG_NAV } from './navigation';
 import { orgRoutes, adminRoutes } from './routes';
+import { anGiangRoutes } from '@/features/angiang/routes';
 
 const LoginPage = lazy(() => import('@/features/auth/LoginPage'));
 const ChooseRolePage = lazy(() => import('@/features/hrm/ChooseRolePage'));
@@ -37,6 +38,7 @@ export default function App() {
           <Route element={<RequireRole area="org"><OrgShell /></RequireRole>}>
             {orgRoutes.map((r) => <Route key={r.path} {...r} />)}
           </Route>
+          {anGiangRoutes((el) => <RequireRole area="angiang">{el}</RequireRole>)}
           <Route path="*" element={<Home />} />
         </Routes>
       </Suspense>

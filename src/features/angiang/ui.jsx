@@ -2,7 +2,8 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import { useSearchParams } from 'react-router-dom';
-import { AlertTriangle, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search, Check, CheckCircle2, Info, Upload, Download, Image as ImageIcon, Video, FileSpreadsheet, Play, Pause } from 'lucide-react';
+import { AlertTriangle, Building2, MapPin, Layers, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search, Check, CheckCircle2, Info, Upload, Download, Image as ImageIcon, Video, FileSpreadsheet, Play, Pause } from 'lucide-react';
+import { Select as ListSelect } from '@/features/exam/components/Select';
 import { startOfDay, DAY } from './data';
 
 /* ---------- Màu theo nghĩa ---------- */
@@ -120,19 +121,22 @@ export function Field({ label, icon: Icon, required, error, hint, group, classNa
     </El>
   );
 }
+/** Nút đang mở danh sách thả xuống: viền giống ô đang được chọn */
+export const OPENED = 'aria-expanded:border-sky-500 dark:aria-expanded:border-sky-500 aria-expanded:ring-2 aria-expanded:ring-sky-500/30';
 const INPUT = clsx('h-9 w-full min-w-0 rounded-lg border bg-white text-sm placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/30 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60 dark:bg-ioc-panel2 dark:placeholder:text-slate-400', LINE, T1);
 export const Input = ({ icon: Icon, className, ...p }) => (Icon
   ? <span className={clsx('relative block', className)}><Icon size={15} className={clsx('absolute left-3 top-1/2 -translate-y-1/2', T3)} aria-hidden /><input {...p} className={clsx(INPUT, 'pl-9 pr-3')} /></span>
   : <input {...p} className={clsx(INPUT, 'px-3', className)} />);
 export const SearchInput = ({ value, onChange, ...p }) => <Input icon={Search} type="search" value={value} onChange={(e) => onChange(e.target.value)} {...p} />;
 export const Area = ({ className, ...p }) => <textarea rows={3} {...p} className={clsx(INPUT, '!h-auto px-3 py-2', className)} />;
-/** options: ['a', 'b'] hoặc [['giá trị', 'nhãn']] */
-export const Select = ({ options, value, onChange, className, ...p }) => (
-  <span className={clsx('relative block', className)}>
-    <select value={value} onChange={(e) => onChange(e.target.value)} {...p} className={clsx(INPUT, 'cursor-pointer appearance-none truncate bg-none pl-3 pr-8 font-medium')}>
-      {options.map((o) => { const [v, l] = Array.isArray(o) ? o : [o, o]; return <option key={v} value={v}>{l}</option>; })}
-    </select>
-    <ChevronDown size={15} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" aria-hidden />
+/** Biểu tượng từng cấp vị trí, giống cây camera ở trang Giám sát trực tiếp */
+const PLACE = { site: [Building2, 'sky'], area: [MapPin, 'teal'], zone: [Layers, 'slate'] };
+const optOf = (o) => { if (!Array.isArray(o)) return [o, o]; const [v, l, note, at] = o; return at ? [v, l, note, { level: at.level, icon: PLACE[at.type][0], iconClass: TONE[PLACE[at.type][1]].text }] : o; };
+/** options: ['a', 'b'] hoặc [['giá trị', 'nhãn']]; danh sách vị trí nhiều cấp lấy từ placeOpts */
+export const Select = ({ options, onChange, className, ...p }) => (
+  // Danh sách mở ra nằm ngoài khung này, nên khi bấm Tab phải trả con trỏ về nút để đi tiếp đúng thứ tự
+  <span className={clsx('relative block', className)} onKeyDown={(e) => e.key === 'Tab' && e.currentTarget.querySelector('button').focus()}>
+    <ListSelect {...p} options={options.map(optOf)} onChange={(v) => onChange(String(v))} className={clsx(INPUT, OPENED, 'pl-3 pr-2.5 font-medium [&>span>span]:text-inherit')} />
   </span>
 );
 export const Switch = ({ on, onChange, label, tone = 'emerald', disabled }) => (
@@ -236,7 +240,7 @@ export function Modal({ title, sub, icon: Icon, badges, right, footer, onClose, 
     const back = document.activeElement; ref.current?.focus();
     const key = (e) => {
       const all = document.querySelectorAll('[data-ag-modal]'); if (all[all.length - 1] !== ref.current) return;
-      if (e.key === 'Escape') { e.stopPropagation(); close.current(); return; }
+      if (e.key === 'Escape') { if (ref.current.parentElement.querySelector('[data-popover]')) return; e.stopPropagation(); close.current(); return; }
       if (e.key !== 'Tab') return;
       const f = [...ref.current.querySelectorAll('button,input,select,textarea,a[href]')].filter((x) => !x.disabled && x.offsetParent); if (!f.length) return;
       if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === ref.current)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
@@ -244,7 +248,7 @@ export function Modal({ title, sub, icon: Icon, badges, right, footer, onClose, 
     document.addEventListener('keydown', key); return () => { document.removeEventListener('keydown', key); back?.focus?.(); };
   }, []);
   return createPortal(
-    <div className="fixed inset-0 z-[200000] flex items-center justify-center bg-black/60 p-3" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div data-popover className="fixed inset-0 z-[200000] flex items-center justify-center bg-black/60 p-3" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} data-ag-modal tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id} className={clsx('flex max-h-[92vh] w-full flex-col overflow-hidden rounded-xl bg-white shadow-xl outline-none dark:bg-ioc-panel', size)}>
         <header className={clsx('flex shrink-0 items-center gap-3 border-b px-5 py-3', LINE)}>
           {Icon && <Tile icon={Icon} />}

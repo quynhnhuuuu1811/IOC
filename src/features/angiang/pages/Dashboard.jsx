@@ -155,21 +155,24 @@ function DoorCard({ day }) {
   );
 }
 
+/** Dòng chữ nhỏ dưới thẻ số liệu: [[tone, số lượng, chữ], ...]. Mỗi phần có màu theo trạng thái, bằng 0 thì để màu trung tính */
+const Notes = ({ items }) => items.map(([tone, n, text], i) => <span key={text}>{i > 0 && ' · '}<span className={clsx('font-medium', TONE[n ? tone : 'slate'].text)}>{n} {text}</span></span>);
+
 /** Tổng quan trong ngày theo bốn bài toán AI: khuôn mặt, phương tiện, vùng cấm, đám đông. Tra cứu và cấu hình nằm ở trang riêng của từng bài toán */
 export default function Dashboard() {
   const db = useDb(); const nav = useNavigate(); const day = useToday(); const { faces, plates, crowds, zones, alerts } = day;
   const open = alerts.filter((a) => !db.readIds.includes(a.id)); const read = (l) => setDb((d) => ({ readIds: [...new Set([...d.readIds, ...l.map((a) => a.id)])] }));
-  const known = faces.filter((f) => f.emp).length; const dirs = (d) => plates.filter((x) => x.dir === d).length; const miss = plates.filter((x) => !x.plate).length;
+  const known = faces.filter((f) => f.emp).length; const dirs = (d) => plates.filter((x) => x.dir === d).length; const levels = (l) => crowds.filter((c) => c.level === l).length; const miss = plates.filter((x) => !x.plate).length;
   const K = (code, label, value, unit, note) => { const m = moduleOf(code); return <Kpi label={label} value={value} unit={unit} icon={ICON[code]} tone={m.tone} note={db.modOn[code] ? note : 'Bài toán AI đang tắt'} onClick={() => nav(`${BASE}/${m.path}`)} />; };
   return (
     <div className="space-y-4 pb-16">
       <Head />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <div className="grid sm:max-xl:col-span-2"><Kpi label="Cảnh báo chưa xem" value={open.length} unit={`/ ${alerts.length} hôm nay`} icon={BellRing} tone={open.length ? 'rose' : 'slate'} alert note={`${alerts.filter((a) => a.tag === KINDS.black).length} cảnh báo danh sách đen`} onClick={() => nav(`${BASE}/events`)} /></div>
-        {K('FACE', 'Nhận diện khuôn mặt', faces.length, 'lượt', `${known} đã định danh · ${faces.length - known} người lạ`)}
-        {K('PLATE', 'Giám sát phương tiện', plates.length, 'lượt', `${dirs('in')} vào · ${dirs('out')} ra · ${miss} không rõ`)}
-        {K('ZONE', 'Giám sát vùng cấm', zones.length, 'cảnh báo', `${zones.filter((z) => z.why === 'stranger').length} người lạ · ${zones.filter((z) => z.why !== 'stranger').length} không nhiệm vụ`)}
-        {K('CROWD', 'Đám đông', crowds.length, 'sự kiện', crowds.length ? `Đông nhất ${Math.max(...crowds.map((c) => c.count))} người` : 'Hôm nay chưa có')}
+        <div className="grid sm:max-xl:col-span-2"><Kpi label="Cảnh báo chưa xem" value={open.length} unit={`/ ${alerts.length} hôm nay`} icon={BellRing} tone={open.length ? 'rose' : 'slate'} alert note={<Notes items={[[KINDS.black[1], alerts.filter((a) => a.tag === KINDS.black).length, 'cảnh báo danh sách đen']]} />} onClick={() => nav(`${BASE}/events`)} /></div>
+        {K('FACE', 'Nhận diện khuôn mặt', faces.length, 'lượt', <Notes items={[['emerald', known, 'đã định danh'], [KINDS.stranger[1], faces.length - known, 'người lạ']]} />)}
+        {K('PLATE', 'Giám sát phương tiện', plates.length, 'lượt', <Notes items={[['sky', dirs('in'), 'vào'], ['slate', dirs('out'), 'ra'], ['amber', miss, 'không rõ']]} />)}
+        {K('ZONE', 'Giám sát vùng cấm', zones.length, 'cảnh báo', <Notes items={[[REASONS.stranger[1], zones.filter((z) => z.why === 'stranger').length, 'người lạ'], [REASONS.noduty[1], zones.filter((z) => z.why !== 'stranger').length, 'không nhiệm vụ']]} />)}
+        {K('CROWD', 'Đám đông', crowds.length, 'sự kiện', <Notes items={[['rose', levels('Cao'), 'mức cao'], ['amber', levels('Trung bình'), 'mức trung bình']]} />)}
       </div>
       <div className="grid gap-4 xl:grid-cols-[1.35fr_1fr]"><Cameras day={day} /><Alerts alerts={alerts} open={open} read={read} /></div>
       <div className="grid gap-4 xl:grid-cols-[1.35fr_1fr]"><HourChart day={day} /><DoorCard day={day} /></div>

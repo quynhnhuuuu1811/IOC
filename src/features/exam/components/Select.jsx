@@ -28,12 +28,13 @@ function Options({ id, label, anchor, list, value, onPick, onClose }) {
   };
   return (
     <Popover anchor={anchor} wide role="listbox" id={id} aria-label={label} aria-activedescendant={`${id}-${at}`} onKeyDown={onKeyDown} onClose={onClose} onOpen={() => go(at)} className="!max-h-[21.43rem] p-1.5">
-      {list.map(([v, text, note], i) => {
+      {list.map(([v, text, note, tree], i) => {
         const on = same(v, value);
         return (
           <div key={v} id={`${id}-${i}`} role="option" aria-selected={on} data-value={v} onMouseMove={() => i !== at && setAt(i)} onClick={() => onPick(v)}
             className={clsx('flex min-h-[2.14rem] cursor-pointer items-center gap-3 rounded-lg px-2.5 py-1 text-xs leading-snug', on ? 'font-semibold text-sky-700 dark:text-ioc-accent' : 'font-medium text-slate-900 dark:text-ioc-text', i === at ? 'bg-sky-50 dark:bg-ioc-accent-bg' : on && 'bg-sky-50/60 dark:bg-ioc-accent-bg')}>
-            <span className="min-w-0 flex-1">{text}{note && <span className="block text-2xs font-medium text-slate-500 dark:text-ioc-muted">{note}</span>}</span>
+            {tree && <tree.icon size={15} className={clsx('-mr-1 shrink-0', tree.iconClass)} style={{ marginLeft: `${tree.level * 1.43}rem` }} aria-hidden />}
+            <span className={clsx('min-w-0 flex-1', tree?.level === 0 && 'font-semibold')}>{text}{note && <span className="block text-2xs font-medium text-slate-500 dark:text-ioc-muted">{note}</span>}</span>
             <Check size={15} className={clsx('shrink-0 text-[#0284c7] dark:text-ioc-accent', !on && 'invisible')} aria-hidden />
           </div>
         );
@@ -42,6 +43,7 @@ function Options({ id, label, anchor, list, value, onPick, onClose }) {
   );
 }
 
+/** options: [giá trị, nhãn, ghi chú?, { level, icon, iconClass }?]. Phần tử thứ tư dành cho danh sách nhiều cấp cha con */
 export function Select({ value, onChange, options, placeholder, bare, disabled, className, id, 'aria-label': label, ...props }) {
   const [open, setOpen] = useState(false);
   const button = useRef(null);

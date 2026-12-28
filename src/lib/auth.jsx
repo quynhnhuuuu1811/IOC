@@ -12,7 +12,7 @@ export function AuthProvider({ children }) {
   const role = getRole();
   const hrmRole = role === 'hrm' ? getHrmRole() : null;
   const hrmProfile = hrmRole ? HRM_ROLES[hrmRole] : null;
-  const readyForMe = !!role && (role !== 'hrm' || !!hrmRole);
+  const readyForMe = !!role && role !== 'angiang' && (role !== 'hrm' || !!hrmRole);
   const me = useApi(readyForMe ? '/user-management/auth/me' : null, undefined, { staleTime: Infinity, retry: false });
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -58,13 +58,14 @@ export function AuthProvider({ children }) {
 
 export const useAuth = () => useContext(AuthContext);
 
-/** Chặn trang theo vai trò. `admin` = chỉ Superadmin, `org` = vai trò tổ chức (Demo hoặc HRM đã chọn vai trò). */
+/** Chặn trang theo vai trò. `admin` = chỉ Superadmin, `org` = vai trò tổ chức (Demo hoặc HRM đã chọn vai trò), `angiang` = module An Giang. */
 export function RequireRole({ area, children }) {
   const { role, hrmRole, home, isLoading } = useAuth();
   const loc = useLocation();
   if (!role) return <Navigate to="/login" replace state={{ from: loc }} />;
   if (role === 'hrm' && !hrmRole) return <Navigate to="/chon-vai-tro" replace />;
   if (isLoading) return <PageLoader />;
+  if ((area === 'angiang') !== (role === 'angiang')) return <Navigate to={home} replace />;
   if (area === 'admin' && role !== 'superadmin') return <Navigate to={home} replace />;
   if (area === 'org' && role === 'superadmin') return <Navigate to={ROLES.superadmin.home} replace />;
   return children;

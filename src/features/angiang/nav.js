@@ -1,10 +1,11 @@
 import {
-  LayoutDashboard, Monitor, PlayCircle, Network, BarChart3, AlertTriangle, Users, ScanFace, ShieldBan, Car, Camera, History, HardDrive, FileText, Wrench, Settings, HelpCircle,
-  UserCheck, Building2, PieChart, MapPin, CircleAlert, Activity, SlidersHorizontal, User, Shield, Key, Share2, BellRing, Brain, Layers, TextSearch, Tags, Waypoints, ListTree,
+  LayoutDashboard, Monitor, PlayCircle, Network, BarChart3, AlertTriangle, Users, ScanFace, ShieldAlert, ShieldBan, Car, Camera, History, HardDrive, FileText, Wrench, Settings, HelpCircle,
+  UserCheck, Building2, PieChart, MapPin, CircleAlert, Activity, SlidersHorizontal, User, Shield, Key, Share2, BellRing, Brain, Layers, TextSearch, ScanSearch, Waypoints, ListTree,
 } from 'lucide-react';
 
 export const BASE = '/an-giang';
-const it = (path, label, icon, title, tabs) => ({ path, label, icon, title: title ?? label, tabs });
+/** named: tiêu đề vẫn hiện cạnh các tab; không có thì các tab thay cho tiêu đề */
+const it = (path, label, icon, title, tabs, named) => ({ path, label, icon, title: title ?? label, tabs, named });
 
 export const NAV = [
   { group: 'Vận hành', items: [
@@ -15,10 +16,11 @@ export const NAV = [
     it('org/staff', 'Sơ đồ cấp bậc', ListTree),
     it('report', 'Báo cáo', BarChart3, 'Báo cáo', [['events', 'Thống kê sự kiện', History], ['cameras', 'Hiệu suất camera', Camera], ['ai', 'Phân tích AI', Brain], ['compare', 'So sánh khu vực', Building2]]),
     it('events', 'Cảnh báo & Sự kiện', AlertTriangle, 'Quản lý sự kiện'),
+    it('trace', 'Phân tích và truy vết', ScanSearch, 'Phân tích và truy vết', [['person', 'Đối tượng', User], ['car', 'Phương tiện', Car]], true),
   ] },
   { group: 'Dịch vụ', items: [
     it('ai-modules/crowd_detection', 'Phát hiện đám đông', Users, 'Phát hiện đám đông', [['history', 'Lịch sử phát hiện', History], ['config', 'Điều kiện nhận diện', SlidersHorizontal], ['statistics', 'Thống kê', PieChart]]),
-    it('ai-modules/face', 'Nhận diện khuôn mặt', ScanFace, 'Nhận diện khuôn mặt', [['history', 'Lịch sử nhận diện', History], ['together', 'Phân loại và quan hệ', Tags], ['employees', 'Nhân viên', Users], ['departments', 'Phòng ban', Building2], ['visitors', 'Khách ra vào', UserCheck], ['statistics', 'Thống kê', PieChart]]),
+    it('ai-modules/face', 'Nhận diện khuôn mặt', ScanFace, 'Nhận diện khuôn mặt', [['history', 'Lịch sử nhận diện', History], ['employees', 'Nhân viên', Users], ['blacklist', 'Danh sách đen', ShieldAlert], ['departments', 'Phòng ban', Building2], ['visitors', 'Khách ra vào', UserCheck], ['statistics', 'Thống kê', PieChart]]),
     it('ai-modules/zone', 'Giám sát vùng cấm', ShieldBan, 'Giám sát vùng cấm', [['history', 'Lịch sử giám sát', History], ['access', 'Người được phép', UserCheck], ['config', 'Vùng và điều kiện', SlidersHorizontal]]),
     it('ai-modules/plate', 'Giám sát phương tiện', Car, 'Giám sát phương tiện', [['history', 'Lịch sử nhận diện', History], ['describe', 'Tìm bằng mô tả', TextSearch], ['journey', 'Tra cứu hành trình', MapPin], ['together', 'Xe đi cùng nhau', Waypoints], ['list', 'Whitelist / Blacklist', CircleAlert], ['statistics', 'Thống kê', PieChart]]),
   ] },

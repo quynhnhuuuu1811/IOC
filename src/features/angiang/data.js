@@ -75,7 +75,7 @@ export function seed() {
     ['s1', 'black', 'DT-001', 'Lý Văn Tám', 'Long Xuyên, An Giang', 75, 'Từng gây rối tại cổng'], ['s2', 'black', 'DT-002', 'Dương Quốc Thịnh', 'Châu Đốc, An Giang', 75, 'Vào khu vực không phép'],
     ['s3', 'vip', 'DT-003', 'Huỳnh Ngọc Ánh', 'Long Xuyên, An Giang', 85, 'Khách của ban lãnh đạo'], ['s4', 'contractor', 'DT-004', 'Cao Văn Lộc', 'Thoại Sơn, An Giang', 80, 'Đội bảo trì thang máy'],
     ['s5', 'contractor', 'DT-005', 'Mai Thanh Phúc', 'Thoại Sơn, An Giang', 80, 'Đội bảo trì thang máy'], ['s6', 'contractor', 'DT-006', 'Tô Minh Đức', 'Tân Châu, An Giang', 80, 'Đội vệ sinh kính'],
-  ].map(([id, kind, code, name, addr, thr, note]) => ({ id, kind, code, name, addr, thr, note, face: true }));
+  ].map(([id, kind, code, name, addr, thr, note]) => ({ id, kind, code, name, addr, thr, note, reason: kind === 'black' ? note : '', face: true })); // reason: lý do vào danh sách đen
   const thrOf = (id) => subjects.find((x) => x.id === id)?.thr ?? 80; const kindBy = (id) => subjects.find((x) => x.id === id)?.kind ?? 'staff'; const PATH = [['c1', 'c3', 'c2'], ['c2', 'c3', 'c1'], ['c1', 'c3']];
   let fx = 0; const walk = (who, today, past) => trips(today, past, (t0) => { let t = t0; pick(g, PATH).forEach((cam) => { who.forEach((id, k) => { const at = Math.round(t + k * between(3000, 14000)); if (at <= now) faces.push({ id: `fx${fx++}`, t: at, cam, src: 'camera', ...(id.startsWith('NL') ? { kind: 'stranger', emp: null, sid: id, score: null } : { kind: kindBy(id), emp: id, score: Math.round((thrOf(id) + 2 + (97 - thrOf(id)) * g()) * 100) / 100 }) }); }); t += between(3, 11) * 60000; }); });
   walk(['s4', 's5'], 1, 7); walk(['s4', 's5', 's6'], 0, 3); walk(['s1', 's6'], 0, 4); walk(['s1', 's2'], 1, 3); walk(['e2', 'e5'], 1, 5); walk(['s3'], 1, 4); walk(['e3'], 0, 3);
@@ -136,7 +136,7 @@ export function seed() {
     cams, deleted: [], modOn: { FACE: true, PLATE: true, ZONE: true, CROWD: true },
     faces, zones, crowds, plates, events, lists, subjects, conds, access,
     // khối nối mối quan hệ: nodes là người đang đặt trên khối, links là mối quan hệ đã chọn
-    board: { cur: 1, charts: [{ id: 1, nodes: [] }], links: [] },
+    boards: { person: { cur: { id: 1, nodes: [], links: [] }, charts: [] }, car: { cur: { id: 1, nodes: [], links: [] }, charts: [] } }, look: null,
     depts, employees, visitors: [],
     layouts: [], readIds: [],
     sessions, logs,
@@ -151,6 +151,8 @@ export function placeOf(db, cam) {
   return { zone, area, site, text: [area?.name, zone?.name].filter(Boolean).join(' / ') || '—' };
 }
 export const camOf = (db, id) => db.cams.find((c) => c.id === id) ?? db.deleted.find((c) => c.id === id);
+/** Tên camera không kèm mã ở đầu: "AG-01 Khu vực cửa ra vào" thành "Khu vực cửa ra vào" */
+export const plainCam = (cam) => cam?.name.replace(/^[A-Z]+-\d+\s+/, '');
 /** Người đã đăng ký: nhân viên hoặc đối tượng khác (VIP, nhà thầu, danh sách đen) */
 export const empOf = (db, id) => (id ? db.employees.find((e) => e.id === id) ?? db.subjects.find((e) => e.id === id) : undefined);
 export const kindOf = (p) => (p ? p.kind ?? 'staff' : 'stranger');
@@ -158,6 +160,13 @@ export const kindOf = (p) => (p ? p.kind ?? 'staff' : 'stranger');
 export const kindName = (p) => (kindOf(p) === 'other' && p.kindText) || KINDS[kindOf(p)][0];
 /** Mã của người trong một lượt nhận diện: người đã đăng ký, hoặc mã khuôn mặt lạ */
 export const whoOf = (f) => f.emp ?? f.sid;
+/** Lượt nhận diện của người hay của phương tiện */
+export const isCar = (x) => 'plate' in x;
+/** Khóa của đối tượng trong một lượt: mã người hoặc biển số */
+export const subjectOf = (x) => (isCar(x) ? x.plate : whoOf(x));
+/** Một lượt theo mã, tìm trong cả lượt người và lượt phương tiện */
+export const seenOf = (db, id) => db.faces.find((x) => x.id === id) ?? db.plates.find((x) => x.id === id);
+export const normPlate = (p) => (p ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const mm = (x) => { const [h, m] = x.split(':').map(Number); return h * 60 + m; };
 /** Người này có được vào vùng lúc này không? Trả về null nếu được phép, ngược lại là mã lý do */
 export function judge(rule, person, date) {

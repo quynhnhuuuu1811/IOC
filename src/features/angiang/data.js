@@ -136,7 +136,7 @@ export function seed() {
     cams, deleted: [], modOn: { FACE: true, PLATE: true, ZONE: true, CROWD: true },
     faces, zones, crowds, plates, events, lists, subjects, conds, access,
     // khối nối mối quan hệ: nodes là người đang đặt trên khối, links là mối quan hệ đã chọn
-    board: { cur: { id: 1, nodes: [], links: [] }, charts: [] }, look: null,
+    boards: { person: { cur: { id: 1, nodes: [], links: [] }, charts: [] }, car: { cur: { id: 1, nodes: [], links: [] }, charts: [] } }, look: null,
     depts, employees, visitors: [],
     layouts: [], readIds: [],
     sessions, logs,
@@ -160,6 +160,13 @@ export const kindOf = (p) => (p ? p.kind ?? 'staff' : 'stranger');
 export const kindName = (p) => (kindOf(p) === 'other' && p.kindText) || KINDS[kindOf(p)][0];
 /** Mã của người trong một lượt nhận diện: người đã đăng ký, hoặc mã khuôn mặt lạ */
 export const whoOf = (f) => f.emp ?? f.sid;
+/** Lượt nhận diện của người hay của phương tiện */
+export const isCar = (x) => 'plate' in x;
+/** Khóa của đối tượng trong một lượt: mã người hoặc biển số */
+export const subjectOf = (x) => (isCar(x) ? x.plate : whoOf(x));
+/** Một lượt theo mã, tìm trong cả lượt người và lượt phương tiện */
+export const seenOf = (db, id) => db.faces.find((x) => x.id === id) ?? db.plates.find((x) => x.id === id);
+export const normPlate = (p) => (p ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const mm = (x) => { const [h, m] = x.split(':').map(Number); return h * 60 + m; };
 /** Người này có được vào vùng lúc này không? Trả về null nếu được phép, ngược lại là mã lý do */
 export function judge(rule, person, date) {

@@ -7,7 +7,6 @@ import { Navigate } from 'react-router-dom';
 import { BASE } from '../nav';
 import { camOf, empOf, kindOf, kindName, placeOf, placeOpts, inPlace, peopleOf, KINDS, startOfDay } from '../data';
 import TraceDialog from '../TraceDialog';
-import Relations from './Relations';
 import Blacklist from './Blacklist';
 import ImageSearch from '../ImageSearch';
 import Avatar from '../Avatar';
@@ -152,5 +151,5 @@ function StatsTab() {
   );
 }
 
-const TABS = { history: HistoryTab, together: Relations, employees: EmployeesTab, blacklist: Blacklist, departments: DepartmentsTab, visitors: VisitorsTab, statistics: StatsTab };
-export default function Face() { const [tab] = useTab('history'); const T = TABS[tab]; if (!T) return <Navigate to={`${BASE}/ai-modules/face`} replace />; return <div className="pb-16"><T key={tab} /></div>; }
+const TABS = { history: HistoryTab, employees: EmployeesTab, blacklist: Blacklist, departments: DepartmentsTab, visitors: VisitorsTab, statistics: StatsTab };
+export default function Face() { const [tab] = useTab('history'); const T = TABS[tab]; if (tab === 'together') return <Navigate to={`${BASE}/trace`} replace />; if (!T) return <Navigate to={`${BASE}/ai-modules/face`} replace />; return <div className="pb-16"><T key={tab} /></div>; }

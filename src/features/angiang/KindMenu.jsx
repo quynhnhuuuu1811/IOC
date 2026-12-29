@@ -37,6 +37,16 @@ export function PickMenu({ label, head, anchor, opts, isOn, onPick, custom, plac
     </Popover>
   );
 }
+/** Bảng mở từ một phương tiện trong khối; loại xe lấy từ camera nên không chọn ở đây */
+export function CarMenu({ name, role, tone, shot, anchor, onLink, onRemove, onClose }) {
+  const at = useMemo(() => ({ current: anchor }), [anchor]);
+  return (
+    <Popover anchor={at} onClose={onClose} role="dialog" aria-label={`Phương tiện ${name}`} className="w-64 p-1.5">
+      <div className="flex items-center gap-2.5 px-2.5 pb-2 pt-1"><img src={shot} alt="" className={clsx('h-12 w-12 shrink-0 rounded-lg border object-cover', LINE)} /><p className="min-w-0 text-xs"><b className={clsx('block truncate text-sm', T1)}>{name}</b><span className={clsx('font-semibold', TONE[tone].text)}>{role}</span></p></div>
+      <div className={clsx('border-t pt-1.5', LINE)}>{onLink && <MenuRow icon={Link2} tone={T2} onClick={onLink}>Nối mối quan hệ</MenuRow>}<MenuRow icon={X} tone={T2} onClick={onRemove}>Bỏ khỏi khối</MenuRow></div>
+    </Popover>
+  );
+}
 /** Bảng mở từ một ảnh trong khối, id là mã người: chọn loại, nối mối quan hệ, bỏ khỏi khối. onDone: vừa đổi loại xong */
 export default function KindMenu({ id, shot, anchor, onDone, onLink, onRemove, onClose }) {
   const db = useDb(); const p = empOf(db, id); const cur = kindOf(p); const name = p?.name ?? id;
@@ -46,7 +56,7 @@ export default function KindMenu({ id, shot, anchor, onDone, onLink, onRemove, o
   return (
     <PickMenu label={`Chọn loại cho ${name}`} anchor={anchor} opts={opts} isOn={([k, l]) => k === cur && (k !== 'other' || l === kindName(p))} onPick={([k, l]) => { classify(id, k, k === 'other' ? l : ''); onDone(); }} custom={(t) => ['other', t]} placeholder="Loại khác" onClose={onClose}
       head={<div className="flex items-center gap-2.5 px-2.5 pb-2 pt-1"><img src={shot} alt="" className={clsx('h-12 w-12 shrink-0 rounded-lg border object-cover', LINE)} /><p className={clsx('min-w-0 text-xs', T3)}><b className={clsx('block truncate text-sm', T1)}>{name}</b><span className={clsx('font-semibold', TONE[KINDS[cur][1]].text)}>{(cur === 'staff' && p.title) || kindName(p)}</span></p></div>}>
-      <MenuRow icon={Link2} tone={T2} onClick={onLink}>Nối mối quan hệ</MenuRow><MenuRow icon={X} tone={T2} onClick={onRemove}>Bỏ khỏi khối</MenuRow>
+      {onLink && <MenuRow icon={Link2} tone={T2} onClick={onLink}>Nối mối quan hệ</MenuRow>}<MenuRow icon={X} tone={T2} onClick={onRemove}>Bỏ khỏi khối</MenuRow>
     </PickMenu>
   );
 }

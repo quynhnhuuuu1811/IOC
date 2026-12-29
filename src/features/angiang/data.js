@@ -136,7 +136,7 @@ export function seed() {
     cams, deleted: [], modOn: { FACE: true, PLATE: true, ZONE: true, CROWD: true },
     faces, zones, crowds, plates, events, lists, subjects, conds, access,
     // khối nối mối quan hệ: nodes là người đang đặt trên khối, links là mối quan hệ đã chọn
-    board: { nodes: [], links: [] },
+    board: { cur: 1, charts: [{ id: 1, nodes: [] }], links: [] },
     depts, employees, visitors: [],
     layouts: [], readIds: [],
     sessions, logs,

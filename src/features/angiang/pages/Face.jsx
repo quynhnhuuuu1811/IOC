@@ -8,11 +8,12 @@ import { BASE } from '../nav';
 import { camOf, empOf, kindOf, kindName, placeOf, placeOpts, inPlace, peopleOf, KINDS, startOfDay } from '../data';
 import TraceDialog from '../TraceDialog';
 import Relations from './Relations';
+import ImageSearch from '../ImageSearch';
 import Avatar from '../Avatar';
 import { bossOpts } from '../OrgChart';
 import { FileBox } from '@/features/exam/components/inputs';
 import { SwitchField } from '@/features/exam/components/Dialog';
-import { Card, Kpi, Btn, IconBtn, Badge, Field, Input, Area, SearchInput, Select, Seg, Tick, Auto, Dots, Period, newPeriod, inPeriod, Table, stt, Strong, Thumb, Tile, Bar, Empty, Modal, FormModal, Confirm, ImportDialog, MediaDialog, exportCsv, toast, refreshed, match, fmtDate, fmtTime, fmtFull, isoMin, pct, useTab, slug, TONE, T1, T2, T3, LINE, BOX } from '../ui';
+import { Card, Kpi, Btn, IconBtn, Badge, Field, Input, Area, SearchInput, Select, Seg, Tick, Auto, Dots, Period, newPeriod, inPeriod, Table, stt, Strong, Thumb, Tile, Bar, Empty, Modal, FormModal, Confirm, ImportDialog, MediaDialog, exportCsv, toast, refreshed, match, fmtDate, fmtTime, fmtFull, pct, useTab, slug, TONE, T1, T2, T3, LINE, BOX } from '../ui';
 
 const deptOpts = (db, all = 'Tất cả phòng ban') => [['', all], ...db.depts.map((d) => [d.id, d.name])];
 const deptName = (db, id) => db.depts.find((d) => d.id === id)?.name ?? '—';
@@ -22,20 +23,6 @@ const Reader = () => <Badge tone="slate">Chưa kết nối</Badge>;
 const KindBadge = ({ p, short }) => { const k = kindOf(p); return <Badge pill tone={KINDS[k][1]}>{short && k === 'staff' ? <abbr title={KINDS[k][0]} className="no-underline">CBNV</abbr> : kindName(p)}</Badge>; };
 const look = (x) => [x.sex, x.age, `áo ${x.shirt.toLowerCase()}`, x.hat === 'có' && 'đội mũ', x.glasses === 'có' && 'đeo kính', x.mask === 'có' && 'đeo khẩu trang'].filter(Boolean).join(', ');
 const isDate = (t) => <span className="tabular-nums">{fmtDate(t)}</span>, isTime = (t) => <span className="tabular-nums">{fmtTime(t)}</span>;
-
-/* ---------- Tìm bằng ảnh ---------- */
-function ImageSearch({ onClose, onDone }) {
-  const db = useDb(); const [img, setImg] = useState(null); const [err, setErr] = useState(''); const [cam, setCam] = useState(''); const [min, setMin] = useState(80); const [from, setFrom] = useState(isoMin(startOfDay())); const [to, setTo] = useState(isoMin(Date.now()));
-  const read = (f) => { if (!f) return; if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size > 10485760) { setErr('Chỉ nhận ảnh JPG, PNG, WEBP không quá 10 MB.'); return; } setErr(''); const r = new FileReader(); r.onload = () => setImg(r.result); r.readAsDataURL(f); };
-  return (
-    <Modal title="Tìm kiếm bằng ảnh" icon={ImageUp} size="max-w-xl" onClose={onClose} footer={<><Btn onClick={onClose}>Hủy</Btn><Btn variant="primary" icon={Search} disabled={!img || from > to} onClick={() => onDone({ cam, min, from: +new Date(from), to: +new Date(to) })}>Tìm kiếm</Btn></>}>
-      <label onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); read(e.dataTransfer.files[0]); }} className={clsx('flex min-h-[10rem] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-4 text-center hover:border-sky-500', LINE)}>{img ? <img src={img} alt="Ảnh cần tìm" className="max-h-48 rounded-lg" /> : <><ImageUp size={26} className={TONE.sky.text} aria-hidden /><b className={clsx('text-sm', T1)}>Kéo thả hoặc bấm để chọn ảnh</b><span className={clsx('text-xs', T3)}>JPG, JPEG, PNG, WEBP, tối đa 10 MB</span></>}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => read(e.target.files[0])} /></label>
-      {err && <p className={clsx('mt-2 text-xs', TONE.rose.text)}>{err}</p>}
-      <div className="mt-4 grid gap-3 sm:grid-cols-2"><Field label="Thiết bị"><Select value={cam} onChange={setCam} options={[['', 'Tất cả thiết bị'], ...db.cams.filter((c) => c.mods.includes('FACE')).map((c) => [c.id, c.name])]} /></Field><Field label="Tỷ lệ nhận diện tối thiểu"><Select value={min} onChange={(v) => setMin(+v)} options={[50, 60, 70, 80, 85, 90, 95].map((x) => [x, `≥ ${x}%`])} /></Field><Field label="Từ thời gian"><Input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} /></Field><Field label="Đến thời gian" error={from > to && 'Phải sau thời gian bắt đầu.'}><Input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} /></Field></div>
-      <p className={clsx('mt-3 text-xs', T3)}>Bản mô phỏng không so khớp khuôn mặt thật; kết quả lọc theo thiết bị, tỷ lệ và thời gian.</p>
-    </Modal>
-  );
-}
 
 /* ---------- Chi tiết một lượt nhận diện ---------- */
 function SeenDialog({ x, onClose, onTrace }) {

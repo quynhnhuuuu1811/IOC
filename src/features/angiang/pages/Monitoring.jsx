@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { PanelLeft, ChevronLeft, ChevronRight, ChevronDown, Save, LayoutGrid, RefreshCw, Expand, Shrink, Maximize, Building2, Video, MapPin, Layers, Camera, Plus, X, Trash2 } from 'lucide-react';
 import { useDb, setDb, uid, log } from '../store';
 import { placeOf } from '../data';
-import { OPENED, Btn, IconBtn, Select, SearchInput, Input, Seg, Scene, Modal, Field, toast, refreshed, match, T1, T2, T3, LINE, TONE, Badge, useNow, fmtFull } from '../ui';
+import { OPENED, Btn, IconBtn, Select, SearchInput, Input, Seg, Scene, Modal, FormModal, Field, toast, refreshed, match, T1, T2, T3, LINE, TONE, Badge, useNow, fmtFull } from '../ui';
 
 const GRIDS = [1, 4, 6, 8, 9, 16, 25, 36, 49, 64, 81, 100];
 const shape = (n) => (n === 6 ? [3, 2] : n === 8 ? [4, 2] : [Math.sqrt(n), Math.sqrt(n)]);
@@ -85,7 +85,7 @@ export default function Monitoring() {
         </div>
       </div>
       {pop?.slot != null && <Modal title={`Chọn camera cho ô ${(pop.slot % n) + 1}`} size="max-w-md" onClose={() => setPop(null)} body="p-3"><ul data-pop>{db.cams.map((c) => <li key={c.id}><button type="button" onClick={() => { put(pop.slot, c.id); setPop(null); }} className="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-slate-50 dark:hover:bg-ioc-panel2"><span className="h-10 w-16 overflow-hidden rounded"><Scene kind={c.scene} /></span><span className="flex-1"><b className={clsx('block text-sm', T1)}>{c.name}</b><span className={clsx('text-xs', T3)}>{placeOf(db, c).text}</span></span>{picked.includes(c.id) && <Badge tone="sky">Đang xem</Badge>}</button></li>)}</ul></Modal>}
-      {saving != null && <Modal title="Lưu bố cục" size="max-w-md" onClose={() => setSaving(null)} footer={<><Btn onClick={() => setSaving(null)}>Hủy</Btn><Btn variant="primary" disabled={!saving.trim()} onClick={() => { setDb((s) => ({ layouts: [{ id: uid('lay'), name: saving.trim(), n, slots }, ...s.layouts] })); log('config', 'Bố cục', `Lưu bố cục ${saving.trim()}`, 'POST', '/api/v1/layouts'); toast('Đã lưu bố cục'); setSaving(null); }}>Lưu</Btn></>}><Field label="Tên bố cục" required hint={`${n} ô · ${picked.length} camera`}><Input value={saving} maxLength={60} onChange={(e) => setSaving(e.target.value)} placeholder="Ví dụ: Ca đêm" /></Field></Modal>}
+      {saving != null && <FormModal title="Lưu bố cục" icon={LayoutGrid} size="max-w-md" onClose={() => setSaving(null)} disabled={!saving.trim()} onSubmit={() => { setDb((s) => ({ layouts: [{ id: uid('lay'), name: saving.trim(), n, slots }, ...s.layouts] })); log('config', 'Bố cục', `Lưu bố cục ${saving.trim()}`, 'POST', '/api/v1/layouts'); toast('Đã lưu bố cục'); setSaving(null); }}><Field label="Tên bố cục" required hint={`${n} ô · ${picked.length} camera`}><Input value={saving} maxLength={60} onChange={(e) => setSaving(e.target.value)} placeholder="Ví dụ: Ca đêm" /></Field></FormModal>}
     </div>
   );
 }

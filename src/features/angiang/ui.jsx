@@ -1,9 +1,11 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import { useSearchParams } from 'react-router-dom';
 import { AlertTriangle, Building2, MapPin, Layers, X, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search, Check, CheckCircle2, Info, Upload, Download, Image as ImageIcon, Video, FileSpreadsheet, Play, Pause } from 'lucide-react';
 import { Select as ListSelect } from '@/features/exam/components/Select';
+import { FileBox } from '@/features/exam/components/inputs';
+import { FieldError, INVALID, REQUIRED } from '@/features/exam/components/parts';
 import { startOfDay, DAY } from './data';
 
 /* ---------- Màu theo nghĩa ---------- */
@@ -111,34 +113,46 @@ export const IconBtn = ({ icon: Icon, label, tone, active, className, size = 16,
   <button type="button" aria-label={label} title={label} {...p} className={clsx('inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40', FOCUS,
     active ? TONE.sky.soft : ['bg-white hover:bg-slate-100 dark:bg-ioc-panel dark:hover:bg-ioc-panel2', LINE, tone ? TONE[tone].text : T2], className)}><Icon size={size} aria-hidden /></button>
 );
+/** Ô nằm trong Field đang báo lỗi thì tự có viền đỏ */
+const Bad = createContext(false);
+const useBad = () => { const bad = useContext(Bad); return [bad && INVALID, bad || undefined]; };
 export function Field({ label, icon: Icon, required, error, hint, group, className, children }) {
   const El = group ? 'div' : 'label';
   return (
     <El className={clsx('block min-w-0', className)} {...(group ? { role: 'group', 'aria-label': label } : {})}>
-      <span className={clsx('mb-1 flex items-center gap-1.5 text-xs font-semibold', T2)}>{Icon && <Icon size={13} className={T3} aria-hidden />}{label}{required && <span className={TONE.rose.text}>*</span>}</span>
-      {children}
-      {error ? <span className={clsx('mt-1 block text-xs', TONE.rose.text)}>{error}</span> : hint ? <span className={clsx('mt-1 block text-xs', T3)}>{hint}</span> : null}
+      <span className={clsx('mb-1 flex items-center gap-1.5 text-xs font-semibold', T2)}>{Icon && <Icon size={13} className={T3} aria-hidden />}<span className={clsx(required && REQUIRED)}>{label}</span></span>
+      <Bad.Provider value={Boolean(error)}>{children}</Bad.Provider>
+      {error ? <FieldError>{error}</FieldError> : hint ? <span className={clsx('mt-1 block text-xs', T3)}>{hint}</span> : null}
     </El>
   );
 }
 /** Nút đang mở danh sách thả xuống: viền giống ô đang được chọn */
 export const OPENED = 'aria-expanded:border-sky-500 dark:aria-expanded:border-sky-500 aria-expanded:ring-2 aria-expanded:ring-sky-500/30';
 const INPUT = clsx('h-9 w-full min-w-0 rounded-lg border bg-white text-sm placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/30 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60 dark:bg-ioc-panel2 dark:placeholder:text-slate-400', LINE, T1);
-export const Input = ({ icon: Icon, className, ...p }) => (Icon
-  ? <span className={clsx('relative block', className)}><Icon size={15} className={clsx('absolute left-3 top-1/2 -translate-y-1/2', T3)} aria-hidden /><input {...p} className={clsx(INPUT, 'pl-9 pr-3')} /></span>
-  : <input {...p} className={clsx(INPUT, 'px-3', className)} />);
+export const Input = ({ icon: Icon, className, ...p }) => {
+  const [red, bad] = useBad();
+  return Icon
+    ? <span className={clsx('relative block', className)}><Icon size={15} className={clsx('absolute left-3 top-1/2 -translate-y-1/2', T3)} aria-hidden /><input aria-invalid={bad} {...p} className={clsx(INPUT, red, 'pl-9 pr-3')} /></span>
+    : <input aria-invalid={bad} {...p} className={clsx(INPUT, red, 'px-3', className)} />;
+};
 export const SearchInput = ({ value, onChange, ...p }) => <Input icon={Search} type="search" value={value} onChange={(e) => onChange(e.target.value)} {...p} />;
-export const Area = ({ className, ...p }) => <textarea rows={3} {...p} className={clsx(INPUT, '!h-auto px-3 py-2', className)} />;
+export const Area = ({ className, ...p }) => { const [red, bad] = useBad(); return <textarea rows={3} aria-invalid={bad} {...p} className={clsx(INPUT, red, '!h-auto resize-y px-3 py-2', className)} />; };
 /** Biểu tượng từng cấp vị trí, giống cây camera ở trang Giám sát trực tiếp */
 const PLACE = { site: [Building2, 'sky'], area: [MapPin, 'teal'], zone: [Layers, 'slate'] };
 const optOf = (o) => { if (!Array.isArray(o)) return [o, o]; const [v, l, note, at] = o; return at ? [v, l, note, { level: at.level, icon: PLACE[at.type][0], iconClass: TONE[PLACE[at.type][1]].text }] : o; };
 /** options: ['a', 'b'] hoặc [['giá trị', 'nhãn']]; danh sách vị trí nhiều cấp lấy từ placeOpts */
-export const Select = ({ options, onChange, className, ...p }) => (
+export const Select = ({ options, onChange, className, ...p }) => { const [red, bad] = useBad(); return (
   // Danh sách mở ra nằm ngoài khung này, nên khi bấm Tab phải trả con trỏ về nút để đi tiếp đúng thứ tự
   <span className={clsx('relative block', className)} onKeyDown={(e) => e.key === 'Tab' && e.currentTarget.querySelector('button').focus()}>
-    <ListSelect {...p} options={options.map(optOf)} onChange={(v) => onChange(String(v))} className={clsx(INPUT, OPENED, 'pl-3 pr-2.5 font-medium [&>span>span]:text-inherit')} />
+    <ListSelect aria-invalid={bad} {...p} options={options.map(optOf)} onChange={(v) => onChange(String(v))} className={clsx(INPUT, OPENED, red, 'pl-3 pr-2.5 font-medium [&>span>span]:text-inherit')} />
   </span>
-);
+); };
+const TWO = (n) => Array.from({ length: n }, (_, i) => p2(i));
+/** Chọn giờ 24 giờ, giống ô giờ của phân hệ sát hạch. Đặt trong Field có group */
+export const TimeInput = ({ label, value, onChange, className }) => {
+  const [h, m] = value.split(':');
+  return <span className={clsx('flex items-center gap-1.5 tabular-nums', className)}><Select aria-label={`${label}, giờ`} className="min-w-0 flex-1" value={h} onChange={(x) => onChange(`${x}:${m}`)} options={TWO(24)} /><span className={T3} aria-hidden>:</span><Select aria-label={`${label}, phút`} className="min-w-0 flex-1" value={m} onChange={(x) => onChange(`${h}:${x}`)} options={TWO(60)} /></span>;
+};
 export const Switch = ({ on, onChange, label, tone = 'emerald', disabled }) => (
   <button type="button" role="switch" aria-checked={!!on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} className={clsx('relative h-5 w-9 shrink-0 rounded-full transition-colors disabled:opacity-50', FOCUS, on ? TONE[tone].bar : 'bg-slate-300 dark:bg-slate-600')}>
     <span className={clsx('absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform', on && 'translate-x-4')} />
@@ -234,10 +248,10 @@ export const stt = { h: 'STT', c: 'w-14 !text-center', r: (_, i) => <span classN
 export const Strong = ({ children }) => <span className={clsx('font-semibold', T1)}>{children}</span>;
 
 /* ---------- Hộp thoại ---------- */
-export function Modal({ title, sub, icon: Icon, badges, right, footer, onClose, size = 'max-w-2xl', body = 'p-5', children }) {
-  const id = useId(); const ref = useRef(null); const close = useRef(onClose); close.current = onClose;
+export function Modal({ title, sub, icon: Icon, badges, right, footer, onClose, size = 'max-w-2xl', body = 'p-5', onSubmit, children }) {
+  const Shell = onSubmit ? 'form' : 'div'; const id = useId(); const ref = useRef(null); const close = useRef(onClose); close.current = onClose;
   useEffect(() => {
-    const back = document.activeElement; ref.current?.focus();
+    const back = document.activeElement; (ref.current?.querySelector('form [data-body] :is(input, textarea, [role=combobox]):not(:disabled)') ?? ref.current)?.focus();
     const key = (e) => {
       const all = document.querySelectorAll('[data-ag-modal]'); if (all[all.length - 1] !== ref.current) return;
       if (e.key === 'Escape') { if (ref.current.parentElement.querySelector('[data-popover]')) return; e.stopPropagation(); close.current(); return; }
@@ -248,18 +262,24 @@ export function Modal({ title, sub, icon: Icon, badges, right, footer, onClose, 
     document.addEventListener('keydown', key); return () => { document.removeEventListener('keydown', key); back?.focus?.(); };
   }, []);
   return createPortal(
-    <div data-popover className="fixed inset-0 z-[200000] flex items-center justify-center bg-black/60 p-3" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} data-ag-modal tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id} className={clsx('flex max-h-[92vh] w-full flex-col overflow-hidden rounded-xl bg-white shadow-xl outline-none dark:bg-ioc-panel', size)}>
-        <header className={clsx('flex shrink-0 items-center gap-3 border-b px-5 py-3', LINE)}>
-          {Icon && <Tile icon={Icon} />}
+    <div data-popover className="fixed inset-0 z-[200000] flex items-center justify-center bg-slate-950/65 p-3 backdrop-blur-[4px]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={ref} data-ag-modal tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id} className={clsx('flex max-h-[92vh] w-full flex-col overflow-hidden rounded-2xl border bg-white shadow-2xl outline-none dark:bg-ioc-panel', LINE, size)}>
+        <Shell className="flex min-h-0 flex-1 flex-col" {...(onSubmit && { noValidate: true, onSubmit: (e) => { e.preventDefault(); onSubmit(); }, onKeyDown: (e) => { if (e.key === 'Enter' && e.target.type === 'search') e.preventDefault(); } })}>
+        <header className={clsx('flex shrink-0 items-center gap-3 border-b bg-slate-50/70 px-5 py-4 dark:bg-ioc-panel2', LINE)}>
+          {Icon && <Tile icon={Icon} size={20} className="!h-10 !w-10 !rounded-xl" />}
           <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h2 id={id} className={clsx('text-lg font-bold', T1)}>{title}</h2>{badges}</div>{sub && <p className={clsx('text-xs', T3)}>{sub}</p>}</div>
-          {right}<IconBtn icon={X} label="Đóng" onClick={onClose} className="!border-0" />
+          {right}<IconBtn icon={X} label="Đóng" onClick={onClose} className="!border-0 !bg-transparent hover:!bg-slate-200/70 dark:hover:!bg-slate-800" />
         </header>
-        <div className={clsx('min-h-0 flex-1 overflow-y-auto', body)}>{children}</div>
-        {footer && <footer className={clsx('flex shrink-0 flex-wrap justify-end gap-2 border-t bg-slate-50 px-5 py-3 dark:bg-ioc-panel2', LINE)}>{footer}</footer>}
+        <div data-body className={clsx('min-h-0 flex-1 overflow-y-auto', body)}>{children}</div>
+        {footer && <footer className={clsx('flex shrink-0 flex-wrap justify-end gap-2 border-t bg-slate-50/80 px-5 py-3.5 dark:bg-ioc-panel2', LINE)}>{footer}</footer>}
+        </Shell>
       </div>
     </div>, document.body);
 }
+/** Hộp thoại nhập liệu. need: điều còn thiếu, hiện ở chân hộp thoại; disabled: chưa lưu được */
+export const FormModal = ({ submit = 'Lưu', need, disabled, onClose, ...p }) => (
+  <Modal {...p} onClose={onClose} footer={<>{need && <span className={clsx('mr-auto self-center text-xs', T2)}>{need}</span>}<Btn onClick={onClose}>Hủy</Btn><Btn type="submit" variant="primary" className="min-w-[8.57rem]" disabled={Boolean(need || disabled)} title={need || disabled ? 'Điền đủ và đúng các ô bắt buộc để tiếp tục' : undefined}>{submit}</Btn></>} />
+);
 export const Confirm = ({ title, children, ok = 'Xóa', danger = true, onOk, onClose }) => (
   <Modal title={title} size="max-w-md" onClose={onClose} footer={<><Btn onClick={onClose}>Hủy</Btn><Btn variant={danger ? 'danger' : 'primary'} onClick={() => { onOk(); onClose(); }}>{ok}</Btn></>}><p className={clsx('text-sm', T2)}>{children}</p></Modal>
 );
@@ -292,16 +312,16 @@ function parseCsv(text) {
 }
 /** cols: tên cột của tệp mẫu; onRows nhận mảng dòng và trả về số dòng đã thêm. */
 export function ImportDialog({ title, name, cols, sample, onRows, onClose }) {
-  const [rows, setRows] = useState(null); const [err, setErr] = useState('');
-  const read = async (f) => { if (!f) return; const [head, ...data] = parseCsv(await f.text()); if (cols.some((c, i) => plain(head?.[i]) !== plain(c))) { setRows(null); setErr(`Tệp không đúng mẫu. Cần các cột theo thứ tự: ${cols.join(', ')}.`); } else { setErr(data.length ? '' : 'Tệp chưa có dòng dữ liệu nào.'); setRows(data); } };
+  const [rows, setRows] = useState(null); const [err, setErr] = useState(''); const [file, setFile] = useState();
+  const read = async (f) => { if (!f) return; setFile(f.name); const [head, ...data] = parseCsv(await f.text()); if (cols.some((c, i) => plain(head?.[i]) !== plain(c))) { setRows(null); setErr(`Tệp không đúng mẫu. Cần các cột theo thứ tự: ${cols.join(', ')}.`); } else { setErr(data.length ? '' : 'Tệp chưa có dòng dữ liệu nào.'); setRows(data); } };
   return (
-    <Modal title={title} icon={FileSpreadsheet} onClose={onClose} size="max-w-lg" footer={<><Btn onClick={onClose}>Hủy</Btn><Btn variant="primary" icon={Upload} disabled={!rows?.length} onClick={() => { toast(`Đã nhập ${onRows(rows)} dòng`); onClose(); }}>Nhập dữ liệu</Btn></>}>
+    <FormModal title={title} icon={FileSpreadsheet} onClose={onClose} size="max-w-lg" submit="Nhập dữ liệu" disabled={!rows?.length} onSubmit={() => { toast(`Đã nhập ${onRows(rows)} dòng`); onClose(); }}>
       <div className="space-y-4">
-        <Field label="Chọn tệp" hint="Tệp .csv, mở và lưu được bằng Excel." error={err}><input type="file" accept=".csv,text/csv" onChange={(e) => read(e.target.files[0])} className={clsx('block w-full text-sm', T2)} /></Field>
+        <Field label="Chọn tệp" required group hint="Tệp .csv, mở và lưu được bằng Excel." error={err}><div className="flex"><FileBox icon={Upload} name={file} placeholder="Bấm để chọn tệp" invalid={Boolean(err)} accept=".csv,text/csv" aria-label="Chọn tệp" onFiles={([f]) => read(f)} /></div></Field>
         {!!rows?.length && <p className={clsx('text-sm', T2)}>Đọc được <Strong>{rows.length} dòng</Strong>, bấm Nhập dữ liệu để thêm vào danh sách.</p>}
         <Btn icon={Download} iconTone="sky" onClick={() => download(`mau_${name}.csv`, [cols, sample].map((r) => r.map(cell).join(',')).join('\n'))}>Tải tệp mẫu</Btn>
       </div>
-    </Modal>
+    </FormModal>
   );
 }
 

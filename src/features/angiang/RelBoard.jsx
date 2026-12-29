@@ -2,13 +2,13 @@ import { useEffect, useId, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { Link2, MousePointerClick, Route, Unlink, X } from 'lucide-react';
 import { useDb, getDb, log } from './store';
-import { boardOf, putBoard as put } from './boards';
+import { SAME, boardOf, putBoard as put } from './boards';
 import { whoOf } from './data';
 import { shotOf } from './shots';
 import KindMenu, { MenuRow, PickMenu } from './KindMenu';
 import { Btn, TONE, T1, T2, T3 } from './ui';
 
-const W = 800, H = 520, R = 29; const RELS = ['Cùng một người', 'Đi cùng', 'Đồng nghiệp', 'Người thân', 'Quen biết']; const UNSET = 'Chưa rõ';
+const W = 800, H = 520, R = 29; const RELS = [SAME, 'Đi cùng', 'Đồng nghiệp', 'Người thân', 'Quen biết']; const UNSET = 'Chưa rõ';
 /** Chỗ xếp sẵn, so le để đường nối giữa hai mục không đi xuyên qua mục thứ ba */
 const SPOTS = [[400, 60], [220, 200], [580, 200], [80, 150], [720, 150], [400, 320], [80, 330], [720, 330], [220, 440], [580, 440], [400, 440]];
 const near = (a, x, y) => Math.hypot(a.x - x, a.y - y); const clamp = (x, y) => [Math.min(W - 60, Math.max(60, x)), Math.min(H - 80, Math.max(45, y))];
@@ -28,8 +28,8 @@ export function addToBoard(face, at) {
 }
 
 /** Khối nối mối quan hệ giữa các lượt nhận diện: thả ảnh vào, bấm lần lượt hai ảnh (hoặc kéo nút nối từ ảnh này sang ảnh kia) rồi chọn mối quan hệ.
-    info(mã lượt): thông tin hiển thị; together(a, b): hai lượt có cùng lúc, cùng camera không và các lần hai đối tượng đi cùng nhau */
-export default function RelBoard({ info, together, onSee, onTrace }) {
+    info(mã lượt): thông tin hiển thị; together(a, b): hai lượt có cùng lúc, cùng camera không và các lần hai đối tượng đi cùng nhau; sel: lượt đang chọn, onPick: bấm chọn một lượt */
+export default function RelBoard({ info, together, onSee, sel, onPick }) {
   const db = useDb(); const { nodes, links } = boardOf(db); const svg = useRef(null); const clip = `khoi${useId().replace(/:/g, '')}`; const last = useRef(null);
   const [drag, setDrag] = useState(null); const [wire, setWire] = useState(null); const [from, setFrom] = useState(''); const [menu, setMenu] = useState(null); const [rel, setRel] = useState(null); const [over, setOver] = useState(false);
   useEffect(() => { if (!from) return undefined; const f = (e) => e.key === 'Escape' && setFrom(''); document.addEventListener('keydown', f); return () => document.removeEventListener('keydown', f); }, [from]);
@@ -40,7 +40,7 @@ export default function RelBoard({ info, together, onSee, onTrace }) {
   /** Nối ngay hai lượt rồi mới hỏi mối quan hệ, để đường nối không mất khi bảng chọn bị đóng */
   const join = (a, b) => { setFrom(''); setMenu(null); if (!link(a, b)) save(a, b, UNSET); setRel({ a, b, el: el(b) }); };
   /** Bấm ảnh thứ nhất: mở bảng và chờ ảnh thứ hai. Bấm tiếp một ảnh khác thì nối */
-  const act = (id) => { if (from && from !== id) return join(from, id); setFrom(nodes.length > 1 ? id : ''); return setMenu({ id, el: el(id) }); };
+  const act = (id) => { onPick(id); if (from && from !== id) return join(from, id); setFrom(nodes.length > 1 ? id : ''); return setMenu({ id, el: el(id) }); };
   const start = (id) => (from && from !== id ? join(from, id) : setFrom(id)); const key = (f) => (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); f(); } };
   /** Chỉ gỡ khỏi khối: lượt đó và mối quan hệ đã đặt vẫn giữ, thêm lại thì hiện lại */
   const remove = (id) => { put((s) => ({ nodes: s.nodes.filter((n) => n.id !== id) })); setMenu(null); if (from === id) setFrom(''); };
@@ -56,8 +56,8 @@ export default function RelBoard({ info, together, onSee, onTrace }) {
   const downWire = (id) => (e) => { if (e.button) return; e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId); const [x, y] = pos(e); last.current = { id, x, y, wire: true, moved: false }; };
   const drop = (e) => { e.preventDefault(); setOver(false); const f = getDb().faces.find((x) => x.id === e.dataTransfer.getData('text/plain')); if (f) addToBoard(f, pos(e)); };
   const openRel = (l) => setRel({ a: l.a, b: l.b, el: svg.current.querySelector(`[data-link="${l.id}"] rect`) });
-  /** Chỗ đặt nhãn trên đường nối: ở giữa, trừ khi chỗ đó đè lên một mục khác */
-  const spotOf = (l) => { const [p, q] = [at[l.a], at[l.b]]; const all = [0.5, 0.36, 0.64, 0.26, 0.74].map((t) => [p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t]); return all.find(([x, y]) => nodes.every((n) => n.id === l.a || n.id === l.b || near(at[n.id], x, y) > 55)) ?? all[0]; };
+  /** Chỗ đặt nhãn trên đường nối: gần giữa nhất mà không đè lên ảnh và chữ của mục nào */
+  const spotOf = (l) => { const [p, q] = [at[l.a], at[l.b]]; const half = Math.min(l.text.length, 22) * 3.5 + 9; const all = [0.5, 0.43, 0.57, 0.36, 0.64, 0.29, 0.71].map((t) => [p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t]); const hits = ([x, y]) => nodes.some(({ id }) => { const [dx, dy] = [Math.abs(at[id].x - x), y - at[id].y]; return (dy > -45 && dy < 34 && dx < half + 34) || (dy >= 34 && dy < 90 && dx < half + 46); }); return all.find((s) => !hits(s)) ?? all[0]; };
   const shown = links.filter((l) => at[l.a] && at[l.b]); const cur = rel && link(rel.a, rel.b); const met = rel && together(rel.a, rel.b);
   return (
     <div className={clsx('relative overflow-x-auto rounded-xl border-2 border-dashed transition-colors', over ? 'border-sky-500 bg-sky-50/60 dark:bg-sky-950/30' : nodes.length ? 'border-transparent' : 'border-slate-300 dark:border-slate-600')}
@@ -74,6 +74,7 @@ export default function RelBoard({ info, together, onSee, onTrace }) {
         {nodes.map(({ id }) => { const { x, y } = at[id]; const v = info(id); const on = from === id || wire?.a === id; const say = from && !on ? `Nối với ${v.full}` : `${v.full}, ${v.role}. Mở bảng chọn`; return (
           <g key={id} transform={`translate(${x} ${y})`}>
             <g data-node={id} role="button" tabIndex={0} aria-haspopup="dialog" aria-expanded={menu?.id === id} aria-label={say} onPointerDown={down(id)} onPointerMove={move} onPointerUp={up} onPointerCancel={stop} onKeyDown={(e) => (e.key === 'Delete' || e.key === 'Backspace' ? remove(id) : key(() => act(id))(e))} className={clsx('group touch-none outline-none', from ? 'cursor-pointer' : drag?.id === id ? 'cursor-grabbing' : 'cursor-grab')}>
+              {sel === id && <circle r={R + 5} className="fill-sky-500/30" />}
               <circle r={R} fill={TONE[v.tone].solid} strokeWidth={on ? 5 : 3} className={clsx('group-focus-visible:stroke-sky-500', on ? 'stroke-sky-500' : 'stroke-white dark:stroke-slate-800')} />
               <image href={shot(id)} x="-25" y="-25" width="50" height="50" clipPath={`url(#${clip})`} aria-hidden />
               {v.icon && <g transform="translate(21 20)" aria-hidden><circle r="11" fill={TONE[v.tone].solid} strokeWidth="2" className="stroke-white dark:stroke-ioc-panel" /><v.icon x="-7" y="-7" width="14" height="14" color="#fff" /></g>}
@@ -89,7 +90,7 @@ export default function RelBoard({ info, together, onSee, onTrace }) {
             <title>{l.text}</title><rect x={-w / 2} y="-12" width={w} height="24" rx="12" className="fill-white stroke-slate-300 group-hover:stroke-sky-500 group-focus-visible:stroke-sky-500 dark:fill-ioc-panel dark:stroke-slate-600" /><text y="4" textAnchor="middle" className="fill-slate-700 text-xs font-semibold dark:fill-slate-200">{text}</text>
           </g>); })}
       </svg>
-      {menu && at[menu.id] && <KindMenu key={menu.id} id={whoOf(faceOf(menu.id))} shot={shot(menu.id)} anchor={menu.el} onDone={() => setFrom('')} onLink={() => { setFrom(menu.id); setMenu(null); }} onTrace={() => { onTrace(whoOf(faceOf(menu.id))); setMenu(null); setFrom(''); }} onRemove={() => remove(menu.id)} onClose={() => setMenu(null)} />}
+      {menu && at[menu.id] && <KindMenu key={menu.id} id={whoOf(faceOf(menu.id))} shot={shot(menu.id)} anchor={menu.el} onDone={() => setFrom('')} onLink={() => { setFrom(menu.id); setMenu(null); }} onRemove={() => remove(menu.id)} onClose={() => setMenu(null)} />}
       {rel && at[rel.a] && at[rel.b] && <PickMenu key={idOf(rel.a, rel.b)} label="Chọn mối quan hệ" anchor={rel.el} opts={[...RELS, ...(cur && !RELS.includes(cur.text) ? [cur.text] : [])].map((t) => [t, t])} isOn={(o) => o[1] === cur?.text} onPick={(o) => save(rel.a, rel.b, o[1])} custom={(t) => [t, t]} placeholder="Mối quan hệ khác" onClose={() => setRel(null)}
         head={<p className={clsx('px-2.5 pb-2 pt-1 text-xs', T3)}>Mối quan hệ<b className={clsx('block text-sm', T1)}>{info(rel.a).full} và {info(rel.b).full}</b>{met.text}</p>}>
         {met.see && <MenuRow icon={Route} tone={T2} onClick={() => { onSee(met.see); setRel(null); }}>Xem các lần đi cùng</MenuRow>}{cur && <MenuRow icon={Unlink} tone={T2} onClick={() => { save(rel.a, rel.b); setRel(null); }}>Bỏ mối quan hệ</MenuRow>}

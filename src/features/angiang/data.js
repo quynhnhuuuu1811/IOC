@@ -136,7 +136,7 @@ export function seed() {
     cams, deleted: [], modOn: { FACE: true, PLATE: true, ZONE: true, CROWD: true },
     faces, zones, crowds, plates, events, lists, subjects, conds, access,
     // khối nối mối quan hệ: nodes là người đang đặt trên khối, links là mối quan hệ đã chọn
-    board: { cur: 1, charts: [{ id: 1, nodes: [] }], links: [] },
+    board: { cur: { id: 1, nodes: [], links: [] }, charts: [] }, look: null,
     depts, employees, visitors: [],
     layouts: [], readIds: [],
     sessions, logs,
@@ -151,6 +151,8 @@ export function placeOf(db, cam) {
   return { zone, area, site, text: [area?.name, zone?.name].filter(Boolean).join(' / ') || '—' };
 }
 export const camOf = (db, id) => db.cams.find((c) => c.id === id) ?? db.deleted.find((c) => c.id === id);
+/** Tên camera không kèm mã ở đầu: "AG-01 Khu vực cửa ra vào" thành "Khu vực cửa ra vào" */
+export const plainCam = (cam) => cam?.name.replace(/^[A-Z]+-\d+\s+/, '');
 /** Người đã đăng ký: nhân viên hoặc đối tượng khác (VIP, nhà thầu, danh sách đen) */
 export const empOf = (db, id) => (id ? db.employees.find((e) => e.id === id) ?? db.subjects.find((e) => e.id === id) : undefined);
 export const kindOf = (p) => (p ? p.kind ?? 'staff' : 'stranger');

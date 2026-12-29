@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import clsx from 'clsx';
 import { Waypoints, Network, Calendar, Clock, Hash, Download, Eye, Route, X, List } from 'lucide-react';
 import { useDb } from './store';
-import { camOf } from './data';
+import { camOf, plainCam } from './data';
 import { Card, Btn, IconBtn, Badge, Field, Select, Period, newPeriod, inPeriod, Table, stt, Strong, Empty, Modal, Info2, Dots, exportCsv, fmtFull, isoDay, T2, T3, LINE, BOX, TONE } from './ui';
 
 const SAME = 5 * 60000; // cùng cặp, cùng camera trong 5 phút chỉ tính một lần
@@ -29,8 +29,8 @@ function Graph({ pairs, info, sel, onSel, onPair, noun }) {
 /** Chú giải cho đường nối */
 const EdgeKey = () => <span className={clsx('flex items-center gap-2 sm:border-l sm:pl-5', LINE)}><svg width="44" height="18" aria-hidden><line x1="0" y1="9" x2="44" y2="9" strokeWidth="3" className="stroke-slate-300 dark:stroke-slate-600" /><circle cx="22" cy="9" r="8" className="fill-white stroke-slate-300 dark:fill-ioc-panel dark:stroke-slate-600" /><text x="22" y="12.5" textAnchor="middle" style={{ fontSize: 10 }} className="fill-slate-700 font-bold dark:fill-slate-200">n</text></svg>Số lần đi cùng</span>;
 /** Các lần hai người hoặc hai xe đi cùng nhau. rank: quan hệ cấp bậc, chỉ dùng cho người */
-export function PairDialog({ see, info, rank, onChart, onTrace, onClose }) {
-  const db = useDb(); const cam = (id) => camOf(db, id)?.name ?? '—';
+export function PairDialog({ noCode, see, info, rank, onChart, onTrace, onClose }) {
+  const db = useDb(); const cam = (id) => (noCode ? plainCam(camOf(db, id)) : camOf(db, id)?.name) ?? '—';
   return (
     <Modal title={`${info(see.a).name} và ${info(see.b).name}`} sub={`Đi cùng ${see.n} lần trong ${see.days} ngày`} icon={Waypoints} size="max-w-3xl" onClose={onClose} footer={<>{[see.a, see.b].map((k) => <Btn key={k} icon={Route} onClick={() => onTrace(k)}>Lộ trình {info(k).name}</Btn>)}<Btn onClick={onClose}>Đóng</Btn></>}>
       <div className="mb-4 grid grid-cols-3 gap-2.5"><Info2 label="Số lần">{see.n}</Info2><Info2 label="Số camera">{see.cams.length}</Info2><Info2 label="Gần nhất">{fmtFull(see.meets[0].t)}</Info2></div>

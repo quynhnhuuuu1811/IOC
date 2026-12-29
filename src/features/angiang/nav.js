@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Monitor, PlayCircle, Network, BarChart3, AlertTriangle, Users, ScanFace, ShieldBan, Car, Camera, History, HardDrive, FileText, Wrench, Settings, HelpCircle,
-  UserCheck, Building2, PieChart, MapPin, CircleAlert, Activity, SlidersHorizontal, User, Shield, Key, Share2, BellRing, Brain, Layers, TextSearch, Tags, Waypoints, ListTree,
+  UserCheck, Building2, PieChart, MapPin, CircleAlert, Activity, SlidersHorizontal, User, Shield, Key, Share2, BellRing, Brain, Layers, TextSearch, ScanSearch, Waypoints, ListTree,
 } from 'lucide-react';
 
 export const BASE = '/an-giang';
@@ -18,7 +18,7 @@ export const NAV = [
   ] },
   { group: 'Dịch vụ', items: [
     it('ai-modules/crowd_detection', 'Phát hiện đám đông', Users, 'Phát hiện đám đông', [['history', 'Lịch sử phát hiện', History], ['config', 'Điều kiện nhận diện', SlidersHorizontal], ['statistics', 'Thống kê', PieChart]]),
-    it('ai-modules/face', 'Nhận diện khuôn mặt', ScanFace, 'Nhận diện khuôn mặt', [['history', 'Lịch sử nhận diện', History], ['together', 'Phân loại và quan hệ', Tags], ['employees', 'Nhân viên', Users], ['departments', 'Phòng ban', Building2], ['visitors', 'Khách ra vào', UserCheck], ['statistics', 'Thống kê', PieChart]]),
+    it('ai-modules/face', 'Nhận diện khuôn mặt', ScanFace, 'Nhận diện khuôn mặt', [['history', 'Lịch sử nhận diện', History], ['together', 'Phân tích và truy vết', ScanSearch], ['employees', 'Nhân viên', Users], ['departments', 'Phòng ban', Building2], ['visitors', 'Khách ra vào', UserCheck], ['statistics', 'Thống kê', PieChart]]),
     it('ai-modules/zone', 'Giám sát vùng cấm', ShieldBan, 'Giám sát vùng cấm', [['history', 'Lịch sử giám sát', History], ['access', 'Người được phép', UserCheck], ['config', 'Vùng và điều kiện', SlidersHorizontal]]),
     it('ai-modules/plate', 'Giám sát phương tiện', Car, 'Giám sát phương tiện', [['history', 'Lịch sử nhận diện', History], ['describe', 'Tìm bằng mô tả', TextSearch], ['journey', 'Tra cứu hành trình', MapPin], ['together', 'Xe đi cùng nhau', Waypoints], ['list', 'Whitelist / Blacklist', CircleAlert], ['statistics', 'Thống kê', PieChart]]),
   ] },

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import clsx from 'clsx';
-import { Check, Link2, Plus, Route, X } from 'lucide-react';
+import { Check, Link2, Plus, X } from 'lucide-react';
 import { Popover } from '@/features/exam/components/Popover';
 import { useDb, getDb, setDb, log } from './store';
 import { dutyOf, empOf, kindOf, kindName, whoOf, KINDS } from './data';
@@ -37,8 +37,8 @@ export function PickMenu({ label, head, anchor, opts, isOn, onPick, custom, plac
     </Popover>
   );
 }
-/** Bảng mở từ một ảnh trong khối, id là mã người: chọn loại, nối mối quan hệ, xem lịch sử truy vết, bỏ khỏi khối. onDone: vừa đổi loại xong */
-export default function KindMenu({ id, shot, anchor, onDone, onLink, onTrace, onRemove, onClose }) {
+/** Bảng mở từ một ảnh trong khối, id là mã người: chọn loại, nối mối quan hệ, bỏ khỏi khối. onDone: vừa đổi loại xong */
+export default function KindMenu({ id, shot, anchor, onDone, onLink, onRemove, onClose }) {
   const db = useDb(); const p = empOf(db, id); const cur = kindOf(p); const name = p?.name ?? id;
   const opts = [...(db.employees.some((e) => e.id === id) ? ['staff'] : []), 'guest', 'contractor', 'vip', 'stranger', 'black'].map((k) => [k, KINDS[k][0], KINDS[k][1]]);
   // loại tự điền chỉ thuộc về người này, không thành lựa chọn cho người khác
@@ -46,7 +46,7 @@ export default function KindMenu({ id, shot, anchor, onDone, onLink, onTrace, on
   return (
     <PickMenu label={`Chọn loại cho ${name}`} anchor={anchor} opts={opts} isOn={([k, l]) => k === cur && (k !== 'other' || l === kindName(p))} onPick={([k, l]) => { classify(id, k, k === 'other' ? l : ''); onDone(); }} custom={(t) => ['other', t]} placeholder="Loại khác" onClose={onClose}
       head={<div className="flex items-center gap-2.5 px-2.5 pb-2 pt-1"><img src={shot} alt="" className={clsx('h-12 w-12 shrink-0 rounded-lg border object-cover', LINE)} /><p className={clsx('min-w-0 text-xs', T3)}><b className={clsx('block truncate text-sm', T1)}>{name}</b><span className={clsx('font-semibold', TONE[KINDS[cur][1]].text)}>{(cur === 'staff' && p.title) || kindName(p)}</span></p></div>}>
-      <MenuRow icon={Link2} tone={T2} onClick={onLink}>Nối mối quan hệ</MenuRow><MenuRow icon={Route} tone={T2} onClick={onTrace}>Xem lịch sử truy vết</MenuRow><MenuRow icon={X} tone={T2} onClick={onRemove}>Bỏ khỏi khối</MenuRow>
+      <MenuRow icon={Link2} tone={T2} onClick={onLink}>Nối mối quan hệ</MenuRow><MenuRow icon={X} tone={T2} onClick={onRemove}>Bỏ khỏi khối</MenuRow>
     </PickMenu>
   );
 }

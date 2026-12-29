@@ -6,8 +6,8 @@ import { useDb, getDb, setDb, log } from './store';
 import { dutyOf, empOf, kindOf, kindName, whoOf, KINDS } from './data';
 import { Input, toast, plain, TONE, T1, T2, T3, LINE } from './ui';
 
-/** Đổi loại của một người. Khuôn mặt lạ chưa có hồ sơ thì được tạo hồ sơ với tên là mã của họ */
-function classify(id, kind, text = '') {
+/** Đổi loại của một người, dùng chung với tab Danh sách đen. say: câu báo thay cho câu mặc định. Khuôn mặt lạ chưa có hồ sơ thì được tạo hồ sơ với tên là mã của họ */
+export function classify(id, kind, text = '', say = '') {
   const db = getDb(); const old = empOf(db, id); const staff = db.employees.some((e) => e.id === id);
   const next = { ...(old ?? { id, code: id, name: id, addr: '', thr: 80, note: '', face: true }), kind: kind === 'staff' ? undefined : kind, kindText: text };
   const put = (l) => (old ? l.map((p) => (p.id === id ? next : p)) : [...l, next]);
@@ -17,7 +17,7 @@ function classify(id, kind, text = '') {
     // cảnh báo cũ của khuôn mặt lạ được gắn đúng người; lý do chỉ đổi khi vẫn là không được phép
     zones: old ? s.zones : s.zones.map((z) => { const f = s.faces.find((x) => `z${x.id}` === z.id); return f && whoOf(f) === id ? { ...z, emp: id, why: dutyOf(s.access, next, new Date(z.t)) ?? z.why } : z; }),
   }));
-  log('config', 'Đối tượng nhận diện', `Đổi loại của ${next.name} từ ${kindName(old)} thành ${kindName(next)}`, 'PUT', `/api/v1/subjects/${id}`); toast(kind === 'stranger' && next.name === id ? `Đã bỏ phân loại ${id}` : `Đã phân loại ${next.name}: ${kindName(next)}`);
+  log('config', 'Đối tượng nhận diện', `Đổi loại của ${next.name} từ ${kindName(old)} thành ${kindName(next)}`, 'PUT', `/api/v1/subjects/${id}`); toast(say || (kind === 'stranger' && next.name === id ? `Đã bỏ phân loại ${id}` : `Đã phân loại ${next.name}: ${kindName(next)}`));
 }
 
 const ROW = 'flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium hover:bg-sky-50 focus:outline-none focus-visible:bg-sky-50 dark:hover:bg-ioc-accent-bg dark:focus-visible:bg-ioc-accent-bg';

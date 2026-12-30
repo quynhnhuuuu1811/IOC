@@ -1,11 +1,10 @@
 import {
   LayoutDashboard, Monitor, PlayCircle, Network, BarChart3, AlertTriangle, Users, ScanFace, ShieldAlert, ShieldBan, Car, Camera, History, HardDrive, FileText, Wrench, Settings, HelpCircle,
-  UserCheck, Building2, PieChart, MapPin, CircleAlert, Activity, SlidersHorizontal, User, Shield, Key, Share2, BellRing, Brain, Layers, TextSearch, ScanSearch, Waypoints, ListTree,
+  UserCheck, Building2, PieChart, MapPin, CircleAlert, Activity, SlidersHorizontal, User, Shield, Key, Share2, BellRing, Brain, Layers, TextSearch, ScanSearch, Waypoints,
 } from 'lucide-react';
 
 export const BASE = '/an-giang';
-/** named: tiêu đề vẫn hiện cạnh các tab; không có thì các tab thay cho tiêu đề */
-const it = (path, label, icon, title, tabs, named) => ({ path, label, icon, title: title ?? label, tabs, named });
+const it = (path, label, icon, title, tabs) => ({ path, label, icon, title: title ?? label, tabs });
 
 export const NAV = [
   { group: 'Vận hành', items: [
@@ -13,10 +12,9 @@ export const NAV = [
     it('monitoring', 'Giám sát trực tiếp', Monitor),
     it('playback', 'Phát lại', PlayCircle),
     it('org/hierarchy', 'Cây tổ chức', Network),
-    it('org/staff', 'Sơ đồ cấp bậc', ListTree),
     it('report', 'Báo cáo', BarChart3, 'Báo cáo', [['events', 'Thống kê sự kiện', History], ['cameras', 'Hiệu suất camera', Camera], ['ai', 'Phân tích AI', Brain], ['compare', 'So sánh khu vực', Building2]]),
     it('events', 'Cảnh báo & Sự kiện', AlertTriangle, 'Quản lý sự kiện'),
-    it('trace', 'Phân tích và truy vết', ScanSearch, 'Phân tích và truy vết', [['person', 'Đối tượng', User], ['car', 'Phương tiện', Car]], true),
+    it('trace', 'Phân tích và truy vết', ScanSearch, 'Phân tích và truy vết', [['person', 'Đối tượng', User], ['car', 'Phương tiện', Car]]),
   ] },
   { group: 'Dịch vụ', items: [
     it('ai-modules/crowd_detection', 'Phát hiện đám đông', Users, 'Phát hiện đám đông', [['history', 'Lịch sử phát hiện', History], ['config', 'Điều kiện nhận diện', SlidersHorizontal], ['statistics', 'Thống kê', PieChart]]),

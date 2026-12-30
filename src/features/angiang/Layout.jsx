@@ -180,7 +180,7 @@ function HeaderTabs({ item, className }) {
 function useTabsFit(key) {
   const slot = useRef(null); const [fit, setFit] = useState(true);
   useLayoutEffect(() => {
-    const check = () => { const tabs = slot.current.closest('header').querySelector('[data-tabs] > div'); const title = slot.current.querySelector('[data-named]'); if (tabs) setFit(tabs.offsetWidth + (title ? title.scrollWidth + 16 : 0) <= slot.current.clientWidth); };
+    const check = () => { const tabs = slot.current.closest('header').querySelector('[data-tabs] > div'); if (tabs) setFit(tabs.offsetWidth <= slot.current.clientWidth); };
     check(); const o = new ResizeObserver(check); o.observe(slot.current); return () => o.disconnect();
   }, [key]);
   return [slot, fit];
@@ -199,8 +199,8 @@ export default function AnGiangLayout() {
         <header className={clsx('relative z-30 shrink-0 border-b bg-white dark:bg-ioc-panel', LINE)}>
           <div className="flex h-[calc(3.5rem-1px)] items-center gap-3 px-3 sm:h-[calc(4rem-1px)] sm:px-4">
             {!wide && <button type="button" className={SQUARE} aria-label="Mở danh mục" title="Mở danh mục" aria-expanded={drawer} onClick={() => setDrawer(true)}><Menu size={20} aria-hidden /></button>}
-            <div ref={slot} className="flex min-w-0 flex-1 items-center gap-4">
-              <h1 data-named={item.named} className={clsx('truncate text-base font-bold leading-tight sm:text-lg', inline && (item.named ? 'shrink-0' : 'sr-only'))}>{item.title}</h1>
+            <div ref={slot} className="flex min-w-0 flex-1 items-center">
+              <h1 className={clsx('truncate text-base font-bold leading-tight sm:text-lg', inline && 'sr-only')}>{item.title}</h1>
               {inline && <HeaderTabs item={item} />}
             </div>
             <button type="button" className={clsx(HBTN, 'max-sm:!px-2')} aria-label="Thời tiết 28°C, Cơ sở chính" onClick={() => setWx(true)}><CloudSun size={17} className="text-amber-700 dark:text-amber-300" aria-hidden /><span className="max-sm:hidden">28°C · Cơ sở chính</span></button>

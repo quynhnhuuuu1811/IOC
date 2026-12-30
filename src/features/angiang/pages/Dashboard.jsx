@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import { BarChart, Bar as RBar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { DoorOpen, Users, Camera, Brain, HardDrive, BarChart3, BellRing, Check, CheckCircle2, ChevronLeft, ChevronRight, ScanFace, Car, ShieldBan } from 'lucide-react';
+import { Users, Brain, Camera, ChevronLeft, MapPin, BellRing, Check, CheckCircle2, ChevronRight, ScanFace, Car, ShieldBan } from 'lucide-react';
 import { useDb, setDb, log } from '../store';
 import { BASE } from '../nav';
-import { camOf, empOf, kindOf, dutyOf, startOfDay, moduleOf, KINDS, MODULES, REASONS } from '../data';
-import { Card, Kpi, Btn, IconBtn, Badge, Switch, Select, Seg, Scene, Tile, Modal, Empty, TONE, T1, T2, T3, LINE, BOX, fmtTime, fmtFull, pct, plain, useNow } from '../ui';
+import { camOf, empOf, kindOf, startOfDay, moduleOf, dutyOf, placeOf, KINDS, MODULES, REASONS } from '../data';
+import { Card, Kpi, Btn, IconBtn, Badge, Switch, Dots, Scene, Tile, Modal, Empty, TONE, T1, T2, T3, LINE, BOX, fmtTime, fmtFull, plain, useNow } from '../ui';
 
 const ICON = { FACE: ScanFace, PLATE: Car, ZONE: ShieldBan, CROWD: Users };
 const Now = () => <span className="tabular-nums">{fmtFull(useNow())}</span>;
@@ -52,130 +52,109 @@ function AiDialog({ onClose }) {
   );
 }
 
-const SYS = 'inline-flex h-8 items-center gap-1.5 rounded-lg border bg-white px-2.5 text-xs font-semibold hover:border-sky-500 dark:bg-ioc-panel';
-/** Tên trang và tình trạng hệ thống. Chỉ đổi màu khi có việc cần để ý */
+/** Giờ hiện tại và nút bật tắt bài toán AI; nút đổi màu khi có bài toán đang tắt */
 function Head() {
   const db = useDb(); const [ai, setAi] = useState(false); const run = MODULES.filter((m) => db.modOn[m.code]).length;
-  const cls = (bad) => clsx(SYS, bad ? TONE.amber.soft : [LINE, T2]);
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <div className="mr-auto"><h2 className={clsx('text-lg font-bold', T1)}>Tổng quan hôm nay</h2><p className={clsx('text-xs', T2)}><Now /></p></div>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => setAi(true)} className={cls(run < MODULES.length)}><Brain size={14} aria-hidden />{run}/{MODULES.length} bài toán AI đang chạy</button>
-        <Link to={`${BASE}/storage`} className={cls(true)}><HardDrive size={14} aria-hidden />Lưu trữ đã dùng 88%</Link>
-      </div>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <p className={clsx('text-sm', T2)}>Hôm nay, <Now /></p>
+      <button type="button" onClick={() => setAi(true)} className={clsx('inline-flex h-8 items-center gap-1.5 rounded-lg border bg-white px-2.5 text-xs font-semibold hover:border-sky-500 dark:bg-ioc-panel', run < MODULES.length ? TONE.amber.soft : [LINE, T2])}><Brain size={14} aria-hidden />{run}/{MODULES.length} bài toán AI đang chạy</button>
       {ai && <AiDialog onClose={() => setAi(false)} />}
     </div>
   );
 }
 
 const PER = 3;
-/** Kết quả AI mới nhất của một camera, theo bài toán chính của camera đó */
-function lastOf(db, day, c) {
-  const has = (m) => c.mods.includes(m); const at = (l) => l.find((x) => x.cam === c.id);
-  if (has('PLATE')) { const x = at(day.plates); return x && { t: x.t, text: x.plate || 'Không đọc được biển', tag: [x.type, 'sky'] }; }
-  if (has('CROWD')) { const x = at(day.crowds); return x && { t: x.t, text: `Đám đông ${x.count} người`, tag: [`Mức ${x.level.toLowerCase()}`, x.level === 'Cao' ? 'rose' : 'amber'] }; }
-  const x = at(day.faces); const p = x && empOf(db, x.emp); return x && { t: x.t, text: p?.name ?? 'Người lạ', tag: KINDS[kindOf(p)], box: true };
-}
-/** Một camera lớn, hai camera nhỏ bên cạnh; nhiều hơn thì lật trang */
-function Cameras({ day }) {
-  const db = useDb(); const [page, setPage] = useState(0); const cams = useMemo(() => [...db.cams].sort((a, b) => a.name.localeCompare(b.name, 'vi')), [db.cams]); const pages = Math.max(1, Math.ceil(cams.length / PER)); const cur = Math.min(page, pages - 1); const view = cams.slice(cur * PER, (cur + 1) * PER); const on = cams.filter((c) => c.status === 'online').length; const off = cams.length - on;
+/** Dải camera thu nhỏ dưới biểu đồ; nhiều hơn một hàng thì lật trang */
+function CameraStrip() {
+  const db = useDb(); const [page, setPage] = useState(0); const cams = useMemo(() => [...db.cams].sort((a, b) => a.name.localeCompare(b.name, 'vi')), [db.cams]); const pages = Math.max(1, Math.ceil(cams.length / PER)); const cur = Math.min(page, pages - 1);
   return (
-    <Card title="Camera trực tiếp" icon={Camera} right={<span className="flex flex-wrap items-center gap-2"><Link to={`${BASE}/devices`} aria-label={`${on} camera trực tuyến, ${off} ngoại tuyến. Mở Quản lý thiết bị`} className="flex gap-1.5 rounded-md hover:opacity-80"><Badge dot tone={on ? 'emerald' : 'slate'}>{on} trực tuyến</Badge><Badge dot tone={off ? 'rose' : 'slate'}>{off} ngoại tuyến</Badge></Link>{pages > 1 && <><IconBtn icon={ChevronLeft} label="Nhóm camera trước" disabled={!cur} onClick={() => setPage(cur - 1)} /><span className={clsx('text-xs font-semibold tabular-nums', T2)}>{cur + 1}/{pages}</span><IconBtn icon={ChevronRight} label="Nhóm camera sau" disabled={cur === pages - 1} onClick={() => setPage(cur + 1)} /></>}<More to="monitoring">Xem tất cả</More></span>}>
-      {view.length ? <div className="grid gap-3 sm:grid-cols-3 sm:grid-rows-2">
-        {view.map((c, i) => { const v = lastOf(db, day, c); return (
-          <Link key={c.id} to={`${BASE}/monitoring?cam=${c.id}`} aria-label={`Xem trực tiếp ${c.name}`} className={clsx('group relative block overflow-hidden rounded-lg border hover:border-sky-500', LINE, i === 0 ? ['aspect-video sm:row-span-2', view.length === 1 ? 'sm:col-span-3' : 'sm:col-span-2'] : ['max-sm:aspect-video', view.length === 2 && 'sm:row-span-2'])}>
-            <span className="absolute inset-0">{c.status === 'online' ? <Scene kind={c.scene} box={!!v?.box} /> : <span className="flex h-full items-center justify-center bg-ioc-media-bg text-sm text-white">Không có tín hiệu</span>}</span>
-            <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] truncate rounded bg-ioc-media-scrim px-1.5 py-0.5 text-2xs font-semibold text-white">{c.name}</span>
-            <span className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-ioc-media-scrim px-2.5 py-1.5 text-white">{v ? <><b className="min-w-0 truncate text-xs">{v.text}</b><span className="mr-auto shrink-0 text-2xs tabular-nums text-ioc-media-ink2">{fmtTime(v.t)}</span>{i === 0 && <Badge pill tone={v.tag[1]}>{v.tag[0]}</Badge>}</> : <span className="text-xs text-ioc-media-ink2">Hôm nay chưa ghi nhận</span>}</span>
-          </Link>); })}
-      </div> : <Empty icon={Camera} title="Chưa có camera nào" />}
+    <Card title="Camera trực tiếp" icon={Camera} className="shrink-0" right={<span className="flex items-center gap-2">{pages > 1 && <><IconBtn icon={ChevronLeft} label="Nhóm camera trước" disabled={!cur} onClick={() => setPage(cur - 1)} /><span className={clsx('text-xs font-semibold tabular-nums', T2)}>{cur + 1}/{pages}</span><IconBtn icon={ChevronRight} label="Nhóm camera sau" disabled={cur === pages - 1} onClick={() => setPage(cur + 1)} /></>}<More to="monitoring">Xem tất cả</More></span>}>
+      {cams.length ? <div className="grid grid-cols-3 gap-3">{cams.slice(cur * PER, (cur + 1) * PER).map((c) => (
+        <Link key={c.id} to={`${BASE}/monitoring?cam=${c.id}`} aria-label={`Xem trực tiếp ${c.name}`} className={clsx('relative block h-28 overflow-hidden xl:h-[clamp(7rem,13vh,11rem)] rounded-lg border hover:border-sky-500', LINE)}>
+          <span className="absolute inset-0">{c.status === 'online' ? <Scene kind={c.scene} /> : <span className="flex h-full items-center justify-center bg-ioc-media-bg px-2 text-center text-xs text-white">Không có tín hiệu</span>}</span>
+          <span className="absolute left-1.5 top-1.5 max-w-[calc(100%-.75rem)] truncate rounded bg-ioc-media-scrim px-1.5 py-0.5 text-2xs font-semibold text-white">{c.name}</span>
+        </Link>))}</div> : <Empty icon={Camera} title="Chưa có camera nào" />}
     </Card>
   );
 }
 
-/** Cảnh báo của mọi bài toán trong ngày. Màn hình rộng: cao bằng khối camera, danh sách tự cuộn */
+const TOP = 5; const ROW = 3.75; // số mục tối thiểu và chiều cao một mục (rem)
+/** Các cảnh báo mới nhất chưa xem, hiện vừa đủ chiều cao của khối; xem đủ ở trang Cảnh báo & Sự kiện */
 function Alerts({ alerts, open, read }) {
-  const db = useDb(); const nav = useNavigate();
+  const db = useDb(); const nav = useNavigate(); const box = useRef(null); const [fit, setFit] = useState(TOP);
+  useLayoutEffect(() => {
+    const check = () => setFit(Math.max(TOP, Math.floor(box.current.clientHeight / (ROW * parseFloat(getComputedStyle(document.documentElement).fontSize)))));
+    check(); const o = new ResizeObserver(check); o.observe(box.current); return () => o.disconnect();
+  }, []);
   return (
-    <Card title="Cảnh báo cần xem" icon={BellRing} className="flex flex-col xl:h-0 xl:min-h-full" body="min-h-0 flex-1 overflow-y-auto max-xl:max-h-96" right={open.length > 0 && <Btn sm icon={Check} onClick={() => read(open)}>Đã xem hết</Btn>}>
-      {open.length ? <ul>{open.map((a) => (
-        <li key={a.id} className={clsx('border-b last:border-b-0', LINE)}><button type="button" onClick={() => { read([a]); nav(`${BASE}/${a.to}`); }} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-ioc-panel2">
+    <Card title="Cảnh báo cần xem" icon={BellRing} className="flex min-h-0 flex-col" body="flex min-h-0 flex-1 flex-col" right={open.length > 0 && <Btn sm icon={Check} onClick={() => read(open)}>{open.length > 1 ? `Đã xem cả ${open.length}` : 'Đã xem'}</Btn>}>
+      <div ref={box} className="min-h-0 flex-1 overflow-hidden">{open.length ? <ul className="flex h-full flex-col">{open.slice(0, fit).map((a) => (
+        <li key={a.id} className={clsx('max-h-[4.5rem] min-h-[3.75rem] flex-1 border-b', LINE)}><button type="button" onClick={() => { read([a]); nav(`${BASE}/${a.to}`); }} className="flex h-full w-full items-center gap-3 px-4 text-left hover:bg-slate-50 dark:hover:bg-ioc-panel2">
           <Tile icon={ICON[a.code]} tone={moduleOf(a.code).tone} size={16} className="!h-8 !w-8" />
           <span className="min-w-0 flex-1"><span className={clsx('block truncate text-sm font-semibold', T1)}>{a.title}</span><span className={clsx('block truncate text-xs', T3)}><span className="tabular-nums">{fmtTime(a.t)}</span> · {camOf(db, a.cam)?.name ?? '—'}</span></span>
           <Badge pill tone={a.tag[1]}>{a.tag[0]}</Badge>
         </button></li>))}</ul>
-        : <Empty icon={CheckCircle2} title={alerts.length ? 'Đã xem hết cảnh báo hôm nay' : 'Hôm nay chưa có cảnh báo'} action={alerts.length > 0 && <More to="events">Xem lại sự kiện</More>} />}
+        : <Empty icon={CheckCircle2} className="h-full" title={alerts.length ? 'Đã xem hết cảnh báo hôm nay' : 'Hôm nay chưa có cảnh báo'} action={alerts.length > 0 && <More to="events">Xem lại sự kiện</More>} />}</div>
+      {open.length > 0 && <div className="flex h-14 shrink-0 items-center px-4"><More to="events">Xem tất cả sự kiện</More></div>}
     </Card>
   );
 }
 
 const TICK = { fontSize: 12, fill: 'var(--ioc-chart-tick)' };
-const METRIC = { faces: ['Khuôn mặt', 'lượt', 'ai-modules/face?tab=statistics'], plates: ['Phương tiện', 'lượt xe', 'ai-modules/plate?tab=statistics'], zones: ['Vùng cấm', 'cảnh báo', 'ai-modules/zone'], crowds: ['Đám đông', 'sự kiện', 'ai-modules/crowd_detection?tab=statistics'] };
-/** Mỗi lần xem một loại vì số lượng chênh nhau nhiều, chồng chung một trục thì loại ít sẽ mất hút */
-function HourChart({ day }) {
-  const [k, setK] = useState('faces'); const [name, unit, to] = METRIC[k];
-  const hs = day[k].map((x) => new Date(x.t).getHours()); const from = Math.min(6, ...hs); const data = Array.from({ length: Math.max(19, ...hs) - from + 1 }, (_, i) => ({ h: from + i, n: hs.filter((h) => h === from + i).length }));
+const DUTY = [['ok', 'Có nhiệm vụ', 'emerald'], ['no', 'Không nhiệm vụ', 'rose']];
+/** Nhãn dưới cột: tên khu vực và số lượt không nhiệm vụ trên tổng số, để đọc được mà không cần rê chuột */
+const AreaTick = ({ x, y, width, payload, rows }) => { const r = rows[payload.index]; const room = width / rows.length; const max = Math.max(4, Math.floor(room / 7)); const name = r.name.length > max ? `${r.name.slice(0, max - 1)}…` : r.name; return <text x={x} y={y + 14} textAnchor="middle" fontSize={12} fill="var(--ioc-chart-tick)"><title>{r.name}</title><tspan x={x} fontWeight={600} fill="var(--ioc-text)">{name}</tspan><tspan x={x} dy={17}>{r.ok + r.no ? `${r.no}/${r.ok + r.no}${room > 140 ? ' không nhiệm vụ' : ''}` : room > 110 ? 'Chưa có lượt nào' : '0'}</tspan></text>; };
+/** Người ra vào từng khu vực trong ngày, chia theo có hay không có nhiệm vụ; khu vực có nhiều lượt không nhiệm vụ nhất đứng đầu */
+function AreaChart({ faces }) {
+  const db = useDb();
+  const rows = useMemo(() => {
+    const m = new Map(db.nodes.filter((n) => n.type === 'area').map((n) => [n.id, { name: n.name, ok: 0, no: 0 }]));
+    faces.forEach((f) => {
+      const id = placeOf(db, camOf(db, f.cam)).area?.id ?? ''; if (!m.has(id)) m.set(id, { name: 'Chưa xếp khu vực', ok: 0, no: 0 });
+      const conds = db.conds.filter((c) => c.mod === 'ZONE' && c.cam === f.cam).map((c) => c.id); m.get(id)[dutyOf(db.access.filter((a) => conds.includes(a.cond)), empOf(db, f.emp), new Date(f.t)) ? 'no' : 'ok'] += 1;
+    });
+    return [...m.values()].sort((a, b) => b.no - a.no || b.ok - a.ok);
+  }, [db, faces]);
   return (
-    <Card title="Theo giờ" icon={BarChart3} className="flex flex-col" body="flex flex-1 flex-col p-4" right={<span className="flex flex-wrap items-center gap-2"><Seg sm label="Loại dữ liệu" value={k} onChange={setK} options={Object.entries(METRIC).map(([v, [l]]) => [v, l])} /><More to={to}>Chi tiết</More></span>}>
-      <div className="min-h-[14rem] flex-1" role="img" aria-label={`${name} theo giờ: ${data.filter((d) => d.n).map((d) => `${d.h} giờ ${d.n} ${unit}`).join('; ') || 'chưa có dữ liệu'}`}>
-        <ResponsiveContainer width="100%" height="100%" minHeight={224}>
-          <BarChart data={data} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+    <Card title="Người ra vào theo khu vực" icon={MapPin} className="flex min-h-0 flex-1 flex-col" body="flex min-h-0 flex-1 flex-col p-4" right={<span className={clsx('flex flex-wrap items-center gap-3 text-xs', T2)}><Dots items={DUTY.map(([, l, t]) => [t, l])} /><More to="report?tab=compare">Chi tiết</More></span>}>
+      {rows.length ? <div className="min-h-[16rem] flex-1 xl:min-h-0" role="img" aria-label={`Lượt người ra vào hôm nay theo khu vực: ${rows.map((r) => `${r.name} ${r.ok} có nhiệm vụ, ${r.no} không nhiệm vụ`).join('; ')}`}>
+        <ResponsiveContainer width="100%" height="100%" minHeight={160}>
+          <BarChart data={rows} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
             <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="var(--ioc-chart-grid)" />
-            <XAxis dataKey="h" tickFormatter={(h) => `${h}h`} tick={TICK} tickLine={false} axisLine={{ stroke: 'var(--ioc-chart-grid)' }} interval={1} />
+            <XAxis dataKey="name" height={42} interval={0} tick={<AreaTick rows={rows} />} tickLine={false} axisLine={{ stroke: 'var(--ioc-chart-grid)' }} />
             <YAxis tick={TICK} tickLine={false} axisLine={false} allowDecimals={false} />
-            <Tooltip cursor={{ fill: 'var(--ioc-chart-grid)', opacity: 0.35 }} contentStyle={{ borderRadius: 8, fontSize: 13, background: 'var(--ioc-panel)', borderColor: 'var(--ioc-border)', color: 'var(--ioc-text)' }} itemStyle={{ color: 'var(--ioc-text)' }} labelFormatter={(h) => `${h}:00 – ${h + 1}:00`} formatter={(v) => [`${v} ${unit}`, name]} />
-            <RBar dataKey="n" fill={TONE.sky.hex} maxBarSize={32} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+            <Tooltip cursor={{ fill: 'var(--ioc-chart-grid)', opacity: 0.35 }} contentStyle={{ borderRadius: 8, fontSize: 13, background: 'var(--ioc-panel)', borderColor: 'var(--ioc-border)', color: 'var(--ioc-text)' }} itemStyle={{ color: 'var(--ioc-text)' }} formatter={(v, name) => [`${v} lượt`, name]} />
+            {DUTY.map(([k, l, t], i) => <RBar key={k} dataKey={k} name={l} stackId="a" fill={TONE[t].hex} stroke="var(--ioc-panel)" strokeWidth={2} maxBarSize={72} radius={i ? [4, 4, 0, 0] : 0} isAnimationActive={false} />)}
           </BarChart>
         </ResponsiveContainer>
-      </div>
+      </div> : <Empty icon={MapPin} className="h-full" title="Chưa có khu vực nào" action={<More to="org/hierarchy">Thêm khu vực</More>} />}
     </Card>
   );
 }
 
-const DUTY = { ok: ['Có nhiệm vụ', 'emerald'], no: ['Không nhiệm vụ', 'rose'] };
-/** Ai qua cửa và có nhiệm vụ không. Người lạ, danh sách đen, ngoài giờ đều tính là không nhiệm vụ */
-function DoorCard({ day }) {
-  const db = useDb(); const zones = db.conds.filter((c) => c.mod === 'ZONE' && camOf(db, c.cam)); const [zid, setZid] = useState(''); const zone = zones.find((c) => c.id === zid) ?? zones[0];
-  const seen = useMemo(() => { if (!zone) return []; const rules = db.access.filter((r) => r.cond === zone.id && r.on); return day.faces.filter((f) => f.cam === zone.cam).map((f) => { const p = empOf(db, f.emp); const why = dutyOf(rules, p, new Date(f.t)); return { ...f, name: p?.name ?? 'Người chưa đăng ký', st: why ? 'no' : 'ok', tag: !why ? DUTY.ok : kindOf(p) === 'black' ? KINDS.black : REASONS[why] }; }); }, [db, day.faces, zone]);
-  const n = { ok: seen.filter((v) => v.st === 'ok').length, no: seen.filter((v) => v.st === 'no').length };
-  return (
-    <Card title="Giám sát vùng cấm" sub={zone && `Người ra vào · ${camOf(db, zone.cam).name}`} icon={ShieldBan} right={zone && <More to="ai-modules/zone">Chi tiết</More>}>
-      {!zone ? <Empty icon={DoorOpen} title="Chưa có vùng nào để giám sát" action={<More to="ai-modules/zone?tab=config">Thêm vùng</More>} /> : <div className="space-y-4">
-        {zones.length > 1 && <Select aria-label="Khu vực giám sát" value={zone.id} onChange={setZid} options={zones.map((c) => [c.id, db.access.find((r) => r.cond === c.id)?.name ?? c.name])} />}
-        <div>
-          <div className="flex items-end justify-between gap-3">{Object.entries(DUTY).map(([k, [l, tone]]) => <div key={k} className={k === 'no' ? 'text-right' : ''}><p className={clsx('flex items-center gap-1.5 text-xs font-semibold', T2, k === 'no' && 'justify-end')}><span className={clsx('h-2 w-2 rounded-full', TONE[tone].bar)} aria-hidden />{l}</p><p className="mt-0.5"><b className={clsx('text-xl tabular-nums', T1)}>{n[k]}</b> <span className={clsx('text-xs', T3)}>lượt · {pct(n[k], seen.length).toLocaleString('vi')}%</span></p></div>)}</div>
-          <div className="mt-2 flex h-2 gap-0.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700/50" aria-hidden>{seen.length > 0 && Object.entries(DUTY).map(([k, [, tone]]) => <span key={k} className={TONE[tone].bar} style={{ width: `${(n[k] / seen.length) * 100}%` }} />)}</div>
-        </div>
-        <div><h3 className={clsx('mb-1 text-xs font-semibold', T2)}>Lượt gần nhất</h3>
-          {seen.length ? <ul>{seen.slice(0, 4).map((v) => <li key={v.id} className={clsx('flex items-center gap-3 border-b py-2 last:border-b-0 last:pb-0', LINE)}><span className={clsx('shrink-0 text-xs tabular-nums', T3)}>{fmtTime(v.t)}</span><b className={clsx('mr-auto min-w-0 truncate text-sm font-semibold', T1)}>{v.name}</b><Badge pill tone={v.tag[1]}>{v.tag[0]}</Badge></li>)}</ul> : <p className={clsx('py-3 text-sm', T3)}>Hôm nay chưa có ai qua cửa.</p>}
-        </div>
-      </div>}
-    </Card>
-  );
-}
-
-/** Dòng chữ nhỏ dưới thẻ số liệu: [[tone, số lượng, chữ], ...]. Mỗi phần có màu theo trạng thái, bằng 0 thì để màu trung tính */
-const Notes = ({ items }) => items.map(([tone, n, text], i) => <span key={text}>{i > 0 && ' · '}<span className={clsx('font-medium', TONE[n ? tone : 'slate'].text)}>{n} {text}</span></span>);
+/** Dòng chữ nhỏ dưới thẻ số liệu, mỗi thẻ một ý; bằng 0 thì để màu trung tính */
+const Note = ({ tone, n, children }) => <span className={clsx('font-medium', TONE[n ? tone : 'slate'].text)}>{n} {children}</span>;
 
 /** Tổng quan trong ngày theo bốn bài toán AI: khuôn mặt, phương tiện, vùng cấm, đám đông. Tra cứu và cấu hình nằm ở trang riêng của từng bài toán */
 export default function Dashboard() {
   const db = useDb(); const nav = useNavigate(); const day = useToday(); const { faces, plates, crowds, zones, alerts } = day;
   const open = alerts.filter((a) => !db.readIds.includes(a.id)); const read = (l) => setDb((d) => ({ readIds: [...new Set([...d.readIds, ...l.map((a) => a.id)])] }));
-  const known = faces.filter((f) => kindOf(empOf(db, f.emp)) !== 'stranger').length; const dirs = (d) => plates.filter((x) => x.dir === d).length; const levels = (l) => crowds.filter((c) => c.level === l).length; const miss = plates.filter((x) => !x.plate).length;
+  const strangers = faces.filter((f) => kindOf(empOf(db, f.emp)) === 'stranger').length; const high = crowds.filter((c) => c.level === 'Cao').length; const miss = plates.filter((x) => !x.plate).length;
+  // vùng cấm: mọi lượt nhận diện ở camera có vùng, trừ các lượt bị cảnh báo, là lượt có nhiệm vụ
+  const watched = new Set(db.conds.filter((c) => c.mod === 'ZONE').map((c) => c.cam)); const duty = faces.filter((f) => watched.has(f.cam)).length - zones.length;
   const K = (code, label, value, unit, note) => { const m = moduleOf(code); return <Kpi label={label} value={value} unit={unit} icon={ICON[code]} tone={m.tone} note={db.modOn[code] ? note : 'Bài toán AI đang tắt'} onClick={() => nav(`${BASE}/${m.path}`)} />; };
   return (
-    <div className="space-y-4 pb-16">
+    <div className="flex flex-col gap-4 pb-16 xl:h-full xl:min-h-[44rem] xl:pb-0">
       <Head />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <div className="grid sm:max-xl:col-span-2"><Kpi label="Cảnh báo chưa xem" value={open.length} unit={`/ ${alerts.length} hôm nay`} icon={BellRing} tone={open.length ? 'rose' : 'slate'} alert note={<Notes items={[[KINDS.black[1], alerts.filter((a) => a.tag === KINDS.black).length, 'cảnh báo danh sách đen']]} />} onClick={() => nav(`${BASE}/events`)} /></div>
-        {K('FACE', 'Nhận diện khuôn mặt', faces.length, 'lượt', <Notes items={[['emerald', known, 'đã định danh'], [KINDS.stranger[1], faces.length - known, 'người lạ']]} />)}
-        {K('PLATE', 'Giám sát phương tiện', plates.length, 'lượt', <Notes items={[['sky', dirs('in'), 'vào'], ['slate', dirs('out'), 'ra'], ['amber', miss, 'không rõ']]} />)}
-        {K('ZONE', 'Giám sát vùng cấm', zones.length, 'cảnh báo', <Notes items={[[REASONS.stranger[1], zones.filter((z) => z.why === 'stranger').length, 'người lạ'], [REASONS.noduty[1], zones.filter((z) => z.why !== 'stranger').length, 'không nhiệm vụ']]} />)}
-        {K('CROWD', 'Đám đông', crowds.length, 'sự kiện', <Notes items={[['rose', levels('Cao'), 'mức cao'], ['amber', levels('Trung bình'), 'mức trung bình']]} />)}
+        <div className="grid sm:max-xl:col-span-2"><Kpi label="Cảnh báo chưa xem" value={open.length} unit="hôm nay" icon={BellRing} tone={open.length ? 'rose' : 'slate'} alert note={<Note tone={KINDS.black[1]} n={open.filter((a) => a.tag === KINDS.black).length}>thuộc danh sách đen</Note>} onClick={() => nav(`${BASE}/events`)} /></div>
+        {K('FACE', 'Nhận diện khuôn mặt', faces.length, 'lượt', <Note tone={KINDS.stranger[1]} n={strangers}>người lạ</Note>)}
+        {K('PLATE', 'Giám sát phương tiện', plates.length, 'lượt', <Note tone="amber" n={miss}>không rõ biển số</Note>)}
+        {K('ZONE', 'Giám sát vùng cấm', zones.length, 'không nhiệm vụ', <Note tone="emerald" n={Math.max(0, duty)}>có nhiệm vụ</Note>)}
+        {K('CROWD', 'Đám đông', crowds.length, 'sự kiện', <Note tone="rose" n={high}>mức cao</Note>)}
       </div>
-      <div className="grid gap-4 xl:grid-cols-[1.35fr_1fr]"><Cameras day={day} /><Alerts alerts={alerts} open={open} read={read} /></div>
-      <div className="grid gap-4 xl:grid-cols-[1.35fr_1fr]"><HourChart day={day} /><DoorCard day={day} /></div>
+      <div className="grid gap-4 xl:min-h-0 xl:flex-1 xl:grid-cols-[1.35fr_1fr] xl:grid-rows-[minmax(0,1fr)]"><div className="flex min-h-0 min-w-0 flex-col gap-4"><AreaChart faces={faces} /><CameraStrip /></div><Alerts alerts={alerts} open={open} read={read} /></div>
     </div>
   );
 }

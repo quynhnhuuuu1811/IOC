@@ -18,7 +18,7 @@ export const bossOpts = (db, id) => db.employees.filter((e) => e.id !== id && !b
 /** Quan hệ cấp bậc giữa hai người: [nhãn ngắn, câu giải thích] */
 export function rankOf(db, a, b) {
   const out = [a, b].map((k) => empOf(db, k)).filter((p) => !p || kindOf(p) !== 'staff');
-  if (out.length) return ['Ngoài công ty', `${out.map((p) => `${p?.name ?? 'Người lạ'} (${KINDS[kindOf(p)][0].toLowerCase()})`).join(' và ')} không thuộc sơ đồ cấp bậc.`];
+  if (out.length) return ['Ngoài công ty', `${out.map((p) => `${p?.name ?? 'Người lạ'} (${KINDS[kindOf(p)][0].toLowerCase()})`).join(' và ')} không phải nhân viên.`];
   const [x, y] = [emp(db, a), emp(db, b)]; const [up, vp] = [bossesOf(db, a), bossesOf(db, b)];
   const over = (hi, lo, list) => { const n = list.findIndex((p) => p.id === hi.id) + 1; return n === 1 ? ['Cấp trên, cấp dưới', `${hi.name} là cấp trên trực tiếp của ${lo.name}.`] : ['Cùng tuyến quản lý', `${hi.name} ở trên ${lo.name} ${n} cấp.`]; };
   if (vp.includes(x)) return over(x, y, vp); if (up.includes(y)) return over(y, x, up);
